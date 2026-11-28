@@ -6,11 +6,12 @@
 
 export type CambridgeLevel = "starters" | "movers" | "flyers" | "key" | "preliminary";
 
-/** A picture drawn with emoji on a coloured card, so no image files are needed. */
-export type Pic = { e: string; label?: string };
+/** Authored artwork; emoji remains a fallback for pictures awaiting illustration. */
+export type Artwork = { src: string; alt: string; width: number; height: number; frame?: { columns: number; rows: number; index: number; rowBounds?: number[] } };
+export type Pic = { e: string; label?: string; artwork?: Artwork };
 
 /** A scene: emoji placed on a background at x/y percentages (0–100). */
-export type Scene = { bg: "park" | "room" | "beach" | "kitchen" | "classroom" | "street" | "garden" | "farm"; items: { e: string; x: number; y: number; size?: number; /** letter shown on the item, for listening tasks */ tag?: string }[] };
+export type Scene = { artwork?: Artwork; bg: "park" | "room" | "beach" | "kitchen" | "classroom" | "street" | "garden" | "farm"; items: { e: string; x: number; y: number; size?: number; /** letter shown on the item, for listening tasks */ tag?: string; description?: string }[] };
 
 /** Starters 1: a picture and a sentence; is the sentence right? */
 export type PictureYesNo = { kind: "picture-yesno"; instruction: string; items: { pic: Pic; text: string; answer: boolean }[] };
@@ -28,7 +29,7 @@ export type WordBank = {
   title?: string;
   /** Paragraphs; gaps are written {1}, {2} … and an example may be shown in the text already. */
   text: string[];
-  bank: { word: string; e?: string }[];
+  bank: { word: string; e?: string; artwork?: Artwork }[];
   answers: string[];
   /** Optional last question: choose the best title for the story. */
   titleQuestion?: { options: string[]; answer: number };
@@ -45,7 +46,7 @@ export type ShortAnswer = {
 };
 
 /** Movers 1, Flyers 1: read the definition and choose the word. */
-export type Definitions = { kind: "definitions"; instruction: string; bank: { word: string; e?: string }[]; items: { text: string; answer: string }[] };
+export type Definitions = { kind: "definitions"; instruction: string; bank: { word: string; e?: string; artwork?: Artwork }[]; items: { text: string; answer: string }[] };
 
 /** Movers 2, Flyers 2: choose the best reply in a conversation. */
 export type Dialogue = { kind: "dialogue"; instruction: string; speakers: [string, string]; items: { line: string; options: string[]; answer: number }[] };

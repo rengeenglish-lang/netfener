@@ -1,3 +1,4 @@
+import { starterTwoArtwork } from "./starters-2-artwork";
 import type { CambridgeTest } from "./types";
 import { STARTERS_LISTENING } from "./starters-listening";
 
@@ -19,11 +20,11 @@ export const STARTERS_2: CambridgeTest = {
             kind: "picture-yesno",
             instruction: "Look at the picture and read. Is the sentence right? Choose ✔ or ✘.",
             items: [
-              { pic: { e: "🐘" }, text: "This is an elephant.", answer: true },
-              { pic: { e: "🍦" }, text: "This is a cake.", answer: false },
-              { pic: { e: "🚲" }, text: "This is a bike.", answer: true },
-              { pic: { e: "🐴" }, text: "This is a cow.", answer: false },
-              { pic: { e: "📚" }, text: "These are books.", answer: true },
+              { pic: { e: "🐘", artwork: starterTwoArtwork("🐘") }, text: "This is an elephant.", answer: true },
+              { pic: { e: "🍦", artwork: starterTwoArtwork("🍦") }, text: "This is a cake.", answer: false },
+              { pic: { e: "🚲", artwork: starterTwoArtwork("🚲") }, text: "This is a bike.", answer: true },
+              { pic: { e: "🐴", artwork: starterTwoArtwork("🐴") }, text: "This is a cow.", answer: false },
+              { pic: { e: "📚", artwork: starterTwoArtwork("📚") }, text: "These are books.", answer: true },
             ],
           },
         },
@@ -34,6 +35,7 @@ export const STARTERS_2: CambridgeTest = {
             instruction: "Look at the picture and read. Write yes or no.",
             scene: {
               bg: "beach",
+              artwork: { src: "/images/cambridge/starters/test2-beach.png", alt: "A sunny beach with one sailboat, two fish in the water, a boy beside a football, a crab and an umbrella.", width: 1536, height: 1024 },
               items: [
                 { e: "☀️", x: 84, y: 12, size: 2.4 },
                 { e: "⛵", x: 30, y: 46, size: 2.4 },
@@ -60,11 +62,11 @@ export const STARTERS_2: CambridgeTest = {
             kind: "spell",
             instruction: "Look at the pictures. Write the words. Use the letters to help you.",
             items: [
-              { pic: { e: "🐝" }, answer: "bee" },
-              { pic: { e: "🍞" }, answer: "bread" },
-              { pic: { e: "🦁" }, answer: "lion" },
-              { pic: { e: "🎸" }, answer: "guitar" },
-              { pic: { e: "🌙" }, answer: "moon" },
+              { pic: { e: "🐝", artwork: starterTwoArtwork("🐝") }, answer: "bee" },
+              { pic: { e: "🍞", artwork: starterTwoArtwork("🍞") }, answer: "bread" },
+              { pic: { e: "🦁", artwork: starterTwoArtwork("🦁") }, answer: "lion" },
+              { pic: { e: "🎸", artwork: starterTwoArtwork("🎸") }, answer: "guitar" },
+              { pic: { e: "🌙", artwork: starterTwoArtwork("🌙") }, answer: "moon" },
             ],
           },
         },
@@ -79,13 +81,13 @@ export const STARTERS_2: CambridgeTest = {
               "Ducks like eating plants, small {3} and bread. Baby ducks are small and {4}. They walk behind their mother in a long line. Children love giving ducks food in the {5}.",
             ],
             bank: [
-              { word: "water", e: "💧" },
-              { word: "feet", e: "🦶" },
-              { word: "fish", e: "🐟" },
-              { word: "yellow", e: "💛" },
-              { word: "park", e: "🌳" },
-              { word: "hats", e: "🧢" },
-              { word: "trains", e: "🚆" },
+              { word: "water", e: "💧", artwork: starterTwoArtwork("💧") },
+              { word: "feet", e: "🦶", artwork: starterTwoArtwork("🦶") },
+              { word: "fish", e: "🐟", artwork: starterTwoArtwork("🐟") },
+              { word: "yellow", e: "💛", artwork: starterTwoArtwork("💛") },
+              { word: "park", e: "🌳", artwork: starterTwoArtwork("🌳") },
+              { word: "hats", e: "🧢", artwork: starterTwoArtwork("🧢") },
+              { word: "trains", e: "🚆", artwork: starterTwoArtwork("🚆") },
             ],
             answers: ["water", "feet", "fish", "yellow", "park"],
           },
@@ -97,6 +99,7 @@ export const STARTERS_2: CambridgeTest = {
             instruction: "Look at the picture and read the questions. Write one-word answers.",
             scene: {
               bg: "room",
+              artwork: { src: "/images/cambridge/starters/test2-bedroom.png", alt: "A girl reading a book beside her schoolbag, a teddy bear on the bed and a bird in the window.", width: 1536, height: 1024 },
               items: [
                 { e: "🛏️", x: 24, y: 62, size: 3.4 },
                 { e: "🧸", x: 22, y: 50, size: 1.8 },

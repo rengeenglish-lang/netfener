@@ -5,8 +5,9 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Headphones, RotateCcw, Shield, XCircle } from "lucide-react";
 import type { CambridgeLevel, Paper, Part, Task } from "@/content/cambridge-tests/types";
 import { normalise, scaleEstimate, shields, taskItems } from "@/content/cambridge-tests/registry";
+import { ColourBoard } from "./ColourBoard";
 import { LinesBoard } from "./LinesBoard";
-import { COLOUR_CSS, PicCard, SceneView } from "./Pictures";
+import { PicCard, SceneView } from "./Pictures";
 
 type Answers = Record<string, string>;
 
@@ -135,37 +136,8 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
           ))}
         </div>
       );
-    case "listen-colour": {
-      const tags = t.scene.items.flatMap((it) => (it.tag ? [it.tag] : []));
-      const marks: Record<string, string> = {};
-      t.items.forEach((_, i) => {
-        if (a(i) && a(`c${i}`)) marks[a(i)] = a(`c${i}`);
-      });
-      return (
-        <div className="space-y-5">
-          <SceneView scene={t.scene} label="Picture to colour" marks={marks} />
-          <div className="space-y-3">
-            {t.items.map((_, i) => (
-              <div key={i} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
-                <span className="text-lg font-black">{i + 1}.</span>
-                <div className="flex flex-wrap gap-1.5" aria-label={`Object for ${i + 1}`}>
-                  {tags.map((tag) => (
-                    <button key={tag} type="button" aria-pressed={a(i) === tag} onClick={() => set(key(p, i), tag)} className={`h-9 w-9 rounded-xl border-2 font-black ${a(i) === tag ? "border-[color:var(--cam)] bg-[color:var(--cam-soft)]" : "border-slate-200 bg-white"}`}>
-                      {tag}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-1.5" aria-label={`Colour for ${i + 1}`}>
-                  {t.colours.map((c) => (
-                    <button key={c} type="button" aria-pressed={a(`c${i}`) === c} aria-label={c} title={c} onClick={() => set(key(p, `c${i}`), c)} className={`h-9 w-9 rounded-full border-4 ${a(`c${i}`) === c ? "border-slate-800" : "border-white"} shadow`} style={{ background: COLOUR_CSS[c] }} />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
+    case "listen-colour":
+      return <ColourBoard task={t} value={t.items.map((_, i) => ({ tag: a(i) ?? "", colour: a(`c${i}`) ?? "" }))} onChange={(i, tag, colour) => { set(key(p, i), tag); set(key(p, `c${i}`), colour); }} />;
     case "picture-yesno":
       return (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -241,7 +213,7 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
               <div className="flex flex-wrap gap-2 rounded-3xl bg-white p-4 shadow-sm">
                 {t.bank.map((b) => (
                   <span key={b.word} className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--cam-soft)] px-3 py-1.5 text-base font-bold">
-                    {b.e ? <span aria-hidden="true">{b.e}</span> : null}
+                    {b.artwork ? <PicCard pic={{ e: b.e ?? "", artwork: b.artwork }} size="md" /> : b.e ? <span aria-hidden="true">{b.e}</span> : null}
                     {b.word}
                   </span>
                 ))}
@@ -294,7 +266,7 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
           <div className="flex flex-wrap gap-2 rounded-3xl bg-white p-4 shadow-sm">
             {t.bank.map((b) => (
               <span key={b.word} className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--cam-soft)] px-3 py-1.5 text-base font-bold">
-                {b.e ? <span aria-hidden="true">{b.e}</span> : null}
+                {b.artwork ? <PicCard pic={{ e: b.e ?? "", artwork: b.artwork }} size="md" /> : b.e ? <span aria-hidden="true">{b.e}</span> : null}
                 {b.word}
               </span>
             ))}
@@ -724,7 +696,7 @@ export function CambridgeRunner({ testTitle, level, levelName, colour, paper, li
         {part.audio ? (
           <div className="flex flex-wrap items-center gap-3 rounded-3xl bg-white p-4 shadow-sm">
             <Headphones size={22} aria-hidden="true" style={{ color: colour }} />
-            <audio key={part.audio} controls preload="none" src={part.audio} className="w-full max-w-md">
+            <audio key={part.audio} controls preload="metadata" src={part.audio} className="w-full max-w-md">
               Your browser cannot play this recording.
             </audio>
             <span className="text-sm font-bold text-slate-500">Listen twice.</span>

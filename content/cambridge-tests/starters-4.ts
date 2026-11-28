@@ -1,3 +1,4 @@
+import { starterFourArtwork } from "./starters-4-artwork";
 import type { CambridgeTest } from "./types";
 import { STARTERS_LISTENING } from "./starters-listening";
 
@@ -19,11 +20,11 @@ export const STARTERS_4: CambridgeTest = {
             kind: "picture-yesno",
             instruction: "Look at the picture and read. Is the sentence right? Choose ✔ or ✘.",
             items: [
-              { pic: { e: "🐻" }, text: "This is a bear.", answer: true },
-              { pic: { e: "🍓" }, text: "This is a pear.", answer: false },
-              { pic: { e: "✈️" }, text: "This is a plane.", answer: true },
-              { pic: { e: "🐙" }, text: "This is a spider.", answer: false },
-              { pic: { e: "👕" }, text: "This is a T-shirt.", answer: true },
+              { pic: { e: "🐻", artwork: starterFourArtwork("🐻") }, text: "This is a bear.", answer: true },
+              { pic: { e: "🍓", artwork: starterFourArtwork("🍓") }, text: "This is a pear.", answer: false },
+              { pic: { e: "✈️", artwork: starterFourArtwork("✈️") }, text: "This is a plane.", answer: true },
+              { pic: { e: "🐙", artwork: starterFourArtwork("🐙") }, text: "This is a spider.", answer: false },
+              { pic: { e: "👕", artwork: starterFourArtwork("👕") }, text: "This is a T-shirt.", answer: true },
             ],
           },
         },
@@ -34,6 +35,7 @@ export const STARTERS_4: CambridgeTest = {
             instruction: "Look at the picture and read. Write yes or no.",
             scene: {
               bg: "classroom",
+              artwork: { src: "/images/cambridge/starters/test4-classroom.png", alt: "A female teacher and two children in a classroom with a wall clock and a plant.", width: 1536, height: 1024 },
               items: [
                 { e: "👩‍🏫", x: 16, y: 46, size: 3 },
                 { e: "🕒", x: 50, y: 18, size: 2 },
@@ -59,11 +61,11 @@ export const STARTERS_4: CambridgeTest = {
             kind: "spell",
             instruction: "Look at the pictures. Write the words. Use the letters to help you.",
             items: [
-              { pic: { e: "🐍" }, answer: "snake" },
-              { pic: { e: "🥚" }, answer: "egg" },
-              { pic: { e: "🐯" }, answer: "tiger" },
-              { pic: { e: "🛏️" }, answer: "bed" },
-              { pic: { e: "🍉" }, answer: "watermelon" },
+              { pic: { e: "🐍", artwork: starterFourArtwork("🐍") }, answer: "snake" },
+              { pic: { e: "🥚", artwork: starterFourArtwork("🥚") }, answer: "egg" },
+              { pic: { e: "🐯", artwork: starterFourArtwork("🐯") }, answer: "tiger" },
+              { pic: { e: "🛏️", artwork: starterFourArtwork("🛏️") }, answer: "bed" },
+              { pic: { e: "🍉", artwork: starterFourArtwork("🍉") }, answer: "watermelon" },
             ],
           },
         },
@@ -78,13 +80,13 @@ export const STARTERS_4: CambridgeTest = {
               "They like lying in the {3} on the riverbank. Crocodiles eat fish and {4}. Mother crocodiles lay {5} in the sand, and the babies come out after about three months.",
             ],
             bank: [
-              { word: "tails", e: "🐊" },
-              { word: "water", e: "💧" },
-              { word: "sun", e: "☀️" },
-              { word: "birds", e: "🐦" },
-              { word: "eggs", e: "🥚" },
-              { word: "books", e: "📚" },
-              { word: "chairs", e: "🪑" },
+              { word: "tails", e: "🐊", artwork: starterFourArtwork("🐊") },
+              { word: "water", e: "💧", artwork: starterFourArtwork("💧") },
+              { word: "sun", e: "☀️", artwork: starterFourArtwork("☀️") },
+              { word: "birds", e: "🐦", artwork: starterFourArtwork("🐦") },
+              { word: "eggs", e: "🥚", artwork: starterFourArtwork("🥚") },
+              { word: "books", e: "📚", artwork: starterFourArtwork("📚") },
+              { word: "chairs", e: "🪑", artwork: starterFourArtwork("🪑") },
             ],
             answers: ["tails", "water", "sun", "birds", "eggs"],
           },
@@ -96,6 +98,7 @@ export const STARTERS_4: CambridgeTest = {
             instruction: "Look at the picture and read the questions. Write one-word answers.",
             scene: {
               bg: "street",
+              artwork: { src: "/images/cambridge/starters/test4-street.png", alt: "A street with two cars including a yellow taxi, a school, a tree and a man with a dog.", width: 1536, height: 1024 },
               items: [
                 { e: "🚗", x: 26, y: 70, size: 2.8 },
                 { e: "🚕", x: 66, y: 70, size: 2.8 },

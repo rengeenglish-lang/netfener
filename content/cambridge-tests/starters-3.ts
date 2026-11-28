@@ -1,3 +1,4 @@
+import { starterThreeArtwork } from "./starters-3-artwork";
 import type { CambridgeTest } from "./types";
 import { STARTERS_LISTENING } from "./starters-listening";
 
@@ -19,11 +20,11 @@ export const STARTERS_3: CambridgeTest = {
             kind: "picture-yesno",
             instruction: "Look at the picture and read. Is the sentence right? Choose ✔ or ✘.",
             items: [
-              { pic: { e: "🐢" }, text: "This is a snake.", answer: false },
-              { pic: { e: "🍇" }, text: "These are grapes.", answer: true },
-              { pic: { e: "🚂" }, text: "This is a train.", answer: true },
-              { pic: { e: "🧦" }, text: "These are shoes.", answer: false },
-              { pic: { e: "🐔" }, text: "This is a chicken.", answer: true },
+              { pic: { e: "🐢", artwork: starterThreeArtwork("🐢") }, text: "This is a snake.", answer: false },
+              { pic: { e: "🍇", artwork: starterThreeArtwork("🍇") }, text: "These are grapes.", answer: true },
+              { pic: { e: "🚂", artwork: starterThreeArtwork("🚂") }, text: "This is a train.", answer: true },
+              { pic: { e: "🧦", artwork: starterThreeArtwork("🧦") }, text: "These are shoes.", answer: false },
+              { pic: { e: "🐔", artwork: starterThreeArtwork("🐔") }, text: "This is a chicken.", answer: true },
             ],
           },
         },
@@ -34,6 +35,7 @@ export const STARTERS_3: CambridgeTest = {
             instruction: "Look at the picture and read. Write yes or no.",
             scene: {
               bg: "farm",
+              artwork: { src: "/images/cambridge/starters/test3-farm.png", alt: "Cloudy farm with one cow, two sheep, a farmer beside a house, a rooster and a tree. No sun is visible.", width: 1536, height: 1024 },
               items: [
                 { e: "🏠", x: 18, y: 34, size: 3.4 },
                 { e: "🌳", x: 84, y: 30, size: 3 },
@@ -60,11 +62,11 @@ export const STARTERS_3: CambridgeTest = {
             kind: "spell",
             instruction: "Look at the pictures. Write the words. Use the letters to help you.",
             items: [
-              { pic: { e: "🦆" }, answer: "duck" },
-              { pic: { e: "🥕" }, answer: "carrot" },
-              { pic: { e: "🐵" }, answer: "monkey" },
-              { pic: { e: "⌚" }, answer: "watch" },
-              { pic: { e: "🍋" }, answer: "lemon" },
+              { pic: { e: "🦆", artwork: starterThreeArtwork("🦆") }, answer: "duck" },
+              { pic: { e: "🥕", artwork: starterThreeArtwork("🥕") }, answer: "carrot" },
+              { pic: { e: "🐵", artwork: starterThreeArtwork("🐵") }, answer: "monkey" },
+              { pic: { e: "⌚", artwork: starterThreeArtwork("⌚") }, answer: "watch" },
+              { pic: { e: "🍋", artwork: starterThreeArtwork("🍋") }, answer: "lemon" },
             ],
           },
         },
@@ -79,13 +81,13 @@ export const STARTERS_3: CambridgeTest = {
               "At night, they walk on the {3} and eat a lot of grass. Baby hippos drink their mother's {4}. Hippos look happy, but they can be dangerous, so don't go near their big {5}!",
             ],
             bank: [
-              { word: "mouth", e: "👄" },
-              { word: "rivers", e: "🏞️" },
-              { word: "land", e: "🌍" },
-              { word: "milk", e: "🥛" },
-              { word: "teeth", e: "🦷" },
-              { word: "phones", e: "📱" },
-              { word: "pencils", e: "✏️" },
+              { word: "mouth", e: "👄", artwork: starterThreeArtwork("👄") },
+              { word: "rivers", e: "🏞️", artwork: starterThreeArtwork("🏞️") },
+              { word: "land", e: "🌍", artwork: starterThreeArtwork("🌍") },
+              { word: "milk", e: "🥛", artwork: starterThreeArtwork("🥛") },
+              { word: "teeth", e: "🦷", artwork: starterThreeArtwork("🦷") },
+              { word: "phones", e: "📱", artwork: starterThreeArtwork("📱") },
+              { word: "pencils", e: "✏️", artwork: starterThreeArtwork("✏️") },
             ],
             answers: ["mouth", "rivers", "land", "milk", "teeth"],
           },
@@ -97,6 +99,7 @@ export const STARTERS_3: CambridgeTest = {
             instruction: "Look at the picture and read the questions. Write one-word answers.",
             scene: {
               bg: "garden",
+              artwork: { src: "/images/cambridge/starters/test3-garden.png", alt: "A man beside a plant and a girl holding a kite in a garden with two rabbits and a large yellow flower.", width: 1536, height: 1024 },
               items: [
                 { e: "👨", x: 24, y: 58, size: 2.8 },
                 { e: "🪴", x: 12, y: 80, size: 1.8 },

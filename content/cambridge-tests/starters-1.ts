@@ -1,3 +1,4 @@
+import { starterArtwork } from "./starters-artwork";
 import type { CambridgeTest } from "./types";
 import { STARTERS_LISTENING } from "./starters-listening";
 
@@ -19,11 +20,11 @@ export const STARTERS_1: CambridgeTest = {
             kind: "picture-yesno",
             instruction: "Look at the picture and read. Is the sentence right? Choose ✔ or ✘.",
             items: [
-              { pic: { e: "🐱" }, text: "This is a cat.", answer: true },
-              { pic: { e: "🍌" }, text: "This is an apple.", answer: false },
-              { pic: { e: "⚽" }, text: "This is a ball.", answer: true },
-              { pic: { e: "🐟" }, text: "This is a bird.", answer: false },
-              { pic: { e: "🚗" }, text: "This is a car.", answer: true },
+              { pic: { e: "🐱", artwork: starterArtwork("🐱") }, text: "This is a cat.", answer: true },
+              { pic: { e: "🍌", artwork: starterArtwork("🍌") }, text: "This is an apple.", answer: false },
+              { pic: { e: "⚽", artwork: starterArtwork("⚽") }, text: "This is a ball.", answer: true },
+              { pic: { e: "🐟", artwork: starterArtwork("🐟") }, text: "This is a bird.", answer: false },
+              { pic: { e: "🚗", artwork: starterArtwork("🚗") }, text: "This is a car.", answer: true },
             ],
           },
         },
@@ -34,6 +35,7 @@ export const STARTERS_1: CambridgeTest = {
             instruction: "Look at the picture and read. Write yes or no.",
             scene: {
               bg: "park",
+              artwork: { src: "/images/cambridge/starters/park-counting.png", alt: "A sunny park with two trees, a girl holding a balloon, a dog and three ducks in a pond.", width: 1536, height: 1024 },
               items: [
                 { e: "🌳", x: 14, y: 30, size: 3.4 },
                 { e: "🌳", x: 86, y: 28, size: 3.4 },
@@ -61,11 +63,11 @@ export const STARTERS_1: CambridgeTest = {
             kind: "spell",
             instruction: "Look at the pictures. Write the words. Use the letters to help you.",
             items: [
-              { pic: { e: "🐸" }, answer: "frog" },
-              { pic: { e: "🍕" }, answer: "pizza" },
-              { pic: { e: "🦒" }, answer: "giraffe" },
-              { pic: { e: "🪑" }, answer: "chair" },
-              { pic: { e: "🍊" }, answer: "orange" },
+              { pic: { e: "🐸", artwork: starterArtwork("🐸") }, answer: "frog" },
+              { pic: { e: "🍕", artwork: starterArtwork("🍕") }, answer: "pizza" },
+              { pic: { e: "🦒", artwork: starterArtwork("🦒") }, answer: "giraffe" },
+              { pic: { e: "🪑", artwork: starterArtwork("🪑") }, answer: "chair" },
+              { pic: { e: "🍊", artwork: starterArtwork("🍊") }, answer: "orange" },
             ],
           },
         },
@@ -80,13 +82,13 @@ export const STARTERS_1: CambridgeTest = {
               "Monkeys eat fruit, like {3} and mangoes. They sometimes eat flowers and {4} too. Baby monkeys sit on their mother's {5} when she climbs.",
             ],
             bank: [
-              { word: "trees", e: "🌳" },
-              { word: "tail", e: "🐒" },
-              { word: "bananas", e: "🍌" },
-              { word: "eggs", e: "🥚" },
-              { word: "back", e: "🧍" },
-              { word: "shoes", e: "👟" },
-              { word: "fish", e: "🐟" },
+              { word: "trees", e: "🌳", artwork: starterArtwork("🌳") },
+              { word: "tail", e: "🐒", artwork: starterArtwork("🐒") },
+              { word: "bananas", e: "🍌", artwork: starterArtwork("🍌") },
+              { word: "eggs", e: "🥚", artwork: starterArtwork("🥚") },
+              { word: "back", e: "🧍", artwork: starterArtwork("🧍") },
+              { word: "shoes", e: "👟", artwork: starterArtwork("👟") },
+              { word: "fish", e: "🐟", artwork: starterArtwork("🐟") },
             ],
             answers: ["trees", "tail", "bananas", "eggs", "back"],
           },
@@ -98,6 +100,7 @@ export const STARTERS_1: CambridgeTest = {
             instruction: "Look at the picture and read the questions. Write one-word answers.",
             scene: {
               bg: "kitchen",
+              artwork: { src: "/images/cambridge/starters/birthday-kitchen.png", alt: "A mother and boy beside a birthday cake with three candles, two apples and a cat near the mother on the floor.", width: 1536, height: 1024 },
               items: [
                 { e: "👩", x: 22, y: 50, size: 3 },
                 { e: "👦", x: 72, y: 56, size: 2.6 },

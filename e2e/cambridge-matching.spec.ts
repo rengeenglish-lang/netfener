@@ -1,0 +1,36 @@
+import { test, expect } from "@playwright/test";
+const baseURL = process.env.NETFENER_E2E_BASE_URL ?? "http://127.0.0.1:3100";
+test.use({ baseURL, channel: process.env.NETFENER_E2E_CHANNEL });
+
+test("Starters matching supports drawing, keyboard, undo and mobile layout", async ({ page }) => {
+  await page.goto("/cambridge/testler/starters-1?paper=listening");
+  await page.getByRole("button", { name: /Start|Başla/i }).click();
+  const board = page.getByTestId("lines-board");
+  await expect(board).toBeVisible();
+  const ann = board.locator('[data-match-kind="name"][data-match-index="0"]');
+  const ben = board.locator('[data-match-kind="name"][data-match-index="1"]');
+  const person = board.locator('[data-match-tag="A"]');
+  const a = (await ann.boundingBox())!;
+  const b = (await person.boundingBox())!;
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 });
+  await page.mouse.up();
+  await expect(ann).toHaveAttribute("aria-label", /joined to person A/);
+  await ben.focus(); await page.keyboard.press("Enter");
+  await person.focus(); await page.keyboard.press("Enter");
+  await expect(ben).toHaveAttribute("aria-label", /joined to person A/);
+  await expect(ann).toHaveAttribute("aria-label", "Ann");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(ann).toHaveAttribute("aria-label", /joined to person A/);
+  await page.getByRole("button", { name: "Clear lines" }).click();
+  await expect(ann).toHaveAttribute("aria-label", "Ann");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(ann).toHaveAttribute("aria-label", /joined to person A/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(board).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "/private/tmp/netfener-starters-mobile.png", fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.screenshot({ path: "/private/tmp/netfener-starters-desktop.png", fullPage: true });
+});

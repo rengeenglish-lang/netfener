@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Pic, Scene } from "@/content/cambridge-tests/types";
 
 export const SCENE_BG: Record<Scene["bg"], string> = {
@@ -15,6 +16,22 @@ const CARD_COLOURS = ["#fff4d6", "#e3f6ee", "#e5efff", "#fde7f0", "#efe7ff", "#f
 
 /** A big emoji on a soft coloured card, like a flashcard. */
 export function PicCard({ pic, i = 0, size = "lg" }: { pic: Pic; i?: number; size?: "md" | "lg" }) {
+  if (pic.artwork?.frame) {
+    const { columns, rows, index, rowBounds } = pic.artwork.frame;
+    const row = Math.floor(index / columns);
+    const cellWidth = pic.artwork.width / columns;
+    const cropWidth = cellWidth - 8;
+    const left = index % columns * cellWidth + 4;
+    const top = rowBounds?.[row] ?? row * pic.artwork.height / rows;
+    const height = rowBounds ? rowBounds[row + 1] - top : pic.artwork.height / rows;
+    return <div role="img" aria-label={pic.artwork.alt} className={`shrink-0 rounded-2xl border-2 border-white shadow-sm ${size === "lg" ? "h-40 w-40" : "h-24 w-24"}`} style={{ backgroundImage: `url("${pic.artwork.src}")`, backgroundSize: `${pic.artwork.width / cropWidth * 100}% ${pic.artwork.height / height * 100}%`, backgroundPosition: `${left / (pic.artwork.width - cropWidth) * 100}% ${top / (pic.artwork.height - height) * 100}%` }} />;
+  }
+  if (pic.artwork) return (
+    <div className={`relative overflow-hidden rounded-2xl border-2 border-white bg-white shadow-sm ${size === "lg" ? "w-48" : "w-32"}`}>
+      <Image {...pic.artwork} alt={pic.artwork.alt} sizes="192px" className="h-auto w-full" />
+      {pic.label && <span className="absolute bottom-1 left-1 rounded-full bg-white/90 px-2 text-xs font-bold">{pic.label}</span>}
+    </div>
+  );
   const glyphs = [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(pic.e)].length;
   if (glyphs > 1) {
     // A story panel: several emoji side by side in a wider frame.
@@ -57,8 +74,10 @@ export const COLOUR_CSS: Record<string, string> = {
  */
 export function SceneView({ scene, label, marks }: { scene: Scene; label: string; marks?: Record<string, string> }) {
   return (
-    <div role="img" aria-label={label} className="relative mx-auto aspect-[16/9] w-full max-w-2xl overflow-hidden rounded-3xl border-4 border-white shadow-md" style={{ background: SCENE_BG[scene.bg] }}>
+    <div role="img" aria-label={scene.artwork?.alt ?? label} className="relative mx-auto aspect-[16/9] w-full max-w-2xl overflow-hidden rounded-3xl border-4 border-white shadow-md" style={{ background: SCENE_BG[scene.bg], aspectRatio: scene.artwork ? `${scene.artwork.width} / ${scene.artwork.height}` : undefined }}>
+      {scene.artwork && <Image {...scene.artwork} alt={scene.artwork.alt} sizes="(max-width: 672px) 100vw, 672px" className="h-full w-full object-contain" />}
       {scene.items.map((it, k) => {
+        if (scene.artwork && !it.tag) return null;
         const ring = it.tag && marks?.[it.tag] ? COLOUR_CSS[marks[it.tag]] : undefined;
         return (
           <span
@@ -67,7 +86,7 @@ export function SceneView({ scene, label, marks }: { scene: Scene; label: string
             style={{ left: `${it.x}%`, top: `${it.y}%`, fontSize: `${it.size ?? 2}rem`, boxShadow: ring ? `0 0 0 0.12em ${ring}, 0 0 0 0.2em white` : undefined, background: ring ? `${ring}55` : undefined }}
             aria-hidden="true"
           >
-            {it.e}
+            {scene.artwork ? <span className="block h-5 w-5" /> : it.e}
             {it.tag ? (
               <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-[11px] font-black text-white" style={{ fontSize: "11px" }}>
                 {it.tag}
