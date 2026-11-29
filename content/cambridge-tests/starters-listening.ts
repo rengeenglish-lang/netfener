@@ -1,3 +1,4 @@
+import { startersPicture } from "./starters-complete-artwork";
 import { starterFourArtwork } from "./starters-4-artwork";
 import { starterThreeArtwork } from "./starters-3-artwork";
 import { starterTwoArtwork } from "./starters-2-artwork";
@@ -637,11 +638,11 @@ export const STARTERS_LISTENING: Paper[] = [
           kind: "short-answer",
           instruction: P2,
           items: [
-            { pic: { e: "🪆" }, question: "What is the doll's name?", answers: ["polly"] },
-            { pic: { e: "🎂" }, question: "How old is Sue?", answers: ["7", "seven"] },
-            { pic: { e: "📚" }, question: "How many books has Sue got?", answers: ["19", "nineteen"] },
-            { pic: { e: "👫" }, question: "What is Sue's best friend's name?", answers: ["alex"] },
-            { pic: { e: "🏫" }, question: "What number is Sue's classroom?", answers: ["14", "fourteen"] },
+            { pic: { e: "🪆", artwork: startersPicture("🪆") }, question: "What is the doll's name?", answers: ["polly"] },
+            { pic: { e: "🎂", artwork: startersPicture("🎂") }, question: "How old is Sue?", answers: ["7", "seven"] },
+            { pic: { e: "📚", artwork: startersPicture("📚") }, question: "How many books has Sue got?", answers: ["19", "nineteen"] },
+            { pic: { e: "👫", artwork: startersPicture("👫") }, question: "What is Sue's best friend's name?", answers: ["alex"] },
+            { pic: { e: "🏫", artwork: startersPicture("🏫") }, question: "What number is Sue's classroom?", answers: ["14", "fourteen"] },
           ],
         },
       },
@@ -666,11 +667,11 @@ export const STARTERS_LISTENING: Paper[] = [
           kind: "listen-tick",
           instruction: P3,
           items: [
-            { question: "What is Sue's favourite colour?", pics: [{ e: "❤️" }, { e: "💙" }, { e: "💚" }], answer: 2 },
-            { question: "What is Sue doing?", pics: [{ e: "🎤" }, { e: "📖" }, { e: "🎨" }], answer: 1 },
-            { question: "Where is Sue's dad?", pics: [{ e: "🌳" }, { e: "🏠" }, { e: "🚗" }], answer: 0 },
-            { question: "What does Sue want for her birthday?", pics: [{ e: "⌚" }, { e: "🧸" }, { e: "🚲" }], answer: 2 },
-            { question: "Which boy is Sue's brother?", pics: [{ e: "👦⚽" }, { e: "👦🍦" }, { e: "👦📖" }], answer: 1 },
+            { question: "What is Sue's favourite colour?", pics: [{ e: "❤️", artwork: startersPicture("sue-red") }, { e: "💙", artwork: startersPicture("sue-blue") }, { e: "💚", artwork: startersPicture("sue-green") }], answer: 2 },
+            { question: "What is Sue doing?", pics: [{ e: "🎤", artwork: startersPicture("sue-sing") }, { e: "📖", artwork: startersPicture("sue-read") }, { e: "🎨", artwork: startersPicture("sue-paint") }], answer: 1 },
+            { question: "Where is Sue's dad?", pics: [{ e: "🌳", artwork: startersPicture("dad-garden") }, { e: "🏠", artwork: startersPicture("dad-house") }, { e: "🚗", artwork: startersPicture("dad-car") }], answer: 0 },
+            { question: "What does Sue want for her birthday?", pics: [{ e: "⌚", artwork: startersPicture("⌚") }, { e: "🧸", artwork: startersPicture("🧸") }, { e: "🚲", artwork: startersPicture("🚲") }], answer: 2 },
+            { question: "Which boy is Sue's brother?", pics: [{ e: "👦⚽", artwork: startersPicture("boy-ball") }, { e: "👦🍦", artwork: startersPicture("boy-icecream") }, { e: "👦📖", artwork: startersPicture("boy-book") }], answer: 1 },
           ],
         },
       },
@@ -692,15 +693,15 @@ export const STARTERS_LISTENING: Paper[] = [
           colours: COLOURS,
           scene: {
             bg: "beach",
+            artwork: { src: "/images/cambridge/starters/test5-colouring.png", alt: "A beach with one boat in the sea and one on sand, a fish, a cap under an umbrella, a football, a bird and a T-shirt.", width: 1536, height: 1024 },
             items: [
-              { e: "⛱️", x: 24, y: 66, size: 3.6 },
-              { e: "⛵", x: 70, y: 46, size: 2.4, tag: "A" },
-              { e: "⛵", x: 86, y: 80, size: 2.4, tag: "B" },
-              { e: "🐟", x: 40, y: 52, size: 1.6, tag: "C" },
-              { e: "🧢", x: 24, y: 88, size: 1.6, tag: "D" },
-              { e: "⚽", x: 44, y: 82, size: 1.6, tag: "E" },
-              { e: "🐦", x: 56, y: 14, size: 1.6, tag: "F" },
-              { e: "👕", x: 62, y: 86, size: 1.8, tag: "G" },
+              { e: "⛵", x: 81, y: 35, tag: "A", description: "Boat in the sea" },
+              { e: "⛵", x: 85, y: 75, tag: "B", description: "Boat on the sand" },
+              { e: "🐟", x: 40, y: 44, tag: "C", description: "Fish in the sea" },
+              { e: "🧢", x: 18, y: 78, tag: "D", description: "Cap under the umbrella" },
+              { e: "⚽", x: 37, y: 83, tag: "E", description: "Football on the sand" },
+              { e: "🐦", x: 50, y: 12, tag: "F", description: "Bird in the sky" },
+              { e: "👕", x: 59, y: 82, tag: "G", description: "T-shirt on the sand" },
             ],
           },
           items: [

@@ -73,9 +73,12 @@ export const COLOUR_CSS: Record<string, string> = {
  * Tagged items (listening tasks) get a letter badge; `marks` rings an item in the colour the learner chose.
  */
 export function SceneView({ scene, label, marks }: { scene: Scene; label: string; marks?: Record<string, string> }) {
+  const art = scene.artwork;
+  const frame = art?.frame;
+  const panelHeight = art ? art.height / (frame?.rows ?? 1) : 0;
   return (
-    <div role="img" aria-label={scene.artwork?.alt ?? label} className="relative mx-auto aspect-[16/9] w-full max-w-2xl overflow-hidden rounded-3xl border-4 border-white shadow-md" style={{ background: SCENE_BG[scene.bg], aspectRatio: scene.artwork ? `${scene.artwork.width} / ${scene.artwork.height}` : undefined }}>
-      {scene.artwork && <Image {...scene.artwork} alt={scene.artwork.alt} sizes="(max-width: 672px) 100vw, 672px" className="h-full w-full object-contain" />}
+    <div role="img" aria-label={art?.alt ?? label} className="relative mx-auto aspect-[16/9] w-full max-w-2xl overflow-hidden rounded-3xl border-4 border-white shadow-md" style={{ background: SCENE_BG[scene.bg], aspectRatio: art ? `${art.width / (frame?.columns ?? 1)} / ${panelHeight}` : undefined }}>
+      {art && (frame ? <div className="absolute inset-0" style={{ backgroundImage: `url("${art.src}")`, backgroundSize: `${frame.columns * 100}% ${frame.rows * 100}%`, backgroundPosition: `${frame.columns === 1 ? 0 : frame.index % frame.columns / (frame.columns - 1) * 100}% ${frame.rows === 1 ? 0 : Math.floor(frame.index / frame.columns) / (frame.rows - 1) * 100}%` }} /> : <Image {...art} alt={art.alt} sizes="(max-width: 672px) 100vw, 672px" className="h-full w-full object-contain" />)}
       {scene.items.map((it, k) => {
         if (scene.artwork && !it.tag) return null;
         const ring = it.tag && marks?.[it.tag] ? COLOUR_CSS[marks[it.tag]] : undefined;

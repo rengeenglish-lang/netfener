@@ -1,3 +1,4 @@
+import { startersPicture, startersWord, startersScene } from "./starters-complete-artwork";
 import type { CambridgeTest } from "./types";
 
 /** Pre A1 Starters practice test 19 (Reading & Writing). Original Netfener content. Listening is added later. */
@@ -18,11 +19,11 @@ export const STARTERS_19: CambridgeTest = {
             kind: "picture-yesno",
             instruction: "Look at the picture and read. Is the sentence right? Choose ✔ or ✘.",
             items: [
-              { pic: { e: "🐬" }, text: "This is a dolphin.", answer: true },
-              { pic: { e: "🥒" }, text: "This is a banana.", answer: false },
-              { pic: { e: "🛻" }, text: "This is a truck.", answer: true },
-              { pic: { e: "🐁" }, text: "This is a mouse.", answer: true },
-              { pic: { e: "🪀" }, text: "This is a ball.", answer: false },
+              { pic: { e: "🐬", artwork: startersPicture("🐬") }, text: "This is a dolphin.", answer: true },
+              { pic: { e: "🥒", artwork: startersPicture("🥒") }, text: "This is a banana.", answer: false },
+              { pic: { e: "🛻", artwork: startersPicture("🛻") }, text: "This is a truck.", answer: true },
+              { pic: { e: "🐁", artwork: startersPicture("🐁") }, text: "This is a mouse.", answer: true },
+              { pic: { e: "🪀", artwork: startersPicture("🪀") }, text: "This is a ball.", answer: false },
             ],
           },
         },
@@ -31,7 +32,8 @@ export const STARTERS_19: CambridgeTest = {
           task: {
             kind: "scene-yesno",
             instruction: "Look at the picture and read. Write yes or no.",
-            scene: { bg: "garden", items: [{ e: "👨", x: 22, y: 56, size: 3 }, { e: "🌳", x: 50, y: 30, size: 3.4 }, { e: "🍐", x: 46, y: 24, size: 1.4 }, { e: "🍐", x: 54, y: 26, size: 1.4 }, { e: "👦", x: 72, y: 66, size: 2.4 }, { e: "🐢", x: 86, y: 84 }] },
+            scene: { bg: "garden",
+              artwork: startersScene(19, 0), items: [{ e: "👨", x: 22, y: 56, size: 3 }, { e: "🌳", x: 50, y: 30, size: 3.4 }, { e: "🍐", x: 46, y: 24, size: 1.4 }, { e: "🍐", x: 54, y: 26, size: 1.4 }, { e: "👦", x: 72, y: 66, size: 2.4 }, { e: "🐢", x: 86, y: 84 }] },
             items: [
               { text: "There are two pears in the tree.", answer: true },
               { text: "The boy is next to a turtle.", answer: true },
@@ -47,11 +49,11 @@ export const STARTERS_19: CambridgeTest = {
             kind: "spell",
             instruction: "Look at the pictures. Write the words. Use the letters to help you.",
             items: [
-              { pic: { e: "🐿️" }, answer: "squirrel" },
-              { pic: { e: "🍓" }, answer: "strawberry" },
-              { pic: { e: "🚲" }, answer: "bike" },
-              { pic: { e: "🧤" }, answer: "gloves" },
-              { pic: { e: "🌧️" }, answer: "rain" },
+              { pic: { e: "🐿️", artwork: startersPicture("🐿️") }, answer: "squirrel" },
+              { pic: { e: "🍓", artwork: startersPicture("🍓") }, answer: "strawberry" },
+              { pic: { e: "🚲", artwork: startersPicture("🚲") }, answer: "bike" },
+              { pic: { e: "🧤", artwork: startersPicture("🧤") }, answer: "gloves" },
+              { pic: { e: "🌧️", artwork: startersPicture("🌧️") }, answer: "rain" },
             ],
           },
         },
@@ -63,13 +65,13 @@ export const STARTERS_19: CambridgeTest = {
             title: "Dolphins",
             text: ["Dolphins live in the {1}. They are grey and they have got a long nose. They can swim very {2}.", "Dolphins are very clever. They play together and they love {3} out of the water. They eat {4}. Dolphins talk to each other with sounds. They are very {5} animals."],
             bank: [
-              { word: "sea", e: "🌊" },
-              { word: "fast", e: "💨" },
-              { word: "jumping", e: "🦘" },
-              { word: "fish", e: "🐟" },
-              { word: "friendly", e: "😊" },
-              { word: "sad", e: "😢" },
-              { word: "hats", e: "🎩" },
+              { word: "sea", e: "🌊", artwork: startersWord("sea") },
+              { word: "fast", e: "💨", artwork: startersWord("fast") },
+              { word: "jumping", e: "🦘", artwork: startersWord("jumping") },
+              { word: "fish", e: "🐟", artwork: startersWord("fish") },
+              { word: "friendly", e: "😊", artwork: startersWord("friendly") },
+              { word: "sad", e: "😢", artwork: startersWord("sad") },
+              { word: "hats", e: "🎩", artwork: startersWord("hats") },
             ],
             answers: ["sea", "fast", "jumping", "fish", "friendly"],
           },
@@ -79,7 +81,8 @@ export const STARTERS_19: CambridgeTest = {
           task: {
             kind: "short-answer",
             instruction: "Look at the picture and read the questions. Write one-word answers.",
-            scene: { bg: "kitchen", items: [{ e: "👵", x: 22, y: 52, size: 2.8 }, { e: "🥛", x: 40, y: 72, size: 1.6 }, { e: "🍪", x: 50, y: 76, size: 1.2 }, { e: "🍪", x: 56, y: 76, size: 1.2 }, { e: "🍪", x: 62, y: 76, size: 1.2 }, { e: "🍪", x: 68, y: 76, size: 1.2 }, { e: "👧", x: 80, y: 62, size: 2.4 }] },
+            scene: { bg: "kitchen",
+              artwork: startersScene(19, 1), items: [{ e: "👵", x: 22, y: 52, size: 2.8 }, { e: "🥛", x: 40, y: 72, size: 1.6 }, { e: "🍪", x: 50, y: 76, size: 1.2 }, { e: "🍪", x: 56, y: 76, size: 1.2 }, { e: "🍪", x: 62, y: 76, size: 1.2 }, { e: "🍪", x: 68, y: 76, size: 1.2 }, { e: "👧", x: 80, y: 62, size: 2.4 }] },
             items: [
               { question: "How many cookies are there?", answers: ["four", "4"] },
               { question: "What can you drink?", answers: ["milk", "the milk"] },

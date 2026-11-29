@@ -1,3 +1,4 @@
+import { startersPicture, startersWord, startersScene } from "./starters-complete-artwork";
 import type { CambridgeTest } from "./types";
 import { STARTERS_LISTENING } from "./starters-listening";
 
@@ -19,11 +20,11 @@ export const STARTERS_5: CambridgeTest = {
             kind: "picture-yesno",
             instruction: "Look at the picture and read. Is the sentence right? Choose ✔ or ✘.",
             items: [
-              { pic: { e: "🐭" }, text: "This is a mouse.", answer: true },
-              { pic: { e: "🍔" }, text: "This is a pizza.", answer: false },
-              { pic: { e: "🎈" }, text: "This is a balloon.", answer: true },
-              { pic: { e: "🧢" }, text: "This is a hat.", answer: true },
-              { pic: { e: "🦓" }, text: "This is a horse.", answer: false },
+              { pic: { e: "🐭", artwork: startersPicture("🐭") }, text: "This is a mouse.", answer: true },
+              { pic: { e: "🍔", artwork: startersPicture("🍔") }, text: "This is a pizza.", answer: false },
+              { pic: { e: "🎈", artwork: startersPicture("🎈") }, text: "This is a balloon.", answer: true },
+              { pic: { e: "🧢", artwork: startersPicture("🧢") }, text: "This is a hat.", answer: true },
+              { pic: { e: "🦓", artwork: startersPicture("🦓") }, text: "This is a horse.", answer: false },
             ],
           },
         },
@@ -34,6 +35,7 @@ export const STARTERS_5: CambridgeTest = {
             instruction: "Look at the picture and read. Write yes or no.",
             scene: {
               bg: "garden",
+              artwork: startersScene(5, 0),
               items: [
                 { e: "🏡", x: 80, y: 32, size: 3.4 },
                 { e: "👵", x: 22, y: 66, size: 2.6 },
@@ -60,11 +62,11 @@ export const STARTERS_5: CambridgeTest = {
             kind: "spell",
             instruction: "Look at the pictures. Write the words. Use the letters to help you.",
             items: [
-              { pic: { e: "🦉" }, answer: "owl" },
-              { pic: { e: "🍝" }, answer: "pasta" },
-              { pic: { e: "🐧" }, answer: "penguin" },
-              { pic: { e: "🚪" }, answer: "door" },
-              { pic: { e: "🥥" }, answer: "coconut" },
+              { pic: { e: "🦉", artwork: startersPicture("🦉") }, answer: "owl" },
+              { pic: { e: "🍝", artwork: startersPicture("🍝") }, answer: "pasta" },
+              { pic: { e: "🐧", artwork: startersPicture("🐧") }, answer: "penguin" },
+              { pic: { e: "🚪", artwork: startersPicture("🚪") }, answer: "door" },
+              { pic: { e: "🥥", artwork: startersPicture("🥥") }, answer: "coconut" },
             ],
           },
         },
@@ -79,13 +81,13 @@ export const STARTERS_5: CambridgeTest = {
               "Polar bears are very good {3}. They eat fish and other animals from the sea. Baby polar bears are very small. They stay with their {4} for two years and they play in the {5} together.",
             ],
             bank: [
-              { word: "snow", e: "❄️" },
-              { word: "nose", e: "👃" },
-              { word: "swimmers", e: "🏊" },
-              { word: "mother", e: "🐻‍❄️" },
-              { word: "ice", e: "🧊" },
-              { word: "pens", e: "🖊️" },
-              { word: "tables", e: "🪑" },
+              { word: "snow", e: "❄️", artwork: startersWord("snow") },
+              { word: "nose", e: "👃", artwork: startersWord("nose") },
+              { word: "swimmers", e: "🏊", artwork: startersWord("swimmers") },
+              { word: "mother", e: "🐻‍❄️", artwork: startersWord("mother") },
+              { word: "ice", e: "🧊", artwork: startersWord("ice") },
+              { word: "pens", e: "🖊️", artwork: startersWord("pens") },
+              { word: "tables", e: "🪑", artwork: startersWord("tables") },
             ],
             answers: ["ice", "nose", "swimmers", "mother", "snow"],
           },
@@ -97,6 +99,7 @@ export const STARTERS_5: CambridgeTest = {
             instruction: "Look at the picture and read the questions. Write one-word answers.",
             scene: {
               bg: "park",
+              artwork: startersScene(5, 1),
               items: [
                 { e: "🧒", x: 30, y: 70, size: 2.4 },
                 { e: "🛴", x: 40, y: 80, size: 1.8 },

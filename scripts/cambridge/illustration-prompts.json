@@ -1,0 +1,740 @@
+{
+  "sceneJobs": [
+    {
+      "name": "test5-scenes",
+      "no": 5,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"garden\",\"items\":[{\"e\":\"🏡\",\"x\":80,\"y\":32,\"size\":3.4},{\"e\":\"👵\",\"x\":22,\"y\":66,\"size\":2.6},{\"e\":\"🌷\",\"x\":40,\"y\":84,\"size\":1.6},{\"e\":\"🌷\",\"x\":48,\"y\":84,\"size\":1.6},{\"e\":\"🌷\",\"x\":56,\"y\":84,\"size\":1.6},{\"e\":\"🦋\",\"x\":46,\"y\":50,\"size\":1.6},{\"e\":\"🐈\",\"x\":76,\"y\":76,\"size\":2},{\"e\":\"🌧️\",\"x\":30,\"y\":14,\"size\":2.2}]},\"items\":[{\"text\":\"The grandmother is in the garden.\",\"answer\":true},{\"text\":\"There are three flowers.\",\"answer\":true},{\"text\":\"It is sunny.\",\"answer\":false},{\"text\":\"There is a butterfly.\",\"answer\":true},{\"text\":\"The cat is on the house.\",\"answer\":false}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"park\",\"items\":[{\"e\":\"🧒\",\"x\":30,\"y\":70,\"size\":2.4},{\"e\":\"🛴\",\"x\":40,\"y\":80,\"size\":1.8},{\"e\":\"👩\",\"x\":64,\"y\":64,\"size\":2.6},{\"e\":\"🍦\",\"x\":70,\"y\":60,\"size\":1.4},{\"e\":\"🐿️\",\"x\":86,\"y\":36,\"size\":1.6},{\"e\":\"🌳\",\"x\":88,\"y\":30,\"size\":3.2},{\"e\":\"🐦\",\"x\":20,\"y\":22,\"size\":1.4},{\"e\":\"🐦\",\"x\":28,\"y\":18,\"size\":1.4}]},\"items\":[{\"question\":\"What is the woman eating?\",\"answers\":[\"ice cream\",\"an ice cream\",\"icecream\"]},{\"question\":\"What has the boy got?\",\"answers\":[\"scooter\",\"a scooter\"]},{\"question\":\"What animal is in the tree?\",\"answers\":[\"squirrel\",\"a squirrel\"]},{\"question\":\"How many birds are there?\",\"answers\":[\"two\",\"2\"]},{\"question\":\"Where are the birds: in the sky or in the water?\",\"answers\":[\"sky\",\"in the sky\",\"the sky\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test6-scenes",
+      "no": 6,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"beach\",\"items\":[{\"e\":\"☀️\",\"x\":82,\"y\":12,\"size\":2.4},{\"e\":\"⛱️\",\"x\":24,\"y\":50,\"size\":3},{\"e\":\"👦\",\"x\":40,\"y\":66,\"size\":2.6},{\"e\":\"🏐\",\"x\":52,\"y\":72},{\"e\":\"🦀\",\"x\":70,\"y\":84},{\"e\":\"🦀\",\"x\":78,\"y\":86},{\"e\":\"⛵\",\"x\":64,\"y\":30,\"size\":2.2}]},\"items\":[{\"text\":\"There is a boat on the sea.\",\"answer\":true},{\"text\":\"The boy has got a kite.\",\"answer\":false},{\"text\":\"There are two crabs on the sand.\",\"answer\":true},{\"text\":\"The sun is in the sky.\",\"answer\":true},{\"text\":\"There are three umbrellas.\",\"answer\":false}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"garden\",\"items\":[{\"e\":\"👨\",\"x\":22,\"y\":50,\"size\":3},{\"e\":\"👧\",\"x\":66,\"y\":58,\"size\":2.6},{\"e\":\"🌻\",\"x\":44,\"y\":70},{\"e\":\"🌻\",\"x\":50,\"y\":72},{\"e\":\"🌻\",\"x\":56,\"y\":70},{\"e\":\"🐶\",\"x\":80,\"y\":80},{\"e\":\"🦋\",\"x\":48,\"y\":30,\"size\":1.6}]},\"items\":[{\"question\":\"How many flowers are there?\",\"answers\":[\"three\",\"3\"]},{\"question\":\"What animal is next to the girl?\",\"answers\":[\"dog\",\"a dog\"]},{\"question\":\"What is flying over the flowers?\",\"answers\":[\"butterfly\",\"a butterfly\"]},{\"question\":\"Who is on the left: the father or the girl?\",\"answers\":[\"father\",\"the father\",\"dad\",\"the dad\"]},{\"question\":\"Where are they?\",\"answers\":[\"garden\",\"in the garden\",\"in a garden\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test7-scenes",
+      "no": 7,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"room\",\"items\":[{\"e\":\"🛋️\",\"x\":30,\"y\":62,\"size\":3.4},{\"e\":\"👵\",\"x\":28,\"y\":52,\"size\":2.6},{\"e\":\"📺\",\"x\":76,\"y\":46,\"size\":2.8},{\"e\":\"🐈\",\"x\":50,\"y\":84},{\"e\":\"🧸\",\"x\":82,\"y\":82},{\"e\":\"🪟\",\"x\":52,\"y\":22,\"size\":2.4}]},\"items\":[{\"text\":\"The grandmother is on the sofa.\",\"answer\":true},{\"text\":\"There is a dog under the window.\",\"answer\":false},{\"text\":\"There is a television in the room.\",\"answer\":true},{\"text\":\"The cat is on the sofa.\",\"answer\":false},{\"text\":\"There is a teddy bear on the floor.\",\"answer\":true}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"classroom\",\"items\":[{\"e\":\"👩‍🏫\",\"x\":18,\"y\":46,\"size\":3},{\"e\":\"👦\",\"x\":50,\"y\":70,\"size\":2.4},{\"e\":\"👧\",\"x\":72,\"y\":70,\"size\":2.4},{\"e\":\"📚\",\"x\":48,\"y\":86,\"size\":1.6},{\"e\":\"📚\",\"x\":54,\"y\":86,\"size\":1.6},{\"e\":\"🕐\",\"x\":80,\"y\":22,\"size\":2},{\"e\":\"🍎\",\"x\":30,\"y\":82,\"size\":1.6}]},\"items\":[{\"question\":\"Who is standing at the front?\",\"answers\":[\"teacher\",\"the teacher\",\"a teacher\"]},{\"question\":\"How many books are on the desk?\",\"answers\":[\"two\",\"2\"]},{\"question\":\"What fruit is on the teacher's desk?\",\"answers\":[\"apple\",\"an apple\",\"a apple\"]},{\"question\":\"What is on the wall?\",\"answers\":[\"clock\",\"a clock\"]},{\"question\":\"How many children are there?\",\"answers\":[\"two\",\"2\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test8-scenes",
+      "no": 8,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"farm\",\"items\":[{\"e\":\"🏠\",\"x\":16,\"y\":40,\"size\":3.4},{\"e\":\"🚜\",\"x\":70,\"y\":60,\"size\":3},{\"e\":\"👨‍🌾\",\"x\":56,\"y\":56,\"size\":2.6},{\"e\":\"🐖\",\"x\":30,\"y\":80},{\"e\":\"🐖\",\"x\":40,\"y\":82},{\"e\":\"🐓\",\"x\":84,\"y\":84},{\"e\":\"☁️\",\"x\":48,\"y\":12,\"size\":2.4}]},\"items\":[{\"text\":\"There are two pigs.\",\"answer\":true},{\"text\":\"The farmer is next to the tractor.\",\"answer\":true},{\"text\":\"There is a horse on the farm.\",\"answer\":false},{\"text\":\"There is a cloud in the sky.\",\"answer\":true},{\"text\":\"The chicken is in the house.\",\"answer\":false}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"street\",\"items\":[{\"e\":\"🚗\",\"x\":24,\"y\":70,\"size\":2.8},{\"e\":\"🚦\",\"x\":50,\"y\":40,\"size\":2.4},{\"e\":\"👩\",\"x\":72,\"y\":60,\"size\":2.8},{\"e\":\"🐕\",\"x\":82,\"y\":78},{\"e\":\"🌳\",\"x\":88,\"y\":30,\"size\":3},{\"e\":\"🚲\",\"x\":40,\"y\":82,\"size\":2}]},\"items\":[{\"question\":\"What animal is with the woman?\",\"answers\":[\"dog\",\"a dog\"]},{\"question\":\"What is under the traffic light: a car or a bike?\",\"answers\":[\"bike\",\"a bike\"]},{\"question\":\"What is behind the woman?\",\"answers\":[\"tree\",\"a tree\"]},{\"question\":\"How many cars are there?\",\"answers\":[\"one\",\"1\"]},{\"question\":\"Where are they: in the street or in the park?\",\"answers\":[\"street\",\"in the street\",\"the street\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test9-scenes",
+      "no": 9,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"kitchen\",\"items\":[{\"e\":\"👨\",\"x\":24,\"y\":50,\"size\":3},{\"e\":\"🍳\",\"x\":44,\"y\":60,\"size\":2},{\"e\":\"👦\",\"x\":68,\"y\":60,\"size\":2.4},{\"e\":\"🥛\",\"x\":76,\"y\":74,\"size\":1.6},{\"e\":\"🍌\",\"x\":54,\"y\":78,\"size\":1.6},{\"e\":\"🍌\",\"x\":60,\"y\":78,\"size\":1.6},{\"e\":\"🐈\",\"x\":86,\"y\":86}]},\"items\":[{\"text\":\"The father is cooking.\",\"answer\":true},{\"text\":\"There are three bananas on the table.\",\"answer\":false},{\"text\":\"The boy has got a glass of milk.\",\"answer\":true},{\"text\":\"There is a cat in the kitchen.\",\"answer\":true},{\"text\":\"The boy is cooking eggs.\",\"answer\":false}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"park\",\"items\":[{\"e\":\"👧\",\"x\":30,\"y\":64,\"size\":2.6},{\"e\":\"🪁\",\"x\":40,\"y\":24,\"size\":2},{\"e\":\"👦\",\"x\":64,\"y\":66,\"size\":2.6},{\"e\":\"⚽\",\"x\":72,\"y\":82},{\"e\":\"🌳\",\"x\":88,\"y\":34,\"size\":3.4},{\"e\":\"🐦\",\"x\":86,\"y\":20,\"size\":1.4},{\"e\":\"🐦\",\"x\":92,\"y\":22,\"size\":1.4}]},\"items\":[{\"question\":\"What has the girl got?\",\"answers\":[\"kite\",\"a kite\"]},{\"question\":\"What is the boy playing with?\",\"answers\":[\"ball\",\"a ball\",\"football\",\"a football\"]},{\"question\":\"How many birds are in the tree?\",\"answers\":[\"two\",\"2\"]},{\"question\":\"Where are the children?\",\"answers\":[\"park\",\"in the park\",\"in a park\"]},{\"question\":\"Is the kite in the sky or on the grass?\",\"answers\":[\"sky\",\"in the sky\",\"the sky\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test10-scenes",
+      "no": 10,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"classroom\",\"items\":[{\"e\":\"👩‍🏫\",\"x\":20,\"y\":46,\"size\":3},{\"e\":\"🧒\",\"x\":48,\"y\":70,\"size\":2.4},{\"e\":\"👧\",\"x\":66,\"y\":70,\"size\":2.4},{\"e\":\"👦\",\"x\":84,\"y\":70,\"size\":2.4},{\"e\":\"🐢\",\"x\":30,\"y\":84},{\"e\":\"🖍️\",\"x\":66,\"y\":86,\"size\":1.4}]},\"items\":[{\"text\":\"There are three children.\",\"answer\":true},{\"text\":\"The teacher is sitting on a chair.\",\"answer\":false},{\"text\":\"There is a turtle on the floor.\",\"answer\":true},{\"text\":\"There is a computer on the desk.\",\"answer\":false},{\"text\":\"The girl has got a crayon.\",\"answer\":true}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"beach\",\"items\":[{\"e\":\"👩\",\"x\":20,\"y\":56,\"size\":2.8},{\"e\":\"👶\",\"x\":34,\"y\":70,\"size\":2},{\"e\":\"🏰\",\"x\":56,\"y\":76,\"size\":2.2},{\"e\":\"🐚\",\"x\":70,\"y\":86,\"size\":1.4},{\"e\":\"🐚\",\"x\":76,\"y\":88,\"size\":1.4},{\"e\":\"🐚\",\"x\":82,\"y\":86,\"size\":1.4},{\"e\":\"🐬\",\"x\":72,\"y\":32,\"size\":2}]},\"items\":[{\"question\":\"What animal is in the sea?\",\"answers\":[\"dolphin\",\"a dolphin\"]},{\"question\":\"How many shells are there?\",\"answers\":[\"three\",\"3\"]},{\"question\":\"What is next to the baby?\",\"answers\":[\"sandcastle\",\"a sandcastle\",\"castle\",\"a castle\"]},{\"question\":\"Who is with the baby?\",\"answers\":[\"mother\",\"the mother\",\"mum\",\"a woman\",\"woman\"]},{\"question\":\"Where are they?\",\"answers\":[\"beach\",\"on the beach\",\"at the beach\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test11-scenes",
+      "no": 11,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"park\",\"items\":[{\"e\":\"🌳\",\"x\":14,\"y\":34,\"size\":3.4},{\"e\":\"👴\",\"x\":30,\"y\":62,\"size\":2.6},{\"e\":\"🐕\",\"x\":44,\"y\":78},{\"e\":\"🦆\",\"x\":70,\"y\":80},{\"e\":\"🦆\",\"x\":78,\"y\":82},{\"e\":\"🎈\",\"x\":56,\"y\":30,\"size\":1.8}]},\"items\":[{\"text\":\"The old man is under the tree.\",\"answer\":true},{\"text\":\"There are three ducks.\",\"answer\":false},{\"text\":\"There is a dog next to the old man.\",\"answer\":true},{\"text\":\"The balloon is on the grass.\",\"answer\":false},{\"text\":\"There are two ducks near the water.\",\"answer\":true}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"kitchen\",\"items\":[{\"e\":\"👩\",\"x\":22,\"y\":50,\"size\":3},{\"e\":\"🎂\",\"x\":50,\"y\":70,\"size\":2.4},{\"e\":\"👧\",\"x\":72,\"y\":60,\"size\":2.6},{\"e\":\"🕯️\",\"x\":46,\"y\":60,\"size\":1.4},{\"e\":\"🕯️\",\"x\":54,\"y\":60,\"size\":1.4},{\"e\":\"🐶\",\"x\":86,\"y\":84}]},\"items\":[{\"question\":\"What is on the table?\",\"answers\":[\"cake\",\"a cake\"]},{\"question\":\"How many candles are on the cake?\",\"answers\":[\"two\",\"2\"]},{\"question\":\"What animal is in the kitchen?\",\"answers\":[\"dog\",\"a dog\"]},{\"question\":\"Who is next to the dog?\",\"answers\":[\"girl\",\"the girl\",\"a girl\"]},{\"question\":\"Where are they?\",\"answers\":[\"kitchen\",\"in the kitchen\",\"in a kitchen\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test12-scenes",
+      "no": 12,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"classroom\",\"items\":[{\"e\":\"👨‍🏫\",\"x\":18,\"y\":46,\"size\":3},{\"e\":\"💻\",\"x\":44,\"y\":66,\"size\":2},{\"e\":\"👧\",\"x\":44,\"y\":76,\"size\":2.4},{\"e\":\"👦\",\"x\":72,\"y\":74,\"size\":2.4},{\"e\":\"🌍\",\"x\":78,\"y\":26,\"size\":2},{\"e\":\"🎒\",\"x\":86,\"y\":88,\"size\":1.6}]},\"items\":[{\"text\":\"The teacher is a man.\",\"answer\":true},{\"text\":\"The girl is next to a computer.\",\"answer\":true},{\"text\":\"There is a map on the floor.\",\"answer\":false},{\"text\":\"The boy has got a bag next to him.\",\"answer\":true},{\"text\":\"There are four children.\",\"answer\":false}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"farm\",\"items\":[{\"e\":\"🐴\",\"x\":30,\"y\":64,\"size\":3},{\"e\":\"👦\",\"x\":50,\"y\":62,\"size\":2.4},{\"e\":\"🍎\",\"x\":56,\"y\":54,\"size\":1.4},{\"e\":\"🐑\",\"x\":74,\"y\":80},{\"e\":\"🐑\",\"x\":82,\"y\":82},{\"e\":\"🐑\",\"x\":90,\"y\":80},{\"e\":\"🌞\",\"x\":84,\"y\":12,\"size\":2.2}]},\"items\":[{\"question\":\"What animal is next to the boy?\",\"answers\":[\"horse\",\"a horse\"]},{\"question\":\"What fruit has the boy got?\",\"answers\":[\"apple\",\"an apple\",\"a apple\"]},{\"question\":\"How many sheep are there?\",\"answers\":[\"three\",\"3\"]},{\"question\":\"What is in the sky?\",\"answers\":[\"sun\",\"the sun\"]},{\"question\":\"Where is the boy: on a farm or at school?\",\"answers\":[\"farm\",\"on a farm\",\"a farm\",\"on the farm\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test13-scenes",
+      "no": 13,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"beach\",\"items\":[{\"e\":\"🌴\",\"x\":16,\"y\":40,\"size\":3.4},{\"e\":\"👧\",\"x\":40,\"y\":64,\"size\":2.6},{\"e\":\"🪣\",\"x\":50,\"y\":80,\"size\":1.6},{\"e\":\"🐕\",\"x\":62,\"y\":80},{\"e\":\"🌊\",\"x\":76,\"y\":40,\"size\":2.6},{\"e\":\"🐦\",\"x\":30,\"y\":16,\"size\":1.4},{\"e\":\"🐦\",\"x\":40,\"y\":14,\"size\":1.4}]},\"items\":[{\"text\":\"There is a tree on the beach.\",\"answer\":true},{\"text\":\"The girl has got a bucket.\",\"answer\":true},{\"text\":\"There are three birds in the sky.\",\"answer\":false},{\"text\":\"The dog is in the sea.\",\"answer\":false},{\"text\":\"There is a dog next to the bucket.\",\"answer\":true}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"room\",\"items\":[{\"e\":\"🛏️\",\"x\":26,\"y\":66,\"size\":3.6},{\"e\":\"👦\",\"x\":30,\"y\":52,\"size\":2.4},{\"e\":\"📖\",\"x\":40,\"y\":58,\"size\":1.4},{\"e\":\"🐹\",\"x\":70,\"y\":82},{\"e\":\"🖼️\",\"x\":62,\"y\":24,\"size\":2.4},{\"e\":\"🎮\",\"x\":84,\"y\":70,\"size\":1.8}]},\"items\":[{\"question\":\"Where is the boy?\",\"answers\":[\"bed\",\"on the bed\",\"in bed\",\"in the bed\"]},{\"question\":\"What is the boy reading?\",\"answers\":[\"book\",\"a book\"]},{\"question\":\"What animal is on the floor?\",\"answers\":[\"hamster\",\"a hamster\"]},{\"question\":\"What is on the wall?\",\"answers\":[\"picture\",\"a picture\",\"photo\",\"a photo\"]},{\"question\":\"How many beds are there?\",\"answers\":[\"one\",\"1\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test14-scenes",
+      "no": 14,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"street\",\"items\":[{\"e\":\"🏪\",\"x\":18,\"y\":40,\"size\":3.4},{\"e\":\"👨\",\"x\":36,\"y\":62,\"size\":2.6},{\"e\":\"👧\",\"x\":48,\"y\":66,\"size\":2.2},{\"e\":\"🐈\",\"x\":64,\"y\":82},{\"e\":\"🚌\",\"x\":80,\"y\":62,\"size\":3},{\"e\":\"🌧️\",\"x\":50,\"y\":12,\"size\":2.2}]},\"items\":[{\"text\":\"There is a shop in the street.\",\"answer\":true},{\"text\":\"The man is with a girl.\",\"answer\":true},{\"text\":\"There is a car next to the cat.\",\"answer\":false},{\"text\":\"It is sunny.\",\"answer\":false},{\"text\":\"There is a bus in the street.\",\"answer\":true}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"park\",\"items\":[{\"e\":\"👩\",\"x\":22,\"y\":60,\"size\":2.8},{\"e\":\"👶\",\"x\":34,\"y\":72,\"size\":2},{\"e\":\"🛝\",\"x\":64,\"y\":56,\"size\":3},{\"e\":\"👦\",\"x\":68,\"y\":40,\"size\":2},{\"e\":\"🍦\",\"x\":30,\"y\":52,\"size\":1.2},{\"e\":\"🌷\",\"x\":86,\"y\":84},{\"e\":\"🌷\",\"x\":92,\"y\":84}]},\"items\":[{\"question\":\"Who is on the slide?\",\"answers\":[\"boy\",\"the boy\",\"a boy\"]},{\"question\":\"What has the woman got?\",\"answers\":[\"ice cream\",\"an ice cream\",\"a ice cream\",\"icecream\"]},{\"question\":\"How many flowers are there?\",\"answers\":[\"two\",\"2\"]},{\"question\":\"Who is next to the woman?\",\"answers\":[\"baby\",\"the baby\",\"a baby\"]},{\"question\":\"Where are they?\",\"answers\":[\"park\",\"in the park\",\"in a park\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test15-scenes",
+      "no": 15,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"garden\",\"items\":[{\"e\":\"🏡\",\"x\":18,\"y\":40,\"size\":3.4},{\"e\":\"👵\",\"x\":40,\"y\":60,\"size\":2.6},{\"e\":\"🪴\",\"x\":54,\"y\":78,\"size\":1.8},{\"e\":\"🐦\",\"x\":74,\"y\":30,\"size\":1.6},{\"e\":\"🐈\",\"x\":80,\"y\":82},{\"e\":\"🐈\",\"x\":88,\"y\":84},{\"e\":\"🍎\",\"x\":66,\"y\":22,\"size\":1.4}]},\"items\":[{\"text\":\"The grandmother is in the garden.\",\"answer\":true},{\"text\":\"There is one cat.\",\"answer\":false},{\"text\":\"There is a bird in the garden.\",\"answer\":true},{\"text\":\"The grandmother has got a dog.\",\"answer\":false},{\"text\":\"There are two cats on the grass.\",\"answer\":true}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"classroom\",\"items\":[{\"e\":\"👩‍🏫\",\"x\":18,\"y\":46,\"size\":3},{\"e\":\"👧\",\"x\":52,\"y\":72,\"size\":2.4},{\"e\":\"🖍️\",\"x\":46,\"y\":86,\"size\":1.4},{\"e\":\"🖍️\",\"x\":52,\"y\":86,\"size\":1.4},{\"e\":\"🖍️\",\"x\":58,\"y\":86,\"size\":1.4},{\"e\":\"🐠\",\"x\":82,\"y\":60,\"size\":1.8},{\"e\":\"🪟\",\"x\":50,\"y\":20,\"size\":2.4}]},\"items\":[{\"question\":\"How many crayons are there?\",\"answers\":[\"three\",\"3\"]},{\"question\":\"What animal is in the classroom?\",\"answers\":[\"fish\",\"a fish\"]},{\"question\":\"Who is sitting at the desk?\",\"answers\":[\"girl\",\"the girl\",\"a girl\"]},{\"question\":\"Who is standing at the front?\",\"answers\":[\"teacher\",\"the teacher\",\"a teacher\"]},{\"question\":\"What is on the wall?\",\"answers\":[\"window\",\"a window\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test16-scenes",
+      "no": 16,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"kitchen\",\"items\":[{\"e\":\"👩\",\"x\":20,\"y\":50,\"size\":3},{\"e\":\"🍲\",\"x\":40,\"y\":66,\"size\":2},{\"e\":\"👦\",\"x\":62,\"y\":62,\"size\":2.4},{\"e\":\"👧\",\"x\":80,\"y\":62,\"size\":2.4},{\"e\":\"🍞\",\"x\":58,\"y\":80,\"size\":1.6},{\"e\":\"🥤\",\"x\":76,\"y\":80,\"size\":1.4},{\"e\":\"🥤\",\"x\":84,\"y\":80,\"size\":1.4}]},\"items\":[{\"text\":\"The mother is next to the soup.\",\"answer\":true},{\"text\":\"There are two drinks on the table.\",\"answer\":true},{\"text\":\"The boy has got a banana.\",\"answer\":false},{\"text\":\"There is some bread on the table.\",\"answer\":true},{\"text\":\"There are three children in the kitchen.\",\"answer\":false}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"beach\",\"items\":[{\"e\":\"👨\",\"x\":24,\"y\":58,\"size\":2.8},{\"e\":\"🎣\",\"x\":34,\"y\":50,\"size\":2},{\"e\":\"🐟\",\"x\":44,\"y\":40,\"size\":1.4},{\"e\":\"👦\",\"x\":62,\"y\":66,\"size\":2.4},{\"e\":\"🏖️\",\"x\":80,\"y\":70,\"size\":2.6},{\"e\":\"🌞\",\"x\":86,\"y\":12,\"size\":2.2}]},\"items\":[{\"question\":\"What is the man doing?\",\"answers\":[\"fishing\"]},{\"question\":\"What is in the water?\",\"answers\":[\"fish\",\"a fish\"]},{\"question\":\"Who is next to the man?\",\"answers\":[\"boy\",\"the boy\",\"a boy\"]},{\"question\":\"What is in the sky?\",\"answers\":[\"sun\",\"the sun\"]},{\"question\":\"Where are they?\",\"answers\":[\"beach\",\"on the beach\",\"at the beach\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test17-scenes",
+      "no": 17,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"farm\",\"items\":[{\"e\":\"🏚️\",\"x\":16,\"y\":40,\"size\":3.4},{\"e\":\"🐄\",\"x\":40,\"y\":66,\"size\":3},{\"e\":\"👩‍🌾\",\"x\":60,\"y\":60,\"size\":2.6},{\"e\":\"🪣\",\"x\":68,\"y\":78,\"size\":1.4},{\"e\":\"🐕\",\"x\":82,\"y\":82},{\"e\":\"🐓\",\"x\":28,\"y\":84},{\"e\":\"🐓\",\"x\":20,\"y\":84}]},\"items\":[{\"text\":\"The farmer is a woman.\",\"answer\":true},{\"text\":\"There are two chickens.\",\"answer\":true},{\"text\":\"The farmer is next to a horse.\",\"answer\":false},{\"text\":\"There is a dog on the farm.\",\"answer\":true},{\"text\":\"The cow is in the house.\",\"answer\":false}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"room\",\"items\":[{\"e\":\"👧\",\"x\":30,\"y\":60,\"size\":2.6},{\"e\":\"🎹\",\"x\":50,\"y\":60,\"size\":2.8},{\"e\":\"🐈\",\"x\":74,\"y\":82},{\"e\":\"🪟\",\"x\":56,\"y\":20,\"size\":2.4},{\"e\":\"🌷\",\"x\":80,\"y\":38,\"size\":1.4},{\"e\":\"🌷\",\"x\":86,\"y\":38,\"size\":1.4}]},\"items\":[{\"question\":\"What is the girl playing?\",\"answers\":[\"piano\",\"the piano\",\"a piano\"]},{\"question\":\"What animal is on the floor?\",\"answers\":[\"cat\",\"a cat\"]},{\"question\":\"How many flowers are there?\",\"answers\":[\"two\",\"2\"]},{\"question\":\"Where are the flowers: next to the window or under the bed?\",\"answers\":[\"window\",\"next to the window\",\"the window\"]},{\"question\":\"Who is playing the piano?\",\"answers\":[\"girl\",\"the girl\",\"a girl\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test18-scenes",
+      "no": 18,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"park\",\"items\":[{\"e\":\"⛲\",\"x\":46,\"y\":46,\"size\":3.2},{\"e\":\"👦\",\"x\":24,\"y\":64,\"size\":2.4},{\"e\":\"🛹\",\"x\":24,\"y\":80,\"size\":1.6},{\"e\":\"👧\",\"x\":68,\"y\":64,\"size\":2.4},{\"e\":\"🐕\",\"x\":80,\"y\":80},{\"e\":\"🌳\",\"x\":88,\"y\":30,\"size\":3.2}]},\"items\":[{\"text\":\"There is a skateboard in the park.\",\"answer\":true},{\"text\":\"The girl has got a dog.\",\"answer\":true},{\"text\":\"There are two trees.\",\"answer\":false},{\"text\":\"The boy is in the water.\",\"answer\":false},{\"text\":\"There is water in the middle of the park.\",\"answer\":true}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"street\",\"items\":[{\"e\":\"🏫\",\"x\":20,\"y\":36,\"size\":3.6},{\"e\":\"👧\",\"x\":42,\"y\":64,\"size\":2.4},{\"e\":\"👦\",\"x\":54,\"y\":64,\"size\":2.4},{\"e\":\"🚲\",\"x\":70,\"y\":78,\"size\":2},{\"e\":\"🚦\",\"x\":86,\"y\":40,\"size\":2.2},{\"e\":\"🌂\",\"x\":48,\"y\":52,\"size\":1.6}]},\"items\":[{\"question\":\"What building is in the street?\",\"answers\":[\"school\",\"a school\",\"the school\"]},{\"question\":\"How many children are there?\",\"answers\":[\"two\",\"2\"]},{\"question\":\"What is next to the children?\",\"answers\":[\"bike\",\"a bike\",\"bicycle\",\"a bicycle\"]},{\"question\":\"What have the children got?\",\"answers\":[\"umbrella\",\"an umbrella\",\"a umbrella\"]},{\"question\":\"Where are they: in the street or at the beach?\",\"answers\":[\"street\",\"in the street\",\"the street\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test19-scenes",
+      "no": 19,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"garden\",\"items\":[{\"e\":\"👨\",\"x\":22,\"y\":56,\"size\":3},{\"e\":\"🌳\",\"x\":50,\"y\":30,\"size\":3.4},{\"e\":\"🍐\",\"x\":46,\"y\":24,\"size\":1.4},{\"e\":\"🍐\",\"x\":54,\"y\":26,\"size\":1.4},{\"e\":\"👦\",\"x\":72,\"y\":66,\"size\":2.4},{\"e\":\"🐢\",\"x\":86,\"y\":84}]},\"items\":[{\"text\":\"There are two pears in the tree.\",\"answer\":true},{\"text\":\"The boy is next to a turtle.\",\"answer\":true},{\"text\":\"The father is in the tree.\",\"answer\":false},{\"text\":\"There is a cat in the garden.\",\"answer\":false},{\"text\":\"The tree is between the father and the boy.\",\"answer\":true}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"kitchen\",\"items\":[{\"e\":\"👵\",\"x\":22,\"y\":52,\"size\":2.8},{\"e\":\"🥛\",\"x\":40,\"y\":72,\"size\":1.6},{\"e\":\"🍪\",\"x\":50,\"y\":76,\"size\":1.2},{\"e\":\"🍪\",\"x\":56,\"y\":76,\"size\":1.2},{\"e\":\"🍪\",\"x\":62,\"y\":76,\"size\":1.2},{\"e\":\"🍪\",\"x\":68,\"y\":76,\"size\":1.2},{\"e\":\"👧\",\"x\":80,\"y\":62,\"size\":2.4}]},\"items\":[{\"question\":\"How many cookies are there?\",\"answers\":[\"four\",\"4\"]},{\"question\":\"What can you drink?\",\"answers\":[\"milk\",\"the milk\"]},{\"question\":\"Who is on the left?\",\"answers\":[\"grandmother\",\"the grandmother\",\"grandma\",\"granny\"]},{\"question\":\"Who is on the right?\",\"answers\":[\"girl\",\"the girl\",\"a girl\"]},{\"question\":\"Where are they?\",\"answers\":[\"kitchen\",\"in the kitchen\",\"in a kitchen\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test20-scenes",
+      "no": 20,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"beach\",\"items\":[{\"e\":\"⛱️\",\"x\":22,\"y\":50,\"size\":3},{\"e\":\"👩\",\"x\":26,\"y\":66,\"size\":2.6},{\"e\":\"📚\",\"x\":36,\"y\":74,\"size\":1.4},{\"e\":\"👦\",\"x\":58,\"y\":66,\"size\":2.4},{\"e\":\"⚽\",\"x\":64,\"y\":80},{\"e\":\"🐚\",\"x\":80,\"y\":86,\"size\":1.4},{\"e\":\"⛵\",\"x\":76,\"y\":30,\"size\":2.2}]},\"items\":[{\"text\":\"The mother is under the umbrella.\",\"answer\":true},{\"text\":\"The mother has got a book.\",\"answer\":true},{\"text\":\"The boy is playing with a ball.\",\"answer\":true},{\"text\":\"There are two boats on the sea.\",\"answer\":false},{\"text\":\"There are three shells on the sand.\",\"answer\":false}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"park\",\"items\":[{\"e\":\"👴\",\"x\":22,\"y\":62,\"size\":2.8},{\"e\":\"🪑\",\"x\":22,\"y\":74,\"size\":2.4},{\"e\":\"🐕\",\"x\":36,\"y\":80},{\"e\":\"👧\",\"x\":62,\"y\":62,\"size\":2.4},{\"e\":\"🎈\",\"x\":62,\"y\":34,\"size\":1.6},{\"e\":\"🎈\",\"x\":68,\"y\":30,\"size\":1.6},{\"e\":\"🎈\",\"x\":74,\"y\":34,\"size\":1.6}]},\"items\":[{\"question\":\"How many balloons has the girl got?\",\"answers\":[\"three\",\"3\"]},{\"question\":\"Where is the grandfather sitting?\",\"answers\":[\"chair\",\"on a chair\",\"on the chair\",\"bench\",\"on a bench\",\"on the bench\"]},{\"question\":\"What animal is next to the grandfather?\",\"answers\":[\"dog\",\"a dog\"]},{\"question\":\"Who has got the balloons?\",\"answers\":[\"girl\",\"the girl\",\"a girl\"]},{\"question\":\"Where are they?\",\"answers\":[\"park\",\"in the park\",\"in a park\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test21-scenes",
+      "no": 21,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"classroom\",\"items\":[{\"e\":\"👩‍🏫\",\"x\":18,\"y\":46,\"size\":3},{\"e\":\"🧑\",\"x\":44,\"y\":70,\"size\":2.4},{\"e\":\"👧\",\"x\":64,\"y\":70,\"size\":2.4},{\"e\":\"📏\",\"x\":64,\"y\":84,\"size\":1.4},{\"e\":\"🐦\",\"x\":84,\"y\":30,\"size\":1.6},{\"e\":\"🗑️\",\"x\":86,\"y\":84,\"size\":1.6}]},\"items\":[{\"text\":\"The girl has got a ruler.\",\"answer\":true},{\"text\":\"There is a bird in the classroom.\",\"answer\":true},{\"text\":\"The teacher is a man.\",\"answer\":false},{\"text\":\"There are three children.\",\"answer\":false},{\"text\":\"There is a bin next to the girl.\",\"answer\":true}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"farm\",\"items\":[{\"e\":\"🐐\",\"x\":26,\"y\":70,\"size\":2.4},{\"e\":\"🐐\",\"x\":36,\"y\":72,\"size\":2.4},{\"e\":\"👧\",\"x\":56,\"y\":62,\"size\":2.4},{\"e\":\"🌽\",\"x\":72,\"y\":74,\"size\":2},{\"e\":\"🏠\",\"x\":86,\"y\":40,\"size\":3},{\"e\":\"🐈\",\"x\":48,\"y\":84}]},\"items\":[{\"question\":\"How many goats are there?\",\"answers\":[\"two\",\"2\"]},{\"question\":\"What animal is next to the girl?\",\"answers\":[\"cat\",\"a cat\"]},{\"question\":\"What vegetable is there?\",\"answers\":[\"corn\",\"sweetcorn\"]},{\"question\":\"What building is there?\",\"answers\":[\"house\",\"a house\"]},{\"question\":\"Where are they?\",\"answers\":[\"farm\",\"on a farm\",\"on the farm\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test22-scenes",
+      "no": 22,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"street\",\"items\":[{\"e\":\"🏥\",\"x\":20,\"y\":36,\"size\":3.4},{\"e\":\"🚑\",\"x\":44,\"y\":64,\"size\":3},{\"e\":\"👩‍⚕️\",\"x\":68,\"y\":62,\"size\":2.6},{\"e\":\"👴\",\"x\":80,\"y\":64,\"size\":2.6},{\"e\":\"🐕\",\"x\":88,\"y\":80},{\"e\":\"🌳\",\"x\":14,\"y\":72,\"size\":2.4}]},\"items\":[{\"text\":\"There is a hospital in the street.\",\"answer\":true},{\"text\":\"The doctor is a woman.\",\"answer\":true},{\"text\":\"There is a motorbike in the street.\",\"answer\":false},{\"text\":\"The old man has got a dog.\",\"answer\":true},{\"text\":\"There are two trees.\",\"answer\":false}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"garden\",\"items\":[{\"e\":\"👨\",\"x\":20,\"y\":56,\"size\":3},{\"e\":\"💧\",\"x\":34,\"y\":64,\"size\":1.4},{\"e\":\"🌹\",\"x\":46,\"y\":76},{\"e\":\"🌹\",\"x\":54,\"y\":78},{\"e\":\"👦\",\"x\":72,\"y\":62,\"size\":2.4},{\"e\":\"⚽\",\"x\":80,\"y\":80},{\"e\":\"🐝\",\"x\":50,\"y\":46,\"size\":1.4}]},\"items\":[{\"question\":\"What is the boy playing with?\",\"answers\":[\"ball\",\"a ball\",\"football\",\"a football\"]},{\"question\":\"How many flowers are there?\",\"answers\":[\"two\",\"2\"]},{\"question\":\"What insect is over the flowers?\",\"answers\":[\"bee\",\"a bee\"]},{\"question\":\"Who is next to the boy?\",\"answers\":[\"father\",\"the father\",\"dad\",\"the dad\",\"man\",\"a man\"]},{\"question\":\"Where are they?\",\"answers\":[\"garden\",\"in the garden\",\"in a garden\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test23-scenes",
+      "no": 23,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"room\",\"items\":[{\"e\":\"🖥️\",\"x\":30,\"y\":52,\"size\":2.6},{\"e\":\"👦\",\"x\":30,\"y\":68,\"size\":2.4},{\"e\":\"🛏️\",\"x\":72,\"y\":66,\"size\":3.4},{\"e\":\"🐕\",\"x\":72,\"y\":56,\"size\":2},{\"e\":\"⚽\",\"x\":50,\"y\":86},{\"e\":\"🕰️\",\"x\":62,\"y\":18,\"size\":2}]},\"items\":[{\"text\":\"The boy is next to a computer.\",\"answer\":true},{\"text\":\"The dog is on the bed.\",\"answer\":true},{\"text\":\"There is a cat on the bed.\",\"answer\":false},{\"text\":\"There is a ball on the floor.\",\"answer\":true},{\"text\":\"The boy is in bed.\",\"answer\":false}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"beach\",\"items\":[{\"e\":\"👧\",\"x\":24,\"y\":64,\"size\":2.4},{\"e\":\"👦\",\"x\":36,\"y\":64,\"size\":2.4},{\"e\":\"🏐\",\"x\":30,\"y\":40,\"size\":1.6},{\"e\":\"🌴\",\"x\":62,\"y\":40,\"size\":3.4},{\"e\":\"🥥\",\"x\":60,\"y\":30,\"size\":1.2},{\"e\":\"🦀\",\"x\":80,\"y\":84},{\"e\":\"🦀\",\"x\":88,\"y\":84},{\"e\":\"🦀\",\"x\":84,\"y\":90}]},\"items\":[{\"question\":\"What are the children playing with?\",\"answers\":[\"ball\",\"a ball\"]},{\"question\":\"How many crabs are there?\",\"answers\":[\"three\",\"3\"]},{\"question\":\"What fruit is in the tree?\",\"answers\":[\"coconut\",\"a coconut\",\"coconuts\"]},{\"question\":\"How many children are there?\",\"answers\":[\"two\",\"2\"]},{\"question\":\"Where are they?\",\"answers\":[\"beach\",\"on the beach\",\"at the beach\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test24-scenes",
+      "no": 24,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"park\",\"items\":[{\"e\":\"🌳\",\"x\":16,\"y\":34,\"size\":3.4},{\"e\":\"🐿️\",\"x\":18,\"y\":46,\"size\":1.6},{\"e\":\"👩\",\"x\":42,\"y\":62,\"size\":2.6},{\"e\":\"🛒\",\"x\":54,\"y\":70,\"size\":1.8},{\"e\":\"👶\",\"x\":52,\"y\":62,\"size\":1.8},{\"e\":\"🦆\",\"x\":78,\"y\":80},{\"e\":\"🌞\",\"x\":86,\"y\":12,\"size\":2.2}]},\"items\":[{\"text\":\"There is a squirrel in the tree.\",\"answer\":true},{\"text\":\"The baby is with the woman.\",\"answer\":true},{\"text\":\"There are two ducks.\",\"answer\":false},{\"text\":\"It is raining.\",\"answer\":false},{\"text\":\"There is a duck near the water.\",\"answer\":true}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"kitchen\",\"items\":[{\"e\":\"👨\",\"x\":22,\"y\":52,\"size\":3},{\"e\":\"🍕\",\"x\":46,\"y\":74,\"size\":2},{\"e\":\"👧\",\"x\":68,\"y\":60,\"size\":2.4},{\"e\":\"🧃\",\"x\":76,\"y\":76,\"size\":1.4},{\"e\":\"🐈\",\"x\":86,\"y\":86},{\"e\":\"🍴\",\"x\":56,\"y\":76,\"size\":1.4}]},\"items\":[{\"question\":\"What food is on the table?\",\"answers\":[\"pizza\",\"a pizza\"]},{\"question\":\"What animal is in the kitchen?\",\"answers\":[\"cat\",\"a cat\"]},{\"question\":\"What has the girl got to drink?\",\"answers\":[\"juice\",\"a juice\",\"some juice\"]},{\"question\":\"Who is on the left?\",\"answers\":[\"father\",\"the father\",\"dad\",\"the dad\",\"man\",\"a man\"]},{\"question\":\"Where are they?\",\"answers\":[\"kitchen\",\"in the kitchen\",\"in a kitchen\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    },
+    {
+      "name": "test25-scenes",
+      "no": 25,
+      "prompt": "Use case: illustration-story. Polished children's English exam illustration sheet, portrait 1536x2048. Exactly TWO equal landscape panels stacked vertically, top half and bottom half, thin white horizontal divider exactly halfway. Both panels fill their half completely. No captions or labels except school/hospital building identification if needed. Warm watercolor storybook style, clearly separated objects, readable at small size. No extra countable people, animals, flowers, vehicles or fruit. TOP panel specification: {\"kind\":\"scene-yesno\",\"instruction\":\"Look at the picture and read. Write yes or no.\",\"scene\":{\"bg\":\"classroom\",\"items\":[{\"e\":\"👨‍🏫\",\"x\":18,\"y\":46,\"size\":3},{\"e\":\"👦\",\"x\":42,\"y\":70,\"size\":2.4},{\"e\":\"👧\",\"x\":60,\"y\":70,\"size\":2.4},{\"e\":\"👦\",\"x\":78,\"y\":70,\"size\":2.4},{\"e\":\"📕\",\"x\":60,\"y\":84,\"size\":1.4},{\"e\":\"🌵\",\"x\":86,\"y\":30,\"size\":1.6}]},\"items\":[{\"text\":\"There are three children.\",\"answer\":true},{\"text\":\"The girl has got a book.\",\"answer\":true},{\"text\":\"The teacher is a woman.\",\"answer\":false},{\"text\":\"There is a plant in the classroom.\",\"answer\":true},{\"text\":\"There are two girls.\",\"answer\":false}]}. BOTTOM panel specification: {\"kind\":\"short-answer\",\"instruction\":\"Look at the picture and read the questions. Write one-word answers.\",\"scene\":{\"bg\":\"street\",\"items\":[{\"e\":\"🏠\",\"x\":16,\"y\":38,\"size\":3.4},{\"e\":\"👩\",\"x\":38,\"y\":62,\"size\":2.6},{\"e\":\"🐕\",\"x\":50,\"y\":80},{\"e\":\"🛵\",\"x\":72,\"y\":66,\"size\":2.6},{\"e\":\"👨\",\"x\":72,\"y\":52,\"size\":2.2},{\"e\":\"🌙\",\"x\":86,\"y\":12,\"size\":2}]},\"items\":[{\"question\":\"What has the man got?\",\"answers\":[\"motorbike\",\"a motorbike\",\"scooter\",\"a scooter\"]},{\"question\":\"What animal is with the woman?\",\"answers\":[\"dog\",\"a dog\"]},{\"question\":\"What is in the sky?\",\"answers\":[\"moon\",\"the moon\"]},{\"question\":\"Is it day or night?\",\"answers\":[\"night\"]},{\"question\":\"What building is next to the woman?\",\"answers\":[\"house\",\"a house\"]}]}. JSON is a scene specification, not text to render. Render complete people and objects, never emojis. Actions and positions must match correct answers. TRUE statements must be true and FALSE statements false. Scene item coordinates guide composition; prioritize semantic relations and exact counts. No question text."
+    }
+  ],
+  "atlasJobs": [
+    {
+      "name": "shared-atlas-1",
+      "prompt": "Use case scientific-educational. Original premium children's vocabulary flashcard illustrations, warm watercolor storybook style, NOT emoji or font glyphs. Portrait1024x1536, exactly5 columns by6rows of equal-sized cells. Each complete subject occupies central70% of its cell with wide purewhite gutters. No gridlines, no captions, no text. No item may cross cellboundaries. Read row-major in this exact order: row1 col1: a complete grey mouse; row1 col2: balloon; row1 col3: owl; row1 col4: spaghetti; row1 col5: penguin; row2 col1: door; row2 col2: coconut; row2 col3: a toy doll; row2 col4: two school friends, a boy and girl; row2 col5: sheep; row3 col1: dark sunglasses; row3 col2: mango; row3 col3: helicopter; row3 col4: closed book; row3 col5: pear; row4 col1: goat; row4 col2: kite; row4 col3: alarm clock; row4 col4: spouting whale; row4 col5: school satchel; row5 col1: tomato; row5 col2: lady beetle; row5 col3: spoon; row5 col4: a complete pink pig; row5 col5: sailboat; row6 col1: dress; row6 col2: taxi; row6 col3: cat; row6 col4: gloves; row6 col5: cookie."
+    },
+    {
+      "name": "shared-atlas-2",
+      "prompt": "Use case scientific-educational. Original premium children's vocabulary flashcard illustrations, warm watercolor storybook style, NOT emoji or font glyphs. Portrait1024x1536, exactly5 columns by6rows of equal-sized cells. Each complete subject occupies central70% of its cell with wide purewhite gutters. No gridlines, no captions, no text. No item may cross cellboundaries. Read row-major in this exact order: row1 col1: rocket; row1 col2: scarf; row1 col3: a golden star; row1 col4: rabbit; row1 col5: koala; row2 col1: doughnut; row2 col2: a motor scooter; row2 col3: jeans; row2 col4: umbrella; row2 col5: fox face; row3 col1: cherries; row3 col2: fire engine; row3 col3: shark; row3 col4: teddy bear; row3 col5: a complete wolf; row4 col1: cheese wedge; row4 col2: canoe; row4 col3: womans hat; row4 col4: rainbow; row4 col5: croissant; row5 col1: snail; row5 col2: a piano; row5 col3: butterfly; row5 col4: potato; row5 col5: tractor; row6 col1: coat; row6 col2: cloud; row6 col3: parrot; row6 col4: peach; row6 col5: scooter."
+    },
+    {
+      "name": "shared-atlas-3",
+      "prompt": "Use case scientific-educational. Original premium children's vocabulary flashcard illustrations, warm watercolor storybook style, NOT emoji or font glyphs. Portrait1024x1536, exactly5 columns by6rows of equal-sized cells. Each complete subject occupies central70% of its cell with wide purewhite gutters. No gridlines, no captions, no text. No item may cross cellboundaries. Read row-major in this exact order: row1 col1: water buffalo; row1 col2: crab; row1 col3: ship; row1 col4: hiking boot; row1 col5: evergreen tree; row2 col1: panda face; row2 col2: ambulance; row2 col3: hedgehog; row2 col4: paint palette and brush; row2 col5: flamingo; row3 col1: chocolate bar; row3 col2: a flying saucer spaceship; row3 col3: sunflower; row3 col4: bactrian camel; row3 col5: ear of maize; row4 col1: swan; row4 col2: speedboat; row4 col3: shorts; row4 col4: cactus; row4 col5: dolphin; row5 col1: cucumber; row5 col2: pickup truck; row5 col3: white mouse; row5 col4: yo-yo; row5 col5: a squirrel with a large bushy tail; row6 col1: rain falling from a grey cloud; row6 col2: eyeglasses; row6 col3: pineapple; row6 col4: shirt; row6 col5: fire."
+    },
+    {
+      "name": "shared-atlas-4",
+      "prompt": "Use case scientific-educational. Original premium children's vocabulary flashcard illustrations, warm watercolor storybook style, NOT emoji or font glyphs. Portrait1024x1536, exactly5 columns by6rows of equal-sized cells. Each complete subject occupies central70% of its cell with wide purewhite gutters. No gridlines, no captions, no text. No item may cross cellboundaries. Read row-major in this exact order: row1 col1: sheep with curled horns; row1 col2: a shoe; row1 col3: water wave; row1 col4: whale; row1 col5: cherry blossom; row2 col1: passenger train; row2 col2: sun; row2 col3: leopard; row2 col4: police car; row2 col5: a complete hamster; row3 col1: snow-covered ground with falling snow; row3 col2: cow; row3 col3: a red schoolbag; row3 col4: a blue schoolbag; row3 col5: a green schoolbag; row4 col1: a girl singing; row4 col2: the same girl reading a book; row4 col3: the same girl painting; row4 col4: a father in a garden; row4 col5: the same father inside a house; row5 col1: the same father sitting inside a car; row5 col2: a boy holding a football; row5 col3: a boy holding an ice cream; row5 col4: a boy holding a book; row5 col5: a polar bear mother with her cub; row6 col1: a table; row6 col2: ice cubes; row6 col3: a small green leaf; row6 col4: a small green leaf; row6 col5: a small green leaf."
+    }
+  ],
+  "bankJobs": [
+    {
+      "name": "bank-atlas-1",
+      "prompt": "Use case scientific-educational. Children's English vocabulary illustrations, warm watercolor storybook style. Portrait1024x1536, exactly5columns6rows of equal cells, purewhite gutters. Each subject within central70% of cell, no overlapping cells. No text/letters/captions. Represent each meaning clearly, colors as paint swatches. Exact row-major order: row1 col1: a map outline of Africa; row1 col2: a child with a frightened facial expression; row1 col3: animals; row1 col4: apples; row1 col5: a child with arrows pointing to both arms; row2 col1: a side view of a camel with arrow pointing to its back; row2 col2: bears; row2 col3: birds; row2 col4: black; row2 col5: books; row3 col1: box; row3 col2: bread; row3 col3: brown; row3 col4: buildings; row3 col5: cake; row4 col1: cakes; row4 col2: carrots; row4 col3: cars; row4 col4: caterpillar; row4 col5: cats; row5 col1: chairs; row5 col2: cheese; row5 col3: a child bundled up shivering; row5 col4: paint swatches; row5 col5: day; row6 col1: deserts; row6 col2: doors; row6 col3: dry cracked soil under sun; row6 col4: ears; row6 col5: eggs."
+    },
+    {
+      "name": "bank-atlas-2",
+      "prompt": "Use case scientific-educational. Children's English vocabulary illustrations, warm watercolor storybook style. Portrait1024x1536, exactly5columns6rows of equal cells, purewhite gutters. Each subject within central70% of cell, no overlapping cells. No text/letters/captions. Represent each meaning clearly, colors as paint swatches. Exact row-major order: row1 col1: eyes; row1 col2: farms; row1 col3: a running child with motion marks; row1 col4: fish; row1 col5: flies; row2 col1: flower; row2 col2: flowers; row2 col3: fly; row2 col4: food; row2 col5: forests; row3 col1: two children waving hello; row3 col2: garden; row3 col3: grass; row3 col4: green; row3 col5: happy; row4 col1: hats; row4 col2: hive; row4 col3: honey; row4 col4: hot; row4 col5: house; row5 col1: ice; row5 col2: insects; row5 col3: jump; row5 col4: jumping; row5 col5: lake; row6 col1: leaves; row6 col2: a child with arrows pointing to both legs; row6 col3: ducklings walking in one straight line; row6 col4: meat; row6 col5: milk."
+    },
+    {
+      "name": "bank-atlas-3",
+      "prompt": "Use case scientific-educational. Children's English vocabulary illustrations, warm watercolor storybook style. Portrait1024x1536, exactly5columns6rows of equal cells, purewhite gutters. Each subject within central70% of cell, no overlapping cells. No text/letters/captions. Represent each meaning clearly, colors as paint swatches. Exact row-major order: row1 col1: morning; row1 col2: a mother animal with her baby; row1 col3: a mother and child; row1 col4: a giraffe with arrow pointing to neck; row1 col5: two giraffes with arrows pointing to necks; row2 col1: night; row2 col2: nose; row2 col3: parents; row2 col4: pencils; row2 col5: pens; row3 col1: pets; row3 col2: phones; row3 col3: pink; row3 col4: a location pin above a small landscape; row3 col5: ponds; row4 col1: purple; row4 col2: rulers; row4 col3: sad; row4 col4: sea; row4 col5: shells; row5 col1: shoes; row5 col2: a child singing; row5 col3: snow; row5 col4: snowy; row5 col5: sofas; row6 col1: music notes; row6 col2: sunny; row6 col3: two children swimming; row6 col4: tables; row6 col5: a cow with arrow pointing to its tail."
+    },
+    {
+      "name": "bank-atlas-4",
+      "prompt": "Use case scientific-educational. Children's English vocabulary illustrations, warm watercolor storybook style. Portrait1024x1536, exactly5columns6rows of equal cells, purewhite gutters. Each subject within central70% of cell, no overlapping cells. No text/letters/captions. Represent each meaning clearly, colors as paint swatches. Exact row-major order: row1 col1: a cat and fish, arrows pointing to their tails; row1 col2: an analog clock; row1 col3: a dog sticking its tongue out; row1 col4: toys; row1 col5: trains; row2 col1: tree; row2 col2: trees; row2 col3: exactly two apples; row2 col4: walk; row2 col5: water; row3 col1: a wet umbrella dripping water; row3 col2: white; row3 col3: windows; row3 col4: wings; row3 col5: yellow; row4 col1: a leaf; row4 col2: a leaf; row4 col3: a leaf; row4 col4: a leaf; row4 col5: a leaf; row5 col1: a leaf; row5 col2: a leaf; row5 col3: a leaf; row5 col4: a leaf; row5 col5: a leaf; row6 col1: a leaf; row6 col2: a leaf; row6 col3: a leaf; row6 col4: a leaf; row6 col5: a leaf."
+    }
+  ],
+  "extras": [
+    {
+      "key": "🐭",
+      "subject": "a complete grey mouse"
+    },
+    {
+      "key": "🎈",
+      "subject": "balloon"
+    },
+    {
+      "key": "🦉",
+      "subject": "owl"
+    },
+    {
+      "key": "🍝",
+      "subject": "spaghetti"
+    },
+    {
+      "key": "🐧",
+      "subject": "penguin"
+    },
+    {
+      "key": "🚪",
+      "subject": "door"
+    },
+    {
+      "key": "🥥",
+      "subject": "coconut"
+    },
+    {
+      "key": "🪆",
+      "subject": "a toy doll"
+    },
+    {
+      "key": "👫",
+      "subject": "two school friends, a boy and girl"
+    },
+    {
+      "key": "🐑",
+      "subject": "sheep"
+    },
+    {
+      "key": "🕶️",
+      "subject": "dark sunglasses"
+    },
+    {
+      "key": "🥭",
+      "subject": "mango"
+    },
+    {
+      "key": "🚁",
+      "subject": "helicopter"
+    },
+    {
+      "key": "📕",
+      "subject": "closed book"
+    },
+    {
+      "key": "🍐",
+      "subject": "pear"
+    },
+    {
+      "key": "🐐",
+      "subject": "goat"
+    },
+    {
+      "key": "🪁",
+      "subject": "kite"
+    },
+    {
+      "key": "⏰",
+      "subject": "alarm clock"
+    },
+    {
+      "key": "🐳",
+      "subject": "spouting whale"
+    },
+    {
+      "key": "🎒",
+      "subject": "school satchel"
+    },
+    {
+      "key": "🍅",
+      "subject": "tomato"
+    },
+    {
+      "key": "🐞",
+      "subject": "lady beetle"
+    },
+    {
+      "key": "🥄",
+      "subject": "spoon"
+    },
+    {
+      "key": "🐷",
+      "subject": "a complete pink pig"
+    },
+    {
+      "key": "⛵",
+      "subject": "sailboat"
+    },
+    {
+      "key": "👗",
+      "subject": "dress"
+    },
+    {
+      "key": "🚕",
+      "subject": "taxi"
+    },
+    {
+      "key": "🐈",
+      "subject": "cat"
+    },
+    {
+      "key": "🧤",
+      "subject": "gloves"
+    },
+    {
+      "key": "🍪",
+      "subject": "cookie"
+    },
+    {
+      "key": "🚀",
+      "subject": "rocket"
+    },
+    {
+      "key": "🧣",
+      "subject": "scarf"
+    },
+    {
+      "key": "⭐",
+      "subject": "a golden star"
+    },
+    {
+      "key": "🐇",
+      "subject": "rabbit"
+    },
+    {
+      "key": "🐨",
+      "subject": "koala"
+    },
+    {
+      "key": "🍩",
+      "subject": "doughnut"
+    },
+    {
+      "key": "🛵",
+      "subject": "a motor scooter"
+    },
+    {
+      "key": "👖",
+      "subject": "jeans"
+    },
+    {
+      "key": "☂️",
+      "subject": "umbrella"
+    },
+    {
+      "key": "🦊",
+      "subject": "fox face"
+    },
+    {
+      "key": "🍒",
+      "subject": "cherries"
+    },
+    {
+      "key": "🚒",
+      "subject": "fire engine"
+    },
+    {
+      "key": "🦈",
+      "subject": "shark"
+    },
+    {
+      "key": "🧸",
+      "subject": "teddy bear"
+    },
+    {
+      "key": "🐺",
+      "subject": "a complete wolf"
+    },
+    {
+      "key": "🧀",
+      "subject": "cheese wedge"
+    },
+    {
+      "key": "🛶",
+      "subject": "canoe"
+    },
+    {
+      "key": "👒",
+      "subject": "womans hat"
+    },
+    {
+      "key": "🌈",
+      "subject": "rainbow"
+    },
+    {
+      "key": "🥐",
+      "subject": "croissant"
+    },
+    {
+      "key": "🐌",
+      "subject": "snail"
+    },
+    {
+      "key": "🎹",
+      "subject": "a piano"
+    },
+    {
+      "key": "🦋",
+      "subject": "butterfly"
+    },
+    {
+      "key": "🥔",
+      "subject": "potato"
+    },
+    {
+      "key": "🚜",
+      "subject": "tractor"
+    },
+    {
+      "key": "🧥",
+      "subject": "coat"
+    },
+    {
+      "key": "☁️",
+      "subject": "cloud"
+    },
+    {
+      "key": "🦜",
+      "subject": "parrot"
+    },
+    {
+      "key": "🍑",
+      "subject": "peach"
+    },
+    {
+      "key": "🛴",
+      "subject": "scooter"
+    },
+    {
+      "key": "🐃",
+      "subject": "water buffalo"
+    },
+    {
+      "key": "🦀",
+      "subject": "crab"
+    },
+    {
+      "key": "🚢",
+      "subject": "ship"
+    },
+    {
+      "key": "🥾",
+      "subject": "hiking boot"
+    },
+    {
+      "key": "🌲",
+      "subject": "evergreen tree"
+    },
+    {
+      "key": "🐼",
+      "subject": "panda face"
+    },
+    {
+      "key": "🚑",
+      "subject": "ambulance"
+    },
+    {
+      "key": "🦔",
+      "subject": "hedgehog"
+    },
+    {
+      "key": "🎨",
+      "subject": "paint palette and brush"
+    },
+    {
+      "key": "🦩",
+      "subject": "flamingo"
+    },
+    {
+      "key": "🍫",
+      "subject": "chocolate bar"
+    },
+    {
+      "key": "🛸",
+      "subject": "a flying saucer spaceship"
+    },
+    {
+      "key": "🌻",
+      "subject": "sunflower"
+    },
+    {
+      "key": "🐫",
+      "subject": "bactrian camel"
+    },
+    {
+      "key": "🌽",
+      "subject": "ear of maize"
+    },
+    {
+      "key": "🦢",
+      "subject": "swan"
+    },
+    {
+      "key": "🚤",
+      "subject": "speedboat"
+    },
+    {
+      "key": "🩳",
+      "subject": "shorts"
+    },
+    {
+      "key": "🌵",
+      "subject": "cactus"
+    },
+    {
+      "key": "🐬",
+      "subject": "dolphin"
+    },
+    {
+      "key": "🥒",
+      "subject": "cucumber"
+    },
+    {
+      "key": "🛻",
+      "subject": "pickup truck"
+    },
+    {
+      "key": "🐁",
+      "subject": "white mouse"
+    },
+    {
+      "key": "🪀",
+      "subject": "yo-yo"
+    },
+    {
+      "key": "🐿️",
+      "subject": "a squirrel with a large bushy tail"
+    },
+    {
+      "key": "🌧️",
+      "subject": "rain falling from a grey cloud"
+    },
+    {
+      "key": "👓",
+      "subject": "eyeglasses"
+    },
+    {
+      "key": "🍍",
+      "subject": "pineapple"
+    },
+    {
+      "key": "👚",
+      "subject": "shirt"
+    },
+    {
+      "key": "🔥",
+      "subject": "fire"
+    },
+    {
+      "key": "🐏",
+      "subject": "sheep with curled horns"
+    },
+    {
+      "key": "👠",
+      "subject": "a shoe"
+    },
+    {
+      "key": "🌊",
+      "subject": "water wave"
+    },
+    {
+      "key": "🐋",
+      "subject": "whale"
+    },
+    {
+      "key": "🌸",
+      "subject": "cherry blossom"
+    },
+    {
+      "key": "🚃",
+      "subject": "passenger train"
+    },
+    {
+      "key": "🌞",
+      "subject": "sun"
+    },
+    {
+      "key": "🐆",
+      "subject": "leopard"
+    },
+    {
+      "key": "🚓",
+      "subject": "police car"
+    },
+    {
+      "key": "🐹",
+      "subject": "a complete hamster"
+    },
+    {
+      "key": "❄️",
+      "subject": "snow-covered ground with falling snow"
+    },
+    {
+      "key": "🐮",
+      "subject": "cow"
+    },
+    {
+      "key": "sue-red",
+      "subject": "a red schoolbag"
+    },
+    {
+      "key": "sue-blue",
+      "subject": "a blue schoolbag"
+    },
+    {
+      "key": "sue-green",
+      "subject": "a green schoolbag"
+    },
+    {
+      "key": "sue-sing",
+      "subject": "a girl singing"
+    },
+    {
+      "key": "sue-read",
+      "subject": "the same girl reading a book"
+    },
+    {
+      "key": "sue-paint",
+      "subject": "the same girl painting"
+    },
+    {
+      "key": "dad-garden",
+      "subject": "a father in a garden"
+    },
+    {
+      "key": "dad-house",
+      "subject": "the same father inside a house"
+    },
+    {
+      "key": "dad-car",
+      "subject": "the same father sitting inside a car"
+    },
+    {
+      "key": "boy-ball",
+      "subject": "a boy holding a football"
+    },
+    {
+      "key": "boy-icecream",
+      "subject": "a boy holding an ice cream"
+    },
+    {
+      "key": "boy-book",
+      "subject": "a boy holding a book"
+    },
+    {
+      "key": "polar-mother",
+      "subject": "a polar bear mother with her cub"
+    },
+    {
+      "key": "table",
+      "subject": "a table"
+    },
+    {
+      "key": "ice",
+      "subject": "ice cubes"
+    }
+  ],
+  "bankWords": [
+    "Africa",
+    "afraid",
+    "animals",
+    "apples",
+    "arms",
+    "backs",
+    "bears",
+    "birds",
+    "black",
+    "books",
+    "box",
+    "bread",
+    "brown",
+    "buildings",
+    "cake",
+    "cakes",
+    "carrots",
+    "cars",
+    "caterpillar",
+    "cats",
+    "chairs",
+    "cheese",
+    "cold",
+    "colour",
+    "day",
+    "deserts",
+    "doors",
+    "dry",
+    "ears",
+    "eggs",
+    "eyes",
+    "farms",
+    "fast",
+    "fish",
+    "flies",
+    "flower",
+    "flowers",
+    "fly",
+    "food",
+    "forests",
+    "friendly",
+    "garden",
+    "grass",
+    "green",
+    "happy",
+    "hats",
+    "hive",
+    "honey",
+    "hot",
+    "house",
+    "ice",
+    "insects",
+    "jump",
+    "jumping",
+    "lake",
+    "leaves",
+    "legs",
+    "line",
+    "meat",
+    "milk",
+    "morning",
+    "mother",
+    "mothers",
+    "neck",
+    "necks",
+    "night",
+    "nose",
+    "parents",
+    "pencils",
+    "pens",
+    "pets",
+    "phones",
+    "pink",
+    "place",
+    "ponds",
+    "purple",
+    "rulers",
+    "sad",
+    "sea",
+    "shells",
+    "shoes",
+    "sing",
+    "snow",
+    "snowy",
+    "sofas",
+    "songs",
+    "sunny",
+    "swimmers",
+    "tables",
+    "tail",
+    "tails",
+    "time",
+    "tongues",
+    "toys",
+    "trains",
+    "tree",
+    "trees",
+    "two",
+    "walk",
+    "water",
+    "wet",
+    "white",
+    "windows",
+    "wings",
+    "yellow"
+  ],
+  "corrections": [
+    {
+      "asset": "boots-pair.png",
+      "prompt": "Watercolor illustration of a clearly visible pair of hiking boots, isolated on white, no text."
+    },
+    {
+      "asset": "bird-flying.png",
+      "prompt": "Watercolor illustration of a bird flying with outstretched wings, isolated on white. Illustrate the verb fly, not an insect. No text."
+    },
+    {
+      "asset": "test16-scenes.png",
+      "prompt": "Preserve both panels. In the bottom fishing scene, move the fish into the sea below the water surface, with the fishing line entering the water. Preserve all other people, objects and counts."
+    }
+  ],
+  "test5Colouring": {
+    "asset": "test5-colouring.png",
+    "description": "Beach colouring scene: one boat in the sea, one boat on sand, fish in sea, cap under umbrella, football on sand, bird in sky, T-shirt on sand. Neutral colouring targets, no text."
+  }
+}

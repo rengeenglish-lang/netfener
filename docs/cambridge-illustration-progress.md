@@ -1,44 +1,46 @@
 # Cambridge illustrations — Starters first
 
-User priority: finish Starters before starting Movers or Flyers. No deployment performed.
+Branch: `codex/cambridge-illustrated-matching`.
 
-Branch: codex/cambridge-illustrated-matching.
+## Completed scope
 
-## Implemented locally
+- All 25 existing Starters Reading & Writing papers now use reviewed generated artwork for their scenes, picture cards and word banks.
+- All five existing Starters Listening papers now have illustrated matching scenes, picture choices, short-answer prompts and colouring targets. Tests 6–25 currently have Reading & Writing only; no additional listening papers were invented.
+- This batch completes Tests 5–25 and the remaining non-matching illustrations in Listening Test 5. Tests 1–4 and the shared interactive matching implementation were already committed and deployed in `ea2a14e`.
+- The 21 new scene sheets contain two independently displayed panels each. Shared picture and word-bank atlases reuse isolated objects; contextual listening alternatives remain distinct.
+- Test 5 colouring hotspots align with the boat in the sea, boat on sand, fish, cap, ball, bird and T-shirt.
+- Shared line matching retains pointer drag, touch/tap, keyboard activation, Escape, undo, clear, unique target assignment and readonly scored answers.
+- Colour activity places a selected colour marker on an object; it does not flood-fill the drawing.
+- Questions, answers, scoring data and audio scripts are unchanged. Movers and Flyers are unchanged.
 
-- Starters listening tests 1–5: all five name-matching scenes illustrated and hotspots aligned to reviewed artwork.
-- Starters 2–4: all reading scenes, picture cards, word banks, listening choices and colouring targets connected to reviewed generated artwork. Positional distractors (shoes, books, hats) use context-specific pictures. Test 4 keeps its plain bed for spelling separate from its hat-on-bed listening choice.
-- Starters 1: original generated park matching artwork, park counting scene, birthday kitchen and bedroom colouring scene.
-- Starters 1: 36-cell original illustrated atlas; picture yes/no, spelling, word bank, listening short-answer prompts and all listening picture choices connected to artwork.
-- Contextual listening pictures show cat under chair/bed/in bath, items inside schoolbags, and father's actions, rather than isolated object emoji.
-- Shared line matching supports pointer drag, touch/tap, keyboard activation, Escape, undo, clear, unique target assignment and readonly scored answers.
-- Colour activity supports choosing a question/colour and tapping an object. Current implementation places a colour marker on the object; it does not flood-fill the drawing.
-- Legacy unillustrated content remains available. No answer keys changed.
+## Assets and reproducibility
 
-## Verification
+Generated with the built-in image-generation tool. Project assets are in `public/images/cambridge/starters/`; original generated files remain in the Codex image directory.
 
-Browser manually verified dragging Ben to boy B, tap matching, keyboard reassignment, undo/clear/restore, and 390px viewport without overflow.
-Full automated browser run was blocked by local Chromium launch restrictions. CUA in-app browser worked for matching, then timed out during picture-choice review.
-TypeScript and ESLint passed. All 284 tests passed (279 existing Cambridge checks plus matching and four artwork tests). Artwork checks verify actual PNG dimensions, asset existence and hotspot bounds. Browser also verified audio playback (59.256 seconds for first clip), colour selection/undo and correct scoring (one correct colour yielded 1/20), readonly results, and reading parts 1, 3, 4, 5.
+`scripts/cambridge/illustration-prompts.json` stores scene/atlas prompts and correction briefs. `reused-artwork.json` records reusable earlier artwork; `scene-descriptions.json` stores accessible scene descriptions.
 
-Test 4 listening Part 3 was also opened in the mobile browser: illustrated choices rendered and audio metadata loaded (1:17). Browser timed out during the subsequent count-image scroll check; final visual checks for Tests 2–4 remain.
+Run `python3 scripts/cambridge/build-artwork-catalog.py` to regenerate `content/cambridge-tests/starters-complete-artwork.ts`. Dimensions are read from the actual PNG headers.
 
-## Remaining (do not describe all Starters as finished)
+## Verification — 2026-11-29
 
-- Final visual check of adjusted atlas crop margins and phone layouts for reading/spelling cards. Audio metadata now preloads; playback verified.
-- Verify touch dragging, reverse dragging, cancellation and readonly marking in browser.
-- Illustrate/audit Starters reading tests 5–25 and remaining non-matching pictures in listening paper 5; source inventory has 60 scenes total across Starters and many standalone pictures.
-- Keep illustrations faithful to actual questions and audio. Do not reuse a generic scene where counts, actions or relationships differ.
-- Movers/Flyers unchanged; defer their assets until Starters is complete.
+- 305 Cambridge tests pass: 279 existing checks, one matching test and 25 artwork tests.
+- Artwork checks cover asset existence, actual PNG dimensions, atlas frame indices, hotspot bounds and required artwork coverage across all Starters tests.
+- TypeScript and targeted ESLint pass; `git diff --check` passes.
+- Runtime comparison of Tests 5–25 against their pre-edit data confirms unchanged questions, answers, scripts and scoring data (excluding visual scene/artwork fields).
+- New scene sheets and atlases were visually reviewed against the questions. Corrections include a pair of boots, a flying bird for the verb “fly”, and Test 16's fish in the sea.
+- Local Test 25 introduction rendered successfully. Browser-control timed out on Start and then disconnected; a complete new interactive/mobile browser pass was not completed.
+- Earlier batch browser checks covered matching, keyboard reassignment, undo/clear, a 390px layout, audio playback, colouring/scoring and selected reading parts. These do not substitute for a new end-to-end review of every test.
 
-## Local commands
+## Release status
 
-`node --import tsx --test tests/cambridge-tests.test.ts tests/cambridge-line-matching.test.ts tests/cambridge-artwork.test.ts`
+This batch is for a local commit only. It has not been pushed or deployed. No database migrations are required.
 
-`npx tsc --noEmit`
+## Local checks
 
-`npx eslint components/cambridge/*.tsx components/cambridge/line-matching.ts`
-
-`NETFENER_E2E_BASE_URL=http://127.0.0.1:3100 npx playwright test e2e/cambridge-matching.spec.ts`
+```sh
+node --import tsx --test tests/cambridge-tests.test.ts tests/cambridge-line-matching.test.ts tests/cambridge-artwork.test.ts
+npx tsc --noEmit
+npx eslint components/cambridge/Pictures.tsx content/cambridge-tests/starters-*.ts tests/cambridge-artwork.test.ts
+```
 
 Avoid `npm run build` for casual validation: it includes `prisma migrate deploy`.

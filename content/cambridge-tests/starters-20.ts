@@ -1,3 +1,4 @@
+import { startersPicture, startersWord, startersScene } from "./starters-complete-artwork";
 import type { CambridgeTest } from "./types";
 
 /** Pre A1 Starters practice test 20 (Reading & Writing). Original Netfener content. Listening is added later. */
@@ -18,11 +19,11 @@ export const STARTERS_20: CambridgeTest = {
             kind: "picture-yesno",
             instruction: "Look at the picture and read. Is the sentence right? Choose ✔ or ✘.",
             items: [
-              { pic: { e: "🦉" }, text: "This is an owl.", answer: true },
-              { pic: { e: "🍔" }, text: "This is a burger.", answer: true },
-              { pic: { e: "🚌" }, text: "This is a train.", answer: false },
-              { pic: { e: "🐊" }, text: "This is a fish.", answer: false },
-              { pic: { e: "👓" }, text: "These are glasses.", answer: true },
+              { pic: { e: "🦉", artwork: startersPicture("🦉") }, text: "This is an owl.", answer: true },
+              { pic: { e: "🍔", artwork: startersPicture("🍔") }, text: "This is a burger.", answer: true },
+              { pic: { e: "🚌", artwork: startersPicture("🚌") }, text: "This is a train.", answer: false },
+              { pic: { e: "🐊", artwork: startersPicture("🐊") }, text: "This is a fish.", answer: false },
+              { pic: { e: "👓", artwork: startersPicture("👓") }, text: "These are glasses.", answer: true },
             ],
           },
         },
@@ -31,7 +32,8 @@ export const STARTERS_20: CambridgeTest = {
           task: {
             kind: "scene-yesno",
             instruction: "Look at the picture and read. Write yes or no.",
-            scene: { bg: "beach", items: [{ e: "⛱️", x: 22, y: 50, size: 3 }, { e: "👩", x: 26, y: 66, size: 2.6 }, { e: "📚", x: 36, y: 74, size: 1.4 }, { e: "👦", x: 58, y: 66, size: 2.4 }, { e: "⚽", x: 64, y: 80 }, { e: "🐚", x: 80, y: 86, size: 1.4 }, { e: "⛵", x: 76, y: 30, size: 2.2 }] },
+            scene: { bg: "beach",
+              artwork: startersScene(20, 0), items: [{ e: "⛱️", x: 22, y: 50, size: 3 }, { e: "👩", x: 26, y: 66, size: 2.6 }, { e: "📚", x: 36, y: 74, size: 1.4 }, { e: "👦", x: 58, y: 66, size: 2.4 }, { e: "⚽", x: 64, y: 80 }, { e: "🐚", x: 80, y: 86, size: 1.4 }, { e: "⛵", x: 76, y: 30, size: 2.2 }] },
             items: [
               { text: "The mother is under the umbrella.", answer: true },
               { text: "The mother has got a book.", answer: true },
@@ -47,11 +49,11 @@ export const STARTERS_20: CambridgeTest = {
             kind: "spell",
             instruction: "Look at the pictures. Write the words. Use the letters to help you.",
             items: [
-              { pic: { e: "🐻" }, answer: "bear" },
-              { pic: { e: "🍍" }, answer: "pineapple" },
-              { pic: { e: "✈️" }, answer: "plane" },
-              { pic: { e: "👚" }, answer: "shirt" },
-              { pic: { e: "🔥" }, answer: "fire" },
+              { pic: { e: "🐻", artwork: startersPicture("🐻") }, answer: "bear" },
+              { pic: { e: "🍍", artwork: startersPicture("🍍") }, answer: "pineapple" },
+              { pic: { e: "✈️", artwork: startersPicture("✈️") }, answer: "plane" },
+              { pic: { e: "👚", artwork: startersPicture("👚") }, answer: "shirt" },
+              { pic: { e: "🔥", artwork: startersPicture("🔥") }, answer: "fire" },
             ],
           },
         },
@@ -63,13 +65,13 @@ export const STARTERS_20: CambridgeTest = {
             title: "Owls",
             text: ["Owls are birds. They have got big round {1} and small beaks. They are brown, grey or {2}.", "Owls sleep in the day and fly at {3}. They can see very well in the dark. Owls eat mice and small {4}. They live in old trees and old {5}."],
             bank: [
-              { word: "eyes", e: "👀" },
-              { word: "white", e: "🤍" },
-              { word: "night", e: "🌙" },
-              { word: "animals", e: "🐭" },
-              { word: "buildings", e: "🏚️" },
-              { word: "morning", e: "🌅" },
-              { word: "pencils", e: "✏️" },
+              { word: "eyes", e: "👀", artwork: startersWord("eyes") },
+              { word: "white", e: "🤍", artwork: startersWord("white") },
+              { word: "night", e: "🌙", artwork: startersWord("night") },
+              { word: "animals", e: "🐭", artwork: startersWord("animals") },
+              { word: "buildings", e: "🏚️", artwork: startersWord("buildings") },
+              { word: "morning", e: "🌅", artwork: startersWord("morning") },
+              { word: "pencils", e: "✏️", artwork: startersWord("pencils") },
             ],
             answers: ["eyes", "white", "night", "animals", "buildings"],
           },
@@ -79,7 +81,8 @@ export const STARTERS_20: CambridgeTest = {
           task: {
             kind: "short-answer",
             instruction: "Look at the picture and read the questions. Write one-word answers.",
-            scene: { bg: "park", items: [{ e: "👴", x: 22, y: 62, size: 2.8 }, { e: "🪑", x: 22, y: 74, size: 2.4 }, { e: "🐕", x: 36, y: 80 }, { e: "👧", x: 62, y: 62, size: 2.4 }, { e: "🎈", x: 62, y: 34, size: 1.6 }, { e: "🎈", x: 68, y: 30, size: 1.6 }, { e: "🎈", x: 74, y: 34, size: 1.6 }] },
+            scene: { bg: "park",
+              artwork: startersScene(20, 1), items: [{ e: "👴", x: 22, y: 62, size: 2.8 }, { e: "🪑", x: 22, y: 74, size: 2.4 }, { e: "🐕", x: 36, y: 80 }, { e: "👧", x: 62, y: 62, size: 2.4 }, { e: "🎈", x: 62, y: 34, size: 1.6 }, { e: "🎈", x: 68, y: 30, size: 1.6 }, { e: "🎈", x: 74, y: 34, size: 1.6 }] },
             items: [
               { question: "How many balloons has the girl got?", answers: ["three", "3"] },
               { question: "Where is the grandfather sitting?", answers: ["chair", "on a chair", "on the chair", "bench", "on a bench", "on the bench"] },

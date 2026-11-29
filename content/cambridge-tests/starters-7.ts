@@ -1,3 +1,4 @@
+import { startersPicture, startersWord, startersScene } from "./starters-complete-artwork";
 import type { CambridgeTest } from "./types";
 
 /** Pre A1 Starters practice test 7 (Reading & Writing). Original Netfener content. Listening is added later. */
@@ -18,11 +19,11 @@ export const STARTERS_7: CambridgeTest = {
             kind: "picture-yesno",
             instruction: "Look at the picture and read. Is the sentence right? Choose ✔ or ✘.",
             items: [
-              { pic: { e: "🦁" }, text: "This is a lion.", answer: true },
-              { pic: { e: "🍦" }, text: "This is a cake.", answer: false },
-              { pic: { e: "🚌" }, text: "This is a bus.", answer: true },
-              { pic: { e: "🐢" }, text: "This is a mouse.", answer: false },
-              { pic: { e: "🎸" }, text: "This is a guitar.", answer: true },
+              { pic: { e: "🦁", artwork: startersPicture("🦁") }, text: "This is a lion.", answer: true },
+              { pic: { e: "🍦", artwork: startersPicture("🍦") }, text: "This is a cake.", answer: false },
+              { pic: { e: "🚌", artwork: startersPicture("🚌") }, text: "This is a bus.", answer: true },
+              { pic: { e: "🐢", artwork: startersPicture("🐢") }, text: "This is a mouse.", answer: false },
+              { pic: { e: "🎸", artwork: startersPicture("🎸") }, text: "This is a guitar.", answer: true },
             ],
           },
         },
@@ -33,6 +34,7 @@ export const STARTERS_7: CambridgeTest = {
             instruction: "Look at the picture and read. Write yes or no.",
             scene: {
               bg: "room",
+              artwork: startersScene(7, 0),
               items: [
                 { e: "🛋️", x: 30, y: 62, size: 3.4 },
                 { e: "👵", x: 28, y: 52, size: 2.6 },
@@ -57,11 +59,11 @@ export const STARTERS_7: CambridgeTest = {
             kind: "spell",
             instruction: "Look at the pictures. Write the words. Use the letters to help you.",
             items: [
-              { pic: { e: "🐵" }, answer: "monkey" },
-              { pic: { e: "🍉" }, answer: "watermelon" },
-              { pic: { e: "🚂" }, answer: "train" },
-              { pic: { e: "👕" }, answer: "shirt" },
-              { pic: { e: "🐻" }, answer: "bear" },
+              { pic: { e: "🐵", artwork: startersPicture("🐵") }, answer: "monkey" },
+              { pic: { e: "🍉", artwork: startersPicture("🍉") }, answer: "watermelon" },
+              { pic: { e: "🚂", artwork: startersPicture("🚂") }, answer: "train" },
+              { pic: { e: "👕", artwork: startersPicture("👕") }, answer: "shirt" },
+              { pic: { e: "🐻", artwork: startersPicture("🐻") }, answer: "bear" },
             ],
           },
         },
@@ -76,13 +78,13 @@ export const STARTERS_7: CambridgeTest = {
               "Some fish are very small and some are very big. Fish can be orange, blue or {3}. People sometimes have fish at home in a glass {4}. Pet fish eat a little {5} every day.",
             ],
             bank: [
-              { word: "water", e: "💧" },
-              { word: "legs", e: "🦵" },
-              { word: "green", e: "💚" },
-              { word: "box", e: "📦" },
-              { word: "food", e: "🍽️" },
-              { word: "hats", e: "🎩" },
-              { word: "trains", e: "🚂" },
+              { word: "water", e: "💧", artwork: startersWord("water") },
+              { word: "legs", e: "🦵", artwork: startersWord("legs") },
+              { word: "green", e: "💚", artwork: startersWord("green") },
+              { word: "box", e: "📦", artwork: startersWord("box") },
+              { word: "food", e: "🍽️", artwork: startersWord("food") },
+              { word: "hats", e: "🎩", artwork: startersWord("hats") },
+              { word: "trains", e: "🚂", artwork: startersWord("trains") },
             ],
             answers: ["water", "legs", "green", "box", "food"],
           },
@@ -94,6 +96,7 @@ export const STARTERS_7: CambridgeTest = {
             instruction: "Look at the picture and read the questions. Write one-word answers.",
             scene: {
               bg: "classroom",
+              artwork: startersScene(7, 1),
               items: [
                 { e: "👩‍🏫", x: 18, y: 46, size: 3 },
                 { e: "👦", x: 50, y: 70, size: 2.4 },

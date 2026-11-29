@@ -1,3 +1,4 @@
+import { startersPicture, startersWord, startersScene } from "./starters-complete-artwork";
 import type { CambridgeTest } from "./types";
 
 /** Pre A1 Starters practice test 8 (Reading & Writing). Original Netfener content. Listening is added later. */
@@ -18,11 +19,11 @@ export const STARTERS_8: CambridgeTest = {
             kind: "picture-yesno",
             instruction: "Look at the picture and read. Is the sentence right? Choose ✔ or ✘.",
             items: [
-              { pic: { e: "🐄" }, text: "This is a cow.", answer: true },
-              { pic: { e: "🍔" }, text: "This is a burger.", answer: true },
-              { pic: { e: "✈️" }, text: "This is a boat.", answer: false },
-              { pic: { e: "🐑" }, text: "This is a sheep.", answer: true },
-              { pic: { e: "🕶️" }, text: "This is a hat.", answer: false },
+              { pic: { e: "🐄", artwork: startersPicture("🐄") }, text: "This is a cow.", answer: true },
+              { pic: { e: "🍔", artwork: startersPicture("🍔") }, text: "This is a burger.", answer: true },
+              { pic: { e: "✈️", artwork: startersPicture("✈️") }, text: "This is a boat.", answer: false },
+              { pic: { e: "🐑", artwork: startersPicture("🐑") }, text: "This is a sheep.", answer: true },
+              { pic: { e: "🕶️", artwork: startersPicture("🕶️") }, text: "This is a hat.", answer: false },
             ],
           },
         },
@@ -33,6 +34,7 @@ export const STARTERS_8: CambridgeTest = {
             instruction: "Look at the picture and read. Write yes or no.",
             scene: {
               bg: "farm",
+              artwork: startersScene(8, 0),
               items: [
                 { e: "🏠", x: 16, y: 40, size: 3.4 },
                 { e: "🚜", x: 70, y: 60, size: 3 },
@@ -58,11 +60,11 @@ export const STARTERS_8: CambridgeTest = {
             kind: "spell",
             instruction: "Look at the pictures. Write the words. Use the letters to help you.",
             items: [
-              { pic: { e: "🐊" }, answer: "crocodile" },
-              { pic: { e: "🥚" }, answer: "egg" },
-              { pic: { e: "🧦" }, answer: "socks" },
-              { pic: { e: "🐦" }, answer: "bird" },
-              { pic: { e: "🍋" }, answer: "lemon" },
+              { pic: { e: "🐊", artwork: startersPicture("🐊") }, answer: "crocodile" },
+              { pic: { e: "🥚", artwork: startersPicture("🥚") }, answer: "egg" },
+              { pic: { e: "🧦", artwork: startersPicture("🧦") }, answer: "socks" },
+              { pic: { e: "🐦", artwork: startersPicture("🐦") }, answer: "bird" },
+              { pic: { e: "🍋", artwork: startersPicture("🍋") }, answer: "lemon" },
             ],
           },
         },
@@ -77,13 +79,13 @@ export const STARTERS_8: CambridgeTest = {
               "Cows eat {3} all day. They are black and white or brown. Cows give us {4}. We can drink it, or we can make {5} with it.",
             ],
             bank: [
-              { word: "farms", e: "🚜" },
-              { word: "tail", e: "🐄" },
-              { word: "grass", e: "🌿" },
-              { word: "milk", e: "🥛" },
-              { word: "cheese", e: "🧀" },
-              { word: "pencils", e: "✏️" },
-              { word: "doors", e: "🚪" },
+              { word: "farms", e: "🚜", artwork: startersWord("farms") },
+              { word: "tail", e: "🐄", artwork: startersWord("tail") },
+              { word: "grass", e: "🌿", artwork: startersWord("grass") },
+              { word: "milk", e: "🥛", artwork: startersWord("milk") },
+              { word: "cheese", e: "🧀", artwork: startersWord("cheese") },
+              { word: "pencils", e: "✏️", artwork: startersWord("pencils") },
+              { word: "doors", e: "🚪", artwork: startersWord("doors") },
             ],
             answers: ["farms", "tail", "grass", "milk", "cheese"],
           },
@@ -95,6 +97,7 @@ export const STARTERS_8: CambridgeTest = {
             instruction: "Look at the picture and read the questions. Write one-word answers.",
             scene: {
               bg: "street",
+              artwork: startersScene(8, 1),
               items: [
                 { e: "🚗", x: 24, y: 70, size: 2.8 },
                 { e: "🚦", x: 50, y: 40, size: 2.4 },
