@@ -112,6 +112,7 @@ export default async function ProgressReportPage({ searchParams }: { searchParam
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       <p className="eyebrow">{goal?.examType.name ?? "Tüm çalışmaların"}</p>
       <h1 className="page-title">İlerleme Raporu</h1>
+      <Link href="/dashboard/cambridge" className="font-bold underline">Cambridge test sonuçlarım →</Link>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_272px]">
         {/* Phones and tablets: one swipeable row of sections above the report. */}

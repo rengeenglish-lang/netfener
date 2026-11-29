@@ -3,38 +3,19 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Headphones, RotateCcw, Shield, XCircle } from "lucide-react";
-import type { CambridgeLevel, Paper, Part, Task } from "@/content/cambridge-tests/types";
-import { normalise, scaleEstimate, shields, taskItems } from "@/content/cambridge-tests/registry";
+import type { CambridgeLevel, Paper, Part } from "@/content/cambridge-tests/types";
+import { scaleEstimate, shields, taskItems } from "@/content/cambridge-tests/registry";
 import { ColourBoard } from "./ColourBoard";
 import { LinesBoard } from "./LinesBoard";
 import { PicCard, SceneView } from "./Pictures";
 
-type Answers = Record<string, string>;
+import { mark, order, type Answers } from "@/lib/cambridge/scoring";
+import { LetterTiles } from "./LetterTiles";
+import { saveCambridgeAttempt } from "@/app/actions/cambridge-attempts";
 
-type Props = { testTitle: string; level: CambridgeLevel; levelName: string; colour: string; paper: Paper; libraryHref: string; otherPapers: { href: string; name: string }[] };
+type Props = { testId: string; testTitle: string; level: CambridgeLevel; levelName: string; colour: string; paper: Paper; libraryHref: string; otherPapers: { href: string; name: string }[] };
 
 const LETTERS = "ABCDEFGH";
-
-/** A stable shuffle, so the order of options never gives the answer away but stays the same on every visit. */
-function order(n: number, seed: string) {
-  let h = 2166136261;
-  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  const idx = Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) {
-    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
-    const j = h % (i + 1);
-    [idx[i], idx[j]] = [idx[j], idx[i]];
-  }
-  return idx;
-}
-
-/** Jumbled letters for the spelling task (never the word itself). */
-function jumble(word: string, seed: string) {
-  const letters = word.split("");
-  let o = order(letters.length, seed);
-  if (o.every((v, i) => v === i) && letters.length > 1) o = [...o.slice(1), o[0]];
-  return o.map((i) => letters[i]);
-}
 
 const key = (p: number, i: number | string) => `${p}:${i}`;
 const words = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0);
@@ -142,7 +123,7 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
       return (
         <div className="grid gap-4 sm:grid-cols-2">
           {t.items.map((it, i) => (
-            <div key={i} className="flex items-center gap-4 rounded-3xl bg-white p-4 shadow-sm">
+            <div key={i} className="flex flex-wrap items-center gap-4 rounded-3xl bg-white p-4 shadow-sm">
               <PicCard pic={it.pic} i={i} size="md" />
               <div className="flex-1 space-y-2">
                 <p className="text-lg font-bold">{i + 1}. {it.text}</p>
@@ -173,16 +154,11 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
       return (
         <div className="grid gap-4 sm:grid-cols-2">
           {t.items.map((it, i) => (
-            <div key={i} className="flex items-center gap-4 rounded-3xl bg-white p-4 shadow-sm">
+            <div key={i} className="flex flex-wrap items-center gap-4 rounded-3xl bg-white p-4 shadow-sm">
               <PicCard pic={it.pic} i={i} size="md" />
               <div className="space-y-2">
                 <p className="text-sm font-bold text-slate-500">{i + 1}.</p>
-                <div className="flex flex-wrap gap-1" aria-label="Letters">
-                  {jumble(it.answer, `${seed}-${p}-${i}`).map((l, k) => (
-                    <span key={k} className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color:var(--cam-soft)] text-lg font-black">{l}</span>
-                  ))}
-                </div>
-                <input className={inputCls} value={a(i) ?? ""} onChange={(e) => set(key(p, i), e.target.value)} aria-label={`Word ${i + 1}`} autoComplete="off" spellCheck={false} />
+                <LetterTiles word={it.answer} seed={`${seed}-${p}-${i}`} value={a(i) ?? ""} onChange={(value) => set(key(p, i), value)} label={`Word ${i + 1}`} />
               </div>
             </div>
           ))}
@@ -467,50 +443,24 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
   }
 }
 
-/** Marks every scored item: [correct?, the right answer to show]. */
-function mark(task: Task, p: number, answers: Answers, seed: string): { ok: boolean; right: string; given: string }[] {
-  const a = (i: number | string) => answers[key(p, i)] ?? "";
-  switch (task.kind) {
-    case "listen-lines":
-      return task.items.map((it, i) => ({ ok: a(i) === it.answer, right: `${it.name} → ${it.answer}`, given: a(i) ? `${it.name} → ${a(i)}` : "" }));
-    case "listen-tick":
-      return task.items.map((it, i) => ({ ok: a(i) === String(it.answer), right: `${LETTERS[it.answer]} ${it.pics[it.answer].e}`, given: a(i) ? `${LETTERS[Number(a(i))]} ${it.pics[Number(a(i))].e}` : "" }));
-    case "listen-colour":
-      return task.items.map((it, i) => ({ ok: a(i) === it.answer && a(`c${i}`) === it.colour, right: `${it.answer} – ${it.colour}`, given: a(i) || a(`c${i}`) ? `${a(i) || "?"} – ${a(`c${i}`) || "?"}` : "" }));
-    case "picture-yesno":
-    case "scene-yesno":
-      return task.items.map((it, i) => ({ ok: a(i) === (it.answer ? "yes" : "no"), right: it.answer ? "yes ✔" : "no ✘", given: a(i) }));
-    case "spell":
-      return task.items.map((it, i) => ({ ok: normalise(a(i)) === it.answer, right: it.answer, given: a(i) }));
-    case "word-bank": {
-      const rows = task.answers.map((ans, i) => ({ ok: a(i) === ans, right: ans, given: a(i) }));
-      if (task.titleQuestion) rows.push({ ok: a("t") === String(task.titleQuestion.answer), right: task.titleQuestion.options[task.titleQuestion.answer], given: a("t") ? task.titleQuestion.options[Number(a("t"))] : "" });
-      return rows;
-    }
-    case "short-answer":
-      return task.items.map((it, i) => ({ ok: it.answers.map(normalise).includes(normalise(a(i))), right: it.answers[0], given: a(i) }));
-    case "definitions":
-      return task.items.map((it, i) => ({ ok: a(i) === it.answer, right: it.answer, given: a(i) }));
-    case "dialogue":
-    case "mcq":
-      return task.items.map((it, i) => ({ ok: a(i) === String(it.answer), right: it.options[it.answer], given: a(i) ? it.options[Number(a(i))] : "" }));
-    case "cloze-mc":
-      return task.gaps.map((g, i) => ({ ok: a(i) === String(g.answer), right: g.options[g.answer], given: a(i) ? g.options[Number(a(i))] : "" }));
-    case "open-cloze":
-      return task.answers.map((acc, i) => ({ ok: acc.includes(normalise(a(i))), right: acc.join(" / "), given: a(i) }));
-    case "matching":
-      return task.items.map((it, i) => ({ ok: a(i) === String(it.answer), right: LETTERS[it.answer], given: a(i) ? LETTERS[Number(a(i))] : "" }));
-    case "gapped-text": {
-      const pos = (orig: number) => LETTERS[order(task.sentences.length, `${seed}-${p}-sentences`).indexOf(orig)];
-      return task.answers.map((ans, i) => ({ ok: a(i) === String(ans), right: `${pos(ans)} – ${task.sentences[ans]}`, given: a(i) ? pos(Number(a(i))) : "" }));
-    }
-    case "writing":
-      return [];
-  }
-}
-
-export function CambridgeRunner({ testTitle, level, levelName, colour, paper, libraryHref, otherPapers }: Props) {
+export function CambridgeRunner({ testId, testTitle, level, levelName, colour, paper, libraryHref, otherPapers }: Props) {
   const [phase, setPhase] = useState<"intro" | "test" | "done">("intro");
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "guest" | "error">("idle");
+  const [savedId, setSavedId] = useState("");
+  const attemptKey = useRef("");
+  const saving = useRef(false);
+  async function saveResult() {
+    if (saving.current) return;
+    saving.current = true;
+    setSaveState("saving");
+    try {
+      const result = await saveCambridgeAttempt({ testId, paperId: paper.id, attemptKey: attemptKey.current, answers });
+      if (result.status === "saved") { setSavedId(result.id); setSaveState("saved"); }
+      else setSaveState(result.status);
+    } catch { setSaveState("error"); }
+    finally { saving.current = false; }
+  }
+  function finish() { setPhase("done"); void saveResult(); }
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [endAt, setEndAt] = useState(0);
@@ -558,11 +508,13 @@ export function CambridgeRunner({ testTitle, level, levelName, colour, paper, li
 
   const set = (k: string, v: string) => setAnswers((prev) => ({ ...prev, [k]: v }));
   const start = () => {
+    attemptKey.current = crypto.randomUUID();
     setEndAt(Date.now() + paper.minutes * 60_000);
     setNow(Date.now());
     setPhase("test");
   };
   const restart = () => {
+    setSaveState("idle"); setSavedId("");
     setAnswers({});
     setIdx(0);
     setShowSample({});
@@ -589,6 +541,7 @@ export function CambridgeRunner({ testTitle, level, levelName, colour, paper, li
           </div>
           {paper.id === "listening" ? <p className="font-bold text-slate-700" lang="tr">🎧 Kulaklık tak. Her bölümün başında bir kayıt var; gerçek sınavdaki gibi her kaydı iki kez dinleyebilirsin.</p> : null}
           <p className="text-slate-600" lang="tr">Süre bittiğinde test kapanmaz; kendi hızında devam edebilirsin. Bitirdiğinde cevapların puanlanır{young ? " ve kalkan (shield) sayın gösterilir" : ""}. Yazma görevlerini örnek cevapla karşılaştırırsın.</p>
+          <p className="text-sm text-slate-600" lang="tr">Hesabına giriş yapmışken tamamladığın testler Cambridge Çalışmalarım bölümüne kaydedilir.</p>
           <button type="button" onClick={start} className="rounded-full px-8 py-3 text-lg font-black text-white shadow" style={{ background: colour }}>Start ▶</button>
           <p><Link href={libraryHref} className="text-sm font-bold underline" lang="tr">← Test kütüphanesi</Link></p>
         </div>
@@ -622,8 +575,15 @@ export function CambridgeRunner({ testTitle, level, levelName, colour, paper, li
             ) : (
               <p className="mt-3 text-lg font-bold text-slate-600" lang="tr">Bu kâğıt yazma görevlerinden oluşuyor: cevaplarını aşağıdaki örneklerle karşılaştır.</p>
             )}
+            <div className="mt-4 space-y-2" lang="tr" aria-live="polite">
+              {saveState === "saving" && <p>Çalışman kaydediliyor…</p>}
+              {saveState === "saved" && <Link className="font-bold underline" href={`/dashboard/cambridge/${savedId}`}>Çalışman kaydedildi — cevaplarını panelde gör</Link>}
+              {saveState === "guest" && <p>Sonucunu hesabına kaydetmek için <a className="underline" href="/sign-in" target="_blank" rel="noopener noreferrer">yeni sekmede giriş yap</a>, sonra aşağıdaki düğmeye bas. Bu sayfayı açık tut.</p>}
+              {saveState === "error" && <p>Sonucun henüz kaydedilemedi. Cevapların bu sayfada duruyor.</p>}
+              {(saveState === "guest" || saveState === "error") && <button type="button" onClick={() => void saveResult()} className="min-h-11 rounded-xl border px-4 font-bold">Kaydetmeyi tekrar dene</button>}
+            </div>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <button type="button" onClick={restart} className="inline-flex items-center gap-2 rounded-full border-2 border-slate-200 px-5 py-2 font-bold"><RotateCcw size={16} aria-hidden="true" /> Try again</button>
+              <button type="button" onClick={restart} disabled={saveState === "saving"} className="inline-flex items-center gap-2 rounded-full border-2 border-slate-200 px-5 py-2 font-bold"><RotateCcw size={16} aria-hidden="true" /> Try again</button>
               {otherPapers.map((o) => (
                 <Link key={o.href} href={o.href} className="rounded-full px-5 py-2 font-bold text-white" style={{ background: colour }}>Go to {o.name} →</Link>
               ))}
@@ -710,7 +670,7 @@ export function CambridgeRunner({ testTitle, level, levelName, colour, paper, li
           {idx < paper.parts.length - 1 ? (
             <button type="button" onClick={() => setIdx(idx + 1)} className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 font-black text-white" style={{ background: colour }}>Next <ArrowRight size={18} aria-hidden="true" /></button>
           ) : (
-            <button type="button" onClick={() => setPhase("done")} className="rounded-full px-6 py-2.5 font-black text-white" style={{ background: colour }}>Finish ✓</button>
+            <button type="button" onClick={finish} className="rounded-full px-6 py-2.5 font-black text-white" style={{ background: colour }}>Finish ✓</button>
           )}
         </div>
       </div>

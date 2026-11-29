@@ -418,6 +418,7 @@ model User {
   answeredMessages        TeacherMessage[]          @relation("MessageResponder")
   studyGoals              StudyGoal[]
   englishPlacements       EnglishPlacement[]
+  cambridgeAttempts       CambridgeAttempt[]
   accessGrants            AccessGrant[]
   subscriptions           MembershipSubscription[]
   auditEvents             CommercialAudit[]
@@ -2902,4 +2903,26 @@ model IeltsSpeakingSubmission {
   @@index([status, submittedAt])
   @@index([userId, submittedAt])
   @@map("ielts_speaking_submissions")
+}
+
+/// Completed Cambridge practice; immutable server-scored snapshot, scoped to its student.
+model CambridgeAttempt {
+  id          String   @id @default(cuid())
+  userId      String
+  attemptKey  String
+  testId      String
+  paperId     String
+  title       String
+  paperName   String
+  level       String
+  correct     Int
+  total       Int
+  answers     Json
+  result      Json
+  completedAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, attemptKey])
+  @@index([userId, completedAt])
+  @@map("cambridge_attempts")
 }

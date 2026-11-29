@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { getAuthContext } from "@/server/auth/context";
 import { db } from "@/server/db";
@@ -44,7 +45,10 @@ export default async function StudentDashboardPage() {
   const resumeCourse = courses.find((c) => c.completed > 0 && c.nextLesson) ?? courses.find((c) => c.nextLesson) ?? null;
 
   return (
-    <><BooksSummary userId={user.id} />
+    <><Link href="/dashboard/cambridge" className="mb-5 block rounded-2xl border bg-white p-5 shadow-sm">
+      <h2 className="text-xl font-bold">Cambridge Çalışmalarım</h2>
+      <p>Starters, Movers, Flyers ve diğer Cambridge testlerindeki kayıtlı sonuçlarını ve cevaplarını gör →</p>
+    </Link><BooksSummary userId={user.id} />
     <LearningDashboard
       name={user.name}
       activeCourseCount={courses.length}

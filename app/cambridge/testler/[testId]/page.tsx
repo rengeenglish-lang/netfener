@@ -20,6 +20,7 @@ export default async function CambridgeTestPage({ params, searchParams }: Props)
   return (
     <CambridgeRunner
       key={paper.id}
+      testId={test.id}
       testTitle={test.title}
       level={test.level}
       levelName={meta.name}
