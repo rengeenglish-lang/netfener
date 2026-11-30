@@ -5,7 +5,7 @@ import { WHATSAPP_NUMBER, whatsappLink } from "@/lib/social";
 
 /** Logged-in areas and exam screens have their own support; the button is for visitors deciding to buy. */
 function hiddenOn(pathname: string) {
-  return pathname.startsWith("/dashboard") || pathname.startsWith("/admin") || pathname.startsWith("/seviye-tespit") || pathname.startsWith("/checkout");
+  return pathname === "/register" || pathname.startsWith("/dashboard") || pathname.startsWith("/admin") || pathname.startsWith("/seviye-tespit") || pathname.startsWith("/checkout");
 }
 
 /**
