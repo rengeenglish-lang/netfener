@@ -6,21 +6,25 @@ import { GoogleButton } from "@/components/auth/GoogleButton";
 import { isGoogleConfigured } from "@/server/auth/google";
 import { ebookFromNextPath } from "@/lib/ebook-library";
 import { RegisterForm } from "@/components/auth/RegisterForm";
+import { RegistrationOffer } from "@/components/auth/RegistrationOffer";
+import { parseCampaignAttribution } from "@/lib/acquisition";
 import { cookies } from "next/headers";
 import { REFERRAL_COOKIE, REFERRAL_PERCENT, isReferralCode } from "@/server/services/referrals.service";
 
 export const metadata: Metadata = { title: "Hesap Oluştur" };
 
-export default async function RegisterPage({searchParams}: {searchParams: Promise<{next?: string; src?: string; ref?: string}>}) {
+export default async function RegisterPage({searchParams}: {searchParams: Promise<{next?: string; src?: string; ref?: string; utm_source?: string | string[]; utm_medium?: string | string[]; utm_campaign?: string | string[]; utm_content?: string | string[]}>}) {
 const params = await searchParams;
+const campaign = parseCampaignAttribution(params) ?? undefined;
 const next = safeNextPath(params.next);
 const book = ebookFromNextPath(next);
 const src = parseSource(params.src) ? params.src : undefined;
 const ref = isReferralCode(params.ref?.toUpperCase()) ? params.ref!.toUpperCase() : (await cookies()).get(REFERRAL_COOKIE)?.value;
   return (
-    <div>
+    <div className="registration-page">
       <p className="eyebrow text-center">Öğrenme Yolculuğuna Başla</p>
       <h1 className="page-title text-center">Hesabını Oluştur</h1>
+      {!book ? <RegistrationOffer className="mt-4" /> : null}
       {book ? <p className="mt-3 text-center text-sm">Seçtiğin kitap: <strong>{book.title}</strong>. Kayıttan sonra e-postandaki bağlantı seni kitabına götürür.</p> : null}
       {isReferralCode(ref) ? (
         <p className="mt-3 rounded-lg bg-emerald-50 px-4 py-2 text-center text-sm font-semibold text-emerald-800">
@@ -36,7 +40,7 @@ const ref = isReferralCode(params.ref?.toUpperCase()) ? params.ref!.toUpperCase(
             </p>
           </div>
         ) : null}
-        <RegisterForm bookFlow={Boolean(book)} next={next} src={src} referral={isReferralCode(ref) ? ref : undefined} />
+        <RegisterForm bookFlow={Boolean(book)} next={next} src={src} campaign={campaign} referral={isReferralCode(ref) ? ref : undefined} />
       </div>
       <p className="mt-4 text-center text-sm text-slate-500">
         Zaten üye misin?{" "}

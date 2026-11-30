@@ -20,9 +20,11 @@ export function Hero() {
             Kayıtlı dersler, birebir ve grup dersleriyle; uzman Sınav İngilizcesi Öğretmenleri eşliğinde, gerçek sınav simülasyonları ve isabetli tahminlerle sınava tam hazır olun.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/register" className="primary-button">Ücretsiz Denemeye Başla</Link>
+            <Link href="/register" className="primary-button">Ücretsiz Hesap Oluştur</Link>
             <Link href="/packages" className="secondary-button border-white bg-transparent text-white hover:bg-white hover:text-[color:var(--brand)]">Paketleri İncele</Link>
           </div>
+          <p className="mt-5 max-w-xl text-sm leading-6 text-white/80">Her sınavda ilk konu ve seviye tespiti ücretsiz. Kredi kartı gerekmez.</p>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-white/70">Tam erişim planları ve canlı grup dersleri ayrıca ücretlidir.</p>
         </div>
 
         <div className="relative hidden size-64 shrink-0 items-center justify-center lg:flex">
