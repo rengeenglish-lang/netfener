@@ -14,6 +14,7 @@ const REPORT_EVERY_S = 30;
 export function useStudyTimer(topicId: string | undefined, enabled: boolean) {
   useEffect(() => {
     if (!enabled || !topicId) return;
+    document.body.dataset.studyTopic = topicId;
     let pending = 0;
     let lastActive = Date.now();
     const flush = () => {
@@ -33,6 +34,7 @@ export function useStudyTimer(topicId: string | undefined, enabled: boolean) {
     for (const e of events) window.addEventListener(e, active, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      if (document.body.dataset.studyTopic === topicId) delete document.body.dataset.studyTopic;
       window.clearInterval(tick);
       for (const e of events) window.removeEventListener(e, active);
       document.removeEventListener("visibilitychange", onVisibility);

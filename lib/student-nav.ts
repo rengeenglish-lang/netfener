@@ -102,6 +102,7 @@ export function studentSections(examFamily: ExamFamily | null): StudentSection[]
       desc: "Sonuçların ve hataların",
       icon: LineChart,
       items: [
+        { href: "/dashboard/calisma-suresi", label: "Çalışma Sürem", desc: "Günlük sürelerin ve son iki yıllık çalışma kayıtların.", icon: Timer },
         { href: "/dashboard/progress", label: "İlerleme Raporu", desc: "Nerede olduğunu ve neyi geliştirmen gerektiğini gör.", icon: TrendingUp },
         { href: "/dashboard/hatalarim", label: "Hatalarım", desc: "Yanlış yaptığın soruları tekrar çöz.", icon: History },
         { href: "/seviye-tespit", label: "Seviye Tespit", desc: "Seviyeni öğren, eksik konularını bul.", icon: ClipboardCheck },

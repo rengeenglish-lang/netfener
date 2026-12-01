@@ -419,6 +419,9 @@ model User {
   studyGoals              StudyGoal[]
   englishPlacements       EnglishPlacement[]
   cambridgeAttempts       CambridgeAttempt[]
+  dailyStudyTimes         DailyStudyTime[]
+  studySessions           StudySession[]
+  studyClock              StudyClock?
   accessGrants            AccessGrant[]
   subscriptions           MembershipSubscription[]
   auditEvents             CommercialAudit[]
@@ -2925,4 +2928,36 @@ model CambridgeAttempt {
   @@unique([userId, attemptKey])
   @@index([userId, completedAt])
   @@map("cambridge_attempts")
+}
+
+// Active study only; daily totals and session records expire after two calendar years.
+model DailyStudyTime {
+  userId String
+  day DateTime @db.Date
+  category String
+  seconds Int @default(0)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([userId, day, category])
+  @@index([day])
+  @@map("daily_study_times")
+}
+model StudySession {
+  id String
+  userId String
+  category String
+  path String
+  startedAt DateTime
+  lastActiveAt DateTime
+  seconds Int @default(0)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([userId, id])
+  @@index([userId, startedAt])
+  @@index([startedAt])
+  @@map("study_sessions")
+}
+model StudyClock {
+  userId String @id
+  lastEnd DateTime
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("study_clocks")
 }

@@ -6,7 +6,9 @@ import { SUBSITE_SECTIONS, sectionForPath, subsiteHref, type SubsiteSectionKey }
 
 const ICONS: Record<SubsiteSectionKey, LucideIcon> = {
   home: Home,
+  "ogrenci-paneli": Home,
   "kelime-motoru": Layers,
+  "calisma-suresi": Timer,
   konular: BookOpen,
   pratik: ClipboardList,
   denemeler: Timer,

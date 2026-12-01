@@ -1,3 +1,5 @@
+import { requireAdministrator } from "@/server/auth/context";
+import { StudyTimeHistory } from "@/components/dashboard/StudyTimeHistory";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -10,9 +12,12 @@ import { SeverityBadge } from "@/components/diagnostics/SeverityBadge";
 
 export const metadata: Metadata = { title: "Öğrenci Detayı" };
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ studyPage?: string }> };
 
-export default async function AdminStudentDetailPage({ params }: Props) {
+export default async function AdminStudentDetailPage({ params, searchParams }: Props) {
+  await requireAdministrator();
+  const requested = Number((await searchParams).studyPage);
+  const studyPage = Number.isInteger(requested) && requested > 0 ? Math.min(requested, 10000) : 1;
   const { id } = await params;
   const student = await getStudentForAdmin(id);
   if (!student) notFound();
@@ -37,6 +42,8 @@ export default async function AdminStudentDetailPage({ params }: Props) {
       </p>
       <h1 className="page-title">{student.name}</h1>
       <p className="page-copy">{student.email}</p>
+
+      <StudyTimeHistory userId={id} page={studyPage} />
 
       {goal ? (
         <div className="dashboard-panel mt-6">

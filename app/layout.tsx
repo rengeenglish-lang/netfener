@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { StudyTimeTracker } from "@/components/dashboard/StudyTimeTracker";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -42,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Navbar />
+        <Suspense fallback={null}><StudyTimeTracker /></Suspense>
         {children}
         <Footer />
         <LiveChatWidget />
