@@ -3,6 +3,7 @@ import type { ExamCode, ExamFamily } from "@/lib/generated/prisma/enums";
 /** Each exam is its own subsite under /exams/{slug}; these are its sections, in nav order. */
 export const SUBSITE_SECTIONS = [
   { key: "home", label: "Ana sayfa", path: "" },
+  { key: "kelime-motoru", label: "Kelime Motoru", path: "/kelime-motoru" },
   { key: "konular", label: "Konu anlatımı", path: "/konular" },
   { key: "pratik", label: "Pratik", path: "/pratik" },
   { key: "denemeler", label: "Denemeler", path: "/denemeler" },
@@ -13,6 +14,7 @@ export const SUBSITE_SECTIONS = [
 export type SubsiteSectionKey = (typeof SUBSITE_SECTIONS)[number]["key"];
 
 export function subsiteHref(slug: string, section: SubsiteSectionKey = "home") {
+  if (section === "kelime-motoru") return "/dashboard/kelime-motoru";
   return `/exams/${slug}${SUBSITE_SECTIONS.find((s) => s.key === section)!.path}`;
 }
 
@@ -105,6 +107,7 @@ export function featureGradient(color: string) {
 
 /** Shared learning pages that belong to the active exam's subsite, mapped to the section they highlight. */
 export const SHARED_SECTION_PATHS: [string, SubsiteSectionKey][] = [
+  ["/dashboard/kelime-motoru", "kelime-motoru"],
   ["/dashboard/practice", "pratik"],
   ["/dashboard/mock-exam", "denemeler"],
   ["/dashboard/yds-denemeleri", "denemeler"],
