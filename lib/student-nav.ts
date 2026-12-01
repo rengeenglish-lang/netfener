@@ -49,6 +49,7 @@ export type StudentSection = {
 export const NOTIFICATIONS_HREF = "/dashboard/notifications";
 
 export const STUDENT_HOME = { href: "/dashboard", label: "Ana sayfa", desc: "Planın ve günün özeti", icon: Home };
+export const STUDENT_VOCABULARY: StudentNavItem = { href: "/dashboard/kelime-motoru", label: "Kelime Motoru", desc: "Kelimeleri tekrar ederek kalıcı hale getir.", icon: Layers };
 export const STUDENT_HELP = { href: "/yardim", label: "Yardım al", icon: HelpCircle };
 
 /**
@@ -70,7 +71,7 @@ export function studentSections(examFamily: ExamFamily | null): StudentSection[]
         { href: "/dashboard/lessons", label: "Derslerim", desc: "Kayıtlı olduğun derslere devam et.", icon: BookOpen },
         { href: "/dashboard/books", label: "Kitaplarım", desc: "Aldığın kitaplar ve ücretsiz e-kitaplar.", icon: BookOpen },
         { href: "/dashboard/live-sessions", label: "Canlı Derslerim", desc: "Canlı ders programın ve katılım bağlantıların.", icon: CalendarDays },
-        { href: "/dashboard/kelime-motoru", label: "Kelime Motoru", desc: "Kelimeleri tekrar ederek kalıcı hale getir.", icon: Layers },
+        STUDENT_VOCABULARY,
         { href: "/dashboard/kocluk", label: "Ücretsiz Koçluk", desc: "Sana özel çalışma planı ve haftalık takip.", icon: Compass },
       ],
     },

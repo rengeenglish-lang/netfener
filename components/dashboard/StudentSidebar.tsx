@@ -3,7 +3,7 @@ import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Check, ChevronRight, HelpCircle, X } from "lucide-react";
-import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, STUDENT_HELP, STUDENT_HOME, studentSections, type StudentSection } from "@/lib/student-nav";
+import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, STUDENT_HELP, STUDENT_HOME, STUDENT_VOCABULARY, studentSections, type StudentSection } from "@/lib/student-nav";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
 
 export type StudentSidebarInfo = {
@@ -88,6 +88,8 @@ export function StudentSidebar({
     pathname === s.href || pathname.startsWith(s.href + "/") || s.items.some((i) => pathname === i.href || pathname.startsWith(i.href + "/"));
   const homeActive = pathname === STUDENT_HOME.href;
   const HomeIcon = STUDENT_HOME.icon;
+  const VocabularyIcon = STUDENT_VOCABULARY.icon;
+  const vocabularyActive = pathname === STUDENT_VOCABULARY.href || pathname.startsWith(STUDENT_VOCABULARY.href + "/");
   return (
     <>
       <p className="mb-2.5 px-1 text-[13px] text-white/70">
@@ -108,8 +110,15 @@ export function StudentSidebar({
             <span className="glass-desc">{STUDENT_HOME.desc}</span>
           </span>
         </Link>
+        <Link href={STUDENT_VOCABULARY.href} onClick={onNavigate} aria-current={vocabularyActive ? "page" : undefined} className={"glass-item " + (vocabularyActive ? "glass-item-active" : "")}>
+          <VocabularyIcon size={20} aria-hidden="true" />
+          <span>
+            <span className="block text-sm font-bold">{STUDENT_VOCABULARY.label}</span>
+            <span className="glass-desc">{STUDENT_VOCABULARY.desc}</span>
+          </span>
+        </Link>
         {main.map((s) => {
-          const on = inSection(s);
+          const on = inSection(s) && !vocabularyActive;
           const Icon = s.icon;
           return (
             <Link key={s.id} href={s.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={"glass-item " + (on ? "glass-item-active" : "")}>
