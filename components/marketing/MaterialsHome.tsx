@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, FileText, Play, Users } from "lucide-react";
 import type { listHomepageProducts, listHomepageGroups } from "@/server/services/catalog.service";
 import { formatTRY } from "@/lib/pricing";
+import { decemberProductPrice } from "@/lib/december-promotion";
+import { DecemberPromotionBanner } from "@/components/promo/DecemberPromotionBanner";
 import { isMonthlyBilledCategory } from "@/lib/billing";
 import { PLATFORM_EXAMS } from "@/lib/platform";
 import { findNetfenerEdition } from "@/lib/netfener-ebook-editions";
@@ -38,6 +40,7 @@ const PILLARS = [
 const MEMBER_NOTE = "Ücretsiz üyelikle";
 
 function ResourceCard({ product }: { product: HomeProduct }) {
+  const pricing = decemberProductPrice(product);
   const edition = findNetfenerEdition(product.slug);
   const book = edition?.book;
   const href = book ? `/kaynaklar/e-kitaplar/onizleme/${book.slug}` : product.category === "BOOK" ? `/books/${product.slug}` : `/packages/${product.slug}`;
@@ -58,7 +61,7 @@ function ResourceCard({ product }: { product: HomeProduct }) {
       <div className={styles.cardFooter}>
         <div>
           <p className={styles.meta}>{promo ? `${ebookFreePromoEndLabel()} tarihine kadar` : "KDV dahil"}</p>
-          <p className={styles.price}>{promo ? "Ücretsiz" : formatTRY(String(product.salePrice))}</p>
+          <p className={styles.price}>{promo ? "Ücretsiz" : formatTRY(pricing.price)}</p>
           {promo ? <p className={styles.meta}>Online okuma ve PDF</p> : null}
         </div>
         <Link href={href} className="secondary-button">{book ? "Kitabı incele" : "Kaynağı incele"} <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -68,6 +71,7 @@ function ResourceCard({ product }: { product: HomeProduct }) {
 }
 
 function GroupCard({ product }: { product: HomeGroup }) {
+  const pricing = decemberProductPrice(product);
   const sessions = product.course?.liveSessions ?? [];
   const minutes = sessions.reduce((sum, session) => sum + Math.round((session.endsAt.getTime() - session.startsAt.getTime()) / 60000), 0);
   const instructors = [...new Set(sessions.flatMap(session => session.instructor?.name ? [session.instructor.name] : []))];
@@ -87,7 +91,7 @@ function GroupCard({ product }: { product: HomeGroup }) {
       <div className={styles.cardFooter}>
         <div>
           <p className={styles.meta}>KDV dahil{monthly ? " · aylık ücret" : " · paket ücreti"}</p>
-          <p className={styles.price}>{formatTRY(String(product.salePrice))}{monthly ? <small> / ay</small> : null}</p>
+          <p className={styles.price}>{formatTRY(pricing.price)}{monthly ? <small> / ay</small> : null}</p>
           <p className={styles.meta}>İçerik ve katılım koşullarını inceleyin.</p>
         </div>
         <Link href={`/packages/${product.slug}`} className="secondary-button">Program ve kapsam <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -129,6 +133,7 @@ export function MaterialsHome({ products, groups = [], reviews = [], isSignedIn 
       </div>
     </div>
 
+    <DecemberPromotionBanner className="mx-4 my-8 max-w-[1280px] sm:mx-6 lg:mx-auto" />
     {stats ? <HomeStats stats={stats} /> : null}
 
     <section id="sinavini-sec" className={`${styles.section} scroll-mt-24`} aria-labelledby="exam-choice-title">

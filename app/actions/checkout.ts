@@ -19,10 +19,13 @@ import { guestCheckoutSchema } from "@/lib/validation/checkout";
 import { shippingAddressSchema, shippingTotalFor } from "@/lib/shipping";
 import { validateCouponForOrder, redeemCoupon } from "@/server/services/coupons.service";
 import { markOrderPaid } from "@/server/services/orders.service";
+import { DECEMBER_PROMOTION, isDecemberPromotion } from "@/lib/december-promotion";
 
 export type CheckoutFormState = { status: "idle" | "error"; message?: string };
 
 export async function placeOrderAction(_prev: CheckoutFormState, formData: FormData): Promise<CheckoutFormState> {
+  const checkoutTime = new Date();
+  const decemberPromotionActive = isDecemberPromotion(checkoutTime);
   const session = await auth();
   const cart = await getOrCreateCart(session?.user?.id);
   if (cart.items.length === 0) return { status: "error" as const, message: "Sepetiniz boş." };
@@ -31,7 +34,7 @@ export async function placeOrderAction(_prev: CheckoutFormState, formData: FormD
   }
   // Same checks the cart page shows (unpublished product, full group time, plan below the one the
   // student holds, already-owned item...) — enforced here too, and always at today's prices.
-  await refreshCartPrices(cart);
+  await refreshCartPrices(cart, checkoutTime);
   const { issues, blocking } = await inspectCart(cart, await getAuthContext());
   if (blocking) return { status: "error" as const, message: issues.find((i) => i.level === "error")!.message };
 
@@ -43,6 +46,7 @@ export async function placeOrderAction(_prev: CheckoutFormState, formData: FormD
     checkoutConsent = { ...acceptCheckoutConsents(requirements, formData, now, legal.configuration),
       deliveries: deliveries.map((item) => ({ ...item, liveStartsAt: item.liveStartsAt?.toISOString() ?? null })),
       documents: ["mesafeli-satis-sozlesmesi", "on-bilgilendirme-formu", "iade-politikasi"].map((key) => ({ key, title: legal.documents[key].title, body: legal.documents[key].body, sections: legal.documents[key].sections ?? [], draft: legal.documents[key].draft !== false })),
+      promotion: decemberPromotionActive ? { id: DECEMBER_PROMOTION.id, percent: DECEMBER_PROMOTION.percent, quotedAt: checkoutTime.toISOString() } : null,
     };
   } catch (error) { return { status: "error", message: error instanceof Error ? error.message : "Sipariş onaylarını kontrol edin." }; }
 
@@ -65,7 +69,7 @@ export async function placeOrderAction(_prev: CheckoutFormState, formData: FormD
     guest = parsed.data;
   }
 
-  const subtotal = cart.items.reduce((sum, item) => sum + Number(item.unitPriceSnapshot) * item.quantity, 0);
+  const subtotal = cart.items.reduce((sum, item) => sum + Math.round(Number(item.unitPriceSnapshot) * 100) * item.quantity, 0) / 100;
 
   // A printed book has to reach an address, and the flat fee is charged once per order.
   const shippingTotal = shippingTotalFor(cart.items.map((item) => item.product));
@@ -88,9 +92,11 @@ export async function placeOrderAction(_prev: CheckoutFormState, formData: FormD
   let appliedCouponId: string | null = null;
   let couponCode: string | null = null;
 
-  if (rawCouponCode) {
+  // Old open checkout tabs may still submit a saved coupon. Keep it unredeemed and use the
+  // automatic offer, rather than stacking a second discount or blocking the student's order.
+  if (rawCouponCode && !decemberPromotionActive) {
     const lines = cart.items.map((item) => ({ category: item.product.category, unitPrice: Number(item.unitPriceSnapshot), quantity: item.quantity }));
-    const result = await validateCouponForOrder(rawCouponCode, subtotal, session?.user?.id, lines);
+    const result = await validateCouponForOrder(rawCouponCode, subtotal, session?.user?.id, lines, checkoutTime);
     if (!result.ok) return { status: "error" as const, message: result.message };
     discountTotal = result.discount;
     appliedCouponId = result.coupon.id;
@@ -120,7 +126,7 @@ export async function placeOrderAction(_prev: CheckoutFormState, formData: FormD
           titleSnapshot: item.product.title,
           unitPrice: item.unitPriceSnapshot,
           quantity: item.quantity,
-          lineTotal: Number(item.unitPriceSnapshot) * item.quantity,
+          lineTotal: Math.round(Number(item.unitPriceSnapshot) * 100) * item.quantity / 100,
           groupSlotId: item.groupSlotId,
         })),
       },

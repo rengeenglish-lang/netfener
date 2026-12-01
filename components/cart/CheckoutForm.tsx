@@ -9,7 +9,7 @@ import { BankTransferDetails } from "@/components/checkout/BankTransferDetails";
 
 const initialState: CheckoutFormState = { status: "idle" };
 
-export function CheckoutForm({ isGuest, defaultCoupon = "", consentRequirements, documentsDraft = false, consentConfiguration, shippingTotal = 0 }: { isGuest: boolean; defaultCoupon?: string; consentRequirements: ConsentRequirements; documentsDraft?: boolean; consentConfiguration: ConsentConfiguration; shippingTotal?: number }) {
+export function CheckoutForm({ isGuest, defaultCoupon = "", promotionActive = false, consentRequirements, documentsDraft = false, consentConfiguration, shippingTotal = 0 }: { isGuest: boolean; defaultCoupon?: string; promotionActive?: boolean; consentRequirements: ConsentRequirements; documentsDraft?: boolean; consentConfiguration: ConsentConfiguration; shippingTotal?: number }) {
   const [state, formAction, pending] = useActionState(placeOrderAction, initialState);
   const [paymentMethod, setPaymentMethod] = useState<"MANUAL" | "PAYPAL">("PAYPAL");
 
@@ -99,10 +99,10 @@ export function CheckoutForm({ isGuest, defaultCoupon = "", consentRequirements,
           </div>
         </fieldset>
       ) : null}
-      <div>
+      {promotionActive ? <p className="rounded-xl bg-emerald-50 p-4 text-sm font-bold text-emerald-800">EFSANE ARALIK indirimin otomatik uygulandı. Kupon gerekmez; diğer kuponlarla birleştirilemez.</p> : <div>
         <label className="label" htmlFor="couponCode">Kupon Kodu (opsiyonel)</label>
         <input id="couponCode" name="couponCode" placeholder="PASS25" defaultValue={defaultCoupon} className="auth-input uppercase" />
-      </div>
+      </div>}
       {paymentMethod === "MANUAL" ? (
         <BankTransferDetails />
       ) : null}

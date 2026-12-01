@@ -7,11 +7,18 @@ import { db } from "@/server/db";
 import { addToCart } from "@/server/services/cart.service";
 import { claimPerkForCourse } from "@/server/services/plans.service";
 import { enrollGroupSlotAndSeries } from "@/server/services/group-availability.service";
+import { parseCampaignAttribution, type CampaignAttribution } from "@/lib/acquisition";
 
 /** Plan card "Satın Al" button: puts the plan in the cart and goes straight to payment. */
-export async function buyPlanAction(productId: string) {
+export async function buyPlanAction(productId: string, campaignInput: CampaignAttribution | null = null) {
   const user = await getAuthContext();
-  if (!user) redirect(`/sign-in?next=${encodeURIComponent("/planlar")}`);
+  if (!user) {
+    const campaign = campaignInput && typeof campaignInput === "object" ? parseCampaignAttribution(campaignInput) : null;
+    const tags = new URLSearchParams(campaign ? Object.entries(campaign) : []);
+    const returnPath = tags.size ? `/planlar?${tags}` : "/planlar";
+    tags.set("next", returnPath);
+    redirect(`/sign-in?${tags}`);
+  }
   const product = await db.product.findFirst({ where: { id: productId, category: "PLAN", isPublished: true } });
   if (!product) redirect("/planlar");
   await addToCart(product.id, user.id);

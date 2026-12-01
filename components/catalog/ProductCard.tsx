@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen } from "lucide-react";
 import type { CSSProperties } from "react";
 import { DiscountBadge } from "@/components/catalog/DiscountBadge";
 import { formatTRY } from "@/lib/pricing";
+import { decemberProductPrice } from "@/lib/december-promotion";
 import { EXAM_META } from "@/lib/exam-types";
 import type { ExamCode } from "@/lib/generated/prisma/enums";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
@@ -27,6 +28,7 @@ type ProductCardData = {
 };
 
 export function ProductCard({ product, isFavorite = false }: { product: ProductCardData; isFavorite?: boolean }) {
+  const pricing = decemberProductPrice({ ...product, basePrice: Number(product.basePrice), salePrice: Number(product.salePrice) });
   const palette = product.examType
     ? EXAM_META[product.examType.code]
     : undefined;
@@ -67,19 +69,19 @@ export function ProductCard({ product, isFavorite = false }: { product: ProductC
         ) : null}
         <div className="mt-auto flex flex-wrap items-end justify-between gap-3">
           <div>
-            {Number(product.basePrice) > Number(product.salePrice) ? (
+            {pricing.listPrice > pricing.price ? (
               <del className="text-sm text-[color:var(--muted)]">
-                {formatTRY(String(product.basePrice))}
+                {formatTRY(pricing.listPrice)}
               </del>
             ) : null}
             <p className="text-2xl font-extrabold text-[color:var(--brand)]">
-              {formatTRY(String(product.salePrice))}
+              {formatTRY(pricing.price)}
             </p>
             <p className="text-xs text-[color:var(--muted)]">KDV dahil</p>
           </div>
           <DiscountBadge
-            basePrice={String(product.basePrice)}
-            salePrice={String(product.salePrice)}
+            basePrice={pricing.listPrice}
+            salePrice={pricing.price}
           />
         </div>
         <span className="primary-button w-full">

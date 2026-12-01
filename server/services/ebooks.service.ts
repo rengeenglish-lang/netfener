@@ -6,6 +6,7 @@ import { EBOOK_EDITIONS, editionSlug, slugsGranting, type EbookEdition } from "@
 import { isEbookFreePromoActive } from "@/lib/netfener-ebook-promo";
 import { getEbookPromotionState, reserveFirstPromotionalBook } from "./ebook-review-reward.service";
 import type { EbookPromotionState } from "@/lib/ebook-review-reward";
+import { decemberProductPrice } from "@/lib/december-promotion";
 
 /** An active plan is deliberately not an entitlement to these individually sold books. */
 export async function hasEbookAccess(userId: string, slug: string, edition: EbookEdition): Promise<boolean> {
@@ -64,11 +65,12 @@ export type EbookOffer = {
 };
 
 export async function getEbookOffers(userId?: string): Promise<Record<string, EbookOffer>> {
+  const quotedAt = new Date();
   const promotion = userId && isEbookFreePromoActive() ? await getEbookPromotionState(userId) : undefined;
   const wanted = NETFENER_EBOOKS.flatMap((book) => EBOOK_EDITIONS.map((edition) => editionSlug(book.slug, edition)));
   const products = await db.product.findMany({
     where: { slug: { in: wanted }, category: "BOOK", isPublished: true },
-    select: { id: true, slug: true, salePrice: true, currency: true },
+    select: { id: true, slug: true, basePrice: true, salePrice: true, currency: true },
   });
   const entries = await Promise.all(NETFENER_EBOOKS.map(async (book) => {
     const editions: Partial<Record<EbookEdition, EbookEditionOffer>> = {};
@@ -78,7 +80,7 @@ export async function getEbookOffers(userId?: string): Promise<Record<string, Eb
       if (!product || Number(product.salePrice) <= 0) continue;
       editions[edition] = {
         productId: product.id,
-        price: new Intl.NumberFormat("tr-TR", { style: "currency", currency: product.currency }).format(Number(product.salePrice)),
+        price: new Intl.NumberFormat("tr-TR", { style: "currency", currency: product.currency }).format(decemberProductPrice(product, quotedAt).price),
       };
     }
     const ownsPdf = userId ? await hasEbookAccess(userId, book.slug, "pdf") : false;
@@ -93,6 +95,7 @@ export type BundleOffer = { productId: string; price: string; listPrice: string;
 
 /** Bundles that are on sale right now, keyed by slug. Unpriced bundles are simply not offered. */
 export async function getBundleOffers(): Promise<Record<string, BundleOffer>> {
+  const quotedAt = new Date();
   const products = await db.product.findMany({
     where: { slug: { in: NETFENER_BUNDLES.map((bundle) => bundle.slug) }, category: "BOOK", isPublished: true },
     select: { id: true, slug: true, basePrice: true, salePrice: true, currency: true },
@@ -100,14 +103,13 @@ export async function getBundleOffers(): Promise<Record<string, BundleOffer>> {
   const money = (value: number, currency: string) =>
     new Intl.NumberFormat("tr-TR", { style: "currency", currency }).format(value);
   return Object.fromEntries(products.flatMap((product) => {
-    const sale = Number(product.salePrice);
-    const list = Number(product.basePrice);
+    const { price: sale, listPrice: list, percent } = decemberProductPrice(product, quotedAt);
     if (sale <= 0) return [];
     return [[product.slug, {
       productId: product.id,
       price: money(sale, product.currency),
       listPrice: money(list, product.currency),
-      discountPercent: list > sale ? Math.round(((list - sale) / list) * 100) : 0,
+      discountPercent: percent,
     }]];
   }));
 }

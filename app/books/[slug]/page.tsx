@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProductBySlug } from "@/server/services/catalog.service";
 import { formatTRY } from "@/lib/pricing";
+import { decemberProductPrice } from "@/lib/december-promotion";
 import { DiscountBadge } from "@/components/catalog/DiscountBadge";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
@@ -36,6 +37,7 @@ export default async function BookDetailPage({ params }: Props) {
   if (ebook) redirect(`/kaynaklar/e-kitaplar/onizleme/${ebook.book.slug}`);
   const product = await getProductBySlug(slug);
   if (!product || !product.book) notFound();
+  const pricing = decemberProductPrice(product);
   // Çırak/Uzman plans include digital extra materials — no separate purchase needed.
   const viewer = await getAuthContext();
   const access = await getPlanAccess(viewer);
@@ -63,19 +65,20 @@ export default async function BookDetailPage({ params }: Props) {
         </div>
         <aside className="panel h-fit">
           <div className="flex items-end gap-3">
-            {Number(product.basePrice) > Number(product.salePrice) ? (
+            {pricing.listPrice > pricing.price ? (
               <p className="text-base text-slate-400 line-through">
-                {formatTRY(String(product.basePrice))}
+                {formatTRY(pricing.listPrice)}
               </p>
             ) : null}
             <DiscountBadge
-              basePrice={String(product.basePrice)}
-              salePrice={String(product.salePrice)}
+              basePrice={pricing.listPrice}
+              salePrice={pricing.price}
             />
           </div>
           <p className="text-3xl font-black text-[color:var(--brand)]">
-            {formatTRY(String(product.salePrice))}
+            {formatTRY(pricing.price)}
           </p>
+          {pricing.active ? <p className="mt-2 text-xs font-bold text-emerald-700">EFSANE ARALIK · İndirim otomatik uygulanır. Kargo hariç. 31 Aralık 2026, 23.59’a kadar (TR).</p> : null}
           <div className="mt-5">
             {includedDownload ? (
               <>

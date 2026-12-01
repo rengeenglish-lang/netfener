@@ -4,12 +4,17 @@ import type { Metadata } from "next";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { isGoogleConfigured } from "@/server/auth/google";
 import { SignInForm } from "@/components/auth/SignInForm";
+import { parseCampaignAttribution, type CampaignAttribution } from "@/lib/acquisition";
 
 export const metadata: Metadata = { title: "Üye Girişi" };
 
-export default async function SignInPage({searchParams}: {searchParams: Promise<{next?: string; error?: string; registered?: string; sifre?: string}>}) {
+export default async function SignInPage({searchParams}: {searchParams: Promise<{next?: string; error?: string; registered?: string; sifre?: string} & Partial<Record<keyof CampaignAttribution, string | string[]>>>}) {
 const params = await searchParams;
 const next = safeNextPath(params.next);
+const campaign = parseCampaignAttribution(params);
+const registrationParams = new URLSearchParams(campaign ? Object.entries(campaign) : []);
+if (next) registrationParams.set("next", next);
+const registrationHref = registrationParams.size ? `/register?${registrationParams}` : "/register";
   return (
     <div>
       <p className="eyebrow text-center">Üye Girişi</p>
@@ -22,7 +27,7 @@ const next = safeNextPath(params.next);
         <SignInForm next={next} />
       </div>
       <p className="mt-4 text-center text-sm text-slate-500">
-        Üye değil misin? <Link href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"} className="font-bold text-[color:var(--brand)]">Üye Ol</Link>
+        Üye değil misin? <Link href={registrationHref} className="font-bold text-[color:var(--brand)]">Üye Ol</Link>
       </p>
     </div>
   );

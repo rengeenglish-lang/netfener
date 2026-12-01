@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getProductBySlug } from "@/server/services/catalog.service";
 import { formatTRY } from "@/lib/pricing";
+import { decemberProductPrice } from "@/lib/december-promotion";
 import { DiscountBadge } from "@/components/catalog/DiscountBadge";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
@@ -27,6 +28,7 @@ export default async function PackageDetailPage({ params }: Props) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
   if (product.category === "PLAN") redirect("/planlar");
+  const pricing = decemberProductPrice(product);
   const isFavorite = (await favoriteProductIds((await auth())?.user?.id)).has(product.id);
   const palette = product.examType
     ? EXAM_META[product.examType.code]
@@ -81,20 +83,21 @@ export default async function PackageDetailPage({ params }: Props) {
             </span>
           ) : null}
           <div className="flex items-end gap-3">
-            {Number(product.basePrice) > Number(product.salePrice) ? (
+            {pricing.listPrice > pricing.price ? (
               <p className="text-base text-[color:var(--muted)] line-through">
-                {formatTRY(String(product.basePrice))}
+                {formatTRY(pricing.listPrice)}
               </p>
             ) : null}
             <DiscountBadge
-              basePrice={String(product.basePrice)}
-              salePrice={String(product.salePrice)}
+              basePrice={pricing.listPrice}
+              salePrice={pricing.price}
             />
           </div>
           <p className="text-3xl font-extrabold text-[color:var(--foreground)]">
-            {formatTRY(String(product.salePrice))}
+            {formatTRY(pricing.price)}
           </p>
           <p className="text-xs text-[color:var(--muted)]">KDV Dahildir</p>
+          {pricing.active ? <p className="mt-2 text-xs font-bold text-emerald-700">EFSANE ARALIK · İndirim otomatik uygulanır. 31 Aralık 2026, 23.59’a kadar (TR).</p> : null}
           <div className="mt-5 flex flex-wrap gap-2">
             <AddToCartButton productId={product.id} />
             <FavoriteButton productId={product.id} initial={isFavorite} title={product.title} variant="full" />

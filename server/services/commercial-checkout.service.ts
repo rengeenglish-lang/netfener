@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db, type TransactionClient } from "@/server/db";
 import { addBillingPeriod, launchPrice } from "@/lib/commercial";
 import type { CommercialKind, BillingInterval } from "@/lib/generated/prisma/client";
+import { decemberAmountMinor, DECEMBER_PROMOTION, isDecemberPromotion } from "@/lib/december-promotion";
 
 const inputSchema = z.object({ kind: z.enum(["PREMIUM", "GROUP"]), interval: z.enum(["MONTHLY", "QUARTERLY", "SIX_MONTH", "ANNUAL"]), cohortId: z.string().min(1).optional(), requestKey: z.string().uuid() }).strict();
 async function userLock(tx: TransactionClient, userId: string) {
@@ -75,8 +76,9 @@ export async function createCommercialCheckout(userId: string, raw: unknown) {
       if (await tx.course.findUnique({ where: { productId: product.id } })) throw new Error("Premium ürün yapılandırması geçersiz.");
       productId = product.id; title = product.title;
     }
-    const amount = (price.amountMinor / 100).toFixed(2);
+    const amount = (decemberAmountMinor(price.amountMinor, now) / 100).toFixed(2);
     const order = await tx.order.create({ data: { userId, checkoutKey, commercialKind: input.kind, status: "AWAITING_PAYMENT", subtotal: amount, total: amount, currency: price.currency,
+      checkoutConsent: isDecemberPromotion(now) ? { promotion: { id: DECEMBER_PROMOTION.id, percent: DECEMBER_PROMOTION.percent, standardAmountMinor: price.amountMinor, quotedAt: now.toISOString() } } : undefined,
       items: { create: { productId, titleSnapshot: title, purchaseType: input.kind === "PREMIUM" ? "PREMIUM_SUBSCRIPTION" : "GROUP_PROGRAM", billingInterval: input.interval, cohortId: input.cohortId, unitPrice: amount, lineTotal: amount } },
       payment: { create: { provider: "MANUAL", amount, currency: price.currency, status: "PENDING" } },
       ...(reserve ? { reservation: { create: { cohortId: input.cohortId!, expiresAt: new Date(now.getTime()+holdMinutes*60000) } } } : {}),

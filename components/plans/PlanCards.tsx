@@ -1,7 +1,9 @@
 import { Check, Crown } from "lucide-react";
 import { formatTRY } from "@/lib/pricing";
 import { PLAN_CARD_COPY, PLAN_NAMES, PLAN_RANK, type PlanTierCode } from "@/lib/plans";
-import { buyPlanAction } from "@/app/actions/plans";
+import { decemberProductPrice } from "@/lib/december-promotion";
+import { PlanPurchaseButton } from "./PlanPurchaseButton";
+import type { CampaignAttribution } from "@/lib/acquisition";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 
 type PlanProduct = { id: string; title: string; planTier: PlanTierCode | null; basePrice: unknown; salePrice: unknown };
@@ -15,13 +17,16 @@ export function PlanCards({
   currentTier,
   currentExpiresAt,
   favoriteIds = new Set<string>(),
+  campaign = null,
 }: {
   products: PlanProduct[];
   currentTier: PlanTierCode | null;
   currentExpiresAt?: Date | null;
   favoriteIds?: Set<string>;
+  campaign?: CampaignAttribution | null;
 }) {
   const byTier = new Map(products.filter((p) => p.planTier).map((p) => [p.planTier!, p]));
+  const pricingTime = new Date();
   const tiers = (["BASLANGIC", "CIRAK", "UZMAN"] as const).filter((tier) => byTier.has(tier));
 
   if (tiers.length === 0) {
@@ -36,8 +41,9 @@ export function PlanCards({
         const isCurrent = currentTier === tier;
         const isLower = currentTier ? PLAN_RANK[tier] < PLAN_RANK[currentTier] : false;
         const featured = tier === "CIRAK";
-        const base = Number(product.basePrice);
-        const sale = Number(product.salePrice);
+        const pricing = decemberProductPrice({ category: "PLAN", planTier: tier, basePrice: Number(product.basePrice), salePrice: Number(product.salePrice) }, pricingTime);
+        const base = pricing.listPrice;
+        const sale = pricing.price;
         return (
           <article
             key={tier}
@@ -60,7 +66,8 @@ export function PlanCards({
             </div>
             <p className="mt-1 text-sm text-[color:var(--muted)]">{copy.tagline}</p>
             <div className="mt-5">
-              {base > sale ? <p className="text-sm font-bold text-slate-400 line-through">{formatTRY(base)}</p> : null}
+              {pricing.active ? <p className="mb-2 w-fit rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-900">EFSANE ARALIK · %90 İNDİRİM</p> : null}
+              {base > sale ? <p className="text-xs text-slate-500">Liste fiyatı <del className="font-bold">{formatTRY(base)}</del></p> : null}
               <p className="text-3xl font-black text-[color:var(--brand)]">{formatTRY(sale)}</p>
               <p className="text-xs text-[color:var(--muted)]">KDV dahil · tek seferlik ödeme</p>
             </div>
@@ -78,11 +85,7 @@ export function PlanCards({
                   {currentExpiresAt.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })} tarihine kadar aktif
                 </p>
               ) : null}
-              <form action={buyPlanAction.bind(null, product.id)}>
-                <button type="submit" className={`${featured || isCurrent ? "primary-button" : "secondary-button"} w-full justify-center`} disabled={isLower}>
-                  {isCurrent ? "Süreyi Uzat" : isLower ? "Daha üst bir plana sahipsin" : currentTier ? "Planı Yükselt" : "Satın Al"}
-                </button>
-              </form>
+              <PlanPurchaseButton productId={product.id} planName={PLAN_NAMES[tier]} price={sale} promotion={pricing.active} campaign={campaign} className={`${featured || isCurrent ? "primary-button" : "secondary-button"} w-full justify-center`} disabled={isLower} label={isCurrent ? "Süreyi Uzat" : isLower ? "Daha üst bir plana sahipsin" : currentTier ? "Planı Yükselt" : "Planı Seç"} />
             </div>
           </article>
         );

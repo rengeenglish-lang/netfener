@@ -17,6 +17,9 @@ export default async function RegisterPage({searchParams}: {searchParams: Promis
 const params = await searchParams;
 const campaign = parseCampaignAttribution(params) ?? undefined;
 const next = safeNextPath(params.next);
+const signInParams = new URLSearchParams(campaign ? Object.entries(campaign) : []);
+if (next) signInParams.set("next", next);
+const signInHref = signInParams.size ? `/sign-in?${signInParams}` : "/sign-in";
 const book = ebookFromNextPath(next);
 const src = parseSource(params.src) ? params.src : undefined;
 const ref = isReferralCode(params.ref?.toUpperCase()) ? params.ref!.toUpperCase() : (await cookies()).get(REFERRAL_COOKIE)?.value;
@@ -44,7 +47,7 @@ const ref = isReferralCode(params.ref?.toUpperCase()) ? params.ref!.toUpperCase(
       </div>
       <p className="mt-4 text-center text-sm text-slate-500">
         Zaten üye misin?{" "}
-        <Link href={next ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in"} className="font-bold text-[color:var(--brand)]">
+        <Link href={signInHref} className="font-bold text-[color:var(--brand)]">
           Giriş Yapın
         </Link>
       </p>

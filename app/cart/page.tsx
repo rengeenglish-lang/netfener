@@ -9,6 +9,8 @@ import { findCart, refreshCartPrices } from "@/server/services/cart.service";
 import { inspectCart, type CartIssue, type CartItemDetails } from "@/server/services/cart-checks.service";
 import { validateCouponForOrder } from "@/server/services/coupons.service";
 import { formatTRY } from "@/lib/pricing";
+import { decemberProductPrice, isDecemberPromotion } from "@/lib/december-promotion";
+import { DecemberPromotionBanner } from "@/components/promo/DecemberPromotionBanner";
 import { shippingTotalFor } from "@/lib/shipping";
 import { CART_COUPON_COOKIE } from "@/lib/cart";
 import { clearCartAction, moveToFavoritesAction, removeCartItemAction, restoreCartItemAction } from "@/app/actions/cart";
@@ -37,19 +39,21 @@ type Props = { searchParams: Promise<{ kaldirildi?: string; saat?: string; favor
 
 export default async function CartPage({ searchParams }: Props) {
   const { kaldirildi, saat, favori } = await searchParams;
+  const pricingTime = new Date();
+  const promotionActive = isDecemberPromotion(pricingTime);
   const user = await getAuthContext();
   const cart = await findCart(user?.id);
-  const priceChanges = cart ? await refreshCartPrices(cart) : [];
+  const priceChanges = cart ? await refreshCartPrices(cart, pricingTime) : [];
   const items = cart?.items ?? [];
   const { issues, details, blocking } = cart ? await inspectCart(cart, user) : { issues: [] as CartIssue[], details: new Map<string, CartItemDetails>(), blocking: false };
 
-  const listTotal = items.reduce((sum, i) => sum + Math.max(Number(i.product.basePrice), Number(i.product.salePrice)) * i.quantity, 0);
+  const listTotal = items.reduce((sum, i) => sum + decemberProductPrice(i.product, pricingTime).listPrice * i.quantity, 0);
   const subtotal = items.reduce((sum, i) => sum + Number(i.unitPriceSnapshot) * i.quantity, 0);
   const productSavings = listTotal - subtotal;
 
   const couponCode = (await cookies()).get(CART_COUPON_COOKIE)?.value ?? null;
   const couponLines = items.map((i) => ({ category: i.product.category, unitPrice: Number(i.unitPriceSnapshot), quantity: i.quantity }));
-  const coupon = couponCode && items.length ? await validateCouponForOrder(couponCode, subtotal, user?.id, couponLines) : null;
+  const coupon = !promotionActive && couponCode && items.length ? await validateCouponForOrder(couponCode, subtotal, user?.id, couponLines) : null;
   const couponDiscount = coupon?.ok ? coupon.discount : 0;
   // A printed book in the basket adds one flat shipping fee, shown here rather than sprung at the end.
   const shippingTotal = shippingTotalFor(items.map((item) => item.product));
@@ -65,6 +69,7 @@ export default async function CartPage({ searchParams }: Props) {
         <p className="eyebrow">Sepetim</p>
         <h1 className="page-title">Sepetin</h1>
       </PageHero>
+      <DecemberPromotionBanner className="mt-6" showLink={false} />
 
       <div className="mt-6 space-y-3">
         {removedStillGone ? (
@@ -106,7 +111,7 @@ export default async function CartPage({ searchParams }: Props) {
             {items.map((item) => {
               const d = details.get(item.id);
               const itemIssues = issues.filter((i) => i.itemId === item.id);
-              const base = Number(item.product.basePrice);
+              const base = decemberProductPrice(item.product, pricingTime).listPrice;
               const unit = Number(item.unitPriceSnapshot);
               return (
                 <article key={item.id} className="panel space-y-3">
@@ -161,7 +166,7 @@ export default async function CartPage({ searchParams }: Props) {
               <div className="flex justify-between"><dt className="text-slate-500">Liste fiyatı</dt><dd>{formatTRY(listTotal)}</dd></div>
               {productSavings > 0 ? (
                 <div className="flex justify-between font-semibold text-emerald-700">
-                  <dt>İndirim (%{Math.round((productSavings / listTotal) * 100)})</dt><dd>-{formatTRY(productSavings)}</dd>
+                  <dt>{promotionActive ? "Efsane Aralık indirimi" : `İndirim (%${Math.round((productSavings / listTotal) * 100)})`}</dt><dd>-{formatTRY(productSavings)}</dd>
                 </div>
               ) : null}
               {couponDiscount > 0 && coupon?.ok ? (
@@ -178,7 +183,7 @@ export default async function CartPage({ searchParams }: Props) {
                 <p className="rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-800">Bu siparişte {formatTRY(productSavings + couponDiscount)} tasarruf ediyorsun.</p>
               ) : null}
             </dl>
-            <CartCouponForm appliedCode={coupon?.ok ? coupon.coupon.code : null} />
+            {promotionActive ? <p className="text-xs leading-5 text-emerald-800">Aralık indirimin otomatik uygulandı. Kampanya diğer kuponlarla birleştirilemez.</p> : <CartCouponForm appliedCode={coupon?.ok ? coupon.coupon.code : null} />}
             {coupon && !coupon.ok ? <p className="text-sm font-semibold text-[color:var(--danger)]">“{couponCode}” kuponu uygulanamadı: {coupon.message}</p> : null}
             {blocking ? (
               <>
