@@ -17,7 +17,9 @@ The regression fixture stores the pre-illustration SHA-256 fingerprint of each c
 
 Generation prompts and the scene-by-scene visual audit are saved in the workspace's `output/cambridge-movers` folder. Every writing scene was checked against its questions and sample answer, including exact object counts, actions and spatial relationships. Vocabulary atlases were inspected cell by cell.
 
-All 311 Cambridge checks passed, including the 27 new Movers coverage and immutability checks. TypeScript, targeted ESLint and `git diff --check` passed. Browser review verified desktop atlas crops, Part 3 story word banks and the full Part 6 writing scene; a 390 px phone viewport showed no horizontal overflow and retained the complete scene. Production rollout is verified separately after deployment.
+All 311 Cambridge checks passed, including the 27 new Movers coverage and immutability checks. TypeScript, targeted ESLint and `git diff --check` passed. Browser review verified desktop atlas crops, Part 3 story word banks and the full Part 6 writing scene; a 390 px phone viewport showed no horizontal overflow and retained the complete scene.
+
+Published to `netfener.com` from commit `765b0ba93d8c0d32eaf221f97433a2327c074b0c`, deployment `dpl_7AhvGCEC31Ymqt6mXo6Z3ro1JPT6` (READY). Production tests 1 and 25 returned HTTP 200 with the new artwork references. Browser review confirmed test 25 vocabulary images and its complete writing scene on a phone viewport. The reviewed runtime sample contained only pre-existing pg SSL-mode future-version warnings, with no application exception observed.
 
 ## Maintenance
 

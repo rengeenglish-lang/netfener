@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import type { Pic, Scene } from "@/content/cambridge-tests/types";
 
 export const SCENE_BG: Record<Scene["bg"], string> = {
@@ -14,7 +14,7 @@ export const SCENE_BG: Record<Scene["bg"], string> = {
 
 const CARD_COLOURS = ["#fff4d6", "#e3f6ee", "#e5efff", "#fde7f0", "#efe7ff", "#ffe9dc"];
 
-/** A big emoji on a soft coloured card, like a flashcard. */
+/** An illustrated picture card with an emoji fallback for legacy content. */
 export function PicCard({ pic, i = 0, size = "lg" }: { pic: Pic; i?: number; size?: "md" | "lg" }) {
   if (pic.artwork?.frame) {
     const { columns, rows, index, rowBounds } = pic.artwork.frame;
@@ -24,7 +24,18 @@ export function PicCard({ pic, i = 0, size = "lg" }: { pic: Pic; i?: number; siz
     const left = index % columns * cellWidth + 4;
     const top = rowBounds?.[row] ?? row * pic.artwork.height / rows;
     const height = rowBounds ? rowBounds[row + 1] - top : pic.artwork.height / rows;
-    return <div role="img" aria-label={pic.artwork.alt} className={`shrink-0 rounded-2xl border-2 border-white shadow-sm ${size === "lg" ? "h-40 w-40" : "h-24 w-24"}`} style={{ backgroundImage: `url("${pic.artwork.src}")`, backgroundSize: `${pic.artwork.width / cropWidth * 100}% ${pic.artwork.height / height * 100}%`, backgroundPosition: `${left / (pic.artwork.width - cropWidth) * 100}% ${top / (pic.artwork.height - height) * 100}%` }} />;
+    const displayWidth = columns * (size === "lg" ? 160 : 96);
+    const { props: imageProps } = getImageProps({
+      src: pic.artwork.src,
+      alt: pic.artwork.alt,
+      width: displayWidth,
+      height: Math.round(displayWidth * pic.artwork.height / pic.artwork.width),
+    });
+    return (
+      <div role="img" aria-label={pic.label ? `Picture ${pic.label}. ${pic.artwork.alt}` : pic.artwork.alt} className={`relative shrink-0 rounded-2xl border-2 border-white shadow-sm ${size === "lg" ? "h-40 w-40" : "h-24 w-24"}`} style={{ backgroundImage: `url("${imageProps.src}")`, backgroundSize: `${pic.artwork.width / cropWidth * 100}% ${pic.artwork.height / height * 100}%`, backgroundPosition: `${left / (pic.artwork.width - cropWidth) * 100}% ${top / (pic.artwork.height - height) * 100}%` }}>
+        {pic.label && <span className="absolute bottom-1 left-1 rounded-full bg-white/90 px-2 text-xs font-bold text-slate-800">{pic.label}</span>}
+      </div>
+    );
   }
   if (pic.artwork) return (
     <div className={`relative overflow-hidden rounded-2xl border-2 border-white bg-white shadow-sm ${size === "lg" ? "w-48" : "w-32"}`}>

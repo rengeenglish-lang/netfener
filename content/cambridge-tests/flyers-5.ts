@@ -1,7 +1,8 @@
+import { withFlyersArtwork } from "./flyers-artwork";
 import type { CambridgeTest } from "./types";
 
 /** A2 Flyers practice test 5. Original Netfener content. */
-export const FLYERS_5: CambridgeTest = {
+export const FLYERS_5: CambridgeTest = withFlyersArtwork({
   id: "flyers-5",
   level: "flyers",
   no: 5,
@@ -165,4 +166,4 @@ export const FLYERS_5: CambridgeTest = {
       ],
     },
   ],
-};
+});

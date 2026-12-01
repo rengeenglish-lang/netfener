@@ -1,0 +1,877 @@
+{
+  "flyers-1": [
+    {
+      "src": "/images/cambridge/flyers/test1-story.png",
+      "alt": "Tom plays with a football in his garden beside his neighbour's house.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test1-story.png",
+      "alt": "Tom's hard kick sends his football through the neighbour's window.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test1-story.png",
+      "alt": "Tom apologises to Mrs Brown at her door and offers to help with the broken window.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-2": [
+    {
+      "src": "/images/cambridge/flyers/test2-story.png",
+      "alt": "Jack walks his golden-brown dog on a lead through the park.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test2-story.png",
+      "alt": "Jack searches as his dog runs after a grey cat.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test2-story.png",
+      "alt": "A police officer returns the dog to a delighted Jack.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-3": [
+    {
+      "src": "/images/cambridge/flyers/test3-story.png",
+      "alt": "Lucy and her mum make and decorate a large cake for Dad's birthday.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test3-story.png",
+      "alt": "Their cat jumps onto the table and eats part of the birthday cake.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test3-story.png",
+      "alt": "Lucy, Mum and Dad laugh together while eating pizza for dinner.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-4": [
+    {
+      "src": "/images/cambridge/flyers/test4-story.png",
+      "alt": "Tom plays football in a park beside an old woman's cottage.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test4-story.png",
+      "alt": "Tom's hard kick breaks the old woman's window.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test4-story.png",
+      "alt": "Tom apologises and the old woman offers him cookies.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-5": [
+    {
+      "src": "/images/cambridge/flyers/test5-story.png",
+      "alt": "Kate rides her blue bicycle towards the park on a sunny day.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test5-story.png",
+      "alt": "Kate has fallen off and looks sad beside her broken bicycle.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test5-story.png",
+      "alt": "Dad fixes Kate's bicycle and she is happy again.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-6": [
+    {
+      "src": "/images/cambridge/flyers/test6-story.png",
+      "alt": "Lily's mum and dad give her a large box for her birthday.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test6-story.png",
+      "alt": "A little brown puppy jumps out when Lily opens the box.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test6-story.png",
+      "alt": "Lily happily hugs her little brown puppy.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-7": [
+    {
+      "src": "/images/cambridge/flyers/test7-story.png",
+      "alt": "Sam sees a small cat stuck high in a tall tree.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test7-story.png",
+      "alt": "A firefighter brings the cat down a ladder while Sam watches.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test7-story.png",
+      "alt": "A happy Sam gives the rescued cat a bowl of milk.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-8": [
+    {
+      "src": "/images/cambridge/flyers/test8-story.png",
+      "alt": "Anna builds a large sandcastle close to the sea.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test8-story.png",
+      "alt": "A large wave destroys the sandcastle and Anna cries.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test8-story.png",
+      "alt": "Dad helps Anna build a bigger sandcastle farther from the sea.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-9": [
+    {
+      "src": "/images/cambridge/flyers/test9-story.png",
+      "alt": "Mr Green drives his red car home in the rain.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test9-story.png",
+      "alt": "Mr Green worries beside one flat tyre as it gets dark.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test9-story.png",
+      "alt": "A mechanic helps Mr Green change the flat tyre.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-10": [
+    {
+      "src": "/images/cambridge/flyers/test10-story.png",
+      "alt": "Kate watches a bird building a nest in the tree outside her window.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test10-story.png",
+      "alt": "Kate watches three small blue eggs in the nest.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test10-story.png",
+      "alt": "Three baby birds hatch and Kate is excited.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-11": [
+    {
+      "src": "/images/cambridge/flyers/test11-story.png",
+      "alt": "Ben falls asleep while reading a book late at night.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test11-story.png",
+      "alt": "The next morning Ben hurries from home towards the bus stop.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test11-story.png",
+      "alt": "Ben worries as the bus leaves without him.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-12": [
+    {
+      "src": "/images/cambridge/flyers/test12-story.png",
+      "alt": "Sara paints a sunset picture for a competition.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test12-story.png",
+      "alt": "Judges admire Sara's winning sunset painting while people applaud.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test12-story.png",
+      "alt": "Sara proudly wears her gold medal beside the sunset painting.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-13": [
+    {
+      "src": "/images/cambridge/flyers/test13-story.png",
+      "alt": "Grandpa fishes from his wooden boat on a lake.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test13-story.png",
+      "alt": "Grandpa strains at the heavy line and catches a huge silver fish.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test13-story.png",
+      "alt": "Grandpa returns the fish to the lake after taking its photograph.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-14": [
+    {
+      "src": "/images/cambridge/flyers/test14-story.png",
+      "alt": "Lucy cycles in the park toward an unnoticed large stone.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test14-story.png",
+      "alt": "Lucy cries with a scraped knee beside the fallen bicycle and stone.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test14-story.png",
+      "alt": "Mum applies a plaster to Lucy's knee and Lucy feels better.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-15": [
+    {
+      "src": "/images/cambridge/flyers/test15-story.png",
+      "alt": "On a sunny afternoon Jack walks his golden dog beside the lake.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test15-story.png",
+      "alt": "Jack's dog jumps into the lake after ducks and splashes him.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test15-story.png",
+      "alt": "Jack is dripping wet but laughing beside his wet dog.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-16": [
+    {
+      "src": "/images/cambridge/flyers/test16-story.png",
+      "alt": "Mrs Smith carries a paper bag of red apples through an outdoor market.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test16-story.png",
+      "alt": "The paper bag tears open and all the apples spill onto the ground.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test16-story.png",
+      "alt": "A boy collects the spilled apples and Mrs Smith offers him one apple in thanks.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-17": [
+    {
+      "src": "/images/cambridge/flyers/test17-story.png",
+      "alt": "Mr Brown sets up his orange tent in a forest with honey among his supplies.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test17-story.png",
+      "alt": "At night a bear sniffs the honey by the tent and Mr Brown looks frightened.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test17-story.png",
+      "alt": "Mr Brown runs away while the bear stays at the tent and eats the honey.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-18": [
+    {
+      "src": "/images/cambridge/flyers/test18-story.png",
+      "alt": "Emma receives a small orange-and-white kitten as a birthday present.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test18-story.png",
+      "alt": "Emma gives the kitten purple wool to play with during the afternoon.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test18-story.png",
+      "alt": "In the evening the kitten sleeps on the wool while Emma laughs softly.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-19": [
+    {
+      "src": "/images/cambridge/flyers/test19-story.png",
+      "alt": "Sam plays football on the grass beside his school classroom.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test19-story.png",
+      "alt": "Sam kicks too hard and the football breaks a classroom window.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test19-story.png",
+      "alt": "After school Sam tells his teacher and helps sweep up the broken glass.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-20": [
+    {
+      "src": "/images/cambridge/flyers/test20-story.png",
+      "alt": "Lily walks home in the rain beneath a red umbrella.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test20-story.png",
+      "alt": "Strong wind blows Lily's red umbrella out of her hand.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test20-story.png",
+      "alt": "Soaked Lily laughs and jumps into puddles on the way home.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-21": [
+    {
+      "src": "/images/cambridge/flyers/test21-story.png",
+      "alt": "At the circus Tom's dad buys him a red balloon while his family watches.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test21-story.png",
+      "alt": "Tom accidentally lets his red balloon float into the sky and feels sad.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test21-story.png",
+      "alt": "A funny clown gives Tom a new blue balloon and makes him happy.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-22": [
+    {
+      "src": "/images/cambridge/flyers/test22-story.png",
+      "alt": "Grandma knits a long teal scarf with yellow stripes and fringe.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test22-story.png",
+      "alt": "Grandma gives the finished scarf to her grandson as a present.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test22-story.png",
+      "alt": "Her grandson wears the same scarf happily in the winter snow.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-23": [
+    {
+      "src": "/images/cambridge/flyers/test23-story.png",
+      "alt": "A family lays out a picnic on a blanket under a park tree.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test23-story.png",
+      "alt": "Many ants climb up into the family's food basket.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test23-story.png",
+      "alt": "At home the same family laughs while eating sandwiches in their kitchen.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-24": [
+    {
+      "src": "/images/cambridge/flyers/test24-story.png",
+      "alt": "Late at night Ella reads a blue book in bed and grows sleepy.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test24-story.png",
+      "alt": "Ella falls asleep with the blue book resting over her face.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test24-story.png",
+      "alt": "Mum removes the book and turns off the light while Ella stays asleep.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ],
+  "flyers-25": [
+    {
+      "src": "/images/cambridge/flyers/test25-story.png",
+      "alt": "Leo places one small seed into soil in a terracotta pot.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 0
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test25-story.png",
+      "alt": "Leo waters the tiny shoot while the same pot stands in sunlight.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 1
+      }
+    },
+    {
+      "src": "/images/cambridge/flyers/test25-story.png",
+      "alt": "A big sunflower grows from the same pot and Leo looks proud.",
+      "width": 1254,
+      "height": 1254,
+      "frame": {
+        "columns": 2,
+        "rows": 2,
+        "index": 2
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Cambridge illustrations — Starters first
 
-Historical Starters checkpoint. The user subsequently requested Movers picture repairs on 1 December 2026; see [the Movers checkpoint](cambridge-movers-illustration-progress.md) for that work and its verification. The Starters items below remain a separate backlog.
+Historical Starters checkpoint. The user subsequently requested Movers picture repairs on 1 December 2026 and then Flyers; see [the Movers checkpoint](cambridge-movers-illustration-progress.md) and [the Flyers checkpoint](cambridge-flyers-illustration-progress.md). The Starters items below remain a separate backlog.
 
 Original priority at this checkpoint: finish Starters before starting Movers or Flyers. No deployment had been performed at this checkpoint.
 
@@ -31,7 +31,7 @@ Test 4 listening Part 3 was also opened in the mobile browser: illustrated choic
 - Verify touch dragging, reverse dragging, cancellation and readonly marking in browser.
 - Illustrate/audit Starters reading tests 5–25 and remaining non-matching pictures in listening paper 5; source inventory has 60 scenes total across Starters and many standalone pictures.
 - Keep illustrations faithful to actual questions and audio. Do not reuse a generic scene where counts, actions or relationships differ.
-- Flyers unchanged. Movers has a newer checkpoint linked above; the earlier deferral was superseded by the user's request.
+- Movers and Flyers have newer checkpoints linked above; the earlier deferral was superseded by the user's requests.
 
 ## Local commands
 
