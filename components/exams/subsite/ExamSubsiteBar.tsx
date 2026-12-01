@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, BookOpen, ChevronDown, ClipboardList, Home, Layers, Library, Timer, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, BookOpen, ChevronDown, ClipboardList, Home, Layers, Library, MessageCircle, Timer, Users, type LucideIcon } from "lucide-react";
 import { SUBSITE_SECTIONS, sectionForPath, subsiteHref, type SubsiteSectionKey } from "@/lib/exam-subsite";
 
 const ICONS: Record<SubsiteSectionKey, LucideIcon> = {
   home: Home,
+  sohbet: MessageCircle,
   "ogrenci-paneli": Home,
   "kelime-motoru": Layers,
   "calisma-suresi": Timer,

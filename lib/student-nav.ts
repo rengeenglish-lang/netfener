@@ -131,6 +131,7 @@ export function studentSections(examFamily: ExamFamily | null): StudentSection[]
       icon: UserRound,
       items: [
         { href: NOTIFICATIONS_HREF, label: "Bildirimlerim", desc: "Duyurular, hatırlatmalar ve ödeme bildirimleri.", icon: Bell },
+        { href: "/dashboard/sohbet", label: "Sohbet", desc: "Öğrenciler ve yönetimle mesajlaş.", icon: MessageCircle },
         { href: "/dashboard/mesajlar", label: "Mesajlarım", desc: "Öğretmenlerinle yazışmaların.", icon: MessageCircle },
         { href: "/dashboard/orders", label: "Siparişlerim", desc: "Satın aldıkların ve faturaların.", icon: ShoppingBag },
         { href: "/dashboard/favoriler", label: "Favorilerim", desc: "Kaydettiğin içerikler.", icon: Heart },

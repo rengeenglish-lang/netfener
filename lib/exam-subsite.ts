@@ -10,6 +10,7 @@ export const SUBSITE_SECTIONS = [
   { key: "denemeler", label: "Denemeler", path: "/denemeler" },
   { key: "kaynaklar", label: "Kaynaklar", path: "/kaynaklar" },
   { key: "canli-dersler", label: "Canlı dersler", path: "/canli-dersler" },
+  { key: "sohbet", label: "Sohbet", path: "/sohbet" },
   { key: "calisma-suresi", label: "Çalışma Sürem", path: "/calisma-suresi" },
   { key: "ilerleme", label: "İlerleme", path: "/ilerleme" },
 ] as const;
@@ -17,6 +18,7 @@ export type SubsiteSectionKey = (typeof SUBSITE_SECTIONS)[number]["key"];
 
 export function subsiteHref(slug: string, section: SubsiteSectionKey = "home") {
   if (section === "ogrenci-paneli") return "/dashboard";
+  if (section === "sohbet") return "/dashboard/sohbet";
   if (section === "calisma-suresi") return "/dashboard/calisma-suresi";
   if (section === "kelime-motoru") return "/dashboard/kelime-motoru";
   return `/exams/${slug}${SUBSITE_SECTIONS.find((s) => s.key === section)!.path}`;
@@ -111,6 +113,7 @@ export function featureGradient(color: string) {
 
 /** Shared learning pages that belong to the active exam's subsite, mapped to the section they highlight. */
 export const SHARED_SECTION_PATHS: [string, SubsiteSectionKey][] = [
+  ["/dashboard/sohbet", "sohbet"],
   ["/dashboard/calisma-suresi", "calisma-suresi"],
   ["/dashboard/kelime-motoru", "kelime-motoru"],
   ["/dashboard/practice", "pratik"],

@@ -23,7 +23,7 @@ export async function sendTeacherMessage(studentId: string, body: string, course
 
 export function listMessagesForStudent(studentId: string) {
   return db.teacherMessage.findMany({
-    where: { studentId },
+    where: { studentId, recipientId: null, conversationKey: null },
     include: { course: { include: { product: { select: { title: true } } } }, repliedBy: { select: { name: true } } },
     orderBy: { createdAt: "desc" },
   });
@@ -31,6 +31,7 @@ export function listMessagesForStudent(studentId: string) {
 
 export function listMessagesForStaff() {
   return db.teacherMessage.findMany({
+    where: { recipientId: null, conversationKey: null },
     include: {
       student: { select: { name: true, email: true } },
       course: { include: { product: { select: { title: true } } } },
@@ -42,9 +43,11 @@ export function listMessagesForStaff() {
 }
 
 export async function replyToTeacherMessage(messageId: string, staffId: string, reply: string) {
+  const original = await db.teacherMessage.findFirst({ where: { id: messageId, recipientId: null } });
+  if (!original) throw new Error("Mesaj bulunamadı.");
   const message = await db.teacherMessage.update({
     where: { id: messageId },
-    data: { reply, repliedById: staffId, repliedAt: new Date() },
+    data: { reply, repliedById: staffId, repliedAt: new Date(), lastMessageAt: new Date(), staffReadAt: new Date() },
   });
   await notify(message.studentId, { category: "MESSAGE", key: "message-replies", title: "Öğretmenin mesajını yanıtladı", body: reply.slice(0, 140), href: "/dashboard/mesajlar" });
   return message;

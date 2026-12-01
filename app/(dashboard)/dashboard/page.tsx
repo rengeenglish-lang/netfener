@@ -45,7 +45,7 @@ export default async function StudentDashboardPage() {
   const resumeCourse = courses.find((c) => c.completed > 0 && c.nextLesson) ?? courses.find((c) => c.nextLesson) ?? null;
 
   return (
-    <><Link href="/dashboard/calisma-suresi" className="mb-5 block rounded-2xl border bg-[color:var(--surface)] p-5 shadow-sm"><h2 className="text-xl font-bold">Çalışma Sürem</h2><p>Günlük çalışma tablon ve son iki yıllık oturum kayıtların →</p></Link><Link href="/dashboard/cambridge" className="mb-5 block rounded-2xl border bg-white p-5 shadow-sm">
+    <><Link href="/dashboard/sohbet" className="mb-5 block rounded-2xl border bg-[color:var(--surface)] p-5 shadow-sm"><h2 className="text-xl font-bold">Sohbet</h2><p>Yönetimle ve mesajlaşmaya açık öğrencilerle iletişim kur →</p></Link><Link href="/dashboard/calisma-suresi" className="mb-5 block rounded-2xl border bg-[color:var(--surface)] p-5 shadow-sm"><h2 className="text-xl font-bold">Çalışma Sürem</h2><p>Günlük çalışma tablon ve son iki yıllık oturum kayıtların →</p></Link><Link href="/dashboard/cambridge" className="mb-5 block rounded-2xl border bg-white p-5 shadow-sm">
       <h2 className="text-xl font-bold">Cambridge Çalışmalarım</h2>
       <p>Starters, Movers, Flyers ve diğer Cambridge testlerindeki kayıtlı sonuçlarını ve cevaplarını gör →</p>
     </Link><BooksSummary userId={user.id} />

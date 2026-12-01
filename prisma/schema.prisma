@@ -414,6 +414,12 @@ model User {
   ieltsSpeakingSubmissions IeltsSpeakingSubmission[] @relation("SpeakingStudent")
   ieltsSpeakingReviews     IeltsSpeakingSubmission[] @relation("SpeakingReviewer")
   mistakeExplanationViews MistakeExplanationView[]
+  chatAvailable Boolean @default(false)
+  receivedChats TeacherMessage[] @relation("ChatRecipient")
+  chatEntries ChatEntry[]
+  chatBlocks ChatBlock[] @relation("ChatBlocker")
+  chatBlockedBy ChatBlock[] @relation("ChatBlocked")
+  chatReports ChatReport[]
   sentMessages            TeacherMessage[]          @relation("MessageStudent")
   answeredMessages        TeacherMessage[]          @relation("MessageResponder")
   studyGoals              StudyGoal[]
@@ -1324,6 +1330,15 @@ model SavedExamTopic {
  * "Öğretmenine mesaj gönder" — a student question to the teaching staff, answered from /admin/mesajlar.
  */
 model TeacherMessage {
+  recipientId String?
+  conversationKey String? @unique
+  studentReadAt DateTime?
+  recipientReadAt DateTime?
+  staffReadAt DateTime?
+  lastMessageAt DateTime @default(now())
+  recipient User? @relation("ChatRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  entries ChatEntry[]
+  reports ChatReport[]
   id          String    @id @default(cuid())
   studentId   String
   courseId    String?
@@ -1338,6 +1353,8 @@ model TeacherMessage {
   course    Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
 
   @@index([studentId, createdAt])
+  @@index([recipientId, lastMessageAt])
+  @@index([lastMessageAt])
   @@index([repliedAt])
   @@map("teacher_messages")
 }
@@ -2960,4 +2977,39 @@ model StudyClock {
   lastEnd DateTime
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@map("study_clocks")
+}
+
+model ChatEntry {
+ id String @id @default(cuid())
+ threadId String
+ senderId String
+ body String
+ createdAt DateTime @default(now())
+ thread TeacherMessage @relation(fields: [threadId], references: [id], onDelete: Cascade)
+ sender User @relation(fields: [senderId], references: [id], onDelete: Cascade)
+ @@index([threadId, createdAt])
+ @@index([senderId, createdAt])
+ @@map("chat_entries")
+}
+model ChatBlock {
+ blockerId String
+ blockedId String
+ createdAt DateTime @default(now())
+ blocker User @relation("ChatBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
+ blocked User @relation("ChatBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+ @@id([blockerId, blockedId])
+ @@map("chat_blocks")
+}
+model ChatReport {
+ id String @id @default(cuid())
+ threadId String
+ reporterId String
+ reason String
+ resolved Boolean @default(false)
+ createdAt DateTime @default(now())
+ thread TeacherMessage @relation(fields: [threadId], references: [id], onDelete: Cascade)
+ reporter User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+ @@unique([threadId, reporterId])
+ @@index([resolved, createdAt])
+ @@map("chat_reports")
 }

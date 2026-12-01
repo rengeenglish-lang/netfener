@@ -80,6 +80,7 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
     label: "ÖĞRENCİLER",
     items: [
       { href: "/admin/students", label: "Öğrenciler", icon: Users },
+      { href: "/admin/sohbet", label: "Sohbet ve bildirimler", icon: MessageCircle, adminOnly: true },
       { href: "/admin/mesajlar", label: "Öğrenci mesajları", icon: MessageCircle },
       { href: "/admin/leads", label: "Gelen talepler", icon: Inbox },
       { href: "/admin/yorumlar", label: "Öğrenci yorumları", icon: Star, adminOnly: true },
