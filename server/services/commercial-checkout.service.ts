@@ -76,9 +76,10 @@ export async function createCommercialCheckout(userId: string, raw: unknown) {
       if (await tx.course.findUnique({ where: { productId: product.id } })) throw new Error("Premium ürün yapılandırması geçersiz.");
       productId = product.id; title = product.title;
     }
-    const amount = (decemberAmountMinor(price.amountMinor, now) / 100).toFixed(2);
+    const promotionActive = input.kind === "PREMIUM" && isDecemberPromotion(now);
+    const amount = ((promotionActive ? decemberAmountMinor(price.amountMinor, now) : price.amountMinor) / 100).toFixed(2);
     const order = await tx.order.create({ data: { userId, checkoutKey, commercialKind: input.kind, status: "AWAITING_PAYMENT", subtotal: amount, total: amount, currency: price.currency,
-      checkoutConsent: isDecemberPromotion(now) ? { promotion: { id: DECEMBER_PROMOTION.id, percent: DECEMBER_PROMOTION.percent, standardAmountMinor: price.amountMinor, quotedAt: now.toISOString() } } : undefined,
+      checkoutConsent: promotionActive ? { promotion: { id: DECEMBER_PROMOTION.id, percent: DECEMBER_PROMOTION.percent, standardAmountMinor: price.amountMinor, quotedAt: now.toISOString() } } : undefined,
       items: { create: { productId, titleSnapshot: title, purchaseType: input.kind === "PREMIUM" ? "PREMIUM_SUBSCRIPTION" : "GROUP_PROGRAM", billingInterval: input.interval, cohortId: input.cohortId, unitPrice: amount, lineTotal: amount } },
       payment: { create: { provider: "MANUAL", amount, currency: price.currency, status: "PENDING" } },
       ...(reserve ? { reservation: { create: { cohortId: input.cohortId!, expiresAt: new Date(now.getTime()+holdMinutes*60000) } } } : {}),

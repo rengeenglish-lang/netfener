@@ -99,7 +99,7 @@ export function CheckoutForm({ isGuest, defaultCoupon = "", promotionActive = fa
           </div>
         </fieldset>
       ) : null}
-      {promotionActive ? <p className="rounded-xl bg-emerald-50 p-4 text-sm font-bold text-emerald-800">EFSANE ARALIK indirimin otomatik uygulandı. Kupon gerekmez; diğer kuponlarla birleştirilemez.</p> : <div>
+      {promotionActive ? <p className="rounded-xl bg-emerald-50 p-4 text-sm font-bold text-emerald-800">Uygun ürünlerde EFSANE ARALIK indirimin otomatik uygulandı. Kuponlar bu kampanyayla birleştirilemez.</p> : <div>
         <label className="label" htmlFor="couponCode">Kupon Kodu (opsiyonel)</label>
         <input id="couponCode" name="couponCode" placeholder="PASS25" defaultValue={defaultCoupon} className="auth-input uppercase" />
       </div>}

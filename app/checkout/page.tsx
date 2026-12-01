@@ -10,18 +10,19 @@ import { CART_COUPON_COOKIE } from "@/lib/cart";
 import { formatTRY } from "@/lib/pricing";
 import { shippingTotalFor } from "@/lib/shipping";
 import { CheckoutForm } from "@/components/cart/CheckoutForm";
-import { isDecemberPromotion } from "@/lib/december-promotion";
+import { decemberProductPrice } from "@/lib/december-promotion";
 import { DecemberPromotionBanner } from "@/components/promo/DecemberPromotionBanner";
 
 export const metadata: Metadata = { title: "Ödeme" };
 
 export default async function CheckoutPage() {
   const pricingTime = new Date();
-  const promotionActive = isDecemberPromotion(pricingTime);
   const [session, legal] = await Promise.all([auth(), getPublishedLegalContent()]);
   const cart = await findCart(session?.user?.id);
   if (cart) await refreshCartPrices(cart, pricingTime);
   const items = cart?.items ?? [];
+  const promotionActive = items.some((item) => decemberProductPrice(item.product, pricingTime).active);
+  const discountedUzman = promotionActive && items.some((item) => item.product.category === "PLAN" && item.product.planTier === "UZMAN");
   const { requirements } = await getCheckoutConsentRequirements(items);
   const couponCode = (await cookies()).get(CART_COUPON_COOKIE)?.value ?? "";
   const subtotal = items.reduce(
@@ -39,6 +40,7 @@ export default async function CheckoutPage() {
         <h1 className="page-title">Siparişinizi Tamamlayın</h1>
       </PageHero>
       <DecemberPromotionBanner className="mt-6" showLink={false} />
+      {discountedUzman ? <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm font-bold text-amber-900">Kampanyalı Uzman planına canlı dersler dahil değildir.</p> : null}
       <div className="panel mt-8 flex items-center justify-between">
         <span className="font-bold text-slate-600">
           {items.length} ürün · <Link href="/cart" className="underline">Sepeti düzenle</Link>

@@ -13,11 +13,12 @@ function ContinueButton() {
 }
 
 /** A plan choice is celebrated before the existing authenticated purchase action. */
-export function PlanPurchaseButton({ productId, planName, price, promotion, campaign = null, label, className, disabled = false }: {
+export function PlanPurchaseButton({ productId, planName, price, promotion, excludesLiveClasses = false, campaign = null, label, className, disabled = false }: {
   productId: string;
   planName: string;
   price: number;
   promotion: boolean;
+  excludesLiveClasses?: boolean;
   campaign?: CampaignAttribution | null;
   label: string;
   className: string;
@@ -41,6 +42,7 @@ export function PlanPurchaseButton({ productId, planName, price, promotion, camp
         <h2 id={titleId} className="mt-4 text-3xl font-black text-slate-900">Tebrikler! 🎉</h2>
         <p className="mt-3 text-lg font-bold">{planName} planını seçtin.</p>
         <p className="mt-2 text-sm leading-6 text-slate-600">Aralık indirimin otomatik uygulandı. Seçtiğin planın kampanyalı tutarı <strong className="text-emerald-700">{formatTRY(price)}</strong> (KDV dahil).</p>
+        {excludesLiveClasses ? <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">Kampanyalı Uzman planına canlı dersler dahil değildir.</p> : null}
         <p className="mt-3 text-sm leading-6 text-slate-600">Planın, ödemen onaylandıktan sonra aktif olur. Devam ederek siparişini ve ödeme seçeneklerini inceleyebilirsin.</p>
         <form action={action} className="mt-6"><ContinueButton /></form>
         <p className="mt-3 text-xs leading-5 text-slate-500">31 Aralık 2026, 23.59’a kadar (Türkiye saati). Kupon gerekmez.</p>

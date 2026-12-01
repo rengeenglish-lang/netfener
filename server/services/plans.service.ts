@@ -15,17 +15,19 @@ import {
 } from "@/lib/plans";
 import { nextPaidThrough } from "@/lib/billing";
 import { notify } from "@/server/services/notifications.service";
+import { planIncludesLiveLessons } from "@/lib/plan-purchase-access";
 
-export type ActivePlan = { subscriptionId: string; tier: PlanTierCode; startsAt: Date; expiresAt: Date };
+export type ActivePlan = { subscriptionId: string; tier: PlanTierCode; startsAt: Date; expiresAt: Date; livePerksIncluded: boolean };
 
 /** The student's best currently-running plan (highest tier; latest expiry breaks ties). */
 export const getActivePlan = cache(async (userId: string): Promise<ActivePlan | null> => {
   const now = new Date();
   const subs = await db.planSubscription.findMany({
     where: { userId, status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now } },
+    include: { orderItem: { select: { order: { select: { checkoutConsent: true } } } } },
   });
   const best = subs.sort((a, b) => PLAN_RANK[b.tier] - PLAN_RANK[a.tier] || b.expiresAt.getTime() - a.expiresAt.getTime())[0];
-  return best ? { subscriptionId: best.id, tier: best.tier, startsAt: best.startsAt, expiresAt: best.expiresAt } : null;
+  return best ? { subscriptionId: best.id, tier: best.tier, startsAt: best.startsAt, expiresAt: best.expiresAt, livePerksIncluded: subs.some((sub) => planIncludesLiveLessons(sub.tier, sub.orderItem?.order.checkoutConsent)) } : null;
 });
 
 export type PlanAccess = {
@@ -39,7 +41,7 @@ export async function getPlanAccess(user: { id: string; role: string } | null): 
   if (!user) return { plan: null, isStaff: false, can: () => false };
   const isStaff = user.role === "ADMIN" || user.role === "TEACHER";
   const plan = await getActivePlan(user.id);
-  return { plan, isStaff, can: (feature) => isStaff || planAllows(plan?.tier, feature) };
+  return { plan, isStaff, can: (feature) => isStaff || (feature === "LIVE_LESSON_PERKS" ? Boolean(plan?.livePerksIncluded) : planAllows(plan?.tier, feature)) };
 }
 
 /**
@@ -94,25 +96,41 @@ export async function grantPlanForOrderItem(
   });
 }
 
-/** Uzman perks still unclaimed on the active plan that this course qualifies for. */
-export async function availablePerkForCourse(userId: string, courseId: string): Promise<PlanPerkCode | null> {
-  const plan = await getActivePlan(userId);
-  if (!planAllows(plan?.tier, "LIVE_LESSON_PERKS") || !plan) return null;
-  const course = await db.course.findUnique({ where: { id: courseId }, include: { product: true } });
+/** An overlapping older plan keeps its purchased live rights, even beside a newer digital plan. */
+async function findLivePerk(client: Pick<TransactionClient, "course" | "planSubscription">, userId: string, courseId: string, now: Date) {
+  const [course, subscriptions] = await Promise.all([
+    client.course.findUnique({ where: { id: courseId }, include: { product: true } }),
+    client.planSubscription.findMany({
+      where: { userId, tier: "UZMAN", status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now } },
+      orderBy: { expiresAt: "asc" },
+      include: { orderItem: { select: { order: { select: { checkoutConsent: true } } } }, perkClaims: { select: { perk: true } } },
+    }),
+  ]);
   if (!course) return null;
-  const claimed = await db.planPerkClaim.findMany({ where: { subscriptionId: plan.subscriptionId }, select: { perk: true } });
-  const used = new Set(claimed.map((c) => c.perk));
-  return perkCandidatesForCourse({ isSpeakingClub: course.isSpeakingClub, category: course.product.category }).find((perk) => !used.has(perk)) ?? null;
+  const candidates = perkCandidatesForCourse({ isSpeakingClub: course.isSpeakingClub, category: course.product.category });
+  for (const subscription of subscriptions) {
+    if (!planIncludesLiveLessons(subscription.tier, subscription.orderItem?.order.checkoutConsent)) continue;
+    const used = new Set(subscription.perkClaims.map((claim) => claim.perk));
+    const perk = candidates.find((candidate) => !used.has(candidate));
+    if (perk) return { subscriptionId: subscription.id, perk };
+  }
+  return null;
+}
+
+/** Uzman perks still unclaimed under the terms of an eligible active purchase. */
+export async function availablePerkForCourse(userId: string, courseId: string): Promise<PlanPerkCode | null> {
+  return (await findLivePerk(db, userId, courseId, new Date()))?.perk ?? null;
 }
 
 /** Uses one Uzman perk to grant a free, one-billing-month enrollment on a live course. */
 export async function claimPerkForCourse(userId: string, courseId: string) {
-  const perk = await availablePerkForCourse(userId, courseId);
-  const plan = await getActivePlan(userId);
-  if (!perk || !plan) throw new Error("Bu ders için kullanılabilir bir Uzman plan hakkınız bulunmuyor.");
-
-  await db.$transaction(async (tx) => {
-    await tx.planPerkClaim.create({ data: { subscriptionId: plan.subscriptionId, perk, courseId } });
+  const perk = await db.$transaction(async (tx) => {
+    // Re-read eligibility under a per-student lock: a direct action call cannot bypass the
+    // purchased offer, expiry or already-claimed perk checks shown by the page.
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    const available = await findLivePerk(tx, userId, courseId, new Date());
+    if (!available) throw new Error("Bu ders için kullanılabilir bir Uzman plan hakkınız bulunmuyor. İndirimli Aralık Uzman planına canlı dersler dahil değildir.");
+    await tx.planPerkClaim.create({ data: { subscriptionId: available.subscriptionId, perk: available.perk, courseId } });
     const existing = await tx.enrollment.findUnique({ where: { userId_courseId: { userId, courseId } } });
     const paidThrough = nextPaidThrough(existing?.paidThrough ?? null);
     await tx.enrollment.upsert({
@@ -120,6 +138,7 @@ export async function claimPerkForCourse(userId: string, courseId: string) {
       update: { status: "ACTIVE", paidThrough, renewalNoticeSentAt: null },
       create: { userId, courseId, status: "ACTIVE", paidThrough },
     });
+    return available.perk;
   });
   await notify(userId, {
     category: "PURCHASE",

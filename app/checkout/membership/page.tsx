@@ -31,7 +31,8 @@ export default async function MembershipCheckout({ searchParams }: { searchParam
         {available ? <CommercialForm action={startMembershipCheckout} label="Ödeme Talebi Oluştur">
           <input type="hidden" name="kind" value={kind} /><input type="hidden" name="requestKey" value={crypto.randomUUID()} />
           {kind === "GROUP" ? <label className="block">Grup<select name="cohortId" defaultValue={selected} required className="mt-2 block w-full rounded-lg border p-3">{cohorts.map((c) => <option key={c.id} value={c.id}>{c.title} — {c._count.enrollments}/{c.maximumCapacity} kayıtlı; {c._count.reservations} geçici rezervasyon</option>)}</select></label> : null}
-          <label className="block">Ödeme dönemi<select name="interval" required className="mt-2 block w-full rounded-lg border p-3">{options.map((p) => <option key={p.id} value={p.interval}>{intervals[p.interval]} — {formatTRY((decemberAmountMinor(p.amountMinor, pricingTime)/100).toFixed(2))}</option>)}</select></label>
+          <label className="block">Ödeme dönemi<select name="interval" required className="mt-2 block w-full rounded-lg border p-3">{options.map((p) => <option key={p.id} value={p.interval}>{intervals[p.interval]} — {formatTRY(((kind === "GROUP" ? p.amountMinor : decemberAmountMinor(p.amountMinor, pricingTime))/100).toFixed(2))}</option>)}</select></label>
+          {kind === "GROUP" ? <p className="text-sm font-bold text-amber-800">Canlı ders ve grup programı ücretleri Aralık indirimine dahil değildir.</p> : null}
           <p className="text-sm">Ödeme dönemi program süresinden ayrıdır. Grup kontenjanı ödeme talebinde geçici olarak ayrılır; kesin kayıt ödeme onayından sonra oluşur.</p>
         </CommercialForm> : <p role="status" className="rounded-xl bg-slate-50 p-4">Bu seçenek henüz satışa açık değil. <Link href="/" className="underline">Ücretsiz öğrenmeye devam edin.</Link></p>}
       </section>;

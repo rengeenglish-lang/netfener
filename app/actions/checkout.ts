@@ -19,15 +19,15 @@ import { guestCheckoutSchema } from "@/lib/validation/checkout";
 import { shippingAddressSchema, shippingTotalFor } from "@/lib/shipping";
 import { validateCouponForOrder, redeemCoupon } from "@/server/services/coupons.service";
 import { markOrderPaid } from "@/server/services/orders.service";
-import { DECEMBER_PROMOTION, isDecemberPromotion } from "@/lib/december-promotion";
+import { DECEMBER_PROMOTION, decemberProductPrice } from "@/lib/december-promotion";
 
 export type CheckoutFormState = { status: "idle" | "error"; message?: string };
 
 export async function placeOrderAction(_prev: CheckoutFormState, formData: FormData): Promise<CheckoutFormState> {
   const checkoutTime = new Date();
-  const decemberPromotionActive = isDecemberPromotion(checkoutTime);
   const session = await auth();
   const cart = await getOrCreateCart(session?.user?.id);
+  const decemberPromotionActive = cart.items.some((item) => decemberProductPrice(item.product, checkoutTime).active);
   if (cart.items.length === 0) return { status: "error" as const, message: "Sepetiniz boş." };
   if (!session?.user?.id && cart.items.some((item) => findNetfenerEdition(item.product.slug))) {
     return { status: "error", message: "E-kitap satın almak için lütfen giriş yapın veya üye olun." };
@@ -46,7 +46,7 @@ export async function placeOrderAction(_prev: CheckoutFormState, formData: FormD
     checkoutConsent = { ...acceptCheckoutConsents(requirements, formData, now, legal.configuration),
       deliveries: deliveries.map((item) => ({ ...item, liveStartsAt: item.liveStartsAt?.toISOString() ?? null })),
       documents: ["mesafeli-satis-sozlesmesi", "on-bilgilendirme-formu", "iade-politikasi"].map((key) => ({ key, title: legal.documents[key].title, body: legal.documents[key].body, sections: legal.documents[key].sections ?? [], draft: legal.documents[key].draft !== false })),
-      promotion: decemberPromotionActive ? { id: DECEMBER_PROMOTION.id, percent: DECEMBER_PROMOTION.percent, quotedAt: checkoutTime.toISOString() } : null,
+      promotion: decemberPromotionActive ? { id: DECEMBER_PROMOTION.id, percent: DECEMBER_PROMOTION.percent, quotedAt: checkoutTime.toISOString(), liveLessonsExcluded: true } : null,
     };
   } catch (error) { return { status: "error", message: error instanceof Error ? error.message : "Sipariş onaylarını kontrol edin." }; }
 
@@ -95,7 +95,7 @@ export async function placeOrderAction(_prev: CheckoutFormState, formData: FormD
   // Old open checkout tabs may still submit a saved coupon. Keep it unredeemed and use the
   // automatic offer, rather than stacking a second discount or blocking the student's order.
   if (rawCouponCode && !decemberPromotionActive) {
-    const lines = cart.items.map((item) => ({ category: item.product.category, unitPrice: Number(item.unitPriceSnapshot), quantity: item.quantity }));
+    const lines = cart.items.map((item) => ({ category: item.product.category, unitPrice: Number(item.unitPriceSnapshot), quantity: item.quantity, promotionEligible: decemberProductPrice(item.product, checkoutTime).active }));
     const result = await validateCouponForOrder(rawCouponCode, subtotal, session?.user?.id, lines, checkoutTime);
     if (!result.ok) return { status: "error" as const, message: result.message };
     discountTotal = result.discount;

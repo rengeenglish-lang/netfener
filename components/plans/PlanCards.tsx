@@ -16,12 +16,14 @@ export function PlanCards({
   products,
   currentTier,
   currentExpiresAt,
+  currentLivePerksIncluded,
   favoriteIds = new Set<string>(),
   campaign = null,
 }: {
   products: PlanProduct[];
   currentTier: PlanTierCode | null;
   currentExpiresAt?: Date | null;
+  currentLivePerksIncluded?: boolean;
   favoriteIds?: Set<string>;
   campaign?: CampaignAttribution | null;
 }) {
@@ -37,11 +39,15 @@ export function PlanCards({
     <div className="grid gap-5 lg:grid-cols-3">
       {tiers.map((tier) => {
         const product = byTier.get(tier)!;
-        const copy = PLAN_CARD_COPY[tier];
         const isCurrent = currentTier === tier;
         const isLower = currentTier ? PLAN_RANK[tier] < PLAN_RANK[currentTier] : false;
         const featured = tier === "CIRAK";
         const pricing = decemberProductPrice({ category: "PLAN", planTier: tier, basePrice: Number(product.basePrice), salePrice: Number(product.salePrice) }, pricingTime);
+        const excludesLiveClasses = pricing.active && tier === "UZMAN";
+        const copy = excludesLiveClasses ? {
+          tagline: "Dijital hazırlığını kapsamlı araçlarla sürdür",
+          bullets: ["Çırak paketindeki tüm dijital içerikler", "Tüm deneme sınavlarına erişim", "Konu anlatımı erişimi", "Pratik sorulara erişim", "Ek materyaller ücretsiz", "4 aylık erişim"],
+        } : PLAN_CARD_COPY[tier];
         const base = pricing.listPrice;
         const sale = pricing.price;
         return (
@@ -55,7 +61,7 @@ export function PlanCards({
               <span className="absolute -top-3 left-6 rounded-full bg-[color:var(--brand)] px-3 py-1 text-[11px] font-black tracking-wide text-white">EN ÇOK TERCİH EDİLEN</span>
             ) : null}
             {isCurrent ? (
-              <span className="absolute -top-3 left-6 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-black tracking-wide text-white">MEVCUT PLANIN</span>
+              <span className="absolute -top-3 left-6 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-black tracking-wide text-white">MEVCUT SEVİYEN</span>
             ) : null}
             <div className="absolute right-4 top-4">
               <FavoriteButton productId={product.id} initial={favoriteIds.has(product.id)} title={`${PLAN_NAMES[tier]} planı`} />
@@ -79,13 +85,16 @@ export function PlanCards({
                 </li>
               ))}
             </ul>
+            {excludesLiveClasses ? <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">Kampanyalı Uzman planına canlı dersler dahil değildir.</p> : null}
             <div className="mt-auto pt-7">
+              {isCurrent && tier === "UZMAN" && currentLivePerksIncluded === false ? <p className="mb-3 text-xs font-bold text-amber-800">Mevcut kampanyalı Uzman planına canlı dersler dahil değildir.</p> : null}
+              {isCurrent && excludesLiveClasses && currentLivePerksIncluded === true ? <p className="mb-3 text-xs text-slate-600">Mevcut planındaki canlı ders hakları korunur; bu kampanyalı satın alma ek canlı ders hakkı içermez.</p> : null}
               {isCurrent && currentExpiresAt ? (
                 <p className="mb-3 text-xs font-semibold text-emerald-700">
                   {currentExpiresAt.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })} tarihine kadar aktif
                 </p>
               ) : null}
-              <PlanPurchaseButton productId={product.id} planName={PLAN_NAMES[tier]} price={sale} promotion={pricing.active} campaign={campaign} className={`${featured || isCurrent ? "primary-button" : "secondary-button"} w-full justify-center`} disabled={isLower} label={isCurrent ? "Süreyi Uzat" : isLower ? "Daha üst bir plana sahipsin" : currentTier ? "Planı Yükselt" : "Planı Seç"} />
+              <PlanPurchaseButton productId={product.id} planName={PLAN_NAMES[tier]} price={sale} promotion={pricing.active} excludesLiveClasses={excludesLiveClasses} campaign={campaign} className={`${featured || isCurrent ? "primary-button" : "secondary-button"} w-full justify-center`} disabled={isLower} label={isCurrent ? "Süreyi Uzat" : isLower ? "Daha üst bir plana sahipsin" : currentTier ? "Planı Yükselt" : "Planı Seç"} />
             </div>
           </article>
         );

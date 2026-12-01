@@ -10,7 +10,7 @@ import { parseCampaignAttribution } from "@/lib/acquisition";
 
 export const metadata: Metadata = {
   title: "Planlar",
-  description: "Başlangıç, Çırak ve Uzman planlarıyla deneme sınavlarına, konu anlatımlarına, pratik sorulara ve canlı derslere erişin.",
+  description: "Başlangıç, Çırak ve Uzman planlarını inceleyin: deneme sınavları, konu anlatımları ve pratik sorular. Kampanyalı Uzman planına canlı dersler dahil değildir.",
 };
 
 export default async function PlansPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -28,7 +28,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
       </PageHero>
       <DecemberPromotionBanner className="mt-8" showLink={false} />
       <div className="mt-10">
-        <PlanCards products={products} currentTier={plan?.tier ?? null} currentExpiresAt={plan?.expiresAt} favoriteIds={favoriteIds} campaign={campaign} />
+        <PlanCards products={products} currentTier={plan?.tier ?? null} currentExpiresAt={plan?.expiresAt} currentLivePerksIncluded={plan?.livePerksIncluded} favoriteIds={favoriteIds} campaign={campaign} />
       </div>
       <p className="mt-8 text-center text-sm text-[color:var(--muted)]">
         Ödemenin onayından itibaren Başlangıç planında 7 gün, Çırak ve Uzman planlarında 14 gün içinde iade talep edebilirsin. Plan kapsamındaki tüm içerikler yalnızca planın iade koşullarına tabidir. Koşulları karşılayan iadeler başvurunun bize ulaştığı tarihten itibaren en geç 7 takvim günü içinde yapılır. Yasal hakların saklıdır. Ayrıntılar için{" "}

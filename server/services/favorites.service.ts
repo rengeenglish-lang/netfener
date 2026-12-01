@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/server/db";
+import { coursePricingSelect } from "@/server/product-pricing";
 
 export async function addFavorite(userId: string, productId: string) {
   await db.favoriteProduct.upsert({
@@ -31,7 +32,7 @@ export async function favoriteProductIds(userId: string | null | undefined) {
 export function listFavorites(userId: string) {
   return db.favoriteProduct.findMany({
     where: { userId },
-    include: { product: { include: { examType: true, book: true } } },
+    include: { product: { include: { examType: true, book: true, course: { select: coursePricingSelect } } } },
     orderBy: { createdAt: "desc" },
   });
 }

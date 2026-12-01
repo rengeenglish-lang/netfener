@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { decemberAmountMinor, decemberProductPrice, isDecemberPromotion } from "../lib/december-promotion";
+import { planIncludesLiveLessons } from "../lib/plan-purchase-access";
 
 const during = new Date("2026-12-15T12:00:00+03:00");
 test("December discount starts and ends at Istanbul midnight, with no annual recurrence", () => {
@@ -22,12 +23,43 @@ test("approved plan prices are authoritative and discount once to 260, 500 and 9
 });
 
 test("catalog categories receive list-price discounts without stacking or charging free content", () => {
-  for (const category of ["BOOK", "PREP_GROUP", "MOCK_CAMP", "STUDY_PACKAGE", "TRANSLATION_SUPPORT"]) {
+  for (const category of ["BOOK", "STUDY_PACKAGE", "TRANSLATION_SUPPORT"]) {
     assert.equal(decemberProductPrice({ category, basePrice: 1000, salePrice: 800 }, during).price, 100);
   }
   assert.equal(decemberProductPrice({ basePrice: 1000, salePrice: 50 }, during).price, 50);
   assert.equal(decemberProductPrice({ basePrice: 1000, salePrice: 0 }, during).price, 0);
   assert.equal(decemberProductPrice({ basePrice: 1000, salePrice: 800 }, new Date("2027-01-01Z")).price, 800);
+});
+
+test("live teaching stays at its normal sale price, including mixed and miscategorised courses", () => {
+  const base = { basePrice: 1000, salePrice: 800 };
+  for (const product of [
+    { ...base, category: "PREP_GROUP" },
+    { ...base, category: "MOCK_CAMP" },
+    { ...base, category: "STUDY_PACKAGE", course: { deliveryFormat: "LIVE_ONLY" } },
+    { ...base, category: "BOOK", course: { deliveryFormat: "HYBRID" } },
+    { ...base, category: "STUDY_PACKAGE", course: { deliveryFormat: "RECORDED_ONLY", _count: { liveSessions: 1 } } },
+    { ...base, category: "STUDY_PACKAGE", course: { deliveryFormat: "RECORDED_ONLY", isSpeakingClub: true } },
+  ]) {
+    const quote = decemberProductPrice(product, during);
+    assert.equal(quote.price, 800);
+    assert.equal(quote.active, false);
+  }
+  const recorded = decemberProductPrice({ ...base, category: "PREP_GROUP", course: { deliveryFormat: "RECORDED_ONLY", _count: { liveSessions: 0 } } }, during);
+  assert.equal(recorded.price, 100);
+  assert.equal(recorded.active, true);
+});
+
+test("new digital Uzman purchases exclude live perks while existing purchase terms are preserved", () => {
+  const offer = { id: "efsane-aralik-2026", liveLessonsExcluded: true };
+  assert.equal(planIncludesLiveLessons("UZMAN", { promotion: offer }), false);
+  // Eligibility depends on the immutable purchase terms, even after the campaign ends.
+  assert.equal(planIncludesLiveLessons("UZMAN", { promotion: { ...offer, quotedAt: "2026-12-01T03:00:00Z" } }), false);
+  assert.equal(planIncludesLiveLessons("UZMAN", null), true);
+  assert.equal(planIncludesLiveLessons("UZMAN", { promotion: { id: offer.id } }), true);
+  assert.equal(planIncludesLiveLessons("UZMAN", { promotion: { id: "another-offer", liveLessonsExcluded: true } }), true);
+  assert.equal(planIncludesLiveLessons("CIRAK", null), false);
+  assert.equal(planIncludesLiveLessons("BASLANGIC", { promotion: offer }), false);
 });
 
 test("commercial amounts round to kuruş and never turn a paid product into a free order", () => {

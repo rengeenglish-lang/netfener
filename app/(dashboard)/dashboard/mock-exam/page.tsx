@@ -40,7 +40,7 @@ export default async function MockExamPage({ searchParams }: { searchParams: Pro
         </p>
       ) : null}
       <div className="mt-6">
-        <PlanCards products={planProducts} currentTier={access.plan?.tier ?? null} currentExpiresAt={access.plan?.expiresAt} favoriteIds={favoriteIds} />
+        <PlanCards products={planProducts} currentTier={access.plan?.tier ?? null} currentExpiresAt={access.plan?.expiresAt} currentLivePerksIncluded={access.plan?.livePerksIncluded} favoriteIds={favoriteIds} />
       </div>
     </section>
   );

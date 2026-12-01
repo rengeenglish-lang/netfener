@@ -3,12 +3,13 @@ import { cookies } from "next/headers";
 import { db } from "@/server/db";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { decemberProductPrice } from "@/lib/december-promotion";
+import { coursePricingSelect } from "@/server/product-pricing";
 
 const CART_COOKIE = "cannice_cart_token";
 
 const cartInclude = {
   items: {
-    include: { product: { include: { examType: true, book: true, course: true } } },
+    include: { product: { include: { examType: true, book: true, course: { include: { _count: coursePricingSelect._count } } } } },
     orderBy: { createdAt: "asc" as const },
   },
 };
@@ -84,7 +85,7 @@ const SINGLE_QUANTITY_CATEGORIES = new Set(["PLAN", "PREP_GROUP"]);
 
 export async function addToCart(productId: string, userId?: string, opts: { groupSlotId?: string } = {}) {
   const cart = await getOrCreateCart(userId);
-  const product = await db.product.findUniqueOrThrow({ where: { id: productId }, include: { course: true } });
+  const product = await db.product.findUniqueOrThrow({ where: { id: productId }, include: { course: { include: { _count: coursePricingSelect._count } } } });
   // Membership and structured programmes are sold through their own seat-aware checkout.
   if (!product.isPublished || product.course?.curriculumKey || product.slug === "platform-premium-subscription") throw new Error("Bu ürün sepet üzerinden alınamaz.");
   const single = SINGLE_QUANTITY_CATEGORIES.has(product.category);

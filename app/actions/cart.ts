@@ -9,6 +9,7 @@ import { addToCart, clearCart, findCart, removeFromCart } from "@/server/service
 import { addFavorite } from "@/server/services/favorites.service";
 import { validateCouponForOrder } from "@/server/services/coupons.service";
 import { CART_COUPON_COOKIE } from "@/lib/cart";
+import { decemberProductPrice } from "@/lib/december-promotion";
 
 async function currentUserId() {
   return (await auth())?.user?.id;
@@ -77,9 +78,13 @@ export async function applyCartCouponAction(_state: CouponFormState, formData: F
   if (!code) return { status: "error", message: "Lütfen bir kupon kodu gir." };
   const userId = await currentUserId();
   const cart = await findCart(userId);
-  const subtotal = (cart?.items ?? []).reduce((sum, i) => sum + Number(i.product.salePrice) * i.quantity, 0);
-  const lines = (cart?.items ?? []).map((i) => ({ category: i.product.category, unitPrice: Number(i.product.salePrice), quantity: i.quantity }));
-  const result = await validateCouponForOrder(code, subtotal, userId, lines);
+  const pricingTime = new Date();
+  const lines = (cart?.items ?? []).map((i) => {
+    const pricing = decemberProductPrice(i.product, pricingTime);
+    return { category: i.product.category, unitPrice: pricing.price, quantity: i.quantity, promotionEligible: pricing.active };
+  });
+  const subtotal = lines.reduce((sum, line) => sum + Math.round(line.unitPrice * 100) * line.quantity, 0) / 100;
+  const result = await validateCouponForOrder(code, subtotal, userId, lines, pricingTime);
   if (!result.ok) return { status: "error", message: result.message };
   (await cookies()).set(CART_COUPON_COOKIE, result.coupon.code, { httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 7, path: "/" });
   refreshCart();

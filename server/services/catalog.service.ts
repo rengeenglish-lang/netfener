@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/server/db";
+import { coursePricingSelect } from "@/server/product-pricing";
 
 export function listExamTypes() {
   return db.examType.findMany({
@@ -32,7 +33,7 @@ export function listProducts(
       ...(params.examTypeId ? { examTypeId: params.examTypeId } : {}),
       ...(params.featuredOnly ? { isFeatured: true } : {}),
     },
-    include: { examType: true },
+    include: { examType: true, course: { select: coursePricingSelect } },
     orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
   });
 }
@@ -93,7 +94,7 @@ export async function getBlogRedirectSlug(slug: string) {
 const homepageProductInclude = {
   examType: true,
   book: { select: { format: true, pageCount: true } },
-  course: { select: { deliveryFormat: true } },
+  course: { select: coursePricingSelect },
 } as const;
 
 /** Individual resources have their own shelf, separate from live groups. */
@@ -120,6 +121,7 @@ export function listHomepageGroups() {
     include: {
       ...homepageProductInclude,
       course: { select: {
+        ...coursePricingSelect,
         deliveryFormat: true,
         syllabusSummary: true,
         liveSessions: {

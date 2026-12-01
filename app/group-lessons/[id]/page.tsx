@@ -48,7 +48,7 @@ export default async function GroupLessonPage({
   const locked = access?.status === "ACTIVE" && billingState(access.paidThrough) === "LOCKED";
   const perk = user && !entitled ? await availablePerkForCourse(user.id, slot.courseId) : null;
   const monthly = isMonthlyBilledCategory(slot.course.product.category);
-  const pricing = decemberProductPrice(slot.course.product);
+  const pricing = decemberProductPrice({ ...slot.course.product, course: slot.course });
   const isFavorite = (await favoriteProductIds(user?.id)).has(slot.course.productId);
   const alternatives = !a.canEnroll ? await nearestGroupSlots(id) : [];
   return (

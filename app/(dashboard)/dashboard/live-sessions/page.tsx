@@ -68,7 +68,7 @@ export default async function LiveSessionsPage() {
           {liveEnrollments.map((e) => {
             const state = billingState(e.paidThrough, now);
             const monthly = isMonthlyBilledCategory(e.course.product.category);
-            const pricing = decemberProductPrice(e.course.product, now);
+            const pricing = decemberProductPrice({ ...e.course.product, course: e.course }, now);
             const lockAt = e.paidThrough ? new Date(e.paidThrough.getTime() + RENEWAL_GRACE_MS) : null;
             const upcoming = e.course.liveSessions.filter((s) => s.endsAt >= now && !s.cancelled).slice(0, 4);
             return (

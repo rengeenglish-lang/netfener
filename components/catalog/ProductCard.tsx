@@ -24,6 +24,7 @@ type ProductCardData = {
   basePrice: unknown;
   salePrice: unknown;
   category?: string;
+  course?: { deliveryFormat?: string; curriculumKey?: string | null; isSpeakingClub?: boolean; _count?: { liveSessions?: number } } | null;
   examType: { name: string; code: ExamCode } | null;
 };
 

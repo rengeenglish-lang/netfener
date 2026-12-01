@@ -7,6 +7,7 @@ import { isEbookFreePromoActive } from "@/lib/netfener-ebook-promo";
 import { getEbookPromotionState, reserveFirstPromotionalBook } from "./ebook-review-reward.service";
 import type { EbookPromotionState } from "@/lib/ebook-review-reward";
 import { decemberProductPrice } from "@/lib/december-promotion";
+import { coursePricingSelect } from "@/server/product-pricing";
 
 /** An active plan is deliberately not an entitlement to these individually sold books. */
 export async function hasEbookAccess(userId: string, slug: string, edition: EbookEdition): Promise<boolean> {
@@ -70,7 +71,7 @@ export async function getEbookOffers(userId?: string): Promise<Record<string, Eb
   const wanted = NETFENER_EBOOKS.flatMap((book) => EBOOK_EDITIONS.map((edition) => editionSlug(book.slug, edition)));
   const products = await db.product.findMany({
     where: { slug: { in: wanted }, category: "BOOK", isPublished: true },
-    select: { id: true, slug: true, basePrice: true, salePrice: true, currency: true },
+    select: { id: true, slug: true, basePrice: true, salePrice: true, currency: true, course: { select: coursePricingSelect } },
   });
   const entries = await Promise.all(NETFENER_EBOOKS.map(async (book) => {
     const editions: Partial<Record<EbookEdition, EbookEditionOffer>> = {};
@@ -98,7 +99,7 @@ export async function getBundleOffers(): Promise<Record<string, BundleOffer>> {
   const quotedAt = new Date();
   const products = await db.product.findMany({
     where: { slug: { in: NETFENER_BUNDLES.map((bundle) => bundle.slug) }, category: "BOOK", isPublished: true },
-    select: { id: true, slug: true, basePrice: true, salePrice: true, currency: true },
+    select: { id: true, slug: true, basePrice: true, salePrice: true, currency: true, course: { select: coursePricingSelect } },
   });
   const money = (value: number, currency: string) =>
     new Intl.NumberFormat("tr-TR", { style: "currency", currency }).format(value);

@@ -10,7 +10,25 @@ export const DECEMBER_PROMOTION = {
 export const PLAN_STANDARD_PRICES = { BASLANGIC: 2600, CIRAK: 5000, UZMAN: 9000 } as const;
 
 type Amount = number | string | { toString(): string };
-type ProductPrice = { category?: string; planTier?: string | null; basePrice: Amount; salePrice: Amount };
+type CoursePricing = {
+  deliveryFormat?: string | null;
+  curriculumKey?: string | null;
+  isSpeakingClub?: boolean;
+  isMonthlyLive?: boolean;
+  liveSessions?: readonly unknown[];
+  _count?: { liveSessions?: number };
+};
+export type PromotionProductPrice = { category?: string; planTier?: string | null; basePrice: Amount; salePrice: Amount; course?: CoursePricing | null; isMonthlyLive?: boolean };
+
+/** Live teaching is outside the campaign, including live products sold under another category. */
+export function productHasLiveLessons(product: Pick<PromotionProductPrice, "category" | "course" | "isMonthlyLive">) {
+  const course = product.course;
+  if (product.isMonthlyLive || course?.isMonthlyLive || course?.curriculumKey || course?.isSpeakingClub || (course?._count?.liveSessions ?? 0) > 0 || (course?.liveSessions?.length ?? 0) > 0) return true;
+  if (course?.deliveryFormat === "LIVE_ONLY" || course?.deliveryFormat === "HYBRID") return true;
+  if (course?.deliveryFormat === "RECORDED_ONLY") return false;
+  // When a projection cannot verify a course's format, do not discount potential live teaching.
+  return Boolean(course) || product.category === "PREP_GROUP" || product.category === "MOCK_CAMP";
+}
 
 export function isDecemberPromotion(now: Date | number = new Date()) {
   const instant = Number(now);
@@ -36,14 +54,14 @@ export function decemberAmountMinor(standardAmountMinor: number, now: Date | num
  * Existing free resources and better sale prices remain available at their existing price.
  * This calculates merchandise only: shipping is calculated separately and is not discounted.
  */
-export function decemberProductPrice(product: ProductPrice, now: Date | number = new Date()) {
+export function decemberProductPrice(product: PromotionProductPrice, now: Date | number = new Date()) {
   const inDecember = isDecemberPromotion(now);
   const planPrice = inDecember && product.category === "PLAN" && product.planTier && Object.hasOwn(PLAN_STANDARD_PRICES, product.planTier)
     ? PLAN_STANDARD_PRICES[product.planTier as keyof typeof PLAN_STANDARD_PRICES]
     : undefined;
   const regularMinor = amountMinor(planPrice ?? product.salePrice);
   const listMinor = Math.max(amountMinor(planPrice ?? product.basePrice), regularMinor);
-  const active = inDecember && regularMinor > 0 && listMinor > 0;
+  const active = inDecember && !productHasLiveLessons(product) && regularMinor > 0 && listMinor > 0;
   const priceMinor = active ? Math.min(regularMinor, decemberAmountMinor(listMinor, now)) : regularMinor;
   return {
     active,

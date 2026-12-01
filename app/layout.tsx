@@ -8,6 +8,7 @@ import { WhatsAppButton } from "@/components/support/WhatsAppButton";
 import { CookieBanner } from "@/components/consent/CookieBanner";
 import { SpinWheelPopup } from "@/components/promo/SpinWheelPopup";
 import { getSiteUrl } from "@/server/env";
+import { isDecemberPromotion } from "@/lib/december-promotion";
 
 // Inter (variable) with Latin Extended for Turkish characters (ğ, ş, ı, İ).
 const bodyFont = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
@@ -46,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LiveChatWidget />
         <WhatsAppButton />
         <CookieBanner />
-        <SpinWheelPopup />
+        <SpinWheelPopup disabled={isDecemberPromotion()} />
       </body>
     </html>
   );
