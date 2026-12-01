@@ -20,7 +20,9 @@ The regression fixture stores each original test's SHA-256 fingerprint after rem
 
 Browser review verified the three numbered story panels on desktop and a 390 px phone viewport with no horizontal overflow. A local writing answer was submitted and compared with the original sample; the writing checklist and result flow were preserved.
 
-All 338 Cambridge checks passed, including the 27 new Flyers coverage, context and immutability checks and all Movers/Starters regressions. TypeScript, targeted ESLint and `git diff --check` passed. Production is verified after deployment.
+All 338 Cambridge checks passed, including the 27 new Flyers coverage, context and immutability checks and all Movers/Starters regressions. TypeScript, targeted ESLint and `git diff --check` passed.
+
+Published to `netfener.com` from commit `8595a94c9fc3e47081da09a1a97058528bf3f4e4`, deployment `dpl_6QGEGqRcWLy2BbNye8Gb95Ubcx1o` (READY). Flyers tests 1 and 25 and Movers test 1 returned HTTP 200 with their artwork references. The live test 25 browser review showed all 14 optimized vocabulary cards and all three numbered sunflower-story panels on a 390 px phone viewport with no horizontal overflow. The reviewed runtime sample contained only pre-existing pg SSL-mode future-version warnings, with no application exception observed.
 
 ## Maintenance
 
