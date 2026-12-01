@@ -1,0 +1,3170 @@
+{
+  "a dentist": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A dentist in a dental clinic examining a patient's teeth with a tiny dental mirror; show the dentist as a person, not just a tooth",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "a bottle": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "One ordinary reusable drinking-water bottle with a screw cap, not a baby feeding bottle",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "a library": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A public library interior with bookshelves and a child borrowing a book at a lending counter",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "library": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A public library interior with bookshelves and a child borrowing a book at a lending counter",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "a farmer": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A friendly farmer in overalls holding a small basket of vegetables",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "farmer": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A friendly farmer in overalls holding a small basket of vegetables",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "a jacket": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "One clear recognisable jacket, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "jacket": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "One clear recognisable jacket, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "a sandwich": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "One clear recognisable sandwich, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "sandwich": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "One clear recognisable sandwich, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "an island": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A small green island completely surrounded by blue water",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "island": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A small green island completely surrounded by blue water",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "a kitten": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "One small young kitten with fluffy fur, visibly baby-sized",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "kitten": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "One small young kitten with fluffy fur, visibly baby-sized",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "lake": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A calm freshwater lake enclosed by land, reeds and trees",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "a lake": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A calm freshwater lake enclosed by land, reeds and trees",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "bucket": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "One clear recognisable bucket, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "bored": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A bored child resting their cheek on their hand with a flat, uninterested expression",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "lap": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A seated child seen from the side with a book resting across their thighs; the thighs form a clearly visible lap",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "best": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A delighted child proudly holding a golden trophy with a star; no letters or numbers",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "kitchen": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A small kitchen interior with a cooker, worktop, sink and cupboards",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "angry": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A child with an angry frown, folded arms and tense eyebrows",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "cinema": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A cinema interior with rows of red seats, a big blank screen and a projector",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "a cinema": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-1.png",
+    "alt": "A cinema interior with rows of red seats, a big blank screen and a projector",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "a nurse": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "A nurse in blue hospital scrubs taking a child's temperature with a thermometer",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "a map": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "An unfolded paper map showing winding roads, a river and hills; no words or numbers",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "a parrot": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "One clear recognisable parrot, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "a scarf": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "One clear recognisable scarf, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "scarf": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "One clear recognisable scarf, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "a river": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "A winding river flowing between two grassy banks",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "river": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "A winding river flowing between two grassy banks",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "a bus stop": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "One roadside bus-stop sign and a bench with a person waiting; no words on the sign",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "a whale": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "One large whale with a broad tail and a small spray of water",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "party": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "A child's birthday gathering with a cake, festive decorations and three happy children",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "balloons": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "A bunch of three coloured inflated balloons tied to strings",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "music": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "A person listening to a radio, with a few small musical notes floating nearby",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "rain": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "Rain falling from a grey cloud onto a small puddle",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "living room": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "A cosy living-room interior with sofa, rug and television",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "car": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "One clear recognisable car, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "snow": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "Snowflakes falling onto a snow-covered pine tree",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "shoes": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "One clear recognisable shoes, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "a pirate": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-2.png",
+    "alt": "A friendly storybook pirate with a tricorn hat, eyepatch and striped shirt, no weapon",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "a towel": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "One neatly hanging bath towel; show the textile clearly, not a bath",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "a waterfall": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "A river waterfall tumbling from a rocky ledge into a pool",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "a clown": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "One clear recognisable clown, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "a ticket": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "One plain perforated admission ticket; blank, with no writing or numbers",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "a basket": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "One woven wicker basket with a curved handle",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "a bat": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "One clear recognisable bat, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "a pharmacy": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "A pharmacy storefront with a green cross and medicine bottles visible inside; no words",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "beach": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "One clear recognisable beach, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "a beach": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "One clear recognisable beach, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "seal": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "One grey seal with flippers resting on a rock, not a stamp",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "stuck": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "A child's boot visibly stuck in thick sticky mud while the child tries to pull it free",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "net": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "A handheld fishing net with a wooden handle and mesh hoop",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "hero": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "A brave helpful child rescuing a kitten from a low tree branch, no superhero logo",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "mountain": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "One clear recognisable mountain, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "a mountain": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "One clear recognisable mountain, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "hungry": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "A child rubbing their empty stomach and looking eagerly at a sandwich on a plate",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "tree": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "One clear recognisable tree, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "a kangaroo": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-3.png",
+    "alt": "One clear recognisable kangaroo, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "a blanket": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "One folded warm woollen blanket with a corner draped down, not a pillow or a bed",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "a dolphin": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "One clear recognisable dolphin, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "park": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "A public park with a lawn, trees, a path and an empty bench",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "cry": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "A child crying with tears rolling down their cheeks",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "ladder": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "One clear recognisable ladder, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "a ladder": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "One clear recognisable ladder, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "happy": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "A child smiling broadly with joyful raised arms",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "bus": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "One clear recognisable bus, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "sleep": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "A child asleep in bed with eyes closed under a blanket",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "a key": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "One clear recognisable key, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "a cook": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "A cook wearing a white chef hat stirring food in a pan",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "a bridge": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "One clear recognisable bridge, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "a sweater": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "One knitted long-sleeved pullover sweater, not a ball of wool",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "rabbit": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "One clear recognisable rabbit, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "a rabbit": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "One clear recognisable rabbit, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "bed": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "One clear recognisable bed, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "carrot": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "One clear recognisable carrot, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "clever": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-4.png",
+    "alt": "A thoughtful child successfully solving a simple shapes puzzle; no letters or numbers",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "garden": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "A house garden with a small flower bed, lawn and vegetables",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "fish": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "One clear recognisable fish, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "sad": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "A sad child with downturned mouth and drooping shoulders",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "a pilot": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "An airline pilot in uniform standing beside a passenger aeroplane",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "a market": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "An outdoor market with two stalls selling fruit and vegetables",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "a bowl": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "One empty round ceramic bowl viewed at an angle",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "bowl": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "One empty round ceramic bowl viewed at an angle",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "a puppy": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "One small playful puppy, visibly baby-sized",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "zoo": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "A zoo entrance with an animal enclosure visible behind, showing a giraffe and zebra; no text",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "a zoo": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "A zoo entrance with an animal enclosure visible behind, showing a giraffe and zebra; no text",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "monkey": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "One clear recognisable monkey, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "hat": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "One clear recognisable hat, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "a hat": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "One clear recognisable hat, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "interesting": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "A child fascinated by a small science exhibit, leaning forward with bright attentive eyes",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "sofa": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "One upholstered two-seat sofa, not a cushion",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "a tooth": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "One clean white molar tooth, no person",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "a shelf": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "An open wooden wall shelf holding a few books, no closed cupboard",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "a castle": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "One clear recognisable castle, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "castle": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "One clear recognisable castle, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "a cave": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-5.png",
+    "alt": "A dark cave entrance in the side of a rocky hill",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "a camel": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "One clear recognisable camel, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "worried": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "A worried child with knitted eyebrows and clasped hands",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "hair": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "Close-up of long curly brown hair on a girl's head, the hair is the main subject",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "break": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "Children taking a school break in the playground, one chatting and one bouncing a ball; do not show a broken object",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "brother": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "Two sibling boys with an older boy kindly helping a younger boy put on a backpack",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "friend": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "Two children smiling and sharing a friendly high-five",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "bathroom": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "A bathroom interior with a washbasin, bathtub and mirror",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "cheese": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "One clear recognisable cheese, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "tired": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "A tired child yawning and rubbing one eye",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "a waiter": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "A restaurant waiter carrying a tray with a plate and a glass",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "a helmet": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "One clear recognisable helmet, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "a field": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "An open grassy field enclosed by a low fence, no tall mountain",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "a fork": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "One clear recognisable fork, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "a pillow": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "One soft rectangular pillow, not a blanket",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "a supermarket": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "An indoor supermarket aisle with stocked shelves and a shopping trolley, no words",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "supermarket": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "An indoor supermarket aisle with stocked shelves and a shopping trolley, no words",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "nose": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-6.png",
+    "alt": "One clear recognisable nose, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "bigger": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "Two otherwise identical balls side by side, one clearly much bigger than the other",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "mouth": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "Close-up of a friendly face's smiling mouth with lips and teeth visible",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "a fridge": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "One domestic refrigerator with its door ajar showing food shelves",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "a forest": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "One clear recognisable forest, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "a driver": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "A person visibly seated at the steering wheel driving a car, not just a car",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "a wallet": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "One clear recognisable wallet, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "wallet": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "One clear recognisable wallet, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "a glove": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "One clear recognisable glove, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "list": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "A sheet of paper with several blank horizontal checklist lines and empty square boxes, no writing",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "watermelon": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "One clear recognisable watermelon, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "lollipop": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "One round swirled lollipop on a stick",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "hospital": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "A hospital building with an ambulance outside and a green medical cross, no words",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "a hospital": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "A hospital building with an ambulance outside and a green medical cross, no words",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "a cup": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "One ceramic drinking cup with a handle on a saucer, no café scene",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "an octopus": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "One octopus with exactly eight clearly separated arms",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "milk": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "A glass of white milk beside a plain milk carton with no text",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "door": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "One clear recognisable door, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "juice": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-7.png",
+    "alt": "A glass of orange juice beside two oranges",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "window": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "One clear recognisable window, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "a toothbrush": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "One clear recognisable toothbrush, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "a jungle": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "Dense tropical jungle with broad leaves, vines and tall trees",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "a shark": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "One clear recognisable shark, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "a plate": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "One clear recognisable plate, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "a uniform": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "A school uniform neatly laid out: collared shirt, tie, blazer and trousers, no person",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "trip": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "Two children with backpacks setting off on a day trip beside a small bus",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "dolphins": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "Two dolphins leaping together over the sea, plural",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "wind": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "A tree bending in strong wind with loose leaves blowing sideways",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "sick": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "An unwell child resting in bed with a thermometer and a concerned parent nearby",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "turtle": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "One clear recognisable turtle, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "a vet": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "A veterinarian in a clinic gently examining a small dog on a table",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "a station": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "A railway station platform with a train beside it, not a bus terminal; no words",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "a desert": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "One clear recognisable desert, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "a spider": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "One clear recognisable spider, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "a kite": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-8.png",
+    "alt": "One clear recognisable kite, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "a comb": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "One clear recognisable comb, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "a bicycle": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "One clear recognisable bicycle, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "a beard": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "Close-up of an adult man's face with a full beard clearly covering chin and cheeks",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "plant": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "One small healthy green plant in a flowerpot",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "food": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "A simple balanced meal on a plate with vegetables, bread and fish",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "horse": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "One clear recognisable horse, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "a bank": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "A bank building with a secure counter and a cash machine, no readable signs",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "a village": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "One clear recognisable village, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "a glass": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "One empty transparent drinking glass, no milk",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "an umbrella": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "One clear recognisable umbrella, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "a ring": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "One simple finger ring with a small blue stone",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "festival": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "A community outdoor festival with bunting, a music stage and families, no signs",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "candyfloss": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "A fluffy pink puff of candyfloss on a paper stick, not a lollipop",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "sky": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "One clear recognisable sky, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "cold": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "A child wearing a scarf and shivering in snowy weather",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "a postman": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-10.png",
+    "alt": "A postal worker with a mailbag placing an envelope through a letterbox",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "a mirror": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "One household mirror with a plain frame reflecting a small plant",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "a swimming pool": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "A rectangular swimming pool with poolside tiles and lane ropes",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "a penguin": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "One clear recognisable penguin, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "a spoon": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "One clear recognisable spoon, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "a backpack": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "One clear recognisable backpack, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "a button": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "One round clothing button with four sewing holes, not an electronic switch",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "seeds": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "A small pile of plant seeds beside an open plain seed packet, no lettering",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "leaf": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "One green leaf with a visible stem and veins",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "flowers": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "Three different garden flowers growing together, plural",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "pleased": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "A pleased mother smiling warmly as a child gives her a potted flower",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "socks": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "A pair of striped socks, exactly two",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "a firefighter": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "A firefighter in protective helmet and jacket holding a coiled hose, no fire",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "a sock": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "One single striped sock",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "a bus station": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "A bus terminal with several bus bays and two buses, not just a roadside stop; no words",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "a hill": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "A low gently rounded green hill, not a tall pointed mountain",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "hill": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "A low gently rounded green hill, not a tall pointed mountain",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "a lion": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-11.png",
+    "alt": "One clear recognisable lion, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "a moustache": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "Close-up of an adult man's face with a clearly visible dark moustache and no beard",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "museum": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "A museum interior with a dinosaur skeleton exhibit behind a low barrier",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "room": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "A simple tidy room interior with a bed, a small table and a window",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "afraid": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "A child looking frightened by a sudden lightning flash outside a window",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "book": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "One open hardback book, no second book and no readable text",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "weekend": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "A family enjoying leisure time together at a picnic, no calendar numbers",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "a singer": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "A singer holding a microphone and singing on a small stage",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "a necklace": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "One clear recognisable necklace, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "a café": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "A small café with two tables and people drinking coffee, not just a cup; no words",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "a tent": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "One clear recognisable tent, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "cake": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "One whole round cake with icing and a slice cut out",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "chocolate": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "One partly unwrapped chocolate bar with square pieces",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "smoke": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "Dark grey smoke curling upward from a blackened burnt cake on a small baking tray, no flames",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "funniest": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "One child making a very silly face while two other children laugh",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "water": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "A clear glass of water with a few simple water droplets nearby",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "a doctor": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-9.png",
+    "alt": "A doctor in a white coat using a stethoscope to listen to a child's chest",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "a pan": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "One clear recognisable pan, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "a phone": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "One clear recognisable phone, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "a cushion": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "One small square decorative sofa cushion, not a sofa or bed pillow",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "towels": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "Two folded bath towels stacked together, plural",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "box": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "One clear recognisable box, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "coins": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "Several gold and silver coins without readable numbers",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "newspaper": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "A folded newspaper with grey column-like lines and a photograph box but no readable text",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "trousers": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "One clear recognisable trousers, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "teacher": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "A teacher standing beside a classroom board pointing at shapes, no text",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "a photographer": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "A photographer holding a camera up to their eye taking a photograph",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "a calendar": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "A wall calendar with a blank grid of squares and hanging ring, no dates or words",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "a bookshop": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "A bookshop interior with books displayed for sale and a cashier at a till, no readable text",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "a teapot": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "One clear recognisable teapot, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "a frog": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "One clear recognisable frog, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "student": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "A child sitting at a desk studying a book with a pencil",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "quiet": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-12.png",
+    "alt": "A calm child reading silently in a library, no noisy action or lettering",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "football": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "One clear recognisable football, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "Portuguese": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "A Brazilian child and friend practising spoken language together, with a small Brazilian flag on a book; speech bubbles contain only short abstract marks, no readable words",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "noisy": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "Two children playing a drum and blowing a whistle, with small sound marks",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "piano": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "One clear recognisable piano, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "a lamp": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "One clear recognisable lamp, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "a car park": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "A car park with three parked cars in marked parking bays, no letter P sign",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "a tiger": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "One clear recognisable tiger, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "astronaut": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "An astronaut in a spacesuit floating beside a small spacecraft",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "moon": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "The Earth's moon with craters in a dark sky",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "telescope": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "One telescope on a three-legged tripod pointed upward",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "planet": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "One red planet in outer space with a few distant stars",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "fly": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "A small rocket flying upward into space, a verb about travelling to Mars; not an insect",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "swim": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "One child swimming in a pool, an action",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "a hairdresser": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "A hairdresser cutting a customer's hair with scissors and comb",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "a ruler": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "One school ruler showing tick marks only, no numerals",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "a playground": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-13.png",
+    "alt": "A children's playground with a slide, swings and climbing frame",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "a snail": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "One clear recognisable snail, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "October": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "An autumn scene of a child and grandmother picking red apples from a tree, with orange fallen leaves; no month text or dates",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "baskets": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "Two woven wicker baskets beside each other, plural",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "neighbours": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "Two friendly adults greeting each other from the garden gates of neighbouring houses",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "pens": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "Three different coloured writing pens, plural",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "swimming": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "A child swimming a front-crawl stroke in water, action, not a pool alone",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "a mechanic": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "A car mechanic using a spanner to repair a car engine",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "a clock": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "One clear recognisable clock, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "a sports centre": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "A sports-centre exterior with a basketball court and indoor gym visible through windows, no lettering",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "a knife": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "One ordinary table knife with rounded blunt tip, not a weapon",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "house": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "One clear recognisable house, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "boat": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "One clear recognisable boat, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "life jacket": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "One orange life jacket with straps and buckle",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "believe": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "A surprised child listening attentively to a friend's excited story, with a small thought bubble showing a seal beside a fishing boat; no words",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "school": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "One clear recognisable school, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "pizza": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-14.png",
+    "alt": "One clear recognisable pizza, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "skirt": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "One clear recognisable skirt, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "a skirt": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "One clear recognisable skirt, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "a businessman": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "A businessperson in a suit carrying a briefcase beside an office building",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "a hotel": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "One clear recognisable hotel, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "a goat": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "One clear recognisable goat, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "a cupboard": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "One closed wooden storage cupboard with two doors and handles, not an open shelf",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "a wheel": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "One ordinary rubber-tyred vehicle wheel with metal spokes, not a religious symbol",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "a dress": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "One single dress hanging on a hanger",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "running": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "A child running in a school race with arms pumping and both feet in a running pose",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "dad": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "A father smiling beside his young child, both together",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "nervous": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "A child standing at a race starting line with clasped hands and a tense uncertain expression",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "knee": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "A child's bent clothed leg with the knee joint clearly indicated by a gentle curved motion line",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "medal": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "One gold medal on a blue ribbon, no numbers",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "a painter": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "An artist holding a paintbrush and palette beside an easel",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "an envelope": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "One clear recognisable envelope, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "a restaurant": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "A restaurant interior with set dining tables and a waiter carrying food, no lettering",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "a crocodile": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-15.png",
+    "alt": "One clear recognisable crocodile, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "dog": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "One clear recognisable dog, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "daughter": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "A young girl holding hands with her mother",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "squirrel": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "One clear recognisable squirrel, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "scared": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "A child looking frightened by a large spider nearby",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "bone": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "One simple clean dog chew bone",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "pencil": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "One clear recognisable pencil, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "a torch": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "One handheld torch shining a beam of light",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "a bee": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "One clear recognisable bee, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "a ship": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "One clear recognisable ship, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  },
+  "snowstorm": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "Thick snow blown sideways by strong wind across a snow-covered tree",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 9
+    }
+  },
+  "exciting": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "An excited child enjoying a thrilling roller-coaster ride, smiling with raised hands",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 10
+    }
+  },
+  "snowball": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "One round snowball resting on snow with a child's mittened hand beside it",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 11
+    }
+  },
+  "lemonade": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "A glass of pale yellow lemonade with lemon slices and a straw",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 12
+    }
+  },
+  "a police officer": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "A friendly uniformed police officer with a cap, no gun or badge text",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 13
+    }
+  },
+  "a passport": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "A closed plain dark blue passport booklet with a simple gold globe emblem, no text or personal information",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 14
+    }
+  },
+  "an airport": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-16.png",
+    "alt": "An airport terminal with a passenger aeroplane parked outside, no signage",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 15
+    }
+  },
+  "a pot": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-17.png",
+    "alt": "One metal cooking pot with two side handles and a lid, not a honey jar",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 0
+    }
+  },
+  "a shoe": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-17.png",
+    "alt": "One clear recognisable shoe, accurately shaped, centred",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 1
+    }
+  },
+  "a nest": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-17.png",
+    "alt": "One bird's nest containing three small eggs on a branch",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 2
+    }
+  },
+  "farm": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-17.png",
+    "alt": "A farm scene with barn, field, cow and a tractor",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 3
+    }
+  },
+  "eggs": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-17.png",
+    "alt": "Three plain chicken eggs together, plural",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 4
+    }
+  },
+  "tractor": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-17.png",
+    "alt": "One red farm tractor with large rear wheels",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 5
+    }
+  },
+  "older": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-17.png",
+    "alt": "A small child beside the same person imagined as an older teenager, visibly taller and grown, connected by a simple curved arrow, no text",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 6
+    }
+  },
+  "shop": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-17.png",
+    "alt": "A small general shop storefront with goods in its window, no readable signage",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 7
+    }
+  },
+  "hats": {
+    "src": "/images/cambridge/movers/vocabulary-atlas-17.png",
+    "alt": "Three different ordinary hats together, plural",
+    "width": 1254,
+    "height": 1254,
+    "frame": {
+      "columns": 4,
+      "rows": 4,
+      "index": 8
+    }
+  }
+}
