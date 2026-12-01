@@ -1,7 +1,8 @@
+import { withMoversArtwork } from "./movers-artwork";
 import type { CambridgeTest } from "./types";
 
 /** A1 Movers practice test 12 (Reading & Writing). Original Netfener content. Listening is added later. */
-export const MOVERS_12: CambridgeTest = {
+export const MOVERS_12: CambridgeTest = withMoversArtwork({
   id: "movers-12",
   level: "movers",
   no: 12,
@@ -391,4 +392,4 @@ export const MOVERS_12: CambridgeTest = {
       ],
     },
   ],
-};
+});

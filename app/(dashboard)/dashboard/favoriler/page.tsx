@@ -5,6 +5,7 @@ import { getAuthContext } from "@/server/auth/context";
 import { listFavorites } from "@/server/services/favorites.service";
 import { favoriteToCartAction, removeFavoriteAction } from "@/app/actions/favorites";
 import { formatTRY } from "@/lib/pricing";
+import { decemberProductPrice } from "@/lib/december-promotion";
 
 export const metadata: Metadata = { title: "Favorilerim" };
 
@@ -43,8 +44,9 @@ export default async function FavoritesPage() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {favorites.map(({ product }) => {
             const href = product.category === "BOOK" ? `/books/${product.slug}` : product.category === "PLAN" ? "/planlar" : `/packages/${product.slug}`;
-            const base = Number(product.basePrice);
-            const sale = Number(product.salePrice);
+            const pricing = decemberProductPrice(product);
+            const base = pricing.listPrice;
+            const sale = pricing.price;
             return (
               <li key={product.id} className="dashboard-panel flex flex-col gap-3">
                 <div>

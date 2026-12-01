@@ -1,7 +1,8 @@
+import { withFlyersArtwork } from "./flyers-artwork";
 import type { CambridgeTest } from "./types";
 
 /** A2 Flyers practice test 23 (Reading & Writing). Original Netfener content. Listening is added later. */
-export const FLYERS_23: CambridgeTest = {
+export const FLYERS_23: CambridgeTest = withFlyersArtwork({
   id: "flyers-23",
   level: "flyers",
   no: 23,
@@ -462,4 +463,4 @@ export const FLYERS_23: CambridgeTest = {
       ],
     },
   ],
-};
+});

@@ -3,9 +3,10 @@ import { db } from "@/server/db";
 import { couponSchema } from "@/lib/validation/admin-coupons";
 import type { z } from "zod";
 import { scopedDiscount } from "@/lib/site-reviews";
+import { isDecemberPromotion, productHasLiveLessons } from "@/lib/december-promotion";
 
 /** One cart/order line, for coupons that only apply to one product category (e.g. review rewards → a plan). */
-export type CouponLine = { category: string; unitPrice: number; quantity: number };
+export type CouponLine = { category: string; unitPrice: number; quantity: number; promotionEligible?: boolean };
 const CATEGORY_LABEL: Record<string, string> = { PLAN: "planlarda" };
 
 export function listCouponsForAdmin() {
@@ -59,7 +60,8 @@ export type CouponValidationResult =
   | { ok: true; coupon: { id: string; code: string; type: "PERCENT" | "FIXED"; value: number }; discount: number }
   | { ok: false; message: string };
 
-export async function validateCouponForOrder(code: string, subtotal: number, userId?: string | null, lines: CouponLine[] = []): Promise<CouponValidationResult> {
+export async function validateCouponForOrder(code: string, subtotal: number, userId?: string | null, lines: CouponLine[] = [], now: Date = new Date()): Promise<CouponValidationResult> {
+  if (isDecemberPromotion(now) && lines.some((line) => line.promotionEligible ?? !productHasLiveLessons({ category: line.category }))) return { ok: false, message: "Efsane Aralık indirimi otomatik uygulanır; kuponlarla birleştirilemez. Kuponun kullanılmadan hesabında kalır." };
   const coupon = await db.coupon.findUnique({ where: { code: code.trim().toUpperCase() } });
   if (!coupon || !coupon.isActive) return { ok: false, message: "Kupon kodu geçersiz." };
   // Personal coupons (davet indirimleri) belong to one account.

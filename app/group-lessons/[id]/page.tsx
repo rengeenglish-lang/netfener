@@ -18,6 +18,7 @@ import { enrollmentGrantsAccess } from "@/lib/diagnostics/access";
 import { billingState, isMonthlyBilledCategory } from "@/lib/billing";
 import { PLAN_PERK_LABELS } from "@/lib/plans";
 import { formatTRY } from "@/lib/pricing";
+import { decemberProductPrice } from "@/lib/december-promotion";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { favoriteProductIds } from "@/server/services/favorites.service";
 export const dynamic = "force-dynamic";
@@ -47,6 +48,7 @@ export default async function GroupLessonPage({
   const locked = access?.status === "ACTIVE" && billingState(access.paidThrough) === "LOCKED";
   const perk = user && !entitled ? await availablePerkForCourse(user.id, slot.courseId) : null;
   const monthly = isMonthlyBilledCategory(slot.course.product.category);
+  const pricing = decemberProductPrice({ ...slot.course.product, course: slot.course });
   const isFavorite = (await favoriteProductIds(user?.id)).has(slot.course.productId);
   const alternatives = !a.canEnroll ? await nearestGroupSlots(id) : [];
   return (
@@ -126,9 +128,10 @@ export default async function GroupLessonPage({
             <>
               <p className="mt-4 text-sm leading-6">
                 {monthly
-                  ? `Bu grup aylık ücretlidir: ${formatTRY(String(slot.course.product.salePrice))} / ay. Ödemen onaylandığında bu ders saati ve grubun sonraki haftalık dersleri Canlı Derslerim bölümüne otomatik eklenir. Her ay sonunda ödeme hatırlatması alırsın.`
-                  : `Bu ders ${slot.course.product.title} paketine dahildir (${formatTRY(String(slot.course.product.salePrice))}). Ödemen onaylandığında ders Canlı Derslerim bölümüne otomatik eklenir.`}
+                  ? `Bu grubun şu anki aylık ücreti: ${formatTRY(pricing.price)} / ay. Ödemen onaylandığında bu ders saati ve grubun sonraki haftalık dersleri Canlı Derslerim bölümüne otomatik eklenir. Her ay sonunda ödeme hatırlatması alırsın.`
+                  : `Bu ders ${slot.course.product.title} paketine dahildir (${formatTRY(pricing.price)}). Ödemen onaylandığında ders Canlı Derslerim bölümüne otomatik eklenir.`}
               </p>
+              {pricing.active ? <p className="mt-2 text-xs font-bold text-emerald-700">EFSANE ARALIK · Kampanyalı tutar Aralık ayında yapılan ödemelerde geçerlidir. Sonraki dönem ücreti ödeme tarihinde hesaplanır.</p> : null}
               {perk ? (
                 <form action={claimPerkAction.bind(null, slot.courseId, id)}>
                   <button className="primary-button mt-5 w-full">Uzman planınla ücretsiz katıl</button>

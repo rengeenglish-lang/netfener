@@ -5,13 +5,16 @@ import { PlanCards } from "@/components/plans/PlanCards";
 import { getAuthContext } from "@/server/auth/context";
 import { getActivePlan, listPlanProducts } from "@/server/services/plans.service";
 import { favoriteProductIds } from "@/server/services/favorites.service";
+import { DecemberPromotionBanner } from "@/components/promo/DecemberPromotionBanner";
+import { parseCampaignAttribution } from "@/lib/acquisition";
 
 export const metadata: Metadata = {
   title: "Planlar",
-  description: "Başlangıç, Çırak ve Uzman planlarıyla deneme sınavlarına, konu anlatımlarına, pratik sorulara ve canlı derslere erişin.",
+  description: "Başlangıç, Çırak ve Uzman planlarını inceleyin: deneme sınavları, konu anlatımları ve pratik sorular. Kampanyalı Uzman planına canlı dersler dahil değildir.",
 };
 
-export default async function PlansPage() {
+export default async function PlansPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const campaign = parseCampaignAttribution(await searchParams);
   const user = await getAuthContext();
   const [products, plan, favoriteIds] = await Promise.all([listPlanProducts(), user ? getActivePlan(user.id) : null, favoriteProductIds(user?.id)]);
   return (
@@ -23,8 +26,9 @@ export default async function PlansPage() {
           Deneme sınavları, konu anlatımları, pratik sorular ve canlı dersler — ihtiyacın kadarını seç, istediğin zaman yükselt.
         </p>
       </PageHero>
+      <DecemberPromotionBanner className="mt-8" showLink={false} />
       <div className="mt-10">
-        <PlanCards products={products} currentTier={plan?.tier ?? null} currentExpiresAt={plan?.expiresAt} favoriteIds={favoriteIds} />
+        <PlanCards products={products} currentTier={plan?.tier ?? null} currentExpiresAt={plan?.expiresAt} currentLivePerksIncluded={plan?.livePerksIncluded} favoriteIds={favoriteIds} campaign={campaign} />
       </div>
       <p className="mt-8 text-center text-sm text-[color:var(--muted)]">
         Ödemenin onayından itibaren Başlangıç planında 7 gün, Çırak ve Uzman planlarında 14 gün içinde iade talep edebilirsin. Plan kapsamındaki tüm içerikler yalnızca planın iade koşullarına tabidir. Koşulları karşılayan iadeler başvurunun bize ulaştığı tarihten itibaren en geç 7 takvim günü içinde yapılır. Yasal hakların saklıdır. Ayrıntılar için{" "}

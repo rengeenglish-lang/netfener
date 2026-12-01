@@ -1419,6 +1419,8 @@ a {
 @media (max-width: 767px) {
   .auth-photo-story { min-height: 0; height: 340px; padding: 24px; }
   .auth-photo-story h2 { font-size: 27px; }
+  /* Ad visitors should reach the free offer and signup form before decorative artwork. */
+  .auth-frame:has(.registration-page) .auth-photo-story { display: none; }
 }
 
 /* ------------------------------------------------------------------------------------------

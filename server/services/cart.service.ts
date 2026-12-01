@@ -1,12 +1,15 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { db } from "@/server/db";
+import { Prisma } from "@/lib/generated/prisma/client";
+import { decemberProductPrice } from "@/lib/december-promotion";
+import { coursePricingSelect } from "@/server/product-pricing";
 
 const CART_COOKIE = "cannice_cart_token";
 
 const cartInclude = {
   items: {
-    include: { product: { include: { examType: true, book: true, course: true } } },
+    include: { product: { include: { examType: true, book: true, course: { include: { _count: coursePricingSelect._count } } } } },
     orderBy: { createdAt: "asc" as const },
   },
 };
@@ -82,16 +85,17 @@ const SINGLE_QUANTITY_CATEGORIES = new Set(["PLAN", "PREP_GROUP"]);
 
 export async function addToCart(productId: string, userId?: string, opts: { groupSlotId?: string } = {}) {
   const cart = await getOrCreateCart(userId);
-  const product = await db.product.findUniqueOrThrow({ where: { id: productId }, include: { course: true } });
+  const product = await db.product.findUniqueOrThrow({ where: { id: productId }, include: { course: { include: { _count: coursePricingSelect._count } } } });
   // Membership and structured programmes are sold through their own seat-aware checkout.
   if (!product.isPublished || product.course?.curriculumKey || product.slug === "platform-premium-subscription") throw new Error("Bu ürün sepet üzerinden alınamaz.");
   const single = SINGLE_QUANTITY_CATEGORIES.has(product.category);
+  const unitPrice = decemberProductPrice(product).price;
   return db.cartItem.upsert({
     where: { cartId_productId: { cartId: cart.id, productId } },
     update: single
-      ? { quantity: 1, unitPriceSnapshot: product.salePrice, ...(opts.groupSlotId ? { groupSlotId: opts.groupSlotId } : {}) }
+      ? { quantity: 1, unitPriceSnapshot: unitPrice, ...(opts.groupSlotId ? { groupSlotId: opts.groupSlotId } : {}) }
       : { quantity: { increment: 1 } },
-    create: { cartId: cart.id, productId, unitPriceSnapshot: product.salePrice, groupSlotId: opts.groupSlotId ?? null },
+    create: { cartId: cart.id, productId, unitPriceSnapshot: unitPrice, groupSlotId: opts.groupSlotId ?? null },
   });
 }
 
@@ -115,14 +119,15 @@ export async function clearCart(userId?: string) {
  * item is added, so without this a price change in the admin panel would silently charge the old
  * price. Returns the lines whose price changed so the cart can tell the student.
  */
-export async function refreshCartPrices(cart: CartWithItems) {
+export async function refreshCartPrices(cart: CartWithItems, now: Date = new Date()) {
   const changed: { title: string; oldPrice: number; newPrice: number }[] = [];
   for (const item of cart.items) {
-    const current = Number(item.product.salePrice);
+    const current = decemberProductPrice(item.product, now).price;
     const snapshot = Number(item.unitPriceSnapshot);
     if (current !== snapshot) {
-      await db.cartItem.update({ where: { id: item.id }, data: { unitPriceSnapshot: item.product.salePrice } });
-      item.unitPriceSnapshot = item.product.salePrice;
+      const unitPriceSnapshot = new Prisma.Decimal(current);
+      await db.cartItem.update({ where: { id: item.id }, data: { unitPriceSnapshot } });
+      item.unitPriceSnapshot = unitPriceSnapshot;
       changed.push({ title: item.product.title, oldPrice: snapshot, newPrice: current });
     }
   }

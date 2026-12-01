@@ -24,9 +24,9 @@ declare global {
 const PROPERTY_ID = process.env.NEXT_PUBLIC_TAWK_PROPERTY_ID || "6ab37e2fd971a1344458da5c";
 const WIDGET_ID = process.env.NEXT_PUBLIC_TAWK_WIDGET_ID || "1k36i9qc3";
 
-/** Timed exam screens and the admin panel stay distraction-free — the bubble is hidden there. */
+/** Signup, timed exam screens and the admin panel stay free of chat overlays. */
 function hiddenOn(pathname: string) {
-  return pathname.startsWith("/dashboard/sinav") || pathname.startsWith("/admin");
+  return pathname === "/register" || pathname.startsWith("/dashboard/sinav") || pathname.startsWith("/admin");
 }
 
 export const isLiveChatConfigured = Boolean(PROPERTY_ID && WIDGET_ID);
@@ -42,7 +42,7 @@ export function LiveChatWidget() {
   const allowed = useCookieConsent()?.functional === true;
 
   useEffect(() => {
-    if (!allowed) {
+    if (!allowed || hiddenOn(pathname)) {
       window.Tawk_API?.hideWidget?.(); // consent withdrawn after loading: at least take it off screen
       return;
     }
@@ -59,7 +59,7 @@ export function LiveChatWidget() {
     script.charset = "UTF-8";
     script.setAttribute("crossorigin", "*");
     document.body.appendChild(script);
-  }, [allowed]);
+  }, [allowed, pathname]);
 
   useEffect(() => {
     const api = window.Tawk_API;

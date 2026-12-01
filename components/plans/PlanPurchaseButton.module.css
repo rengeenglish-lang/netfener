@@ -1,0 +1,30 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(92vw, 30rem);
+  max-height: 90dvh;
+  margin: auto;
+  overflow: auto;
+  border: 1px solid #d1fae5;
+  border-radius: 1.5rem;
+  background: white;
+  box-shadow: 0 24px 80px rgb(15 23 42 / .3);
+}
+
+.dialog::backdrop { background: rgb(15 23 42 / .55); }
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.confetti span {
+  position: absolute;
+  top: -1rem;
+  left: var(--x);
+  width: .5rem;
+  height: .9rem;
+  opacity: 0;
+}
+.dialog[open] .confetti span { animation: fall 2.3s var(--delay) ease-out both; }
+@keyframes fall {
+  0% { opacity: 1; transform: translate(0, -1rem) rotate(0deg); }
+  75% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--drift), 35rem) rotate(var(--spin)); }
+}
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }

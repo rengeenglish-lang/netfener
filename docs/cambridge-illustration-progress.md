@@ -1,6 +1,8 @@
 # Cambridge illustrations — Starters first
 
-Branch: `codex/cambridge-illustrated-matching`.
+Branch: `codex/netfener-dashboard-release`.
+
+This release combines the completed Starters work with the newer [Movers](cambridge-movers-illustration-progress.md) and [Flyers](cambridge-flyers-illustration-progress.md) releases.
 
 ## Completed scope
 
@@ -11,7 +13,7 @@ Branch: `codex/cambridge-illustrated-matching`.
 - Test 5 colouring hotspots align with the boat in the sea, boat on sand, fish, cap, ball, bird and T-shirt.
 - Shared line matching retains pointer drag, touch/tap, keyboard activation, Escape, undo, clear, unique target assignment and readonly scored answers.
 - Colour activity places a selected colour marker on an object; it does not flood-fill the drawing.
-- Questions, answers, scoring data and audio scripts are unchanged. Movers and Flyers are unchanged.
+- Questions, answers, scoring data and audio scripts are unchanged. This Starters batch does not alter Movers or Flyers content.
 
 ## Assets and reproducibility
 

@@ -509,9 +509,9 @@ async function main() {
   // Deneme Sınavı plans. Prices are placeholders — edit them in Yönetim → Ürünler. What each tier
   // unlocks is fixed in lib/plans.ts, not stored here.
   const planDefs = [
-    { slug: "plan-baslangic", title: "Başlangıç Planı", planTier: "BASLANGIC" as const, accessMonths: 1, basePrice: "599.00", salePrice: "449.00", displayOrder: 1 },
-    { slug: "plan-cirak", title: "Çırak Planı", planTier: "CIRAK" as const, accessMonths: 4, basePrice: "1999.00", salePrice: "1499.00", displayOrder: 2 },
-    { slug: "plan-uzman", title: "Uzman Planı", planTier: "UZMAN" as const, accessMonths: 4, basePrice: "3999.00", salePrice: "2999.00", displayOrder: 3 },
+    { slug: "plan-baslangic", title: "Başlangıç Planı", planTier: "BASLANGIC" as const, accessMonths: 1, basePrice: "2600.00", salePrice: "2600.00", displayOrder: 1 },
+    { slug: "plan-cirak", title: "Çırak Planı", planTier: "CIRAK" as const, accessMonths: 4, basePrice: "5000.00", salePrice: "5000.00", displayOrder: 2 },
+    { slug: "plan-uzman", title: "Uzman Planı", planTier: "UZMAN" as const, accessMonths: 4, basePrice: "9000.00", salePrice: "9000.00", displayOrder: 3 },
   ];
   for (const def of planDefs) {
     const existingPlan = await db.product.findUnique({ where: { slug: def.slug } });

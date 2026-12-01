@@ -1,7 +1,8 @@
+import { withMoversArtwork } from "./movers-artwork";
 import type { CambridgeTest } from "./types";
 
 /** A1 Movers practice test 2. Original Netfener content. */
-export const MOVERS_2: CambridgeTest = {
+export const MOVERS_2: CambridgeTest = withMoversArtwork({
   id: "movers-2",
   level: "movers",
   no: 2,
@@ -143,4 +144,4 @@ export const MOVERS_2: CambridgeTest = {
       ],
     },
   ],
-};
+});

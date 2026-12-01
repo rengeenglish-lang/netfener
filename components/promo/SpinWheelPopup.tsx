@@ -41,9 +41,10 @@ function slicePath(index: number) {
   return `M100 100 L${x1} ${y1} A100 100 0 ${SEGMENT > 180 ? 1 : 0} 1 ${x2} ${y2} Z`;
 }
 
-export function SpinWheelPopup() {
+export function SpinWheelPopup({ disabled = false }: { disabled?: boolean }) {
   const consent = useCookieConsent();
   const pathname = usePathname();
+  const isRegistration = pathname === "/register";
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [agreed, setAgreed] = useState(false);
@@ -55,7 +56,7 @@ export function SpinWheelPopup() {
 
   // Wait until the visitor has answered the cookie banner, so the two never overlap.
   useEffect(() => {
-    if (!consent || wasSeen()) return;
+    if (disabled || !consent || wasSeen() || isRegistration) return;
     let timer: number | undefined;
     let cancelled = false;
     wheelStatusAction().then((enabled) => {
@@ -66,7 +67,7 @@ export function SpinWheelPopup() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [consent]);
+  }, [consent, isRegistration, disabled]);
 
   useEffect(() => {
     if (!open) return;
@@ -77,7 +78,7 @@ export function SpinWheelPopup() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (pathname?.startsWith("/admin") || pathname?.startsWith("/dashboard") || !open) return null;
+  if (disabled || isRegistration || pathname?.startsWith("/admin") || pathname?.startsWith("/dashboard") || !open) return null;
 
   function close() {
     markSeen();

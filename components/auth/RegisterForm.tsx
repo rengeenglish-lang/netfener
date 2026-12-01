@@ -4,16 +4,18 @@ import { useActionState } from "react";
 import { registerAction, type RegisterFormState } from "@/app/actions/register";
 import { MARKETING_CHANNELS, MARKETING_CONSENT_TEXT } from "@/lib/consent";
 import { RegisterExamPicker } from "@/components/exam-interests/RegisterExamPicker";
+import { CAMPAIGN_FIELDS, type CampaignAttribution } from "@/lib/acquisition";
 
 const initialState: RegisterFormState = { status: "idle" };
 
-export function RegisterForm({next, src, referral, bookFlow = false}: {next?: string; src?: string; referral?: string; bookFlow?: boolean}) {
+export function RegisterForm({next, src, referral, campaign, bookFlow = false}: {next?: string; src?: string; referral?: string; campaign?: CampaignAttribution; bookFlow?: boolean}) {
   const [state, formAction, pending] = useActionState(registerAction, initialState);
   return (
     <form action={formAction} className="panel space-y-4">
 <input type="hidden" name="next" value={next || ""} />
 <input type="hidden" name="src" value={src || ""} />
 <input type="hidden" name="ref" value={referral || ""} />
+      {campaign ? CAMPAIGN_FIELDS.map((field) => <input key={field} type="hidden" name={field} value={campaign[field] ?? ""} />) : null}
       <div>
         <label className="label" htmlFor="name">Adın Soyadın</label>
         <input id="name" name="name" required className="auth-input" />
@@ -58,7 +60,7 @@ export function RegisterForm({next, src, referral, bookFlow = false}: {next?: st
       </div>
       {state.status === "error" ? <p className="text-sm font-semibold text-[color:var(--danger)]">{state.message}</p> : null}
       <button type="submit" disabled={pending} className="primary-button w-full justify-center">
-        {pending ? "Hesap oluşturuluyor…" : bookFlow ? "Kitabım için kaydol" : "Ücretsiz Denemeye Başla"}
+        {pending ? "Hesap oluşturuluyor…" : bookFlow ? "Kitabım için kaydol" : "Ücretsiz Hesap Oluştur"}
       </button>
     </form>
   );

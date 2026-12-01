@@ -8,6 +8,7 @@ import { MyGroupBookings } from "@/components/availability/MyGroupBookings";
 import { renewGroupAction } from "@/app/actions/live-lessons";
 import { RENEWAL_GRACE_MS, billingState, isMonthlyBilledCategory } from "@/lib/billing";
 import { formatTRY } from "@/lib/pricing";
+import { decemberProductPrice } from "@/lib/december-promotion";
 
 export const metadata: Metadata = { title: "Canlı Derslerim" };
 
@@ -67,6 +68,7 @@ export default async function LiveSessionsPage() {
           {liveEnrollments.map((e) => {
             const state = billingState(e.paidThrough, now);
             const monthly = isMonthlyBilledCategory(e.course.product.category);
+            const pricing = decemberProductPrice({ ...e.course.product, course: e.course }, now);
             const lockAt = e.paidThrough ? new Date(e.paidThrough.getTime() + RENEWAL_GRACE_MS) : null;
             const upcoming = e.course.liveSessions.filter((s) => s.endsAt >= now && !s.cancelled).slice(0, 4);
             return (
@@ -76,8 +78,9 @@ export default async function LiveSessionsPage() {
                     <h2 className="text-xl font-extrabold">{e.course.product.title}</h2>
                     {monthly && e.paidThrough ? (
                       <p className="mt-1 text-sm text-[color:var(--muted)]">
-                        Aylık ücret: <strong>{formatTRY(String(e.course.product.salePrice))}</strong> · Ödenen dönem sonu:{" "}
+                        Şu anki aylık ücret: <strong>{formatTRY(pricing.price)}</strong> · Ödenen dönem sonu:{" "}
                         <strong>{e.paidThrough.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })}</strong>
+                        {pricing.active ? <span className="block text-xs text-emerald-700">Efsane Aralık fiyatı 31 Aralık’a kadar yapılan ödemelerde geçerlidir; sonraki dönem ücreti ödeme tarihinde hesaplanır.</span> : null}
                       </p>
                     ) : null}
                   </div>

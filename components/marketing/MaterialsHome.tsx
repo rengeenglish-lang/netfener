@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, FileText, Play, Users } from "lucide-react";
 import type { listHomepageProducts, listHomepageGroups } from "@/server/services/catalog.service";
 import { formatTRY } from "@/lib/pricing";
+import { decemberProductPrice } from "@/lib/december-promotion";
+import { DecemberPromotionBanner } from "@/components/promo/DecemberPromotionBanner";
 import { isMonthlyBilledCategory } from "@/lib/billing";
 import { PLATFORM_EXAMS } from "@/lib/platform";
 import { findNetfenerEdition } from "@/lib/netfener-ebook-editions";
@@ -38,6 +40,7 @@ const PILLARS = [
 const MEMBER_NOTE = "Ücretsiz üyelikle";
 
 function ResourceCard({ product }: { product: HomeProduct }) {
+  const pricing = decemberProductPrice(product);
   const edition = findNetfenerEdition(product.slug);
   const book = edition?.book;
   const href = book ? `/kaynaklar/e-kitaplar/onizleme/${book.slug}` : product.category === "BOOK" ? `/books/${product.slug}` : `/packages/${product.slug}`;
@@ -58,7 +61,7 @@ function ResourceCard({ product }: { product: HomeProduct }) {
       <div className={styles.cardFooter}>
         <div>
           <p className={styles.meta}>{promo ? `${ebookFreePromoEndLabel()} tarihine kadar` : "KDV dahil"}</p>
-          <p className={styles.price}>{promo ? "Ücretsiz" : formatTRY(String(product.salePrice))}</p>
+          <p className={styles.price}>{promo ? "Ücretsiz" : formatTRY(pricing.price)}</p>
           {promo ? <p className={styles.meta}>Online okuma ve PDF</p> : null}
         </div>
         <Link href={href} className="secondary-button">{book ? "Kitabı incele" : "Kaynağı incele"} <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -68,6 +71,7 @@ function ResourceCard({ product }: { product: HomeProduct }) {
 }
 
 function GroupCard({ product }: { product: HomeGroup }) {
+  const pricing = decemberProductPrice(product);
   const sessions = product.course?.liveSessions ?? [];
   const minutes = sessions.reduce((sum, session) => sum + Math.round((session.endsAt.getTime() - session.startsAt.getTime()) / 60000), 0);
   const instructors = [...new Set(sessions.flatMap(session => session.instructor?.name ? [session.instructor.name] : []))];
@@ -87,7 +91,7 @@ function GroupCard({ product }: { product: HomeGroup }) {
       <div className={styles.cardFooter}>
         <div>
           <p className={styles.meta}>KDV dahil{monthly ? " · aylık ücret" : " · paket ücreti"}</p>
-          <p className={styles.price}>{formatTRY(String(product.salePrice))}{monthly ? <small> / ay</small> : null}</p>
+          <p className={styles.price}>{formatTRY(pricing.price)}{monthly ? <small> / ay</small> : null}</p>
           <p className={styles.meta}>İçerik ve katılım koşullarını inceleyin.</p>
         </div>
         <Link href={`/packages/${product.slug}`} className="secondary-button">Program ve kapsam <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -108,10 +112,11 @@ export function MaterialsHome({ products, groups = [], reviews = [], isSignedIn 
           <h1 className="mt-6 max-w-4xl text-5xl font-black leading-[1.04] tracking-[-.03em] sm:text-7xl">Sınavına hazırlan.<br/><span className="text-blue-300">Hedefine ulaş.</span></h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">Konu anlatımları, deneme sınavları, canlı grup dersleri ve çalışma materyalleri tek platformda.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="#sinavini-sec" className="primary-button">Sınavını seç <ArrowRight size={18}/></Link>
-            <Link href={levelTestHref} className="inline-flex min-h-12 items-center rounded-xl border border-white/30 px-6 text-sm font-bold hover:bg-white/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30">Ücretsiz seviye tespiti</Link>
+            <Link href={isSignedIn ? "#sinavini-sec" : "/register"} className="primary-button">{isSignedIn ? "Sınavını seç" : "Ücretsiz Hesap Oluştur"}</Link>
+            <Link href={isSignedIn ? levelTestHref : "#sinavini-sec"} className="inline-flex min-h-12 items-center rounded-xl border border-white/30 px-6 text-sm font-bold hover:bg-white/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30">{isSignedIn ? "Ücretsiz seviye tespiti" : "Sınavını seç"}</Link>
           </div>
-          <p className="mt-5 flex items-center gap-2 text-sm text-blue-100"><Check size={18}/> İlk konu her sınavda ücretsiz.</p>
+          <p className="mt-5 flex items-start gap-2 text-sm leading-6 text-blue-100"><Check size={18} className="mt-1 shrink-0" aria-hidden="true"/> Her sınavda ilk konu ve seviye tespiti ücretsiz.</p>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">Kredi kartı gerekmez. Tam erişim planları ve canlı grup dersleri ayrıca ücretlidir.</p>
           <nav aria-label="Çalışma alanın" className="mt-8 flex flex-wrap gap-2">{PILLARS.map(({label,href,membersOnly,icon:Icon})=><Link key={label} href={membersOnly ? memberHref(href, isSignedIn) : href} title={membersOnly && !isSignedIn ? MEMBER_NOTE : undefined} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-extrabold transition hover:bg-white/15 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30"><Icon size={16} className="text-blue-300"/>{label}</Link>)}</nav>
         </div>
         <div className="relative mx-auto w-full max-w-sm sm:max-w-md lg:max-w-[34rem]">
@@ -128,6 +133,7 @@ export function MaterialsHome({ products, groups = [], reviews = [], isSignedIn 
       </div>
     </div>
 
+    <DecemberPromotionBanner className="mx-4 my-8 max-w-[1280px] sm:mx-6 lg:mx-auto" />
     {stats ? <HomeStats stats={stats} /> : null}
 
     <section id="sinavini-sec" className={`${styles.section} scroll-mt-24`} aria-labelledby="exam-choice-title">

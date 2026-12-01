@@ -40,7 +40,7 @@ test("commercial checkout reserves final seat transactionally; only approved pay
   assert.equal(await hasCourseAccess(students[0].id, product.course!.id), false);
   assert.equal(await commercialOrderForUser(students[1].id, first.orderId), null);
   const order = await db.order.findUniqueOrThrow({ where: { id: first.orderId } });
-  assert.equal(order.total.toString(), "1990");
+  assert.equal(order.total.toString(), "1990"); // Live group programmes are outside the December offer.
   await assert.rejects(markOrderPaid(first.orderId, { actorId: teacher.id }), /yönetici/);
   await Promise.all([markOrderPaid(first.orderId, { actorId: admin.id }), markOrderPaid(first.orderId, { actorId: admin.id })]);
   assert.equal(await db.accessGrant.count({ where: { userId: students[0].id } }), 1);
