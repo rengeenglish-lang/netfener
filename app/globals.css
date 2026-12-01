@@ -1572,3 +1572,22 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .verify-neon, .verify-neon.verify-nudge { animation: none; border-color: #f59e0b; box-shadow: 0 0 4px #fbbf24, 0 0 16px rgba(245, 158, 11, 0.6); }
 }
+
+/* Anchored guided tour: one short entrance and a gentle target pulse, no flashing. */
+.student-tour-anchor { scroll-margin-block: 100px; }
+.student-tour-card { transition: transform 420ms cubic-bezier(.22, 1, .36, 1); }
+.student-tour-step { animation: student-tour-enter 320ms ease-out both; }
+.student-tour-highlight { animation: student-tour-pulse 1.6s ease-in-out 3; }
+.student-tour-connector { opacity: .8; }
+@keyframes student-tour-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes student-tour-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px white, 0 0 0 8px rgb(var(--accent-rgb) / .1); }
+  50% { box-shadow: 0 0 0 4px white, 0 0 0 14px rgb(var(--accent-rgb) / .3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .student-tour-card { transition: none; }
+  .student-tour-step, .student-tour-highlight { animation: none; }
+}
