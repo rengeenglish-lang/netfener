@@ -1,3 +1,5 @@
+import { StudentTour, TourStartButton } from "@/components/dashboard/StudentTour";
+import { db } from "@/server/db";
 import Link from "next/link";
 import { after } from "next/server";
 import { auth } from "@/auth";
@@ -49,8 +51,9 @@ export async function Navbar() {
   // Learners who picked their exams see a countdown to each one on every page.
   const viewer = userId ? await getAuthContext() : null;
   const bar = viewer?.role === "STUDENT" ? await examCountdownBar(viewer.id).catch(() => null) : null;
+  const tourGoal = viewer?.role === "STUDENT" ? await db.examGoal.findFirst({ where: { userId: viewer.id, isActive: true }, orderBy: { createdAt: "desc" }, select: { examType: { select: { slug: true, name: true } } } }) : null;
   return (
-    <header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-white/90 backdrop-blur-xl">
+    <><header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex h-[76px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex shrink-0 items-center" aria-label="Netfener ana sayfa">
           <Logo size={40} />
@@ -89,6 +92,7 @@ export async function Navbar() {
           <ResourcesMenu links={RESOURCE_LINKS} />
         </nav>
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
+          {viewer?.role === "STUDENT" ? <TourStartButton /> : null}
           <PaletteSwitcher />
           <ThemeToggle />
           <Link href="/ara" className="ghost-button px-2.5" aria-label="Sitede ara">
@@ -151,6 +155,7 @@ export async function Navbar() {
           )}
         </div>
         <div className="flex items-center gap-1 xl:hidden">
+          {viewer?.role === "STUDENT" ? <TourStartButton className="ghost-button px-2 text-xs" /> : null}
           <Link href="/ara" className="ghost-button px-2" aria-label="Sitede ara">
             <Search size={18} aria-hidden="true" />
           </Link>
@@ -168,6 +173,6 @@ export async function Navbar() {
         </div>
       </div>
       {bar?.items.length ? <ExamCountdownBar items={bar.items} initialDays={bar.initialDays} /> : null}
-    </header>
+    </header>{viewer?.role === "STUDENT" ? <StudentTour userId={viewer.id} activeExam={tourGoal?.examType ?? null} /> : null}</>
   );
 }
