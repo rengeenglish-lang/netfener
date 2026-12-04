@@ -13,6 +13,7 @@ export function cambridgeRequestAllowed(path: string, method: string, serverActi
   return within(path, CAMBRIDGE_HOME)
     || within(path, "/dashboard/cambridge")
     || path === "/dashboard/calisma-suresi"
+    || within(path, "/legal") // Account restrictions must not hide privacy or contractual information.
     || within(path, "/images/cambridge") || within(path, "/audio/cambridge")
     || within(path, "/_next/static") || path === "/_next/image"
     || ["/sign-in", "/netfener-logo.svg", "/netfener-logo-white.svg", "/favicon.ico", "/icon-192.png", "/icon-512.png", "/sw.js"].includes(path);
