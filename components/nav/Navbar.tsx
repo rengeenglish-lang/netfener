@@ -1,3 +1,4 @@
+import { CambridgeAccountNav } from "@/components/cambridge/CambridgeAccountNav";
 import { StudentTour, TourStartButton } from "@/components/dashboard/StudentTour";
 import { db } from "@/server/db";
 import Link from "next/link";
@@ -44,12 +45,13 @@ const YOKDIL_LINKS = [
 export async function Navbar() {
   const session = await auth();
   const userId = session?.user?.id;
+  const viewer = userId ? await getAuthContext(true) : null;
+  if (viewer?.examAccessScope === "CAMBRIDGE_ONLY") return <CambridgeAccountNav />;
   const cartCount = await cartItemCount(userId).catch(() => 0);
   const favoriteCount = (await favoriteProductIds(userId).catch(() => new Set<string>())).size;
   // Every signed-in page view counts toward İlerleme Raporu → Site Ziyaret Sıklığı.
   if (userId) after(() => recordVisit(userId));
   // Learners who picked their exams see a countdown to each one on every page.
-  const viewer = userId ? await getAuthContext() : null;
   const bar = viewer?.role === "STUDENT" ? await examCountdownBar(viewer.id).catch(() => null) : null;
   const tourGoal = viewer?.role === "STUDENT" ? await db.examGoal.findFirst({ where: { userId: viewer.id, isActive: true }, orderBy: { createdAt: "desc" }, select: { examType: { select: { slug: true, name: true } } } }) : null;
   return (

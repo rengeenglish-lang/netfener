@@ -4,7 +4,7 @@ import { forbidden, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/server/db";
 
-export const getAuthContext = cache(async () => {
+export const getAuthContext = cache(async (allowCambridgeOnly = false) => {
   const session = await auth();
   if (!session?.user?.id) return null;
   const user = await db.user.findUnique({
@@ -14,6 +14,7 @@ export const getAuthContext = cache(async () => {
       email: true,
       name: true,
       role: true,
+      examAccessScope: true,
       isActive: true,
       phone: true,
       nationalId: true,
@@ -24,6 +25,8 @@ export const getAuthContext = cache(async () => {
     },
   });
   if (!user || !user.isActive) return null;
+  // Default-deny for business actions. Only Cambridge and shared account UI opt in.
+  if (user.examAccessScope === "CAMBRIDGE_ONLY" && !allowCambridgeOnly) forbidden();
   return user;
 });
 

@@ -6,7 +6,7 @@ import { shields } from "@/content/cambridge-tests/registry";
 
 export const metadata = { title: "Cambridge Çalışmalarım" };
 export default async function CambridgeHistory({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
-  const user = await getAuthContext();
+  const user = await getAuthContext(true);
   if (!user) redirect("/sign-in?next=%2Fdashboard%2Fcambridge");
   const requested = Number((await searchParams).page);
   const page = Number.isInteger(requested) && requested > 0 ? Math.min(requested, 10000) : 1;

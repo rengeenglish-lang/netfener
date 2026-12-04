@@ -11,7 +11,7 @@ import { PicCard, SceneView } from "./Pictures";
 
 import { mark, order, type Answers } from "@/lib/cambridge/scoring";
 import { LetterTiles } from "./LetterTiles";
-import { saveCambridgeAttempt } from "@/app/actions/cambridge-attempts";
+import { saveCambridgeAttempt } from "@/lib/cambridge/save-attempt";
 
 type Props = { testId: string; testTitle: string; level: CambridgeLevel; levelName: string; colour: string; paper: Paper; libraryHref: string; otherPapers: { href: string; name: string }[] };
 

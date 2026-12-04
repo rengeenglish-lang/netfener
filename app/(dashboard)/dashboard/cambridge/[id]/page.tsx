@@ -7,7 +7,7 @@ import { cambridgeTestHref } from "@/content/cambridge-tests/registry";
 
 export const metadata = { title: "Cambridge Çalışma Sonucu" };
 export default async function CambridgeResult({ params }: { params: Promise<{ id: string }> }) {
-  const user = await getAuthContext();
+  const user = await getAuthContext(true);
   if (!user) redirect("/sign-in?next=%2Fdashboard%2Fcambridge");
   const attempt = await db.cambridgeAttempt.findFirst({ where: { id: (await params).id, userId: user.id } });
   if (!attempt) notFound();

@@ -38,8 +38,11 @@ async function buildStudentInfo(user: { id: string; name: string | null }, hasGo
 }
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const user = await getAuthContext();
+  const user = await getAuthContext(true);
   if (!user) redirect("/sign-in");
+  if (user.examAccessScope === "CAMBRIDGE_ONLY") {
+    return <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">{children}</main>;
+  }
   // Lazily sends any due "ödeme zamanı geldi" notice before the page renders, so it is already in
   // the student's notifications (the daily cron covers students who don't log in).
   const [goal] = await Promise.all([getActiveGoal(user.id), syncBillingNotices(user.id).catch(() => 0)]);

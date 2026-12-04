@@ -7,7 +7,7 @@ import { prepareAttempt } from "@/lib/cambridge/attempts";
 
 type SaveResult = { status: "saved"; id: string } | { status: "guest" | "error" };
 export async function saveCambridgeAttempt(input: unknown): Promise<SaveResult> {
-  const user = await getAuthContext();
+  const user = await getAuthContext(true);
   if (!user) return { status: "guest" };
   try {
     const data = prepareAttempt(input);

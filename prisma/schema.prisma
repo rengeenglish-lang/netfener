@@ -344,6 +344,8 @@ model User {
   occupation         String?
   educationLevel     String?
   role               UserRole  @default(STUDENT)
+  /// Account boundary, independent of paid entitlements. Managed only by administrators.
+  examAccessScope    ExamAccessScope @default(ALL)
   image              String?
   isActive           Boolean   @default(true)
   /// Set when the user proved they own the address (verification link, password reset or Google).
@@ -3012,4 +3014,9 @@ model ChatReport {
  @@unique([threadId, reporterId])
  @@index([resolved, createdAt])
  @@map("chat_reports")
+}
+
+enum ExamAccessScope {
+  ALL
+  CAMBRIDGE_ONLY
 }
