@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, CheckCircle2, CalendarDays, ArrowRight, ClipboardList, TrendingUp } from "lucide-react";
+import { BookOpen, CheckCircle2, CalendarDays, ArrowRight, ClipboardList, TrendingUp, Layers, Timer } from "lucide-react";
 import { lessonDate, lessonTime } from "@/lib/availability";
 import { PrepJourney } from "./PrepJourney";
 import { TodayWidget } from "./TodayWidget";
@@ -10,10 +10,12 @@ type ResumeCourse = { id: string; nextLesson: { id: string; title: string } | nu
 type NextLesson = { title: string; startsAt: string } | null;
 
 const QUICK_ACTIONS = [
-  { href: "/dashboard/books", label: "Kitaplarım", icon: BookOpen },
-  { href: "/dashboard/practice", label: "Pratik Sorular", icon: ClipboardList },
-  { href: "/dashboard/progress", label: "İlerlemeyi Gör", icon: TrendingUp },
-  { href: "/dashboard/lessons", label: "Derslerim", icon: BookOpen },
+  { href: "/dashboard/konu-anlatimi", label: "Konu öğren", icon: BookOpen },
+  { href: "/dashboard/kelime-motoru", label: "Kelime Motoru", icon: Layers },
+  { href: "/dashboard/practice", label: "Pratik yap", icon: ClipboardList },
+  { href: "/denemeler", label: "Deneme çöz", icon: Timer },
+  { href: "/dashboard/live-sessions", label: "Canlı derslerim", icon: CalendarDays },
+  { href: "/dashboard/progress", label: "Sonuçlarım", icon: TrendingUp },
 ];
 
 export function LearningDashboard({
@@ -39,7 +41,7 @@ export function LearningDashboard({
     <div className="space-y-7">
       <header className="learning-welcome">
         <div>
-          <p className="eyebrow">SİZİN ÖĞRENME YOLCULUĞUNUZ</p>
+          <p className="eyebrow">ÖĞRENCİ PANELİM</p>
           <h1 className="page-title">Merhaba, {name.split(" ")[0]}.</h1>
           <p className="mt-4 text-sm leading-7 text-blue-100">
             {resumeCourse
@@ -58,6 +60,22 @@ export function LearningDashboard({
           </Link>
         </div>
       </header>
+
+      <section aria-labelledby="quick-actions-title">
+        <p id="quick-actions-title" className="eyebrow">Hızlı Erişim</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          {QUICK_ACTIONS.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="focus-ring flex items-center gap-3 rounded-xl border border-[color:var(--border)] p-4 font-bold text-[color:var(--foreground)] transition hover:border-[color:var(--accent)] hover:bg-[color:var(--brand-soft)]"
+            >
+              <Icon size={20} className="text-[color:var(--accent)]" aria-hidden="true" />
+              {label}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[
@@ -93,21 +111,7 @@ export function LearningDashboard({
         </Link>
       ) : null}
 
-      <section aria-labelledby="quick-actions-title">
-        <p id="quick-actions-title" className="eyebrow">Hızlı Erişim</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          {QUICK_ACTIONS.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="focus-ring flex items-center gap-3 rounded-xl border border-[color:var(--border)] p-4 font-bold text-[color:var(--foreground)] transition hover:border-[color:var(--accent)] hover:bg-[color:var(--brand-soft)]"
-            >
-              <Icon size={20} className="text-[color:var(--accent)]" aria-hidden="true" />
-              {label}
-            </Link>
-          ))}
-        </div>
-      </section>
+
     </div>
   );
 }

@@ -26,7 +26,7 @@ export async function ExamContextBanner({ exam }: { exam: SubsiteExam }) {
   return (
     <form action={switchToExamAction} className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[color:rgb(var(--accent-rgb)/.35)] bg-[color:var(--accent-soft)] px-4 py-3 text-sm">
       <input type="hidden" name="exam" value={exam.slug} />
-      <span>{goal ? <>Aktif sınavın <strong>{goal.examType.name}</strong>. Pratik, deneme ve ilerleme aktif sınavına göre gelir.</> : <>Henüz aktif sınavın yok. Pratik ve denemeler için {exam.name} ile başla.</>}</span>
+      <span>{goal ? <>Şu anda <strong>{exam.name}</strong> sayfasındasın. Kayıtlı çalışma hedefin <strong>{goal.examType.name}</strong>. Bu sınava geçmek için hedefini değiştir.</> : <>Henüz aktif sınavın yok. Pratik ve denemeler için {exam.name} ile başla.</>}</span>
       <button className="primary-button !min-h-9 !px-4 !py-2 text-sm">{exam.name} ile çalış</button>
     </form>
   );

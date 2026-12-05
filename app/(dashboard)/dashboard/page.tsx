@@ -9,7 +9,7 @@ import { getSpeakingClubRooms, speakingLevel } from "@/server/services/speaking-
 import { clubGroupName } from "@/lib/speaking-club";
 import { BooksSummary } from "@/components/dashboard/BooksSummary";
 
-export const metadata: Metadata = { title: "Çalışma Alanım" };
+export const metadata: Metadata = { title: "Öğrenci Panelim" };
 
 export default async function StudentDashboardPage() {
   const user = await getAuthContext();
@@ -45,10 +45,7 @@ export default async function StudentDashboardPage() {
   const resumeCourse = courses.find((c) => c.completed > 0 && c.nextLesson) ?? courses.find((c) => c.nextLesson) ?? null;
 
   return (
-    <><Link href="/dashboard/sohbet" className="mb-5 block rounded-2xl border bg-[color:var(--surface)] p-5 shadow-sm"><h2 className="text-xl font-bold">Sohbet</h2><p>Yönetimle ve mesajlaşmaya açık öğrencilerle iletişim kur →</p></Link><Link href="/dashboard/calisma-suresi" className="mb-5 block rounded-2xl border bg-[color:var(--surface)] p-5 shadow-sm"><h2 className="text-xl font-bold">Çalışma Sürem</h2><p>Günlük çalışma tablon ve son iki yıllık oturum kayıtların →</p></Link><Link href="/dashboard/cambridge" className="mb-5 block rounded-2xl border bg-white p-5 shadow-sm">
-      <h2 className="text-xl font-bold">Cambridge Çalışmalarım</h2>
-      <p>Starters, Movers, Flyers ve diğer Cambridge testlerindeki kayıtlı sonuçlarını ve cevaplarını gör →</p>
-    </Link><BooksSummary userId={user.id} />
+    <>
     <LearningDashboard
       name={user.name}
       activeCourseCount={courses.length}
@@ -58,6 +55,18 @@ export default async function StudentDashboardPage() {
       nextLesson={nextLesson ? { title: nextLesson.title, startsAt: nextLesson.startsAt.toISOString() } : null}
       userId={user.id}
       speakingClub={speakingClub}
-    /></>
+    />
+    <section aria-labelledby="personal-links-title" className="mt-8">
+      <h2 id="personal-links-title" className="text-lg font-bold">Kayıtlarım ve iletişim</h2>
+      <div className="my-4 grid gap-3 sm:grid-cols-3">
+        {[
+          { href: "/dashboard/calisma-suresi", title: "Çalışma Sürem", copy: "Günlük sürelerin ve oturum kayıtların" },
+          { href: "/dashboard/cambridge", title: "Cambridge Sonuçlarım", copy: "Kaydedilen testlerin ve cevapların" },
+          { href: "/dashboard/sohbet", title: "Sohbet", copy: "Öğrenciler ve yönetimle iletişim" },
+        ].map(item => <Link key={item.href} href={item.href} className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-4 focus-ring hover:border-[color:var(--accent)]"><h3 className="font-bold">{item.title} →</h3><p className="mt-1 text-sm text-[color:var(--muted)]">{item.copy}</p></Link>)}
+      </div>
+      <BooksSummary userId={user.id} />
+    </section>
+    </>
   );
 }

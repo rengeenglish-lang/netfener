@@ -1,25 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Heart, ShoppingCart } from "lucide-react";
 import { signOutAction } from "@/app/actions/sign-out";
 
 export function MobileNavToggle({ links, isSignedIn, cartCount = 0, favoriteCount = 0, examLinks, yokdilLinks, resourceLinks }: { links: readonly { href: string; label: string }[]; isSignedIn: boolean; cartCount?: number; favoriteCount?: number; examLinks: readonly { href: string; label: string }[]; yokdilLinks: readonly { href: string; label: string }[]; resourceLinks: readonly { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const close = () => setOpen(false);
+  useEffect(() => {
+    if (!open) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setOpen(false); trigger.current?.focus(); }
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [open]);
 
   return (
     <div className="xl:hidden">
-      <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? "Menüyü Kapat" : "Menüyü Aç"} className="ghost-button px-2.5">
-        <span className="text-xl leading-none">{open ? "✕" : "☰"}</span>
+      <button ref={trigger} type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? "Menüyü Kapat" : "Menüyü Aç"} className="ghost-button px-2.5">
+        <span className="text-xl leading-none" aria-hidden="true">{open ? "✕" : "☰"}</span><span className="ml-1 text-xs">Menü</span>
       </button>
       {open ? (
         <>
           <div className="fixed inset-0 top-[76px] z-40 bg-black/30" onClick={close} aria-hidden />
-          <nav id="mobile-navigation" className="fixed inset-x-0 top-[76px] z-50 flex max-h-[calc(100dvh-76px)] flex-col gap-1 overflow-y-auto border-b border-[color:var(--border)] bg-white px-4 py-4 shadow-lg">
+          <nav id="mobile-navigation" className="fixed inset-x-0 top-[76px] z-50 flex max-h-[calc(100dvh-76px)] flex-col gap-1 overflow-y-auto border-b border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-4 shadow-lg">
+            {isSignedIn ? <Link href="/dashboard" onClick={close} className="primary-button mb-3 justify-center">Öğrenci Panelim →</Link> : null}
             <details className="group rounded-xl">
-              <summary className="cursor-pointer list-none rounded-xl px-3 py-3 text-sm font-medium text-[color:var(--foreground)] hover:bg-[color:var(--brand-soft)]">Sınavlar</summary>
+              <summary className="cursor-pointer list-none rounded-xl px-3 py-3 text-sm font-medium text-[color:var(--foreground)] hover:bg-[color:var(--brand-soft)]">Sınavını seç</summary>
               <div className="ml-3 border-l border-[color:var(--border)] pl-2">
                 {examLinks.map((link) => <Link key={link.href} href={link.href} onClick={close} className="block rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[color:var(--brand-soft)]">{link.label}</Link>)}
                 <details><summary className="cursor-pointer list-none rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[color:var(--brand-soft)]">YÖKDİL alanları</summary><div className="ml-3 border-l border-[color:var(--border)] pl-2">{yokdilLinks.map((link) => <Link key={link.href} href={link.href} onClick={close} className="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[color:var(--brand-soft)]">{link.label}</Link>)}</div></details>
@@ -49,8 +59,8 @@ export function MobileNavToggle({ links, isSignedIn, cartCount = 0, favoriteCoun
             </Link>
             {isSignedIn ? (
               <>
-                <Link href="/dashboard" onClick={close} className="rounded-xl px-3 py-3 text-sm font-medium text-[color:var(--foreground)] transition hover:bg-[color:var(--brand-soft)]">
-                  Hesabım
+                <Link href="/dashboard/hesabim" onClick={close} className="rounded-xl px-3 py-3 text-sm font-medium text-[color:var(--foreground)] transition hover:bg-[color:var(--brand-soft)]">
+                  Hesap ve ayarlar
                 </Link>
                 <form action={signOutAction}>
                   <button type="submit" onClick={close} className="w-full rounded-xl px-3 py-3 text-left text-sm font-medium text-red-600 transition hover:bg-red-50">

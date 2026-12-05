@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
-export function ResourcesMenu({ links }: { links: readonly { href: string; label: string }[] }) {
+export function ResourcesMenu({ links, label = "Kaynaklar" }: { links: readonly { href: string; label: string }[]; label?: string }) {
+  const id = useId();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -26,8 +27,8 @@ export function ResourcesMenu({ links }: { links: readonly { href: string; label
   return <div ref={root} className="relative" onBlur={(event) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
   }}>
-    <button ref={trigger} type="button" aria-expanded={open} aria-controls="resources-navigation" onClick={() => setOpen(!open)} className="flex min-h-11 items-center gap-1 rounded-lg px-1 text-sm font-medium text-[color:var(--muted)] transition hover:text-[color:var(--brand-ink)] focus-visible:outline-2 focus-visible:outline-[color:var(--accent)]">Kaynaklar <ChevronDown size={15} aria-hidden="true" /></button>
-    {open ? <div id="resources-navigation" className="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-2 shadow-[var(--shadow-md)]">
+    <button ref={trigger} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="flex min-h-11 items-center gap-1 rounded-lg px-1 text-sm font-medium text-[color:var(--muted)] transition hover:text-[color:var(--brand-ink)] focus-visible:outline-2 focus-visible:outline-[color:var(--accent)]">{label} <ChevronDown size={15} aria-hidden="true" /></button>
+    {open ? <div id={id} className="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-2 shadow-[var(--shadow-md)]">
       {links.map(link => <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="block rounded-xl px-4 py-3 text-sm font-medium text-[color:var(--foreground)] transition hover:bg-[color:var(--canvas)] focus-visible:outline-2 focus-visible:outline-[color:var(--accent)]">{link.label}</Link>)}
     </div> : null}
   </div>;

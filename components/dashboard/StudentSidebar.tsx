@@ -121,13 +121,20 @@ export function StudentSidebar({
           const on = inSection(s) && !vocabularyActive;
           const Icon = s.icon;
           return (
-            <Link key={s.id} href={s.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={"glass-item " + (on ? "glass-item-active" : "")}>
+            <div key={s.id}><Link href={s.href} onClick={onNavigate} aria-current={pathname === s.href ? "page" : undefined} className={"glass-item " + (on ? "glass-item-active" : "")}>
               <Icon size={20} aria-hidden="true" />
               <span>
                 <span className="block text-sm font-bold">{s.label}</span>
                 <span className="glass-desc">{s.desc}</span>
               </span>
             </Link>
+            {on ? <ul className="ml-5 border-l border-white/20 pl-3 py-1">
+              {s.items.filter(item => item.href !== STUDENT_VOCABULARY.href).map(item => {
+                const active = pathname === item.href || pathname.startsWith(item.href + "/");
+                return <li key={item.href}><Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined} className={"glass-item glass-item-small my-0.5 text-[13px] " + (active ? "glass-item-active font-bold" : "")}>{item.label}</Link></li>;
+              })}
+            </ul> : null}
+            </div>
           );
         })}
       </nav>

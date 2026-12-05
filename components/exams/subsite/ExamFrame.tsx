@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { db } from "@/server/db";
 import { EXAM_META } from "@/lib/exam-types";
 import { PLATFORM_EXAMS } from "@/lib/platform";
@@ -43,7 +44,13 @@ export async function ExamFrame({ slug, children, contentClassName = "mx-auto w-
         <div className="lg:hidden">
           <ExamSubsiteBar exam={nav.exam} exams={EXAMS} tracks={nav.tracks} hideSections={nav.hub} />
         </div>
-        <div className={contentClassName}>{children}</div>
+        <div className={contentClassName}>
+          <nav aria-label="Sayfa konumu" className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[color:var(--muted)]">
+            <Link href="/exams" className="rounded px-1 py-2 underline-offset-4 hover:underline focus-ring">Tüm sınavlar</Link>
+            <span aria-hidden="true">/</span><Link href={`/exams/${nav.exam.slug}`} className="rounded px-1 py-2 font-bold underline-offset-4 hover:underline focus-ring">{nav.exam.name}{nav.tracks.find(t => t.slug === nav.exam.slug) ? ` · ${nav.tracks.find(t => t.slug === nav.exam.slug)!.label}` : ""}</Link>
+          </nav>
+          {children}
+        </div>
       </div>
     </div>
   );

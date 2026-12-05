@@ -3,7 +3,7 @@ import type { ExamCode, ExamFamily } from "@/lib/generated/prisma/enums";
 /** Each exam is its own subsite under /exams/{slug}; these are its sections, in nav order. */
 export const SUBSITE_SECTIONS = [
   { key: "ogrenci-paneli", label: "Öğrenci Panelim", path: "/ogrenci-paneli" },
-  { key: "home", label: "Ana sayfa", path: "" },
+  { key: "home", label: "Sınava genel bakış", path: "" },
   { key: "kelime-motoru", label: "Kelime Motoru", path: "/kelime-motoru" },
   { key: "konular", label: "Konu anlatımı", path: "/konular" },
   { key: "pratik", label: "Pratik", path: "/pratik" },
@@ -13,6 +13,11 @@ export const SUBSITE_SECTIONS = [
   { key: "sohbet", label: "Sohbet", path: "/sohbet" },
   { key: "calisma-suresi", label: "Çalışma Sürem", path: "/calisma-suresi" },
   { key: "ilerleme", label: "İlerleme", path: "/ilerleme" },
+] as const;
+/** Separate learning destinations from personal records in every exam menu. */
+export const SUBSITE_NAV_GROUPS = [
+  { label: "SINAVA HAZIRLAN", keys: ["home", "konular", "kelime-motoru", "pratik", "denemeler", "kaynaklar", "canli-dersler"] },
+  { label: "KİŞİSEL ALANIM", keys: ["ogrenci-paneli", "ilerleme", "calisma-suresi", "sohbet"] },
 ] as const;
 export type SubsiteSectionKey = (typeof SUBSITE_SECTIONS)[number]["key"];
 

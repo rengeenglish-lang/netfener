@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock, ListChecks, Timer } from "lucide-react";
+import { Clock, ListChecks } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 import { getAuthContext } from "@/server/auth/context";
 import { getPlanAccess } from "@/server/services/plans.service";
@@ -36,6 +36,21 @@ export default async function DenemelerHubPage({ searchParams }: { searchParams:
 
   return (
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
+      <section aria-labelledby="exam-library-heading" className="mb-8">
+        <h2 id="exam-library-heading" className="text-lg font-bold">Hangi sınava hazırlanıyorsun?</h2>
+        <p className="mt-1 text-sm text-[color:var(--muted)]">Sınavını seç, doğrudan test kütüphanesine git.</p>
+        <nav aria-label="Deneme kütüphaneleri" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {[
+            { href: "#yds-yokdil", label: "YDS / YÖKDİL", desc: "80 soruluk online denemeler" },
+            { href: "/ielts/testler", label: "IELTS", desc: "Listening, Reading, Writing, Speaking" },
+            { href: "/toefl/testler", label: "TOEFL iBT", desc: "TOEFL test kütüphanesi" },
+            { href: "/cambridge/testler", label: "Cambridge", desc: "Starters, Movers, Flyers, A2, B1" },
+            { href: "/exams/pte/denemeler", label: "PTE", desc: "PTE deneme seçenekleri" },
+            { href: "/dashboard/progress", label: "Sonuçlarım", desc: "Tamamladığım çalışmalar" },
+          ].map(item => <Link key={item.href} href={item.href} className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-4 transition hover:border-[color:var(--accent)] focus-ring"><strong className="block">{item.label} →</strong><span className="mt-1 block text-xs leading-5 text-[color:var(--muted)]">{item.desc}</span></Link>)}
+        </nav>
+      </section>
+      <div id="yds-yokdil" className="scroll-mt-40" />
       <PageHero>
         <p className="eyebrow">Denemeler</p>
         <h1 className="page-title">YDS ve YÖKDİL online denemeleri</h1>
@@ -77,24 +92,6 @@ export default async function DenemelerHubPage({ searchParams }: { searchParams:
 
       <PublicDenemeGrid batches={batches} />
 
-      <div className="mt-12" />
-      <section className="panel mt-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="eyebrow">IELTS</p>
-          <h2 className="mt-2 text-xl font-black text-[color:var(--foreground)]">IELTS test kütüphanesi</h2>
-          <p className="mt-2 text-sm leading-6 text-[color:var(--muted)]">Bilgisayarda yapılan IELTS ekranının düzeninde Listening, Reading, Writing ve Speaking testleri.</p>
-        </div>
-        <Link href="/ielts/testler" className="primary-button"><Timer size={16} aria-hidden="true" /> Kütüphaneyi aç</Link>
-      </section>
-
-      <section className="panel mt-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="eyebrow">TOEFL iBT</p>
-          <h2 className="mt-2 text-xl font-black text-[color:var(--foreground)]">TOEFL iBT deneme kütüphanesi</h2>
-          <p className="mt-2 text-sm leading-6 text-[color:var(--muted)]">2026 formatında adaptif Reading ve Listening, yeni Writing ve Speaking görevleriyle tam denemeler.</p>
-        </div>
-        <Link href="/toefl/testler" className="primary-button"><Timer size={16} aria-hidden="true" /> Kütüphaneyi aç</Link>
-      </section>
     </main>
   );
 }
