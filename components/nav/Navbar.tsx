@@ -21,7 +21,7 @@ import { ExamCountdownBar } from "@/components/exam-interests/ExamCountdownBar";
 import { ResourcesMenu } from "@/components/nav/ResourcesMenu";
 
 const NAV_LINKS = [
-  { href: "/konu-anlatim", label: "Ücretsiz Öğren" },
+  { href: "/konu-anlatim", label: "Konu Anlatımı" },
   { href: "/exams", label: "Sınavlar" },
   { href: "/denemeler", label: "Denemeler" },
   { href: "/group-lessons", label: "Grup Dersleri" },
