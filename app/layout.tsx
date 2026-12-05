@@ -1,3 +1,4 @@
+import { interfaceDesign, interfaceDesignScript } from "@/lib/interface-design";
 import { Suspense } from "react";
 import { StudyTimeTracker } from "@/components/dashboard/StudyTimeTracker";
 import type { Metadata } from "next";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="tr" className={bodyFont.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: interfaceDesignScript(interfaceDesign(process.env.NEXT_PUBLIC_INTERFACE_DEFAULT)) }} />
       </head>
       <body>
         <Navbar />

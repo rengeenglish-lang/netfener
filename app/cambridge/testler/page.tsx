@@ -1,3 +1,6 @@
+import { getAuthContext } from "@/server/auth/context";
+import { db } from "@/server/db";
+import { studyDay, formatStudyTime } from "@/lib/study-time";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, Clock, Headphones, PenLine, Sparkles } from "lucide-react";
@@ -18,10 +21,36 @@ const levelSlots = (level: (typeof LEVELS)[number]["id"]) => {
   return Array.from({ length: Math.min(n + 1, CAMBRIDGE_SLOTS[level]) }, (_, i) => i + 1);
 };
 
-export default function CambridgeLibraryPage() {
+export default async function CambridgeLibraryPage() {
+  const user = await getAuthContext(true);
+  const [completed, latest, today] = user ? await Promise.all([
+    db.cambridgeAttempt.count({where:{userId:user.id}}),
+    db.cambridgeAttempt.findFirst({where:{userId:user.id},orderBy:{completedAt:"desc"},select:{id:true,title:true,correct:true,total:true}}),
+    db.dailyStudyTime.aggregate({where:{userId:user.id,day:new Date(studyDay(new Date())+"T00:00:00Z")},_sum:{seconds:true}}),
+  ]) : [0, null, null];
   return (
-    <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
-      <PageHero>
+    <main className="cambridge-library inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
+      <section className="ios-only ios-welcome" aria-label="Cambridge çalışma paneli">
+        <p className="eyebrow">CAMBRIDGE ENGLISH</p>
+        <h1 className="page-title">{user ? `Merhaba, ${user.name.split(" ")[0]}` : "Cambridge ile adım adım ilerle"}</h1>
+        <p className="page-copy">Starters, Movers, Flyers, A2 Key ve B1 Preliminary. Kendi hızında çalış, sonuçlarını takip et.</p>
+        <div className="ios-study-card">
+          <div><p className="eyebrow">BUGÜNKÜ ADIMIN</p><h2 className="section-title mt-3">Bir testle başla.</h2>
+            <p className="page-copy">Resimli sorular, dinleme çalışmaları ve tamamladığında kaydedilen sonuçlar.</p>
+            <a className="primary-button mt-5" href="#starters">Sınavını seç →</a>
+            {user && <Link href="/dashboard/cambridge" className="ml-4 inline-block py-3 font-bold underline">Çalışmalarım</Link>}
+          </div>
+          {/* Existing approved Cambridge artwork; no generated progress or fictional scores. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/cambridge/starters/park-matching.png" width="1536" height="1024" alt="Parkta oyun oynayan çocuklar ve yürüyüş yapan insanlar" />
+        </div>
+        {user && <div className="ios-stat-grid">
+          <div><span className="text-sm text-[color:var(--muted)]">Bugünkü çalışma</span><strong>{formatStudyTime(today?._sum.seconds ?? 0)}</strong><Link href="/dashboard/calisma-suresi" className="mt-2 inline-block text-sm font-bold underline">Süreleri incele →</Link></div>
+          <div><span className="text-sm text-[color:var(--muted)]">Tamamlanan Cambridge testleri</span><strong>{completed}</strong><p className="mt-2 text-sm text-[color:var(--muted)]">Hesabına kaydedilen çalışmalar</p></div>
+          <div><span className="text-sm text-[color:var(--muted)]">Son çalışman</span><p className="mt-2 font-bold">{latest?.title ?? "İlk testin seni bekliyor"}</p>{latest && <Link className="mt-2 inline-block font-bold underline" href={`/dashboard/cambridge/${latest.id}`}>{latest.total ? `${latest.correct} / ${latest.total} · ` : ""}Sonucu incele →</Link>}</div>
+        </div>}
+      </section>
+      <div className="classic-only"><PageHero>
         <p className="eyebrow">Cambridge English</p>
         <h1 className="page-title">Cambridge sınavları test kütüphanesi</h1>
         <p className="page-copy">
@@ -33,7 +62,7 @@ export default function CambridgeLibraryPage() {
           <span className="inline-flex items-center gap-2 rounded-2xl border border-[color:var(--border)] px-4 py-2"><Clock size={16} aria-hidden="true" /> Gerçek süreler</span>
           <span className="inline-flex items-center gap-2 rounded-2xl border border-[color:var(--border)] px-4 py-2">Şimdilik tüm testler ücretsiz</span>
         </div>
-      </PageHero>
+      </PageHero></div>
 
       {LEVELS.map((lv) => (
         <section key={lv.id} id={lv.id} className="mt-12 scroll-mt-24">

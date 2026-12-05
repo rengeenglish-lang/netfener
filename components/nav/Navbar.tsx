@@ -1,3 +1,4 @@
+import { InterfaceSwitcher } from "@/components/theme/InterfaceSwitcher";
 import { CambridgeAccountNav } from "@/components/cambridge/CambridgeAccountNav";
 import { StudentTour, TourStartButton } from "@/components/dashboard/StudentTour";
 import { db } from "@/server/db";
@@ -55,7 +56,7 @@ export async function Navbar() {
   const bar = viewer?.role === "STUDENT" ? await examCountdownBar(viewer.id).catch(() => null) : null;
   const tourGoal = viewer?.role === "STUDENT" ? await db.examGoal.findFirst({ where: { userId: viewer.id, isActive: true }, orderBy: { createdAt: "desc" }, select: { examType: { select: { slug: true, name: true } } } }) : null;
   return (
-    <><header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-white/90 backdrop-blur-xl">
+    <><header className="site-navigation sticky top-0 z-50 border-b border-[color:var(--border)] bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex h-[76px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex shrink-0 items-center" aria-label="Netfener ana sayfa">
           <Logo size={40} />
@@ -174,6 +175,7 @@ export async function Navbar() {
           />
         </div>
       </div>
+      <div className="interface-toolbar"><span>Görünüm</span><InterfaceSwitcher /></div>
       {bar?.items.length ? <ExamCountdownBar items={bar.items} initialDays={bar.initialDays} /> : null}
     </header>{viewer?.role === "STUDENT" ? <StudentTour userId={viewer.id} activeExam={tourGoal?.examType ?? null} /> : null}</>
   );
