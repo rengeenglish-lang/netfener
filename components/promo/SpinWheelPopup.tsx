@@ -77,7 +77,7 @@ export function SpinWheelPopup() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (pathname?.startsWith("/admin") || pathname?.startsWith("/dashboard") || !open) return null;
+  if (pathname?.startsWith("/admin") || pathname?.startsWith("/dashboard") || pathname?.startsWith("/cocuk") || !open) return null;
 
   function close() {
     markSeen();

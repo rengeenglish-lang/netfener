@@ -7,6 +7,7 @@ import { getAuthContext } from "@/server/auth/context";
 import { savedTestRefs } from "@/server/services/saved-tests.service";
 import { savedTestRef } from "@/lib/saved-tests";
 import { AddTestButton } from "@/components/saved-tests/AddTestButton";
+import { KIDS_HOME, isKidsLevel } from "@/lib/kids";
 
 export const metadata: Metadata = {
   title: "Cambridge Sınavları Test Kütüphanesi",
@@ -81,7 +82,7 @@ export default async function CambridgeLibraryPage() {
                         ) : null}
                       </ul>
                       <div className="mt-4 flex flex-wrap items-center gap-2">
-                        <AddTestButton testRef={savedTestRef("cambridge", test.id)} title={test.title} saved={saved.has(savedTestRef("cambridge", test.id))} signedIn={Boolean(user)} />
+                        <AddTestButton testRef={savedTestRef("cambridge", test.id)} title={test.title} saved={saved.has(savedTestRef("cambridge", test.id))} signedIn={Boolean(user)} goTo={isKidsLevel(test.level) ? KIDS_HOME : undefined} />
                         {test.papers.map((paper) => (
                           <Link key={paper.id} href={cambridgeTestHref(test.id, test.papers.length > 1 ? paper.id : undefined)} className="rounded-full px-4 py-1.5 text-sm font-black text-white" style={{ background: lv.colour }} lang="en">
                             {test.papers.length > 1 ? paper.name : "Start"}

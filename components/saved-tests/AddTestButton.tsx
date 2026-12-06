@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Check, Plus } from "lucide-react";
 import { setSavedTestAction } from "@/app/actions/saved-tests";
@@ -11,7 +12,8 @@ const pill = "inline-flex items-center gap-1 rounded-full border px-3 py-1.5 tex
  * "Ekle" puts the test on the student's Testlerim list; pressing "Eklendi" takes it off again.
  * Guests are sent to sign up, then land on Testlerim with this test ready to add.
  */
-export function AddTestButton({ testRef, title, saved: initial, signedIn }: { testRef: string; title: string; saved: boolean; signedIn: boolean }) {
+export function AddTestButton({ testRef, title, saved: initial, signedIn, goTo }: { testRef: string; title: string; saved: boolean; signedIn: boolean; /** Where to take the learner once the test is added and open for them (e.g. Çocuk Alanı). */ goTo?: string }) {
+  const router = useRouter();
   const [saved, setSaved] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -37,7 +39,10 @@ export function AddTestButton({ testRef, title, saved: initial, signedIn }: { te
           start(async () => {
             setError(null);
             const r = await setSavedTestAction(testRef, !saved);
-            if (r.ok) setSaved(r.saved);
+            if (r.ok) {
+              setSaved(r.saved);
+              if (r.saved && goTo) router.push(goTo);
+            }
             else setError(r.message);
           })
         }

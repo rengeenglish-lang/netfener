@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { KIDS_HOME, isKidsRef } from "@/lib/kids";
 import { getAuthContext } from "@/server/auth/context";
 import { removeSavedTest, saveTest } from "@/server/services/saved-tests.service";
 import { redeemFreePass } from "@/server/services/coupons.service";
@@ -21,12 +23,16 @@ export async function setSavedTestAction(ref: string, saved: boolean): Promise<S
     return { ok: false, message: "Test bulunamadı." };
   }
   revalidatePath("/dashboard/testlerim");
+  revalidatePath(KIDS_HOME);
   return { ok: true, saved };
 }
 
 /** Form version of "Ekle", used on Testlerim after signing up from a library page. */
 export async function addSavedTestFormAction(formData: FormData) {
-  await setSavedTestAction(String(formData.get("ref") ?? ""), true);
+  const ref = String(formData.get("ref") ?? "");
+  const r = await setSavedTestAction(ref, true);
+  // Young learners' Cambridge tests are free, so once added they go straight to Çocuk Alanı.
+  if (r.ok && isKidsRef(ref)) redirect(KIDS_HOME);
 }
 
 export async function removeSavedTestFormAction(formData: FormData) {
