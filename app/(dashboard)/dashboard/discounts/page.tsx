@@ -33,7 +33,7 @@ export default async function DiscountsPage() {
             {coupons.map((coupon) => (
               <div key={coupon.id} className="dashboard-panel">
                 <p className="text-2xl font-black text-[color:var(--accent-strong)]">
-                  {coupon.type === "PERCENT" ? `%${coupon.value}` : formatTRY(String(coupon.value))} İndirim
+                  {coupon.type === "FREE_PASS" ? `${coupon.passDays} gün ücretsiz erişim` : `${coupon.type === "PERCENT" ? `%${coupon.value}` : formatTRY(String(coupon.value))} İndirim`}
                 </p>
                 {coupon.description ? <p className="mt-2 text-sm text-[color:var(--muted)]">{coupon.description}</p> : null}
                 <div className="mt-3 rounded-xl border-2 border-dashed border-[color:var(--border-strong)] px-4 py-3 text-center font-mono text-lg font-extrabold tracking-wide">

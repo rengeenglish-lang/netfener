@@ -7,6 +7,8 @@ import { getPlanAccess } from "@/server/services/plans.service";
 import { releasedCount, releasedNumbers } from "@/lib/online-denemeler/catalog";
 import { denemeNo, denemeTitle, FREE_YDS_DENEME_COUNT, isFreeDeneme, startHref, trackBySlug, TRACKS } from "@/lib/online-denemeler/tracks";
 import { PublicDenemeGrid, type PublicBatch, type TileState } from "@/components/online-deneme/PublicDenemeGrid";
+import { savedTestRefs } from "@/server/services/saved-tests.service";
+import { savedTestRef } from "@/lib/saved-tests";
 
 export const metadata: Metadata = {
   title: "YDS ve YÖKDİL Online Denemeler",
@@ -17,7 +19,7 @@ export const metadata: Metadata = {
 export default async function DenemelerHubPage({ searchParams }: { searchParams: Promise<{ sinav?: string }> }) {
   const track = trackBySlug((await searchParams).sinav) ?? TRACKS[0];
   const user = await getAuthContext();
-  const access = await getPlanAccess(user);
+  const [access, saved] = await Promise.all([getPlanAccess(user), savedTestRefs(user?.id)]);
   const released = new Set(releasedNumbers(track));
   const planned = Math.max(track.planned, Math.ceil(released.size / 10) * 10);
   const batches: PublicBatch[] = Array.from({ length: planned / 10 }, (_, b) => {
@@ -29,7 +31,8 @@ export default async function DenemelerHubPage({ searchParams }: { searchParams:
         const no = denemeNo(track, local);
         const free = isFreeDeneme(no);
         const state: TileState = !user ? "guest" : free || access.can("MOCK_EXAMS") ? "open" : "plan";
-        return { local, title: denemeTitle(no), href: startHref(no), free, released: released.has(local), state };
+        const testRef = savedTestRef("deneme", no);
+        return { local, title: denemeTitle(no), href: startHref(no), free, released: released.has(local), state, testRef, saved: saved.has(testRef) };
       }),
     };
   });
@@ -75,7 +78,7 @@ export default async function DenemelerHubPage({ searchParams }: { searchParams:
         <Link href={`/exams/${track.examSlug}/denemeler`} className="font-bold underline">Sınav sayfası</Link>
       </p>
 
-      <PublicDenemeGrid batches={batches} />
+      <PublicDenemeGrid batches={batches} signedIn={Boolean(user)} />
 
       <div className="mt-12" />
       <section className="panel mt-5 flex flex-wrap items-center justify-between gap-4">

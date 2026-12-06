@@ -1,0 +1,47 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getAuthContext } from "@/server/auth/context";
+import { removeSavedTest, saveTest } from "@/server/services/saved-tests.service";
+import { redeemFreePass } from "@/server/services/coupons.service";
+import { isSavedTestRef } from "@/lib/saved-tests";
+import { PLAN_NAMES, type PlanTierCode } from "@/lib/plans";
+
+export type SaveTestResult = { ok: true; saved: boolean } | { ok: false; signIn?: true; message: string };
+
+/** "Ekle" / "Eklendi": adds a test to Testlerim or takes it off again. */
+export async function setSavedTestAction(ref: string, saved: boolean): Promise<SaveTestResult> {
+  const user = await getAuthContext();
+  if (!user) return { ok: false, signIn: true, message: "Test eklemek için giriş yap." };
+  if (!isSavedTestRef(ref)) return { ok: false, message: "Test bulunamadı." };
+  try {
+    if (saved) await saveTest(user.id, ref);
+    else await removeSavedTest(user.id, ref);
+  } catch {
+    return { ok: false, message: "Test bulunamadı." };
+  }
+  revalidatePath("/dashboard/testlerim");
+  return { ok: true, saved };
+}
+
+/** Form version of "Ekle", used on Testlerim after signing up from a library page. */
+export async function addSavedTestFormAction(formData: FormData) {
+  await setSavedTestAction(String(formData.get("ref") ?? ""), true);
+}
+
+export async function removeSavedTestFormAction(formData: FormData) {
+  await setSavedTestAction(String(formData.get("ref") ?? ""), false);
+}
+
+export type FreePassState = { status: "idle" } | { status: "ok"; message: string } | { status: "error"; message: string };
+
+/** Uses a free-pass coupon code from Testlerim. */
+export async function redeemFreePassAction(_: FreePassState, formData: FormData): Promise<FreePassState> {
+  const user = await getAuthContext();
+  if (!user) return { status: "error", message: "Kodu kullanmak için giriş yap." };
+  const result = await redeemFreePass(user.id, String(formData.get("code") ?? ""));
+  if (!result.ok) return { status: "error", message: result.message };
+  revalidatePath("/dashboard/testlerim");
+  const until = result.expiresAt.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" });
+  return { status: "ok", message: `Kod kullanıldı: ${result.days} gün ${PLAN_NAMES[result.tier as PlanTierCode]} erişimin ${until} tarihine kadar açık. Tüm testlerin açıldı.` };
+}
