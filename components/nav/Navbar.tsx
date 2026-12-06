@@ -25,7 +25,6 @@ const NAV_LINKS = [
 ];
 
 const RESOURCE_LINKS = [
-  { href: "/kaynaklar", label: "Tüm kaynaklar" },
   { href: "/kaynaklar/e-kitaplar", label: "E-kitaplar" },
   { href: "/sozluk", label: "Sözlük" },
   { href: "/thesaurus", label: "Thesaurus" },
