@@ -21,7 +21,6 @@ import { ExamCountdownBar } from "@/components/exam-interests/ExamCountdownBar";
 import { ResourcesMenu } from "@/components/nav/ResourcesMenu";
 
 const NAV_LINKS = [
-  { href: "/konu-anlatim", label: "Konu Anlatımı" },
   { href: "/exams", label: "Sınavlar" },
   { href: "/denemeler", label: "Denemeler" },
   { href: "/group-lessons", label: "Grup Dersleri" },
@@ -65,7 +64,7 @@ export async function Navbar() {
           <Logo size={40} />
         </Link>
         <nav aria-label="Ana gezinme" className="hidden items-center gap-1 xl:flex xl:gap-2">
-          <ResourcesMenu label="Sınavını seç" links={[...PLATFORM_EXAMS.map(exam => ({ href: `/exams/${exam.slug}`, label: exam.name })), { href: "/cambridge/testler", label: "Cambridge · Starters–B1" }, { href: "/exams", label: "Tüm sınavları karşılaştır" }]} />
+          <ResourcesMenu label="Sınavlar" links={[...PLATFORM_EXAMS.map(exam => ({ href: `/exams/${exam.slug}`, label: exam.name })), { href: "/cambridge/testler", label: "Cambridge · Starters–B1" }, { href: "/exams", label: "Tüm sınavları karşılaştır" }]} />
           {NAV_LINKS.filter((link) => link.href !== "/exams").map((link) => (
             <NavigationLink key={link.href} href={link.href}>{link.label}</NavigationLink>
           ))}
