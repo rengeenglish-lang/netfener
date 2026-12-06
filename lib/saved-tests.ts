@@ -69,10 +69,9 @@ export function resolveSavedTest(ref: string): SavedTestInfo | null {
       const lv = LEVELS.find((l) => l.id === id);
       if (lv) {
         const count = CAMBRIDGE_TESTS.filter((t) => t.level === lv.id).length;
-        const kids = lv.id === "starters" || lv.id === "movers" || lv.id === "flyers";
         return {
           ref, library, shelf: "Cambridge", title: `${lv.name} · ${count} test`,
-          parts: [{ label: "Testleri gör", href: kids ? "/cocuk#testlerim" : `/cambridge/testler#${lv.id}` }],
+          parts: [{ label: "Testleri gör", href: "/cocuk#testlerim" }],
           premium: false, set: { level: lv.id, count },
         };
       }

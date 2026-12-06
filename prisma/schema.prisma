@@ -397,6 +397,7 @@ model User {
   planSubscriptions       PlanSubscription[]
   savedExamTopics         SavedExamTopic[]
   cambridgeResults        CambridgeResult[]
+  kidAvatar               KidAvatar?
   savedTests              SavedTest[]
   couponPassRedemptions   CouponPassRedemption[]
   visits                  UserVisit[]
@@ -1367,6 +1368,17 @@ model CambridgeResult {
   @@index([userId, createdAt])
   @@index([userId, level, paperId])
   @@map("cambridge_results")
+}
+
+/** The picture a child chose for Çocuk Alanı: re-encoded on upload to a 256×256 WebP (no photo metadata kept). */
+model KidAvatar {
+  userId    String   @id
+  image     Bytes
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("kid_avatars")
 }
 
 /**

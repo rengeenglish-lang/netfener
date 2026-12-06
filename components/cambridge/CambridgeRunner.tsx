@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Headphones, RotateCcw, Shield, XCircle } from "lucide-react";
@@ -10,7 +11,7 @@ import { COLOUR_CSS, PicCard, SceneView } from "./Pictures";
 import { LETTERS, key, mark, order, type Answers } from "@/lib/cambridge-marking";
 import { saveCambridgeResultAction, type SaveCambridgeResult } from "@/app/actions/cambridge-results";
 
-type Props = { testId: string; testTitle: string; level: CambridgeLevel; levelName: string; colour: string; paper: Paper; libraryHref: string; otherPapers: { href: string; name: string }[] };
+type Props = { testId: string; testTitle: string; /** Young learners only: the level character, shown in the kids theme. */ art?: string; level: CambridgeLevel; levelName: string; colour: string; paper: Paper; libraryHref: string; otherPapers: { href: string; name: string }[] };
 
 /** Jumbled letters for the spelling task (never the word itself). */
 function jumble(word: string, seed: string) {
@@ -525,7 +526,7 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
   }
 }
 
-export function CambridgeRunner({ testId, testTitle, level, levelName, colour, paper, libraryHref, otherPapers }: Props) {
+export function CambridgeRunner({ testId, testTitle, art, level, levelName, colour, paper, libraryHref, otherPapers }: Props) {
   const [phase, setPhase] = useState<"intro" | "test" | "done">("intro");
   const [saveState, setSaveState] = useState<SaveCambridgeResult["status"] | "saving" | null>(null);
   const [idx, setIdx] = useState(0);
@@ -588,26 +589,34 @@ export function CambridgeRunner({ testId, testTitle, level, levelName, colour, p
   };
 
   const left = Math.max(0, Math.round((endAt - now) / 1000));
-  const style = { "--cam": colour, "--cam-soft": `${colour}22` } as React.CSSProperties;
+  const young = level === "starters" || level === "movers" || level === "flyers";
+  // Starters, Movers and Flyers use the Çocuk Alanı look: lavender page, white rounded cards, purple accents, green go buttons.
+  const kids = young;
+  const style = (kids ? { "--cam": "#5b49d6", "--cam-soft": "#ece8ff" } : { "--cam": colour, "--cam-soft": `${colour}22` }) as React.CSSProperties;
+  const shell = kids ? "kids-area min-h-screen px-3 py-6 sm:px-6 sm:py-10" : "min-h-screen bg-[color:var(--cam-soft)] px-4 py-10";
+  const card = kids ? "k-card" : "rounded-[2rem] bg-white shadow-lg";
+  const goCls = kids ? "k-go px-8 py-3 text-lg" : "rounded-full px-8 py-3 text-lg font-black text-white shadow";
+  const goStyle = kids ? undefined : { background: colour };
+  const levelArtImg = kids && art ? <Image src={art} alt="" width={120} height={120} className="mx-auto h-28 w-28 rounded-3xl bg-[color:var(--k-soft)] object-contain p-2" /> : null;
   const part = paper.parts[idx];
   const scored = paper.parts.reduce((n, pt) => n + taskItems(pt.task), 0);
-  const young = level === "starters" || level === "movers" || level === "flyers";
 
   if (phase === "intro") {
     return (
-      <main lang="en" style={style} className="min-h-screen bg-[color:var(--cam-soft)] px-4 py-10">
-        <div className="mx-auto max-w-2xl space-y-6 rounded-[2rem] bg-white p-8 text-center shadow-lg">
-          <p className="text-sm font-black uppercase tracking-widest" style={{ color: colour }}>{levelName}</p>
+      <main lang="en" style={style} className={shell}>
+        <div className={`mx-auto max-w-2xl space-y-6 p-8 text-center ${card}`}>
+          {levelArtImg}
+          <p className="text-sm font-black uppercase tracking-widest" style={{ color: kids ? "#5b49d6" : colour }}>{levelName}</p>
           <h1 className="text-3xl font-black text-slate-800">{testTitle}</h1>
           <p className="text-xl font-bold text-slate-600">{paper.name}</p>
           <div className="flex flex-wrap justify-center gap-3 text-sm font-bold">
-            <span className="rounded-full bg-slate-100 px-4 py-2">{paper.parts.length} parts</span>
-            <span className="rounded-full bg-slate-100 px-4 py-2">{paper.minutes} minutes</span>
-            {scored ? <span className="rounded-full bg-slate-100 px-4 py-2">{scored} questions</span> : null}
+            <span className={`rounded-full px-4 py-2 ${kids ? "bg-[color:var(--k-soft)]" : "bg-slate-100"}`}>{paper.parts.length} parts</span>
+            <span className={`rounded-full px-4 py-2 ${kids ? "bg-[color:var(--k-soft)]" : "bg-slate-100"}`}>{paper.minutes} minutes</span>
+            {scored ? <span className={`rounded-full px-4 py-2 ${kids ? "bg-[color:var(--k-soft)]" : "bg-slate-100"}`}>{scored} questions</span> : null}
           </div>
           {paper.id === "listening" ? <p className="font-bold text-slate-700" lang="tr">🎧 Kulaklık tak. Her bölümün başında bir kayıt var; gerçek sınavdaki gibi her kaydı iki kez dinleyebilirsin.</p> : null}
           <p className="text-slate-600" lang="tr">Süre bittiğinde test kapanmaz; kendi hızında devam edebilirsin. Bitirdiğinde cevapların puanlanır{young ? " ve kalkan (shield) sayın gösterilir" : ""}. Yazma görevlerini örnek cevapla karşılaştırırsın.</p>
-          <button type="button" onClick={start} className="rounded-full px-8 py-3 text-lg font-black text-white shadow" style={{ background: colour }}>Start ▶</button>
+          <button type="button" onClick={start} className={goCls} style={goStyle}>Start ▶</button>
           <p><Link href={libraryHref} className="text-sm font-bold underline" lang="tr">← Test kütüphanesi</Link></p>
         </div>
       </main>
@@ -630,17 +639,18 @@ export function CambridgeRunner({ testId, testTitle, level, levelName, colour, p
     const share = scored ? right / scored : 0;
     const estimate = !young && scored ? scaleEstimate(level as "key" | "preliminary", share) : null;
     return (
-      <main lang="en" style={style} className="min-h-screen bg-[color:var(--cam-soft)] px-4 py-10">
+      <main lang="en" style={style} className={shell}>
         <div className="mx-auto max-w-3xl space-y-6">
-          <section className="rounded-[2rem] bg-white p-8 text-center shadow-lg">
-            <p className="text-sm font-black uppercase tracking-widest" style={{ color: colour }}>{levelName} · {paper.name}</p>
+          <section className={`p-8 text-center ${card}`}>
+            {levelArtImg}
+            <p className="text-sm font-black uppercase tracking-widest" style={{ color: kids ? "#5b49d6" : colour }}>{levelName} · {paper.name}</p>
             {scored ? (
               <>
                 <p className="mt-3 text-5xl font-black text-slate-800">{right} / {scored}</p>
                 {young ? (
                   <div className="mt-4 flex justify-center gap-1" aria-label={`${shields(share)} shields out of 5`}>
                     {Array.from({ length: 5 }, (_, k) => (
-                      <Shield key={k} size={36} aria-hidden="true" fill={k < shields(share) ? colour : "none"} color={colour} />
+                      <Shield key={k} size={36} aria-hidden="true" fill={k < shields(share) ? (kids ? "#f2994a" : colour) : "none"} color={kids ? "#f2994a" : colour} />
                     ))}
                   </div>
                 ) : estimate ? (
@@ -703,34 +713,34 @@ export function CambridgeRunner({ testId, testTitle, level, levelName, colour, p
   }
 
   return (
-    <main lang="en" style={{ ...style, "--cam-split-top": `${bars.splitTop}px` } as React.CSSProperties} className="min-h-screen bg-[color:var(--cam-soft)]">
-      <header ref={headerRef} className="sticky z-40 text-white shadow" style={{ background: colour, top: bars.nav }}>
+    <main lang="en" style={{ ...style, "--cam-split-top": `${bars.splitTop}px` } as React.CSSProperties} className={kids ? "kids-area min-h-screen" : "min-h-screen bg-[color:var(--cam-soft)]"}>
+      <header ref={headerRef} className={kids ? "sticky z-40 border-b border-[color:var(--k-line)] bg-white text-[color:var(--k-ink)] shadow-md" : "sticky z-40 text-white shadow"} style={kids ? { top: bars.nav } : { background: colour, top: bars.nav }}>
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <span className="rounded-lg bg-white/20 px-2 py-1 text-[11px] font-black tracking-wider">NETFENER</span>
+            {kids && art ? <Image src={art} alt="" width={36} height={36} className="h-9 w-9 rounded-xl bg-[color:var(--k-soft)] object-contain p-0.5" /> : <span className="rounded-lg bg-white/20 px-2 py-1 text-[11px] font-black tracking-wider">NETFENER</span>}
             <span className="font-black">{levelName}</span>
-            <span className="hidden text-white/80 sm:inline">· {paper.name}</span>
+            <span className={`hidden sm:inline ${kids ? "text-[color:var(--k-muted)]" : "text-white/80"}`}>· {paper.name}</span>
           </div>
-          <span className={`inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-sm font-black ${left === 0 ? "animate-pulse" : ""}`}>
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-black ${kids ? "bg-[#fff1df] text-[#c2552b]" : "bg-white/20"} ${left === 0 ? "animate-pulse" : ""}`}>
             <Clock size={15} aria-hidden="true" /> {left === 0 ? "Time is up" : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}
           </span>
         </div>
         <nav aria-label="Parts" className="mx-auto flex max-w-5xl flex-wrap gap-1.5 px-4 pb-3">
           {paper.parts.map((pt, k) => (
-            <button key={k} type="button" onClick={() => setIdx(k)} aria-current={k === idx ? "step" : undefined} className={`rounded-full px-3 py-1 text-xs font-black ${k === idx ? "bg-white text-slate-800" : "bg-white/20"}`}>
+            <button key={k} type="button" onClick={() => setIdx(k)} aria-current={k === idx ? "step" : undefined} className={kids ? `k-tab !px-3 !py-1 text-xs` : `rounded-full px-3 py-1 text-xs font-black ${k === idx ? "bg-white text-slate-800" : "bg-white/20"}`}>
               {pt.title.split(" · ")[0]}
             </button>
           ))}
         </nav>
       </header>
-      <div className="mx-auto max-w-5xl space-y-5 px-4 py-8">
+      <div className={kids ? "k-card mx-auto my-6 max-w-5xl space-y-5 px-4 py-6 sm:mx-6 sm:px-8 lg:mx-auto" : "mx-auto max-w-5xl space-y-5 px-4 py-8"}>
         <div>
           <h2 className="text-2xl font-black text-slate-800">{part.title}</h2>
           <p className="mt-1 text-lg font-semibold text-slate-600">{part.task.instruction}</p>
         </div>
         {part.audio ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-3xl bg-white p-4 shadow-sm">
-            <Headphones size={22} aria-hidden="true" style={{ color: colour }} />
+          <div className={`flex flex-wrap items-center gap-3 rounded-3xl p-4 ${kids ? "bg-[color:var(--k-soft)]" : "bg-white shadow-sm"}`}>
+            <Headphones size={22} aria-hidden="true" style={{ color: kids ? "#5b49d6" : colour }} />
             <audio key={part.audio} controls preload="none" src={part.audio} className="w-full max-w-md">
               Your browser cannot play this recording.
             </audio>
@@ -743,9 +753,9 @@ export function CambridgeRunner({ testId, testTitle, level, levelName, colour, p
         <div className="flex justify-between pt-4">
           <button type="button" disabled={idx === 0} onClick={() => setIdx(idx - 1)} className="inline-flex items-center gap-2 rounded-full border-2 border-slate-300 bg-white px-5 py-2.5 font-black disabled:opacity-40"><ArrowLeft size={18} aria-hidden="true" /> Back</button>
           {idx < paper.parts.length - 1 ? (
-            <button type="button" onClick={() => setIdx(idx + 1)} className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 font-black text-white" style={{ background: colour }}>Next <ArrowRight size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => setIdx(idx + 1)} className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 font-black text-white" style={{ background: kids ? "#5b49d6" : colour }}>Next <ArrowRight size={18} aria-hidden="true" /></button>
           ) : (
-            <button type="button" onClick={finish} className="rounded-full px-6 py-2.5 font-black text-white" style={{ background: colour }}>Finish ✓</button>
+            <button type="button" onClick={finish} className={kids ? "k-go px-6 py-2.5" : "rounded-full px-6 py-2.5 font-black text-white"} style={kids ? undefined : { background: colour }}>Finish ✓</button>
           )}
         </div>
       </div>
