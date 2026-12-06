@@ -3,6 +3,10 @@ import Link from "next/link";
 import { BookOpen, Clock, Headphones, PenLine, Sparkles } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 import { CAMBRIDGE_SLOTS, CAMBRIDGE_TESTS, LEVELS, cambridgeTestHref, listeningPending, taskItems } from "@/content/cambridge-tests/registry";
+import { getAuthContext } from "@/server/auth/context";
+import { savedTestRefs } from "@/server/services/saved-tests.service";
+import { savedTestRef } from "@/lib/saved-tests";
+import { AddTestButton } from "@/components/saved-tests/AddTestButton";
 
 export const metadata: Metadata = {
   title: "Cambridge Sınavları Test Kütüphanesi",
@@ -18,7 +22,9 @@ const levelSlots = (level: (typeof LEVELS)[number]["id"]) => {
   return Array.from({ length: Math.min(n + 1, CAMBRIDGE_SLOTS[level]) }, (_, i) => i + 1);
 };
 
-export default function CambridgeLibraryPage() {
+export default async function CambridgeLibraryPage() {
+  const user = await getAuthContext();
+  const saved = await savedTestRefs(user?.id);
   return (
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
       <PageHero>
@@ -74,7 +80,8 @@ export default function CambridgeLibraryPage() {
                           </li>
                         ) : null}
                       </ul>
-                      <div className="mt-4 flex flex-wrap gap-2">
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        <AddTestButton testRef={savedTestRef("cambridge", test.id)} title={test.title} saved={saved.has(savedTestRef("cambridge", test.id))} signedIn={Boolean(user)} />
                         {test.papers.map((paper) => (
                           <Link key={paper.id} href={cambridgeTestHref(test.id, test.papers.length > 1 ? paper.id : undefined)} className="rounded-full px-4 py-1.5 text-sm font-black text-white" style={{ background: lv.colour }} lang="en">
                             {test.papers.length > 1 ? paper.name : "Start"}

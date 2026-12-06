@@ -26,10 +26,9 @@ export default async function CampaignsPage() {
                 Özel Kampanya
               </p>
               <p className="mt-2 text-3xl font-extrabold">
-                {coupon.type === "PERCENT"
-                  ? `%${coupon.value}`
-                  : formatTRY(String(coupon.value))}{" "}
-                İndirim
+                {coupon.type === "FREE_PASS"
+                  ? `${coupon.passDays} gün ücretsiz erişim`
+                  : `${coupon.type === "PERCENT" ? `%${coupon.value}` : formatTRY(String(coupon.value))} İndirim`}
               </p>
             </div>
             <div className="p-5">

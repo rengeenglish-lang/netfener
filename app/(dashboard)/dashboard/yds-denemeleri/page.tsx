@@ -4,8 +4,11 @@ import { Clock, ListChecks, Lock, Timer } from "lucide-react";
 import { getAuthContext } from "@/server/auth/context";
 import { getPlanAccess } from "@/server/services/plans.service";
 import { denemeOverview } from "@/server/services/online-deneme.service";
+import { savedTestRefs } from "@/server/services/saved-tests.service";
+import { savedTestRef } from "@/lib/saved-tests";
+import { AddTestButton } from "@/components/saved-tests/AddTestButton";
 import { releasedNumbers } from "@/lib/online-denemeler/catalog";
-import { denemeNo, FREE_YDS_DENEME_COUNT, isFreeDeneme, listHref, startHref, trackBySlug, TRACKS } from "@/lib/online-denemeler/tracks";
+import { denemeNo, denemeTitle, FREE_YDS_DENEME_COUNT, isFreeDeneme, listHref, startHref, trackBySlug, TRACKS } from "@/lib/online-denemeler/tracks";
 
 export const metadata: Metadata = { title: "Online Denemeler" };
 
@@ -18,7 +21,7 @@ export default async function OnlineDenemelerPage({ searchParams }: { searchPara
   const released = new Set(releasedNumbers(track));
   const RELEASED_DENEME_COUNT = released.size;
   const PLANNED_DENEME_COUNT = Math.max(track.planned, Math.ceil(RELEASED_DENEME_COUNT / 10) * 10);
-  const [access, overview] = await Promise.all([getPlanAccess(user), denemeOverview(user.id)]);
+  const [access, overview, saved] = await Promise.all([getPlanAccess(user), denemeOverview(user.id), savedTestRefs(user.id)]);
   const batches = Array.from({ length: PLANNED_DENEME_COUNT / 10 }, (_, b) => b);
 
   return (
@@ -80,12 +83,10 @@ export default async function OnlineDenemelerPage({ searchParams }: { searchPara
                   );
                 }
                 const e = overview.get(denemeNo(track, no));
+                const testRef = savedTestRef("deneme", denemeNo(track, no));
                 return (
-                  <Link
-                    key={no}
-                    href={startHref(denemeNo(track, no))}
-                    className="group flex flex-col gap-1 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-4 transition hover:border-[color:var(--accent)] hover:shadow-md"
-                  >
+                  <div key={no} className="flex flex-col gap-2 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-4 transition hover:border-[color:var(--accent)] hover:shadow-md">
+                  <Link href={startHref(denemeNo(track, no))} className="group flex flex-col gap-1">
                     <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 font-extrabold text-[color:var(--foreground)]">
                       <span className="whitespace-nowrap">Deneme {no}</span>
                       {isFreeDeneme(denemeNo(track, no)) ? (
@@ -107,6 +108,8 @@ export default async function OnlineDenemelerPage({ searchParams }: { searchPara
                       <span className="text-xs font-semibold text-[color:var(--muted)]">Başlanmadı</span>
                     )}
                   </Link>
+                  <AddTestButton testRef={testRef} title={denemeTitle(denemeNo(track, no))} saved={saved.has(testRef)} signedIn />
+                  </div>
                 );
               })}
             </div>
