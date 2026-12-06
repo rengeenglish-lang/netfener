@@ -8,7 +8,7 @@ import { EbookPurchase } from "@/components/resources/EbookPurchase";
 import { EbookPitchPanel } from "@/components/resources/EbookPitchPanel";
 import { EbookPreviewSlider } from "@/components/resources/EbookPreviewSlider";
 import { findEbookPitch } from "@/lib/netfener-ebook-copy";
-import { ebookFreePromoEndLabel, isEbookFreePromoActive } from "@/lib/netfener-ebook-promo";
+import { isEbookFreePromoActive } from "@/lib/netfener-ebook-promo";
 
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -23,14 +23,7 @@ export default async function EbookPreviewPage({ params }: Props) {
   const pitch = findEbookPitch(book.slug);
   return <main className="inner-page mx-auto w-full max-w-[1100px] px-4 py-12 sm:px-6">
     <Link className="ghost-button mb-5" href="/kaynaklar/e-kitaplar">← E-Kitaplar</Link>
-    <section className="panel">
-      <h1 className="page-title">{book.title}</h1>
-      <p className="mt-3 font-semibold">{book.subtitle}</p>
-      <p className="page-copy mt-3">{book.description}</p>
-      <p className="mt-4 text-sm text-[color:var(--muted)]">Tam kitap: {book.pages} sayfa. Önizleme herkese açıktır. {isEbookFreePromoActive() ? `${ebookFreePromoEndLabel()} tarihine kadar online okuma ve PDF kampanyası geçerlidir.` : "Tam PDF için hesabınıza giriş yapmanız ve bu kitabı satın almanız gerekir."}</p>
-      <div className="mt-6"><EbookPurchase book={book} signedIn={Boolean(user)} offer={offers[book.slug]} /></div>
-      <a className="secondary-button mt-4" href={`/ebooks/previews/${book.slug}.pdf`} target="_blank" rel="noopener noreferrer">10 sayfalık önizlemeyi PDF olarak aç</a>
-    </section>
+    <h1 className="sr-only">{book.title}</h1>
     <EbookPreviewSlider key={book.slug} slug={book.slug} title={book.title} cover={book.cover} />
     {pitch ? <EbookPitchPanel title={book.title} pitch={pitch} /> : null}
     <section className="panel mt-10 text-center" aria-label="Tam kitaba erişim">
