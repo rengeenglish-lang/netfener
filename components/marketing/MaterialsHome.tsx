@@ -178,7 +178,7 @@ export function MaterialsHome({ products, groups = [], reviews = [], isSignedIn 
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <div><p className={styles.eyebrow}>Netfener kütüphanesi</p><h2 id="resources-title" className={styles.heading}>İçeriğini gör. <span className={styles.accent}>Kaynağını</span> seç.</h2><p className={styles.copy}>Kitap kapaklarının ötesine geç: örnek sayfaları ve açıklamalı uygulamaları incele, ihtiyacına uygun kaynakla devam et.</p></div>
-          <Link href="/kaynaklar" className="secondary-button">Tüm kaynaklar <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link href="/kaynaklar/e-kitaplar" className="secondary-button">E-kitaplar <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
         <div className={styles.grid}>{products.map(product => <ResourceCard key={product.id} product={product} />)}</div>
       </div>

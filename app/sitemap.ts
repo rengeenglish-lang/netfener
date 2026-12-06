@@ -31,7 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/legal/kullanim-kosullari` },
     { url: `${base}/grammar` },
     { url: `${base}/campaigns` },
-    { url: `${base}/kaynaklar` },
     { url: `${base}/ielts/testler` },
     { url: `${base}/toefl/testler` },
     { url: `${base}/sozluk` },

@@ -65,7 +65,7 @@ export default async function ResourceListPage({ params }: Props) {
       ) : items.length === 0 && bundledBooks.length > 0 ? null : items.length === 0 ? (
         <div className="panel mt-8 text-center">
           <p className="font-bold">Bu bölüme {exam.label.replace(" Kaynakları", "")} için kaynak çok yakında eklenecek.</p>
-          <Link href="/kaynaklar" className="secondary-button mt-5">Diğer kaynaklara göz at</Link>
+          <Link href="/kaynaklar/e-kitaplar" className="secondary-button mt-5">Diğer kaynaklara göz at</Link>
         </div>
       ) : (
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">

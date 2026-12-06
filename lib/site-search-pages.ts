@@ -16,7 +16,6 @@ export const SITE_PAGES: SitePage[] = [
   { href: "/group-lessons", title: "Grup dersleri", snippet: "Canlı hazırlık grupları", keywords: "grup dersi canlı ders kurs" },
   { href: "/kocluk", title: "Koçluk", snippet: "Ücretsiz sınav koçluğu görüşmesi", keywords: "koçluk koç danışmanlık rehberlik" },
   { href: "/packages", title: "Paketler", snippet: "Hazırlık paketleri ve kamplar", keywords: "paket paketler kamp" },
-  { href: "/kaynaklar", title: "Kaynaklar", snippet: "E-kitaplar, ücretsiz kaynaklar ve çalışma materyalleri", keywords: "kaynak kaynaklar materyal" },
   { href: "/kaynaklar/e-kitaplar", title: "E-kitaplar", snippet: "Netfener e-kitapları ve ücretsiz önizlemeler", keywords: "e-kitap ekitap kitap pdf" },
   { href: "/tools/free-resources", title: "Ücretsiz kaynaklar", snippet: "YDS ve YÖKDİL için ücretsiz kelime listeleri", keywords: "ücretsiz kaynak kelime listesi" },
   { href: "/sozluk", title: "Sözlük", snippet: "İngilizce–Türkçe sözlük, örnek cümlelerle", keywords: "sözlük sozluk dictionary kelime anlam" },

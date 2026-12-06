@@ -258,7 +258,7 @@ export default async function ProgressReportPage({ searchParams }: { searchParam
               ))}
             </ul>
           ) : (
-            <Empty>Henüz aldığın bir ek materyal yok. <Link href="/kaynaklar" className="font-bold underline">Kaynaklara göz at</Link></Empty>
+            <Empty>Henüz aldığın bir ek materyal yok. <Link href="/kaynaklar/e-kitaplar" className="font-bold underline">Kaynaklara göz at</Link></Empty>
           )
         ) : null}
 

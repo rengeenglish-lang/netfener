@@ -37,7 +37,6 @@ export const SEO_ROUTES = [
   ["/packages", "Paketler", "PUBLIC", "app/packages/page.tsx"],
   ["/books", "Kitaplar", "PUBLIC", "app/books/page.tsx"],
   ["/planlar", "Üyelik planları", "PUBLIC", "app/planlar/page.tsx"],
-  ["/kaynaklar", "Kaynaklar", "PUBLIC", "app/kaynaklar/page.tsx"],
   ["/kocluk", "Ücretsiz öğrenci koçluğu", "PUBLIC", "app/kocluk/page.tsx"],
   ["/demo", "Örnek ders", "PUBLIC", "app/demo/page.tsx"],
   ["/grammar", "Gramer", "PUBLIC", "app/grammar/page.tsx"],

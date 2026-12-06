@@ -120,7 +120,7 @@ export function studentSections(examFamily: ExamFamily | null): StudentSection[]
       icon: Wrench,
       items: [
         { href: "/sozluk", label: "Sözlük", desc: "İngilizce kelimelerin Türkçe karşılıklarını ve örneklerini bul.", icon: Languages },
-        { href: "/kaynaklar", label: "Kaynaklar", desc: "Ücretsiz ve ücretli çalışma materyalleri.", icon: ShoppingBag },
+        { href: "/kaynaklar/e-kitaplar", label: "Kaynaklar", desc: "Ücretsiz ve ücretli çalışma materyalleri.", icon: ShoppingBag },
         { href: "/tools/score-calculator", label: "Puan hesaplama", desc: "Doğru sayından sınav puanını hesapla.", icon: Calculator },
       ],
     },
