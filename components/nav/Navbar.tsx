@@ -68,7 +68,7 @@ export async function Navbar() {
           {NAV_LINKS.filter((link) => link.href !== "/exams").map((link) => (
             <NavigationLink key={link.href} href={link.href}>{link.label}</NavigationLink>
           ))}
-          <ResourcesMenu links={RESOURCE_LINKS} />
+          <ResourcesMenu label="Kitaplar" links={RESOURCE_LINKS} />
         </nav>
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
           <Link href="/ara" className="ghost-button px-2.5" aria-label="Sitede ara">

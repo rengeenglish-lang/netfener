@@ -41,7 +41,7 @@ export function MobileNavToggle({ links, isSignedIn, cartCount = 0, favoriteCoun
               </Link>
             ))}
             <details className="rounded-xl">
-              <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-medium hover:bg-[color:var(--brand-soft)]">Kaynaklar</summary>
+              <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-medium hover:bg-[color:var(--brand-soft)]">Kitaplar</summary>
               <div className="ml-3 border-l border-[color:var(--border)] pl-2">
                 {resourceLinks.map(link => <Link key={link.href} href={link.href} onClick={close} className="block rounded-xl px-3 py-2.5 text-sm hover:bg-[color:var(--brand-soft)]">{link.label}</Link>)}
               </div>
