@@ -1594,9 +1594,9 @@ a {
 
 /* Reversible iOS-inspired presentation. Classic uses the original rules above unchanged. */
 .interface-switcher { display:inline-flex; flex-shrink:0; align-items:center; padding:3px; gap:2px; border:1px solid var(--border-strong); border-radius:14px; background:var(--surface); color:var(--foreground); }
-.interface-switcher button { min-height:36px; padding:6px 10px; font-size:12px; font-weight:700; border-radius:10px; cursor:pointer; }
-.interface-switcher button[aria-pressed="true"] { background:var(--brand-soft); color:var(--brand-ink); box-shadow:0 1px 4px rgb(0 0 0 / .08); }
-.interface-switcher button:focus-visible { outline:2px solid var(--brand-ink); outline-offset:2px; }
+.interface-switcher > button { min-height:36px; padding:6px 10px; font-size:12px; font-weight:700; border-radius:10px; cursor:pointer; }
+.interface-switcher > button[aria-pressed="true"] { background:var(--brand-soft); color:var(--brand-ink); box-shadow:0 1px 4px rgb(0 0 0 / .08); }
+.interface-switcher > button:focus-visible { outline:2px solid var(--brand-ink); outline-offset:2px; }
 .ios-only, .ios-cambridge-dock { display:none; }
 html[data-interface="ios"] .classic-only { display:none; }
 html[data-interface="ios"] .ios-only { display:block; }
@@ -1625,7 +1625,7 @@ html[data-interface="ios"] .dashboard-sidebar--glass .glass-today :is(span,b) { 
   html[data-interface="ios"] .dashboard-sidebar--glass { margin:16px 0 16px 12px; border:1px solid var(--border); border-radius:24px; }
 }
 @media (max-width:767px) {
-  .interface-switcher button { padding:6px 8px; min-height:40px; }
+  .interface-switcher > button { padding:6px 8px; min-height:40px; }
   html[data-interface="ios"] .ios-study-card { grid-template-columns:1fr; padding:20px; gap:18px; }
   html[data-interface="ios"] .ios-study-card img { max-height:170px; }
   .ios-stat-grid { grid-template-columns:1fr 1fr; gap:10px; }
@@ -1662,4 +1662,11 @@ html[data-interface="ios"] .exam-subsite-sidebar { background:color-mix(in srgb,
 }
 @media (max-width:767px) {
  body:has(.interface-toolbar) #mobile-navigation { top:135px; max-height:calc(100dvh - 135px); }
+}
+
+/* Keep the palette popover aligned with the full appearance group on phones. */
+.interface-palette > [role="group"] { right:-44px; }
+@media (max-width:639px) {
+  .interface-toolbar > div:first-child { gap:0; }
+  .interface-toolbar > div:first-child > :is(a,button) { padding-inline:4px; }
 }

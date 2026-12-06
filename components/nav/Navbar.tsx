@@ -13,8 +13,6 @@ import { MobileNavToggle } from "@/components/nav/MobileNavToggle";
 import { Search, ShoppingCart } from "lucide-react";
 import { PLATFORM_EXAMS } from "@/lib/platform";
 import { Logo } from "@/components/brand/Logo";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { PaletteSwitcher } from "@/components/theme/PaletteSwitcher";
 import { getAuthContext } from "@/server/auth/context";
 import { examCountdownBar } from "@/server/services/exam-interests.service";
 import { ExamCountdownBar } from "@/components/exam-interests/ExamCountdownBar";
@@ -114,8 +112,6 @@ export async function Navbar() {
           <Link href="/ara" className="ghost-button px-2" aria-label="Sitede ara">
             <Search size={18} aria-hidden="true" />
           </Link>
-          <PaletteSwitcher />
-          <ThemeToggle />
           <MobileNavToggle
             links={NAV_LINKS}
             isSignedIn={Boolean(session?.user)}
@@ -133,7 +129,6 @@ export async function Navbar() {
           {viewer?.role === "STUDENT" ? <TourStartButton className="rounded-lg px-2 py-2 font-semibold focus-ring" /> : null}
           {session?.user ? <Link href="/dashboard/hesabim" className="hidden rounded-lg px-2 py-2 font-semibold focus-ring sm:block">Hesap ve ayarlar</Link> : null}
         </div>
-        <div className="hidden items-center gap-1 xl:flex"><PaletteSwitcher /><ThemeToggle /></div>
         <span className="hidden sm:inline">Görünüm</span><InterfaceSwitcher />
       </div>
       {bar?.items.length ? <ExamCountdownBar items={bar.items} initialDays={bar.initialDays} /> : null}

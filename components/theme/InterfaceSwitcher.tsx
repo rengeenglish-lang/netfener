@@ -1,4 +1,6 @@
 "use client";
+import { PaletteSwitcher } from "./PaletteSwitcher";
+import { ThemeToggle } from "./ThemeToggle";
 import { useSyncExternalStore } from "react";
 import { DESIGN_STORAGE_KEY, interfaceDesign, type InterfaceDesign } from "@/lib/interface-design";
 
@@ -28,5 +30,8 @@ export function InterfaceSwitcher() {
   return <div className="interface-switcher" role="group" aria-label="Arayüz görünümü">
     <button type="button" aria-pressed={design === "ios"} onClick={() => choose("ios")} title="iOS esintili görünüm">iOS</button>
     <button type="button" aria-pressed={design === "classic"} onClick={() => choose("classic")} title="Önceki tasarıma dön">Klasik</button>
+    <span aria-hidden="true" className="mx-1 h-5 border-l border-[color:var(--border)]" />
+    <PaletteSwitcher className="interface-palette" />
+    <ThemeToggle />
   </div>;
 }
