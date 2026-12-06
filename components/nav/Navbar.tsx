@@ -7,7 +7,7 @@ import { recordVisit } from "@/server/services/visits.service";
 import { MobileNavToggle } from "@/components/nav/MobileNavToggle";
 import { signOutAction } from "@/app/actions/sign-out";
 import { ChevronDown, Heart, Search, ShoppingCart } from "lucide-react";
-import { PLATFORM_EXAMS, examGroupHref, examLearningHref } from "@/lib/platform";
+import { PLATFORM_EXAMS } from "@/lib/platform";
 import { Logo } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { PaletteSwitcher } from "@/components/theme/PaletteSwitcher";
@@ -49,17 +49,9 @@ export async function Navbar() {
         <nav className="hidden items-center gap-4 xl:flex xl:gap-6">
           <div className="group relative">
             <Link href="/exams" className="flex items-center gap-1 whitespace-nowrap py-6 text-sm font-medium text-[color:var(--muted)] transition hover:text-[color:var(--brand)]">Sınavlar <ChevronDown size={15} /></Link>
-            <div className="invisible absolute left-1/2 top-full w-[760px] -translate-x-1/2 translate-y-2 rounded-2xl border border-[color:var(--border)] bg-white p-2 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-              <div className="grid w-[720px] grid-cols-5 gap-2 p-2">
-                {PLATFORM_EXAMS.map((exam) => <div key={exam.slug} className="rounded-2xl p-3" style={{ background: exam.soft }}>
-                  <Link href={`/exams/${exam.slug}`} className="text-base font-semibold" style={{ color: exam.color }}>{exam.name}</Link>
-                  <div className="mt-3 space-y-1 text-xs font-medium text-slate-600">
-                    <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href={examLearningHref(exam.slug)}>Konu anlatımları</Link>
-                    <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href="/dashboard/practice">Pratik</Link>
-                    {exam.slug === "yds" || exam.slug === "yokdil" ? <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href={exam.slug === "yds" ? "/exams/yds/denemeler" : "/denemeler?sinav=yokdil-sosyal-bilimler"}>Denemeler</Link> : null}
-                    <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href={examGroupHref(exam.slug)}>Grup dersleri</Link>
-                  </div>
-                </div>)}
+            <div className="invisible absolute -left-4 top-full w-[620px] translate-y-2 rounded-2xl border border-[color:var(--border)] bg-white p-2 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              <div className="grid grid-cols-5 gap-2 p-2">
+                {PLATFORM_EXAMS.map((exam) => <Link key={exam.slug} href={`/exams/${exam.slug}`} className="rounded-2xl p-3 text-base font-semibold transition hover:brightness-95" style={{ background: exam.soft, color: exam.color }}>{exam.name}</Link>)}
               </div>
               <Link href="/cambridge/testler" className="mx-2 mb-2 flex items-center justify-between rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-amber-100">
                 <span><span className="font-bold text-amber-700">Cambridge</span> · Starters, Movers, Flyers, A2 Key, B1 Preliminary</span>
