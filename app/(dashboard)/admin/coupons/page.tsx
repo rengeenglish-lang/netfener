@@ -27,7 +27,7 @@ export default async function AdminCouponsPage() {
             {coupons.map((coupon) => (
               <tr key={coupon.id}>
                 <td className="font-mono font-bold text-[color:var(--foreground)]">{coupon.code}</td>
-                <td>{coupon.type === "PERCENT" ? `%${coupon.value}` : formatTRY(String(coupon.value))}</td>
+                <td>{coupon.type === "FREE_PASS" ? `${coupon.passDays} gün ücretsiz geçiş` : coupon.type === "PERCENT" ? `%${coupon.value}` : formatTRY(String(coupon.value))}</td>
                 <td>{coupon.redemptionCount}{coupon.maxRedemptions ? ` / ${coupon.maxRedemptions}` : ""}</td>
                 <td>{coupon.isActive ? "Aktif" : "Pasif"}{coupon.isPublic ? " · Kampanyalarda" : ""}</td>
                 <td className="whitespace-nowrap">

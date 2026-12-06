@@ -3,6 +3,7 @@ import { db } from "@/server/db";
 import { couponSchema } from "@/lib/validation/admin-coupons";
 import type { z } from "zod";
 import { scopedDiscount } from "@/lib/site-reviews";
+import { DEFAULT_PASS_TIER, freePassProblem } from "@/lib/free-pass";
 
 /** One cart/order line, for coupons that only apply to one product category (e.g. review rewards → a plan). */
 export type CouponLine = { category: string; unitPrice: number; quantity: number };
@@ -38,6 +39,8 @@ function toData(input: z.infer<typeof couponSchema>) {
     minOrderAmount: input.minOrderAmount === "" || input.minOrderAmount === undefined ? null : input.minOrderAmount,
     maxRedemptions: input.maxRedemptions === "" || input.maxRedemptions === undefined ? null : Number(input.maxRedemptions),
     expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+    passDays: input.type === "FREE_PASS" ? Number(input.passDays) : null,
+    passTier: input.type === "FREE_PASS" ? input.passTier || DEFAULT_PASS_TIER : null,
   };
 }
 
@@ -62,6 +65,7 @@ export type CouponValidationResult =
 export async function validateCouponForOrder(code: string, subtotal: number, userId?: string | null, lines: CouponLine[] = []): Promise<CouponValidationResult> {
   const coupon = await db.coupon.findUnique({ where: { code: code.trim().toUpperCase() } });
   if (!coupon || !coupon.isActive) return { ok: false, message: "Kupon kodu geçersiz." };
+  if (coupon.type === "FREE_PASS") return { ok: false, message: "Bu bir ücretsiz geçiş kodu. Testlerim sayfasında kullanabilirsin." };
   // Personal coupons (davet indirimleri) belong to one account.
   if (coupon.ownerUserId && coupon.ownerUserId !== userId) return { ok: false, message: userId ? "Bu kupon başka bir hesaba ait." : "Bu kişisel kuponu kullanmak için giriş yapmalısın." };
   if (coupon.expiresAt && coupon.expiresAt < new Date()) return { ok: false, message: "Bu kuponun süresi doldu." };
@@ -74,12 +78,42 @@ export async function validateCouponForOrder(code: string, subtotal: number, use
     if (!units.length) return { ok: false, message: `Bu kupon yalnızca ${CATEGORY_LABEL[coupon.appliesTo] ?? "belirli ürünlerde"} geçerli. Sepetine bir plan ekle.` };
     const best = Math.max(...units.map((u) => u.unitPrice));
     const discount = coupon.type === "PERCENT" ? scopedDiscount(Number(coupon.value), units, coupon.appliesTo) : Math.min(Number(coupon.value), best);
-    return { ok: true, coupon: { id: coupon.id, code: coupon.code, type: coupon.type, value: Number(coupon.value) }, discount };
+    return { ok: true, coupon: { id: coupon.id, code: coupon.code, type: coupon.type as "PERCENT" | "FIXED", value: Number(coupon.value) }, discount };
   }
   const discount = coupon.type === "PERCENT" ? Math.round(subtotal * (Number(coupon.value) / 100) * 100) / 100 : Math.min(Number(coupon.value), subtotal);
-  return { ok: true, coupon: { id: coupon.id, code: coupon.code, type: coupon.type, value: Number(coupon.value) }, discount };
+  return { ok: true, coupon: { id: coupon.id, code: coupon.code, type: coupon.type as "PERCENT" | "FIXED", value: Number(coupon.value) }, discount };
 }
 
 export async function redeemCoupon(couponId: string) {
   return db.coupon.update({ where: { id: couponId }, data: { redemptionCount: { increment: 1 } } });
+}
+
+export type FreePassResult = { ok: true; expiresAt: Date; days: number; tier: string } | { ok: false; message: string };
+
+/**
+ * Uses a free-pass code: the account gets a plan subscription for the pass's days, so every premium deneme and
+ * practice test opens until it ends. Each account can use a given code once.
+ */
+export async function redeemFreePass(userId: string, rawCode: string): Promise<FreePassResult> {
+  const code = rawCode.trim().toUpperCase();
+  if (!code) return { ok: false, message: "Bir kod yaz." };
+  return db.$transaction(async (tx) => {
+    const coupon = await tx.coupon.findUnique({ where: { code } });
+    const used = coupon ? await tx.couponPassRedemption.findUnique({ where: { couponId_userId: { couponId: coupon.id, userId } } }) : null;
+    const problem = freePassProblem(coupon, userId, Boolean(used));
+    if (problem || !coupon) return { ok: false as const, message: problem ?? "Kod geçersiz." };
+    // Count the use first, guarded by the limit, so two people can't both take the last place.
+    const counted = await tx.coupon.updateMany({
+      where: { id: coupon.id, ...(coupon.maxRedemptions ? { redemptionCount: { lt: coupon.maxRedemptions } } : {}) },
+      data: { redemptionCount: { increment: 1 } },
+    });
+    if (!counted.count) return { ok: false as const, message: "Bu kodun kullanım limiti doldu." };
+    const days = coupon.passDays!;
+    const tier = coupon.passTier ?? DEFAULT_PASS_TIER;
+    const startsAt = new Date();
+    const expiresAt = new Date(startsAt.getTime() + days * 86_400_000);
+    const subscription = await tx.planSubscription.create({ data: { userId, tier, startsAt, expiresAt } });
+    await tx.couponPassRedemption.create({ data: { couponId: coupon.id, userId, subscriptionId: subscription.id } });
+    return { ok: true as const, expiresAt, days, tier };
+  });
 }

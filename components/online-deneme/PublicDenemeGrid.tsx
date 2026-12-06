@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Lock, Timer } from "lucide-react";
+import { AddTestButton } from "@/components/saved-tests/AddTestButton";
 
 /** open: go straight in · guest: ask to sign up / sign in · plan: signed in but needs a paid plan. */
 export type TileState = "open" | "guest" | "plan";
 
-export type PublicTile = { local: number; title: string; href: string; free: boolean; released: boolean; state: TileState };
+export type PublicTile = { local: number; title: string; href: string; free: boolean; released: boolean; state: TileState; testRef: string; saved: boolean };
 export type PublicBatch = { label: string; tiles: PublicTile[] };
 
-export function PublicDenemeGrid({ batches }: { batches: PublicBatch[] }) {
+export function PublicDenemeGrid({ batches, signedIn }: { batches: PublicBatch[]; signedIn: boolean }) {
   const [picked, setPicked] = useState<PublicTile | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -57,11 +58,16 @@ export function PublicDenemeGrid({ batches }: { batches: PublicBatch[] }) {
                   <span className="text-xs font-semibold text-[color:var(--muted)]">80 soru · 180 dk</span>
                 </>
               );
-              const cls = "flex flex-col gap-1 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-4 text-left transition hover:border-[color:var(--accent)] hover:shadow-md";
-              return tile.state === "open" ? (
-                <Link key={tile.local} href={tile.href} className={cls}>{body}</Link>
-              ) : (
-                <button key={tile.local} type="button" onClick={() => setPicked(tile)} className={cls} aria-haspopup="dialog">{body}</button>
+              const cls = "flex flex-col gap-1 text-left";
+              return (
+                <div key={tile.local} className="flex flex-col gap-2 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-4 transition hover:border-[color:var(--accent)] hover:shadow-md">
+                  {tile.state === "open" ? (
+                    <Link href={tile.href} className={cls}>{body}</Link>
+                  ) : (
+                    <button type="button" onClick={() => setPicked(tile)} className={cls} aria-haspopup="dialog">{body}</button>
+                  )}
+                  <AddTestButton testRef={tile.testRef} title={tile.title} saved={tile.saved} signedIn={signedIn} />
+                </div>
               );
             })}
           </div>

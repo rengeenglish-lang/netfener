@@ -81,6 +81,7 @@ export function studentSections(examFamily: ExamFamily | null): StudentSection[]
       desc: "Pratik, deneme, konuşma, yazma",
       icon: Pencil,
       items: [
+        { href: "/dashboard/testlerim", label: "Testlerim", desc: "Ekle dediğin denemeler ve testler.", icon: ClipboardCheck },
         { href: "/dashboard/practice", label: "Pratik Bankası", desc: "Konuya göre kısa soru setleri çöz.", icon: ListChecks },
         { href: "/dashboard/mock-exam", label: "Deneme Sınavı", desc: "Gerçek sınav süresiyle tam deneme çöz.", icon: Timer },
         ...(examFamily === "ACADEMIC_SKILLS" ? [] : [{ href: "/dashboard/yds-denemeleri", label: "Online YDS Denemeleri", desc: "YDS formatında online denemeler.", icon: ClipboardList }]),
