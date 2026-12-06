@@ -24,8 +24,7 @@ export default async function EbookPreviewPage({ params }: Props) {
   return <main className="inner-page mx-auto w-full max-w-[1100px] px-4 py-12 sm:px-6">
     <Link className="ghost-button mb-5" href="/kaynaklar/e-kitaplar">← E-Kitaplar</Link>
     <section className="panel">
-      <p className="eyebrow">Ücretsiz önizleme · 10 sayfa</p>
-      <h1 className="page-title mt-3">{book.title}</h1>
+      <h1 className="page-title">{book.title}</h1>
       <p className="mt-3 font-semibold">{book.subtitle}</p>
       <p className="page-copy mt-3">{book.description}</p>
       <p className="mt-4 text-sm text-[color:var(--muted)]">Tam kitap: {book.pages} sayfa. Önizleme herkese açıktır. {isEbookFreePromoActive() ? `${ebookFreePromoEndLabel()} tarihine kadar online okuma ve PDF kampanyası geçerlidir.` : "Tam PDF için hesabınıza giriş yapmanız ve bu kitabı satın almanız gerekir."}</p>
