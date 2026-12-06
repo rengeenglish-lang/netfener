@@ -135,7 +135,7 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
             <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-[color:var(--muted)]">
               Kayıtlı video dersleri olan bir paket satın aldığında, dersler ödemen onaylandıktan sonra burada görünür.
             </p>
-            <Link href="/packages" className="primary-button mt-5">Paketleri incele</Link>
+            <Link href="/planlar" className="primary-button mt-5">Planları incele</Link>
           </div>
         )}
       </section>

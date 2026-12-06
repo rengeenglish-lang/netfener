@@ -21,7 +21,7 @@ export function Hero() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/register" className="primary-button">Ücretsiz Denemeye Başla</Link>
-            <Link href="/packages" className="secondary-button border-white bg-transparent text-white hover:bg-white hover:text-[color:var(--brand)]">Paketleri İncele</Link>
+            <Link href="/planlar" className="secondary-button border-white bg-transparent text-white hover:bg-white hover:text-[color:var(--brand)]">Planları İncele</Link>
           </div>
         </div>
 

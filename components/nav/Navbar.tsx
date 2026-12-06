@@ -7,30 +7,27 @@ import { recordVisit } from "@/server/services/visits.service";
 import { MobileNavToggle } from "@/components/nav/MobileNavToggle";
 import { signOutAction } from "@/app/actions/sign-out";
 import { ChevronDown, Heart, Search, ShoppingCart } from "lucide-react";
-import { PLATFORM_EXAMS, examGroupHref, examLearningHref, examMaterialHref } from "@/lib/platform";
+import { PLATFORM_EXAMS } from "@/lib/platform";
+import { LEVELS } from "@/content/cambridge-tests/registry";
 import { Logo } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { PaletteSwitcher } from "@/components/theme/PaletteSwitcher";
 import { getAuthContext } from "@/server/auth/context";
 import { examCountdownBar } from "@/server/services/exam-interests.service";
 import { ExamCountdownBar } from "@/components/exam-interests/ExamCountdownBar";
-import { ResourcesMenu } from "@/components/nav/ResourcesMenu";
+
+const CAMBRIDGE_HREF = "/cambridge/testler";
+/** Every Cambridge exam, for the Cambridge submenu. */
+const CAMBRIDGE_LINKS = LEVELS.map((level) => ({ href: `${CAMBRIDGE_HREF}#${level.id}`, label: level.name, note: level.age }));
 
 const NAV_LINKS = [
   { href: "/exams", label: "Sınavlar" },
+  { href: CAMBRIDGE_HREF, label: "Cambridge" },
   { href: "/denemeler", label: "Denemeler" },
+  { href: "/kaynaklar/e-kitaplar", label: "E-kitaplar" },
   { href: "/group-lessons", label: "Grup Dersleri" },
   { href: "/planlar", label: "Planlar" },
   { href: "/kocluk", label: "Koçluk" },
-];
-
-const RESOURCE_LINKS = [
-  { href: "/kaynaklar", label: "Tüm kaynaklar" },
-  { href: "/kaynaklar/e-kitaplar", label: "E-kitaplar" },
-  { href: "/sozluk", label: "Sözlük" },
-  { href: "/thesaurus", label: "Thesaurus" },
-  { href: "/tools/free-resources", label: "Ücretsiz kaynaklar" },
-  { href: "/blog", label: "Blog" },
 ];
 
 const YOKDIL_LINKS = [
@@ -55,29 +52,28 @@ export async function Navbar() {
         <Link href="/" className="flex shrink-0 items-center" aria-label="Netfener ana sayfa">
           <Logo size={40} />
         </Link>
-        <nav className="hidden items-center gap-4 xl:flex xl:gap-6">
+        <nav className="hidden items-center gap-4 xl:flex xl:gap-[18px] 2xl:gap-6">
           <div className="group relative">
             <Link href="/exams" className="flex items-center gap-1 whitespace-nowrap py-6 text-sm font-medium text-[color:var(--muted)] transition hover:text-[color:var(--brand)]">Sınavlar <ChevronDown size={15} /></Link>
-            <div className="invisible absolute left-1/2 top-full w-[760px] -translate-x-1/2 translate-y-2 rounded-2xl border border-[color:var(--border)] bg-white p-2 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-              <div className="grid w-[720px] grid-cols-5 gap-2 p-2">
-                {PLATFORM_EXAMS.map((exam) => <div key={exam.slug} className="rounded-2xl p-3" style={{ background: exam.soft }}>
-                  <Link href={`/exams/${exam.slug}`} className="text-base font-semibold" style={{ color: exam.color }}>{exam.name}</Link>
-                  <div className="mt-3 space-y-1 text-xs font-medium text-slate-600">
-                    <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href={examLearningHref(exam.slug)}>Konu anlatımları</Link>
-                    <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href="/dashboard/practice">Pratik</Link>
-                    {exam.slug === "yds" || exam.slug === "yokdil" ? <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href={exam.slug === "yds" ? "/exams/yds/denemeler" : "/denemeler?sinav=yokdil-sosyal-bilimler"}>Denemeler</Link> : null}
-                    <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href={examGroupHref(exam.slug)}>Grup dersleri</Link>
-                    <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href={examMaterialHref(exam.slug)}>Paketler</Link>
-                  </div>
-                </div>)}
+            <div className="invisible absolute -left-4 top-full w-[620px] translate-y-2 rounded-2xl border border-[color:var(--border)] bg-white p-2 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              <div className="grid grid-cols-5 gap-2 p-2">
+                {PLATFORM_EXAMS.map((exam) => <Link key={exam.slug} href={`/exams/${exam.slug}`} className="rounded-2xl p-3 text-base font-semibold transition hover:brightness-95" style={{ background: exam.soft, color: exam.color }}>{exam.name}</Link>)}
               </div>
-              <Link href="/cambridge/testler" className="mx-2 mb-2 flex items-center justify-between rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-amber-100">
-                <span><span className="font-bold text-amber-700">Cambridge</span> · Starters, Movers, Flyers, A2 Key, B1 Preliminary</span>
-                <span aria-hidden="true">→</span>
-              </Link>
             </div>
           </div>
-          {NAV_LINKS.filter((link) => link.href !== "/exams").map((link) => (
+          <div className="group relative">
+            <Link href={CAMBRIDGE_HREF} className="flex items-center gap-1 whitespace-nowrap py-6 text-sm font-medium text-[color:var(--muted)] transition hover:text-[color:var(--brand)]">Cambridge <ChevronDown size={15} /></Link>
+            <div className="invisible absolute -left-4 top-full w-72 translate-y-2 rounded-2xl border border-[color:var(--border)] bg-white p-2 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              {CAMBRIDGE_LINKS.map((link) => (
+                <Link key={link.href} href={link.href} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-amber-50">
+                  <span>{link.label}</span>
+                  <span className="text-xs font-medium text-[color:var(--muted)]">{link.note}</span>
+                </Link>
+              ))}
+              <Link href={CAMBRIDGE_HREF} className="mt-1 flex items-center justify-between rounded-xl bg-amber-50 px-3 py-2.5 text-sm font-bold text-amber-700 hover:bg-amber-100">Tüm Cambridge testleri <span aria-hidden="true">→</span></Link>
+            </div>
+          </div>
+          {NAV_LINKS.filter((link) => link.href !== "/exams" && link.href !== CAMBRIDGE_HREF).map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -86,7 +82,6 @@ export async function Navbar() {
               {link.label}
             </Link>
           ))}
-          <ResourcesMenu links={RESOURCE_LINKS} />
         </nav>
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
           <PaletteSwitcher />
@@ -161,9 +156,9 @@ export async function Navbar() {
             isSignedIn={Boolean(session?.user)}
             cartCount={cartCount}
             favoriteCount={favoriteCount}
-            examLinks={[...PLATFORM_EXAMS.map((exam) => ({ href: `/exams/${exam.slug}`, label: exam.name })), { href: "/cambridge/testler", label: "Cambridge (YLE, KET, PET)" }]}
+            examLinks={PLATFORM_EXAMS.map((exam) => ({ href: `/exams/${exam.slug}`, label: exam.name }))}
+            cambridgeLinks={[...CAMBRIDGE_LINKS, { href: CAMBRIDGE_HREF, label: "Tüm Cambridge testleri", note: "" }]}
             yokdilLinks={YOKDIL_LINKS}
-            resourceLinks={RESOURCE_LINKS}
           />
         </div>
       </div>

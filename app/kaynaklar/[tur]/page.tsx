@@ -28,7 +28,6 @@ export default async function ResourceTypePage({ params }: Props) {
   const { allowed } = await viewerExamAccess();
   return (
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
-      <Link href="/kaynaklar" className="ghost-button mb-4 -ml-4">← Kaynaklar</Link>
       <PageHero>
         <p className="eyebrow">{type.label}</p>
         <h1 className="page-title">{tur === "e-kitaplar" ? "Netfener E-Kitapları" : "Hangi sınavın kaynaklarını arıyorsun?"}</h1>

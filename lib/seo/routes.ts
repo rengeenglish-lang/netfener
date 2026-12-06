@@ -24,7 +24,7 @@ export const SEO_ROUTES = [
   [
     "/tools/free-resources",
     "Ücretsiz kaynaklar",
-    "PUBLIC",
+    "AUTH",
     "app/tools/free-resources/page.tsx",
   ],
   [
@@ -34,10 +34,8 @@ export const SEO_ROUTES = [
     "app/konu-anlatim/page.tsx",
   ],
   ["/group-lessons", "Canlı gruplar", "PUBLIC", "app/group-lessons/page.tsx"],
-  ["/packages", "Paketler", "PUBLIC", "app/packages/page.tsx"],
   ["/books", "Kitaplar", "PUBLIC", "app/books/page.tsx"],
   ["/planlar", "Üyelik planları", "PUBLIC", "app/planlar/page.tsx"],
-  ["/kaynaklar", "Kaynaklar", "PUBLIC", "app/kaynaklar/page.tsx"],
   ["/kocluk", "Ücretsiz öğrenci koçluğu", "PUBLIC", "app/kocluk/page.tsx"],
   ["/demo", "Örnek ders", "PUBLIC", "app/demo/page.tsx"],
   ["/grammar", "Gramer", "PUBLIC", "app/grammar/page.tsx"],

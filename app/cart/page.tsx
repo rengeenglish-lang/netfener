@@ -96,7 +96,7 @@ export default async function CartPage({ searchParams }: Props) {
           <p className="mt-3 text-slate-500">Sepetin şu an boş.</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <Link href="/planlar" className="primary-button">Planları incele</Link>
-            <Link href="/kaynaklar" className="secondary-button">Kaynaklara göz at</Link>
+            <Link href="/kaynaklar/e-kitaplar" className="secondary-button">Kaynaklara göz at</Link>
             {user ? <Link href="/dashboard/favoriler" className="ghost-button">Favorilerim</Link> : null}
           </div>
         </div>

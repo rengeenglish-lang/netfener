@@ -93,7 +93,7 @@ export default async function MistakesPage() {
                     <Package size={16} aria-hidden="true" /> {p.title}
                   </Link>
                 ))}
-                <Link href="/kaynaklar" className="ghost-button text-xs">Ek materyaller</Link>
+                <Link href="/kaynaklar/e-kitaplar" className="ghost-button text-xs">Ek materyaller</Link>
               </div>
             </li>
           ))}

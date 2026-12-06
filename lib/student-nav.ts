@@ -30,6 +30,7 @@ import {
   Users,
   GraduationCap,
   Wrench,
+  WholeWord,
   type LucideIcon,
 } from "lucide-react";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
@@ -116,11 +117,12 @@ export function studentSections(examFamily: ExamFamily | null): StudentSection[]
       id: "araclar",
       href: "/dashboard/araclar",
       label: "Sözlük ve araçlar",
-      desc: "Sözlük, kaynaklar, puan hesaplama",
+      desc: "Sözlük, thesaurus, kaynaklar, puan hesaplama",
       icon: Wrench,
       items: [
         { href: "/sozluk", label: "Sözlük", desc: "İngilizce kelimelerin Türkçe karşılıklarını ve örneklerini bul.", icon: Languages },
-        { href: "/kaynaklar", label: "Kaynaklar", desc: "Ücretsiz ve ücretli çalışma materyalleri.", icon: ShoppingBag },
+        { href: "/thesaurus", label: "Thesaurus", desc: "Eş ve zıt anlamlı kelimeleri örneklerle bul.", icon: WholeWord },
+        { href: "/kaynaklar/e-kitaplar", label: "Kaynaklar", desc: "Ücretsiz ve ücretli çalışma materyalleri.", icon: ShoppingBag },
         { href: "/tools/score-calculator", label: "Puan hesaplama", desc: "Doğru sayından sınav puanını hesapla.", icon: Calculator },
       ],
     },

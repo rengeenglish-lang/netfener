@@ -36,7 +36,7 @@ export default async function FavoritesPage() {
           <p className="mx-auto mt-2 max-w-md text-sm text-[color:var(--muted)]">Beğendiğin ürünlerdeki kalp ikonuna dokunarak onları buraya kaydedebilirsin.</p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Link href="/planlar" className="primary-button">Planları incele</Link>
-            <Link href="/kaynaklar" className="secondary-button">Kaynaklar</Link>
+            <Link href="/kaynaklar/e-kitaplar" className="secondary-button">Kaynaklar</Link>
           </div>
         </div>
       ) : (

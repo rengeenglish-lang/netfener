@@ -28,7 +28,7 @@ function MenuContent({ examName, slug, speakingHref, examFamily = "ACADEMIC_SKIL
 
   const groups = isTranslationGrammar
     ? [
-        { label: "Denemeler", icon: Send, href: `/packages?exam=${slug}`, child: "Deneme ve paketler" },
+        { label: "Denemeler", icon: Send, href: `/exams/${slug}/denemeler`, child: "Online denemeler" },
         { label: "Seviye Tespit", icon: ClipboardCheck, href: "/seviye-tespit", child: "Eksiklerini bul" },
         { label: "Pratik Sorular", icon: LayoutList, href: "/dashboard/practice", child: "Konu bazlı pratik" },
         { label: "Konu Anlatımı", icon: NotebookTabs, href: examLearningHref(slug), child: "Gramer ve çeviri konuları" },
@@ -37,7 +37,7 @@ function MenuContent({ examName, slug, speakingHref, examFamily = "ACADEMIC_SKIL
         { label: "Seviye Tespit", icon: ClipboardCheck, href: "/seviye-tespit", child: "Reading eksiğini bul" },
         { label: "Pratik Sorular", icon: LayoutList, href: "/dashboard/practice", child: "Reading pratiği" },
         { label: "Deneme Sınavı", icon: Timer, href: "/dashboard/mock-exam", child: "Reading bölümü denemesi" },
-        { label: "Full Test", icon: Send, href: `/packages?exam=${slug}`, child: "Deneme ve paketler" },
+        { label: "Full Test", icon: Send, href: `/exams/${slug}/denemeler`, child: "Online denemeler" },
         { label: "Reading", icon: BookOpen, href: overview, child: "Bölüm yapısı" },
         { label: "Listening", icon: Headphones, href: overview, child: "Bölüm yapısı" },
         { label: "Writing", icon: FilePenLine, href: overview, child: "Bölüm yapısı" },
@@ -52,7 +52,7 @@ function MenuContent({ examName, slug, speakingHref, examFamily = "ACADEMIC_SKIL
     { label: "About Us", icon: Info, href: "/about" },
     { label: "Contact Us", icon: Mail, href: "/about" },
     { label: "Blog", icon: Newspaper, href: "/blog" },
-    { label: "Pricing", icon: CircleDollarSign, href: "/packages" },
+    { label: "Pricing", icon: CircleDollarSign, href: "/planlar" },
     { label: "Partnership Enquiries", icon: MessageSquareText, href: "/about" },
   ];
   return <nav aria-label={`${examName} çalışma menüsü`}>
