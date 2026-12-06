@@ -17,6 +17,7 @@ import { ExamCountdownBar } from "@/components/exam-interests/ExamCountdownBar";
 
 const NAV_LINKS = [
   { href: "/exams", label: "Sınavlar" },
+  { href: "/cambridge/testler", label: "Cambridge" },
   { href: "/denemeler", label: "Denemeler" },
   { href: "/kaynaklar/e-kitaplar", label: "E-kitaplar" },
   { href: "/group-lessons", label: "Grup Dersleri" },
@@ -46,7 +47,7 @@ export async function Navbar() {
         <Link href="/" className="flex shrink-0 items-center" aria-label="Netfener ana sayfa">
           <Logo size={40} />
         </Link>
-        <nav className="hidden items-center gap-4 xl:flex xl:gap-6">
+        <nav className="hidden items-center gap-4 xl:flex xl:gap-[18px] 2xl:gap-6">
           <div className="group relative">
             <Link href="/exams" className="flex items-center gap-1 whitespace-nowrap py-6 text-sm font-medium text-[color:var(--muted)] transition hover:text-[color:var(--brand)]">Sınavlar <ChevronDown size={15} /></Link>
             <div className="invisible absolute -left-4 top-full w-[620px] translate-y-2 rounded-2xl border border-[color:var(--border)] bg-white p-2 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
