@@ -280,8 +280,8 @@ export const CAMBRIDGE_TESTS: CambridgeTest[] = [STARTERS_1, MOVERS_1, FLYERS_1,
 /** Planned tests per level; slots not yet released are shown as coming soon. */
 export const CAMBRIDGE_SLOTS: Record<CambridgeLevel, number> = { starters: 25, movers: 25, flyers: 25, key: 100, preliminary: 100 };
 
-/** Starters tests 6+ ship Reading & Writing first; their Listening is recorded later. */
-export const listeningPending = (t: CambridgeTest) => t.level === "starters" && !t.papers.some((p) => p.id === "listening");
+/** Young learners' tests can ship Reading & Writing first while their Listening is still being recorded. */
+export const listeningPending = (t: CambridgeTest) => ["starters", "movers", "flyers"].includes(t.level) && !t.papers.some((p) => p.id === "listening");
 
 export const LEVELS: { id: CambridgeLevel; name: string; cefr: string; age: string; colour: string; e: string; blurb: string }[] = [
   { id: "starters", name: "Pre A1 Starters", cefr: "Pre A1", age: "7–8 yaş", colour: "#f59e0b", e: "🐣", blurb: "İlk sınav: resimlerle evet–hayır, harf harf kelime yazma ve kısa cevaplar." },

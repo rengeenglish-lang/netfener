@@ -4173,5 +4173,25 @@
     "hash": "6c2d6664b4f03061",
     "chars": 1483,
     "seconds": 62.9
+  },
+  "/audio/cambridge/flyers-1/part-1.mp3": {
+    "hash": "5fe958186f1f3a7c",
+    "chars": 1678,
+    "seconds": 70
+  },
+  "/audio/cambridge/flyers-1/part-2.mp3": {
+    "hash": "aa2de512c6c7678b",
+    "chars": 1854,
+    "seconds": 63
+  },
+  "/audio/cambridge/flyers-1/part-3.mp3": {
+    "hash": "9cfa0e76b26cb78f",
+    "chars": 1651,
+    "seconds": 70.7
+  },
+  "/audio/cambridge/flyers-1/part-4.mp3": {
+    "hash": "a9860bee4ce8d0d9",
+    "chars": 2270,
+    "seconds": 83.4
   }
 }
