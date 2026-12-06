@@ -9,6 +9,15 @@ import { denemeNo, denemeTitle, FREE_YDS_DENEME_COUNT, isFreeDeneme, startHref, 
 import { PublicDenemeGrid, type PublicBatch, type TileState } from "@/components/online-deneme/PublicDenemeGrid";
 import { savedTestRefs } from "@/server/services/saved-tests.service";
 import { savedTestRef } from "@/lib/saved-tests";
+import { IELTS_TESTS } from "@/content/ielts-tests/registry";
+import { TOEFL_TESTS } from "@/content/toefl-tests/registry";
+
+/** Other exam libraries, shown as extra pills after the YDS / YÖKDİL tracks. */
+const OTHER_LIBRARIES = [
+  { key: "ielts", label: `IELTS (${IELTS_TESTS.length})`, href: "/ielts/testler" },
+  { key: "toefl", label: `TOEFL (${TOEFL_TESTS.length})`, href: "/toefl/testler" },
+  { key: "pte", label: "PTE (yakında)", href: "/exams/pte/denemeler" },
+];
 
 export const metadata: Metadata = {
   title: "YDS ve YÖKDİL Online Denemeler",
@@ -60,6 +69,11 @@ export default async function DenemelerHubPage({ searchParams }: { searchParams:
             className={`rounded-full border px-4 py-2 text-sm font-bold transition ${t.slug === track.slug ? "border-[color:var(--accent)] bg-[color:var(--accent)] text-[color:var(--on-accent)]" : "border-[color:var(--border)] bg-[color:var(--surface)] text-[color:var(--foreground)] hover:border-[color:var(--accent)]"}`}
           >
             {t.name} ({releasedCount(t)})
+          </Link>
+        ))}
+        {OTHER_LIBRARIES.map((l) => (
+          <Link key={l.key} href={l.href} className="rounded-full border border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-2 text-sm font-bold text-[color:var(--foreground)] transition hover:border-[color:var(--accent)]">
+            {l.label}
           </Link>
         ))}
       </nav>
