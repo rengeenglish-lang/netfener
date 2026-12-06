@@ -6,6 +6,17 @@ export const KIDS_HOME = "/cocuk";
 export const KIDS_LEVELS = ["starters", "movers", "flyers"] as const;
 export const SHIELDS_PER_LEVEL = 10;
 
+/** Illustrations for Çocuk Alanı (made with Gemini for Netfener): one character per level, the hero and the achievement scene. */
+export const KIDS_ART = {
+  hero: "/images/kids/hero.webp",
+  achievement: "/images/kids/achievement.webp",
+  starters: "/images/kids/starters.webp",
+  movers: "/images/kids/movers.webp",
+  flyers: "/images/kids/flyers.webp",
+} as const;
+
+export const levelArt = (level: string) => (level === "starters" || level === "movers" || level === "flyers" ? KIDS_ART[level] : KIDS_ART.hero);
+
 /** True for a saved-test ref of a young learners' (Starters / Movers / Flyers) Cambridge test. */
 export const isKidsRef = (ref: string) => /^cambridge:(starters|movers|flyers)-\d+$/.test(ref);
 

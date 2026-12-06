@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { BarChart3, BookOpen, Gamepad2, Heart, Play, Shield, Sparkles, Star, Trophy } from "lucide-react";
 import { getAuthContext } from "@/server/auth/context";
 import { kidsOverview } from "@/server/services/kids.service";
 import { LEVELS } from "@/content/cambridge-tests/registry";
+import { KIDS_ART, levelArt } from "@/lib/kids";
 
 export const metadata: Metadata = { title: "Çocuk Alanı" };
 
@@ -71,7 +73,7 @@ export default async function KidsHomePage() {
               <span className="block text-[0.7rem] font-bold text-[color:var(--k-muted)]">{kid.totalShields} kalkan</span>
               <span className="block text-sm font-black uppercase">{first}</span>
             </span>
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ffe1c4] text-2xl ring-4 ring-[#f6f3ff]" aria-hidden="true">🧒</span>
+            <Image src={KIDS_ART.hero} alt="" width={44} height={44} className="h-11 w-11 rounded-full bg-[#ffe1c4] object-cover object-top ring-4 ring-[#f6f3ff]" />
           </div>
         </header>
 
@@ -93,7 +95,7 @@ export default async function KidsHomePage() {
             </div>
             {kid.lastAchievement ? (
               <div className="mt-auto flex items-center gap-3 rounded-2xl bg-white/90 p-3 text-[color:var(--k-ink)]">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#ffe9cf] text-3xl" aria-hidden="true">{kid.lastAchievement.e}</span>
+                <Image src={KIDS_ART.achievement} alt="" width={112} height={62} className="h-14 w-24 shrink-0 rounded-xl object-cover" />
                 <span>
                   <span className="block text-[0.7rem] font-bold text-[color:var(--k-muted)]">Son başarın</span>
                   <span className="block text-sm font-black" lang="en">{kid.lastAchievement.title.replace("Practice Test", "Test")} · {kid.lastAchievement.paper}</span>
@@ -105,10 +107,10 @@ export default async function KidsHomePage() {
             )}
           </div>
 
-          <div className="k-mascot relative flex min-h-64 items-center justify-center rounded-[1.75rem]" aria-hidden="true">
-            <Sparkles className="absolute left-6 top-8 text-[#f2994a]" size={26} />
-            <Sparkles className="absolute bottom-10 right-8 text-[#8b7ddf]" size={20} />
-            <span className="k-float select-none text-[9rem] leading-none drop-shadow-xl">🦊</span>
+          <div className="relative flex min-h-72 items-end justify-center overflow-hidden rounded-[1.75rem] bg-[#e3d9f6]" aria-hidden="true">
+            <Image src={KIDS_ART.hero} alt="" fill priority sizes="(min-width: 1024px) 320px, 100vw" className="object-cover object-top" />
+            <Sparkles className="absolute left-5 top-6 text-[#f2994a]" size={26} />
+            <Sparkles className="absolute right-6 top-16 text-[#8b7ddf]" size={20} />
           </div>
 
           <div className="flex flex-col gap-3">
@@ -154,7 +156,7 @@ export default async function KidsHomePage() {
               {kid.tests.map((t) => (
                 <li key={t.ref} className="k-tile flex flex-col gap-3 p-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl text-2xl" style={{ background: `${t.colour}22` }} aria-hidden="true">{t.e}</span>
+                    <Image src={levelArt(t.level)} alt="" width={56} height={56} className="h-14 w-14 rounded-2xl bg-white object-contain p-1" />
                     <span>
                       <span className="block text-base font-black" lang="en">{t.title}</span>
                       {t.bestShields !== null ? <Shields n={t.bestShields} size={14} /> : <span className="text-xs font-bold text-[color:var(--k-muted)]">Henüz çözülmedi</span>}
