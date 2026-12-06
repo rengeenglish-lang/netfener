@@ -1,7 +1,7 @@
 /**
  * Cambridge English practice tests (Pre A1 Starters, A1 Movers, A2 Flyers, A2 Key, B1 Preliminary).
  * Original Netfener content: only the papers' task types and order follow the real exams.
- * Listening is built for Pre A1 Starters (Azure neural voices); Speaking is not included yet.
+ * Listening is built for Pre A1 Starters and A1 Movers (Azure neural voices); Speaking is not included yet.
  */
 
 export type CambridgeLevel = "starters" | "movers" | "flyers" | "key" | "preliminary";
@@ -99,10 +99,23 @@ export type ListenLines = { kind: "listen-lines"; instruction: string; scene: Sc
 /** Starters Listening 3: listen and choose the right picture of three. */
 export type ListenTick = { kind: "listen-tick"; instruction: string; items: { question: string; pics: Pic[]; answer: number }[] };
 
-/** Starters Listening 4: listen and colour; each instruction names one tagged object and a colour. */
-export type ListenColour = { kind: "listen-colour"; instruction: string; scene: Scene; colours: string[]; items: { answer: string; colour: string }[] };
+/**
+ * Listen and colour (Starters 4), or colour and write (Movers 5): each colour instruction names one tagged object
+ * and a colour; each `writes` row asks for a word to be written on one tagged object.
+ */
+export type ListenColour = {
+  kind: "listen-colour";
+  instruction: string;
+  scene: Scene;
+  colours: string[];
+  items: { answer: string; colour: string }[];
+  writes?: { answer: string; words: string[] }[];
+};
 
-export type Task = ListenLines | ListenTick | ListenColour | PictureYesNo | SceneYesNo | Spell | WordBank | ShortAnswer | Definitions | Dialogue | Mcq | ClozeMc | OpenCloze | Matching | GappedText | Writing;
+/** Movers Listening 3: listen and write a letter; each person or day is matched to one picture (two pictures are extra). */
+export type ListenMatch = { kind: "listen-match"; instruction: string; pics: Pic[]; items: { label: string; e?: string; answer: number }[] };
+
+export type Task = ListenLines | ListenTick | ListenColour | ListenMatch | PictureYesNo | SceneYesNo | Spell | WordBank | ShortAnswer | Definitions | Dialogue | Mcq | ClozeMc | OpenCloze | Matching | GappedText | Writing;
 
 /** One line of a listening script: N is the narrator; other speakers are voiced through `cast`. */
 export type Line = { who: string; text: string; pause?: number };

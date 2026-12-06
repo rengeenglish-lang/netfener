@@ -1,6 +1,7 @@
 import type { CambridgeTest } from "./types";
+import { STARTERS_LISTENING_6_15 } from "./starters-listening-6-15";
 
-/** Pre A1 Starters practice test 9 (Reading & Writing). Original Netfener content. Listening is added later. */
+/** Pre A1 Starters practice test 9 (Reading & Writing and Listening). Original Netfener content. */
 export const STARTERS_9: CambridgeTest = {
   id: "starters-9",
   level: "starters",
@@ -116,5 +117,6 @@ export const STARTERS_9: CambridgeTest = {
         },
       ],
     },
+    STARTERS_LISTENING_6_15[9],
   ],
 };

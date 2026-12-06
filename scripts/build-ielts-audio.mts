@@ -62,11 +62,12 @@ function speakable(text: string) {
 }
 
 function lineSsml(line: Line, part: Scripted, narrator = NARRATOR) {
-  const voice = line.who === "N" ? narrator : part.cast?.[line.who];
+  // A cast entry may add a pitch after a bar, e.g. "en-GB-MaisieNeural|-12%" for a young boy (Azure has no boy voice).
+  const [voice, pitch] = (line.who === "N" ? narrator : part.cast?.[line.who] ?? "").split("|");
   if (!voice) throw new Error(`${part.title}: no voice in cast for speaker ${line.who}`);
   const rate = line.who === "N" ? "-8%" : "-5%";
   const gap = line.pause ?? (line.who === "N" ? 0.8 : 0.35);
-  return `<voice name="${voice}"><prosody rate="${rate}">${speakable(line.text)}</prosody>${silence(gap)}</voice>`;
+  return `<voice name="${voice}"><prosody rate="${rate}"${pitch ? ` pitch="${pitch}"` : ""}>${speakable(line.text)}</prosody>${silence(gap)}</voice>`;
 }
 
 function partSsml(part: Scripted, narrator = NARRATOR, lang = "en-GB") {

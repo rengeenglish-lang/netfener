@@ -162,10 +162,56 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
                 </div>
               </div>
             ))}
+            {(t.writes ?? []).map((_, w) => {
+              const n = t.items.length + w;
+              return (
+                <div key={`w${w}`} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
+                  <span className="text-lg font-black">{n + 1}.</span>
+                  <span className="text-sm font-bold text-slate-500">Write</span>
+                  <div className="flex flex-wrap gap-1.5" aria-label={`Object for ${n + 1}`}>
+                    {tags.map((tag) => (
+                      <button key={tag} type="button" aria-pressed={a(`w${w}`) === tag} onClick={() => set(key(p, `w${w}`), tag)} className={`h-9 w-9 rounded-xl border-2 font-black ${a(`w${w}`) === tag ? "border-[color:var(--cam)] bg-[color:var(--cam-soft)]" : "border-slate-200 bg-white"}`}>
+                        {tag}
+                      </button>
+                    ))}
+                  </div>
+                  <input className={`${inputCls} w-36`} value={a(`wt${w}`) ?? ""} onChange={(e) => set(key(p, `wt${w}`), e.target.value)} aria-label={`Word for ${n + 1}`} autoComplete="off" />
+                </div>
+              );
+            })}
           </div>
         </div>
       );
     }
+    case "listen-match":
+      return (
+        <div className="space-y-5">
+          <div className="flex flex-wrap gap-3" role="list" aria-label="Pictures">
+            {t.pics.map((pic, k) => (
+              <div key={k} role="listitem" className="relative">
+                <PicCard pic={pic} i={k} size="md" />
+                <span className="absolute left-1 top-1 rounded-md bg-white/90 px-1.5 text-xs font-black">{LETTERS[k]}</span>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-3">
+            {t.items.map((it, i) => (
+              <div key={i} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
+                <span className="text-lg font-black">{i + 1}.</span>
+                {it.e ? <span className="text-3xl" aria-hidden="true">{it.e}</span> : null}
+                <span className="min-w-24 text-lg font-bold">{it.label}</span>
+                <div className="flex flex-wrap gap-1.5" aria-label={`Picture for ${it.label}`}>
+                  {t.pics.map((_, k) => (
+                    <button key={k} type="button" aria-pressed={a(i) === String(k)} onClick={() => set(key(p, i), String(k))} className={`h-9 w-9 rounded-xl border-2 font-black ${a(i) === String(k) ? "border-[color:var(--cam)] bg-[color:var(--cam-soft)]" : "border-slate-200 bg-white"}`}>
+                      {LETTERS[k]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
     case "picture-yesno":
       return (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -504,7 +550,16 @@ function mark(task: Task, p: number, answers: Answers, seed: string): { ok: bool
     case "listen-tick":
       return task.items.map((it, i) => ({ ok: a(i) === String(it.answer), right: `${LETTERS[it.answer]} ${it.pics[it.answer].e}`, given: a(i) ? `${LETTERS[Number(a(i))]} ${it.pics[Number(a(i))].e}` : "" }));
     case "listen-colour":
-      return task.items.map((it, i) => ({ ok: a(i) === it.answer && a(`c${i}`) === it.colour, right: `${it.answer} – ${it.colour}`, given: a(i) || a(`c${i}`) ? `${a(i) || "?"} – ${a(`c${i}`) || "?"}` : "" }));
+      return [
+        ...task.items.map((it, i) => ({ ok: a(i) === it.answer && a(`c${i}`) === it.colour, right: `${it.answer} – ${it.colour}`, given: a(i) || a(`c${i}`) ? `${a(i) || "?"} – ${a(`c${i}`) || "?"}` : "" })),
+        ...(task.writes ?? []).map((w, i) => ({
+          ok: a(`w${i}`) === w.answer && w.words.map(normalise).includes(normalise(a(`wt${i}`))),
+          right: `${w.answer} – ${w.words[0]}`,
+          given: a(`w${i}`) || a(`wt${i}`) ? `${a(`w${i}`) || "?"} – ${a(`wt${i}`) || "?"}` : "",
+        })),
+      ];
+    case "listen-match":
+      return task.items.map((it, i) => ({ ok: a(i) === String(it.answer), right: `${it.label} → ${LETTERS[it.answer]} ${task.pics[it.answer].e}`, given: a(i) ? `${it.label} → ${LETTERS[Number(a(i))]}` : "" }));
     case "picture-yesno":
     case "scene-yesno":
       return task.items.map((it, i) => ({ ok: a(i) === (it.answer ? "yes" : "no"), right: it.answer ? "yes ✔" : "no ✘", given: a(i) }));
