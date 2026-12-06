@@ -1,6 +1,7 @@
 import type { CambridgeTest } from "./types";
+import { MOVERS_LISTENING_18_25 } from "./movers-listening-18-25";
 
-/** A1 Movers practice test 18 (Reading & Writing). Original Netfener content. Listening is added later. */
+/** A1 Movers practice test 18 (Reading & Writing and Listening). Original Netfener content. */
 export const MOVERS_18: CambridgeTest = {
   id: "movers-18",
   level: "movers",
@@ -390,5 +391,6 @@ export const MOVERS_18: CambridgeTest = {
         },
       ],
     },
+    MOVERS_LISTENING_18_25[18],
   ],
 };

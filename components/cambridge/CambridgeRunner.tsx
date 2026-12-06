@@ -549,15 +549,29 @@ function mark(task: Task, p: number, answers: Answers, seed: string): { ok: bool
       return task.items.map((it, i) => ({ ok: a(i) === it.answer, right: `${it.name} → ${it.answer}`, given: a(i) ? `${it.name} → ${a(i)}` : "" }));
     case "listen-tick":
       return task.items.map((it, i) => ({ ok: a(i) === String(it.answer), right: `${LETTERS[it.answer]} ${it.pics[it.answer].e}`, given: a(i) ? `${LETTERS[Number(a(i))]} ${it.pics[Number(a(i))].e}` : "" }));
-    case "listen-colour":
+    case "listen-colour": {
+      // The rows may be filled in any order: a row is right when its object and colour (or word) match one instruction not already used.
+      const colourLeft = new Set(task.items.map((_, k) => k));
+      const writeLeft = new Set((task.writes ?? []).map((_, k) => k));
+      const take = (left: Set<number>, hit: (k: number) => boolean) => {
+        const k = [...left].find(hit);
+        if (k === undefined) return false;
+        left.delete(k);
+        return true;
+      };
       return [
-        ...task.items.map((it, i) => ({ ok: a(i) === it.answer && a(`c${i}`) === it.colour, right: `${it.answer} – ${it.colour}`, given: a(i) || a(`c${i}`) ? `${a(i) || "?"} – ${a(`c${i}`) || "?"}` : "" })),
+        ...task.items.map((it, i) => ({
+          ok: take(colourLeft, (k) => task.items[k].answer === a(i) && task.items[k].colour === a(`c${i}`)),
+          right: `${it.answer} – ${it.colour}`,
+          given: a(i) || a(`c${i}`) ? `${a(i) || "?"} – ${a(`c${i}`) || "?"}` : "",
+        })),
         ...(task.writes ?? []).map((w, i) => ({
-          ok: a(`w${i}`) === w.answer && w.words.map(normalise).includes(normalise(a(`wt${i}`))),
+          ok: take(writeLeft, (k) => task.writes![k].answer === a(`w${i}`) && task.writes![k].words.map(normalise).includes(normalise(a(`wt${i}`)))),
           right: `${w.answer} – ${w.words[0]}`,
           given: a(`w${i}`) || a(`wt${i}`) ? `${a(`w${i}`) || "?"} – ${a(`wt${i}`) || "?"}` : "",
         })),
       ];
+    }
     case "listen-match":
       return task.items.map((it, i) => ({ ok: a(i) === String(it.answer), right: `${it.label} → ${LETTERS[it.answer]} ${task.pics[it.answer].e}`, given: a(i) ? `${it.label} → ${LETTERS[Number(a(i))]}` : "" }));
     case "picture-yesno":
