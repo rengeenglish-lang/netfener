@@ -52,21 +52,16 @@ export function MobileNavToggle({ links, isSignedIn, cartCount = 0, favoriteCoun
                 <Link href="/dashboard" onClick={close} className="rounded-xl px-3 py-3 text-sm font-medium text-[color:var(--foreground)] transition hover:bg-[color:var(--brand-soft)]">
                   Hesabım
                 </Link>
-                <form action={signOutAction}>
-                  <button type="submit" onClick={close} className="w-full rounded-xl px-3 py-3 text-left text-sm font-medium text-red-600 transition hover:bg-red-50">
+                <form action={signOutAction} className="mx-3 mt-2">
+                  <button type="submit" onClick={close} className="secondary-button w-full justify-center">
                     Çıkış Yap
                   </button>
                 </form>
               </>
             ) : (
-              <>
-                <Link href="/sign-in" onClick={close} className="rounded-xl px-3 py-3 text-sm font-medium text-[color:var(--foreground)] transition hover:bg-[color:var(--brand-soft)]">
-                  Üye Girişi
-                </Link>
-                <Link href="/register" onClick={close} className="primary-button mx-3 mt-2 justify-center">
-                  Üye Ol
-                </Link>
-              </>
+              <Link href="/sign-in" onClick={close} className="primary-button mx-3 mt-2 justify-center">
+                Giriş Yap
+              </Link>
             )}
           </nav>
         </>

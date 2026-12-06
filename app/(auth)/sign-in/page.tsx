@@ -21,9 +21,11 @@ const next = safeNextPath(params.next);
         {isGoogleConfigured() ? <GoogleButton next={next} label="Google ile giriş yap" /> : null}
         <SignInForm next={next} />
       </div>
-      <p className="mt-4 text-center text-sm text-slate-500">
-        Üye değil misin? <Link href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"} className="font-bold text-[color:var(--brand)]">Üye Ol</Link>
-      </p>
+      <div className="mt-6 rounded-2xl border border-[color:var(--border)] bg-[color:var(--brand-soft)] p-4 text-center">
+        <p className="text-sm font-bold text-[color:var(--foreground)]">Henüz hesabın yok mu?</p>
+        <p className="mt-1 text-sm text-[color:var(--muted)]">Ücretsiz hesabını bir dakikada oluştur.</p>
+        <Link href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"} className="secondary-button mt-3 w-full justify-center">Hesap oluştur</Link>
+      </div>
     </div>
   );
 }
