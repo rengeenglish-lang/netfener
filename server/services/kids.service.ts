@@ -5,28 +5,42 @@ import { listSavedTests } from "@/server/services/saved-tests.service";
 import { listCambridgeResults, type CambridgeResultRow } from "@/server/services/cambridge-results.service";
 import { isKidsLevel, isKidsRef, kidJourney } from "@/lib/kids";
 
-export type KidTest = { ref: string; testId: string; title: string; level: CambridgeLevel; e: string; colour: string; parts: { label: string; href: string }[]; bestShields: number | null };
+export type KidTest = { testId: string; no: number; title: string; href: string; bestShields: number | null };
+export type KidSet = { ref: string; level: CambridgeLevel; name: string; colour: string; tests: KidTest[]; done: number };
 
-/** Everything the kids' dashboard shows, from the child's added tests and saved Cambridge results. */
+/** Everything the kids' dashboard shows, from the child's added sets (or single tests) and saved Cambridge results. */
 export async function kidsOverview(userId: string) {
   const [saved, allResults] = await Promise.all([listSavedTests(userId), listCambridgeResults(userId)]);
   const results = allResults.filter((r) => isKidsLevel(r.level) && r.shields !== null);
   const shieldsOf = (r: CambridgeResultRow) => r.shields ?? 0;
+  const best = (testId: string) => {
+    const mine = results.filter((r) => r.testId === testId);
+    return mine.length ? Math.max(...mine.map(shieldsOf)) : null;
+  };
+  const kidTest = (t: (typeof CAMBRIDGE_TESTS)[number]): KidTest => ({ testId: t.id, no: t.no, title: t.title, href: cambridgeTestHref(t.id), bestShields: best(t.id) });
 
-  const tests: KidTest[] = saved
-    .filter((t) => isKidsRef(t.ref))
-    .map((t) => {
-      const testId = t.ref.slice("cambridge:".length);
-      const test = CAMBRIDGE_TESTS.find((c) => c.id === testId)!;
-      const mine = results.filter((r) => r.testId === testId);
-      return {
-        ref: t.ref, testId, title: test.title, level: test.level, e: levelMeta(test.level).e, colour: levelMeta(test.level).colour,
-        parts: t.parts, bestShields: mine.length ? Math.max(...mine.map(shieldsOf)) : null,
-      };
-    });
+  // Each added level set (e.g. "cambridge:movers") brings every released test of that level; single tests added
+  // earlier join the set of their level.
+  const sets: KidSet[] = [];
+  for (const item of saved.filter((t) => isKidsRef(t.ref))) {
+    const id = item.ref.slice("cambridge:".length);
+    const level = (item.set?.level ?? CAMBRIDGE_TESTS.find((t) => t.id === id)?.level) as CambridgeLevel | undefined;
+    if (!level) continue;
+    let set = sets.find((x) => x.level === level);
+    if (!set) {
+      set = { ref: item.ref, level, name: levelMeta(level).name, colour: levelMeta(level).colour, tests: [], done: 0 };
+      sets.push(set);
+    }
+    const add = item.set ? CAMBRIDGE_TESTS.filter((t) => t.level === level) : CAMBRIDGE_TESTS.filter((t) => t.id === id);
+    for (const t of add) if (!set.tests.some((x) => x.testId === t.id)) set.tests.push(kidTest(t));
+    if (item.set) set.ref = item.ref;
+  }
+  for (const set of sets) {
+    set.tests.sort((a, b) => a.no - b.no);
+    set.done = set.tests.filter((t) => t.bestShields !== null).length;
+  }
 
   const totalShields = results.reduce((n, r) => n + shieldsOf(r), 0);
-  const last = results[results.length - 1] ?? null;
   const highest = results.length ? Math.max(...results.map(shieldsOf)) : 0;
   const average = results.length ? Math.round((totalShields / results.length) * 10) / 10 : 0;
 
@@ -43,15 +57,15 @@ export async function kidsOverview(userId: string) {
   }
   const traits = [...byPart.entries()].map(([name, v]) => ({ name, pct: Math.round((v.right / v.all) * 100) })).sort((a, b) => b.pct - a.pct);
 
-  // Continue: the first added test not finished yet, else the next test at the level they play most.
+  // Continue: the first unfinished test in the added sets, else the next test at the level they play most.
+  const nextAdded = sets.flatMap((x) => x.tests).find((t) => t.bestShields === null);
   const finished = new Set(results.map((r) => r.testId));
-  const nextAdded = tests.find((t) => !finished.has(t.testId));
-  const level = (last?.level as CambridgeLevel | undefined) ?? tests[0]?.level ?? "starters";
+  const level = (results[results.length - 1]?.level as CambridgeLevel | undefined) ?? sets[0]?.level ?? "starters";
   const nextInLibrary = CAMBRIDGE_TESTS.filter((t) => t.level === level).sort((a, b) => a.no - b.no).find((t) => !finished.has(t.id));
   const continueTo = nextAdded
-    ? { title: nextAdded.title, href: nextAdded.parts[0].href }
+    ? { title: nextAdded.title, href: nextAdded.href }
     : nextInLibrary
-      ? { title: nextInLibrary.title, href: cambridgeTestHref(nextInLibrary.id, nextInLibrary.papers.length > 1 ? nextInLibrary.papers[0].id : undefined) }
+      ? { title: nextInLibrary.title, href: cambridgeTestHref(nextInLibrary.id) }
       : { title: "Cambridge testleri", href: "/cambridge/testler" };
 
   // Shields per level and paper, latest result each, for the progress chart.
@@ -61,8 +75,9 @@ export async function kidsOverview(userId: string) {
     latestByPaper.set(`${r.level}|${r.paperId}`, { level: r.level as CambridgeLevel, paper, shields: shieldsOf(r) });
   }
 
+  const last = results[results.length - 1] ?? null;
   return {
-    tests,
+    sets,
     journey: kidJourney(totalShields),
     totalShields,
     sessions: results.length,

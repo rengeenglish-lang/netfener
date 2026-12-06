@@ -17,8 +17,8 @@ export const KIDS_ART = {
 
 export const levelArt = (level: string) => (level === "starters" || level === "movers" || level === "flyers" ? KIDS_ART[level] : KIDS_ART.hero);
 
-/** True for a saved-test ref of a young learners' (Starters / Movers / Flyers) Cambridge test. */
-export const isKidsRef = (ref: string) => /^cambridge:(starters|movers|flyers)-\d+$/.test(ref);
+/** True for a saved ref of a young learners' (Starters / Movers / Flyers) Cambridge set or single test. */
+export const isKidsRef = (ref: string) => /^cambridge:(starters|movers|flyers)(-\d+)?$/.test(ref);
 
 export const isKidsLevel = (level: string) => (KIDS_LEVELS as readonly string[]).includes(level);
 

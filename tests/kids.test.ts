@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { isKidsLevel, isKidsRef, kidJourney } from "@/lib/kids";
 
 test("only Starters, Movers and Flyers tests belong to Çocuk Alanı", () => {
-  for (const ref of ["cambridge:starters-1", "cambridge:movers-12", "cambridge:flyers-25"]) assert.ok(isKidsRef(ref), ref);
-  for (const ref of ["cambridge:key-1", "cambridge:preliminary-3", "ielts:academic-1", "deneme:5", "cambridge:movers-x"]) assert.ok(!isKidsRef(ref), ref);
+  for (const ref of ["cambridge:starters", "cambridge:movers", "cambridge:flyers", "cambridge:starters-1", "cambridge:movers-12", "cambridge:flyers-25"]) assert.ok(isKidsRef(ref), ref);
+  for (const ref of ["cambridge:key", "cambridge:key-1", "cambridge:preliminary-3", "ielts:academic-1", "deneme:5", "cambridge:movers-x"]) assert.ok(!isKidsRef(ref), ref);
   assert.ok(isKidsLevel("flyers") && !isKidsLevel("key"));
 });
 

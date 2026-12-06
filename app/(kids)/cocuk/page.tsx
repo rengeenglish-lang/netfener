@@ -149,29 +149,37 @@ export default async function KidsHomePage() {
         <section id="testlerim" className="mt-10 scroll-mt-6" aria-labelledby="k-tests">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="k-tests" className="text-2xl font-black">Testlerim</h2>
-            <Link href="/cambridge/testler" className="text-sm font-black text-[#5b49d6] underline">+ Test ekle</Link>
+            <Link href="/cambridge/testler" className="text-sm font-black text-[#5b49d6] underline">+ Set ekle</Link>
           </div>
-          {kid.tests.length ? (
-            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {kid.tests.map((t) => (
-                <li key={t.ref} className="k-tile flex flex-col gap-3 p-4">
-                  <div className="flex items-center gap-3">
-                    <Image src={levelArt(t.level)} alt="" width={56} height={56} className="h-14 w-14 rounded-2xl bg-white object-contain p-1" />
-                    <span>
-                      <span className="block text-base font-black" lang="en">{t.title}</span>
-                      {t.bestShields !== null ? <Shields n={t.bestShields} size={14} /> : <span className="text-xs font-bold text-[color:var(--k-muted)]">Henüz çözülmedi</span>}
-                    </span>
+          {kid.sets.length ? (
+            <div className="mt-4 space-y-5">
+              {kid.sets.map((set) => (
+                <div key={set.level} className="k-tile p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <Image src={levelArt(set.level)} alt="" width={72} height={72} className="h-16 w-16 rounded-2xl bg-white object-contain p-1" />
+                    <div className="min-w-48 flex-1">
+                      <p className="text-lg font-black" lang="en">{set.name}</p>
+                      <div className="mt-1.5 h-2.5 w-full max-w-sm overflow-hidden rounded-full bg-white" role="progressbar" aria-valuemin={0} aria-valuemax={set.tests.length} aria-valuenow={set.done} aria-label={`${set.name}: ${set.tests.length} testten ${set.done} tanesi bitti`}>
+                        <div className="h-full rounded-full" style={{ width: `${Math.max(2, (set.done / set.tests.length) * 100)}%`, background: set.colour }} />
+                      </div>
+                      <p className="mt-1 text-xs font-bold text-[color:var(--k-muted)]">{set.done} / {set.tests.length} test bitti</p>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {t.parts.map((p) => (
-                      <Link key={p.href} href={p.href} className="rounded-full px-4 py-1.5 text-sm font-black text-white" style={{ background: t.colour }} lang="en">{t.parts.length > 1 ? p.label : "Start"}</Link>
+                  <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">
+                    {set.tests.map((t) => (
+                      <li key={t.testId}>
+                        <Link href={t.href} className="flex h-full flex-col items-center gap-1 rounded-2xl bg-white px-2 py-3 text-center transition hover:-translate-y-0.5 hover:shadow-md" aria-label={`${t.title}${t.bestShields !== null ? `, en iyi ${t.bestShields} kalkan` : ", başlanmadı"}`}>
+                          <span className="text-sm font-black" lang="en">Test {t.no}</span>
+                          {t.bestShields !== null ? <Shields n={t.bestShields} size={11} /> : <span className="rounded-full px-2 py-0.5 text-[0.65rem] font-black text-white" style={{ background: set.colour }}>Başla</span>}
+                        </Link>
+                      </li>
                     ))}
-                  </div>
-                </li>
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
           ) : (
-            <p className="k-tile mt-4 p-5 text-sm font-bold">Henüz test eklemedin. <Link href="/cambridge/testler" className="text-[#5b49d6] underline">Cambridge testlerine</Link> git ve bir testin yanındaki <b>Ekle</b> düğmesine bas.</p>
+            <p className="k-tile mt-4 p-5 text-sm font-bold">Henüz bir set eklemedin. <Link href="/cambridge/testler" className="text-[#5b49d6] underline">Cambridge testlerine</Link> git ve Starters, Movers ya da Flyers başlığının yanındaki <b>Ekle</b> düğmesine bas.</p>
           )}
         </section>
 
