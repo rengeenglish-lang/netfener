@@ -1,3 +1,4 @@
+import { PICTURE_ART } from "@/content/cambridge-tests/picture-art";
 import type { Pic, Scene } from "@/content/cambridge-tests/types";
 
 export const SCENE_BG: Record<Scene["bg"], string> = {
@@ -13,7 +14,7 @@ export const SCENE_BG: Record<Scene["bg"], string> = {
 
 const CARD_COLOURS = ["#fff4d6", "#e3f6ee", "#e5efff", "#fde7f0", "#efe7ff", "#ffe9dc"];
 
-/** A big emoji on a soft coloured card, like a flashcard. */
+/** A picture on a soft coloured card, like a flashcard: the illustrated picture when one exists (picture-art.ts), else the emoji. */
 export function PicCard({ pic, i = 0, size = "lg" }: { pic: Pic; i?: number; size?: "md" | "lg" }) {
   const glyphs = [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(pic.e)].length;
   if (glyphs > 1) {
@@ -25,13 +26,19 @@ export function PicCard({ pic, i = 0, size = "lg" }: { pic: Pic; i?: number; siz
       </div>
     );
   }
+  const art = PICTURE_ART[pic.e];
   return (
     <div
       className={`flex shrink-0 flex-col items-center justify-center rounded-3xl border-2 border-white shadow-sm ${size === "lg" ? "h-28 w-28" : "h-20 w-20"}`}
       style={{ background: CARD_COLOURS[i % CARD_COLOURS.length] }}
       aria-hidden="true"
     >
-      <span className={`leading-none ${size === "lg" ? "text-6xl" : "text-4xl"}`}>{pic.e}</span>
+      {art ? (
+        // eslint-disable-next-line @next/next/no-img-element -- small static webp, already sized
+        <img src={`/images/cambridge/${art}.webp`} alt="" width={160} height={160} loading="lazy" className={`rounded-2xl object-contain ${size === "lg" ? (pic.label ? "h-20 w-20" : "h-24 w-24") : pic.label ? "h-12 w-12" : "h-[4.25rem] w-[4.25rem]"}`} />
+      ) : (
+        <span className={`leading-none ${size === "lg" ? "text-6xl" : "text-4xl"}`}>{pic.e}</span>
+      )}
       {pic.label ? <span className="mt-1 rounded-full bg-white/80 px-2 text-xs font-black text-slate-700">{pic.label}</span> : null}
     </div>
   );
