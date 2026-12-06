@@ -317,6 +317,8 @@ export function taskItems(task: Task): number {
       return task.answers.length;
     case "writing":
       return 0;
+    case "listen-colour":
+      return task.items.length + (task.writes?.length ?? 0);
     default:
       return task.items.length;
   }

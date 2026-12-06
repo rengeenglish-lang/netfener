@@ -5,7 +5,7 @@ import type { Task } from "@/content/cambridge-tests/types";
 
 const PARTS: Record<string, Record<string, number>> = {
   starters: { "reading-writing": 5, listening: 4 },
-  movers: { "reading-writing": 6 },
+  movers: { "reading-writing": 6, listening: 5 },
   flyers: { "reading-writing": 7 },
   key: { "reading-writing": 7 },
   preliminary: { reading: 6, writing: 3 },
@@ -48,8 +48,21 @@ function checkTask(t: Task, tag: string) {
       });
       assert.ok(new Set(t.items.map((i) => i.answer)).size >= 2, `${tag}: answers in different positions`);
       break;
+    case "listen-match":
+      assert.equal(t.items.length, 5, `${tag}: five items`);
+      assert.ok(t.pics.length >= t.items.length + 2, `${tag}: two extra pictures`);
+      assert.ok(distinct(t.pics.map((pic) => pic.e)), `${tag}: different pictures`);
+      assert.ok(distinct(t.items.map((i) => i.label)), `${tag}: labels distinct`);
+      assert.equal(new Set(t.items.map((i) => i.answer)).size, t.items.length, `${tag}: answers distinct`);
+      for (const i of t.items) assert.ok(i.answer >= 0 && i.answer < t.pics.length, `${tag}: answer index`);
+      break;
     case "listen-colour": {
       const tags = tagsOf(t.scene.items);
+      for (const w of t.writes ?? []) {
+        assert.ok(tags.includes(w.answer), `${tag}: write on ${w.answer}, a tagged object`);
+        assert.ok(w.words.length && w.words.every((x) => x === normalise(x)), `${tag}: write answers normalised`);
+      }
+      assert.ok(distinct([...t.items.map((i) => i.answer), ...(t.writes ?? []).map((w) => w.answer)]), `${tag}: each object used once`);
       assert.equal(new Set(tags).size, tags.length, `${tag}: tags unique`);
       assert.ok(distinct(t.items.map((i) => i.answer)) && distinct(t.items.map((i) => i.colour)), `${tag}: objects and colours distinct`);
       for (const i of t.items) {
@@ -112,8 +125,8 @@ function checkTask(t: Task, tag: string) {
 for (const t of CAMBRIDGE_TESTS) {
   test(`${t.id}: papers follow the real exam layout and every task is well formed`, () => {
     const expected = { ...PARTS[t.level] };
-    // Starters Listening is recorded later for tests 6+; Reading & Writing ships first.
-    if (t.level === "starters" && !t.papers.some((p) => p.id === "listening")) delete expected.listening;
+    // Movers Listening is being recorded; until a test has it, Reading & Writing ships alone.
+    if (t.level === "movers" && !t.papers.some((p) => p.id === "listening")) delete expected.listening;
     assert.deepEqual(Object.fromEntries(t.papers.map((p) => [p.id, p.parts.length])), expected);
     for (const paper of t.papers) {
       assert.ok(paper.minutes > 0);
@@ -123,6 +136,10 @@ for (const t of CAMBRIDGE_TESTS) {
     assert.ok(scored >= 20, `${t.id}: at least 20 scored items (${scored})`);
   });
 }
+
+test("every Starters test has its Listening paper", () => {
+  for (const t of CAMBRIDGE_TESTS.filter((x) => x.level === "starters")) assert.ok(t.papers.some((p) => p.id === "listening"), t.id);
+});
 
 test("results: shields for young learners, scale estimates for Key and Preliminary", () => {
   assert.equal(shields(1), 5);
@@ -141,7 +158,10 @@ const FORMAT: Record<string, Record<string, Spec[]>> = {
     "reading-writing": [["picture-yesno", 5], ["scene-yesno", 5], ["spell", 5], ["word-bank", 5], ["short-answer", 5]],
     listening: [["listen-lines", 5], ["short-answer", 5], ["listen-tick", 5], ["listen-colour", 5]],
   },
-  movers: { "reading-writing": [["definitions", 5], ["dialogue", 6, 3], ["word-bank", 6], ["cloze-mc", 5, 3], ["short-answer", 7], ["writing", 0]] },
+  movers: {
+    "reading-writing": [["definitions", 5], ["dialogue", 6, 3], ["word-bank", 6], ["cloze-mc", 5, 3], ["short-answer", 7], ["writing", 0]],
+    listening: [["listen-lines", 5], ["short-answer", 5], ["listen-match", 5], ["listen-tick", 5], ["listen-colour", 5]],
+  },
   flyers: { "reading-writing": [["definitions", 10], ["dialogue", 5], ["word-bank", 6], ["cloze-mc", 10, 3], ["short-answer", 7], ["open-cloze", 5], ["writing", 0]] },
   key: { "reading-writing": [["mcq", 6, 3], ["matching", 7, 3], ["mcq", 5, 3], ["cloze-mc", 6, 3], ["open-cloze", 6], ["writing", 0], ["writing", 0]] },
   preliminary: {
@@ -197,6 +217,8 @@ test("listening parts have audio, a voiced script, and every answer is actually 
         const has = (w: string) => said.includes(` ${normalise(w)} `);
         if (t.kind === "listen-lines") for (const i of t.items) assert.ok(has(i.name), `${tag}: '${i.name}' is said`);
         if (t.kind === "listen-colour") for (const i of t.items) assert.ok(has(i.colour), `${tag}: '${i.colour}' is said`);
+        if (t.kind === "listen-colour") for (const w of t.writes ?? []) assert.ok(w.words.some(has), `${tag}: '${w.words[0]}' is said`);
+        if (t.kind === "listen-match") for (const i of t.items) assert.ok(has(i.label), `${tag}: '${i.label}' is said`);
         if (t.kind === "short-answer") for (const i of t.items) assert.ok(i.answers.some(has), `${tag}: an answer to '${i.question}' is said`);
       }
     }

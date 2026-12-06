@@ -3148,5 +3148,405 @@
     "hash": "dc4546244ca796a3",
     "chars": 1488,
     "seconds": 64.3
+  },
+  "/audio/cambridge/starters-6/part-1.mp3": {
+    "hash": "75f461b825ce4365",
+    "chars": 1504,
+    "seconds": 59.4
+  },
+  "/audio/cambridge/starters-6/part-2.mp3": {
+    "hash": "01fdb395fa1de9b5",
+    "chars": 1762,
+    "seconds": 61.9
+  },
+  "/audio/cambridge/starters-6/part-3.mp3": {
+    "hash": "5abebc70574ee0c8",
+    "chars": 2078,
+    "seconds": 78.6
+  },
+  "/audio/cambridge/starters-6/part-4.mp3": {
+    "hash": "7a5973c9e38abb97",
+    "chars": 1518,
+    "seconds": 67.5
+  },
+  "/audio/cambridge/starters-7/part-1.mp3": {
+    "hash": "e4ce97fb842d2903",
+    "chars": 1497,
+    "seconds": 59.4
+  },
+  "/audio/cambridge/starters-7/part-2.mp3": {
+    "hash": "68203dd246b3e8b5",
+    "chars": 1715,
+    "seconds": 61.6
+  },
+  "/audio/cambridge/starters-7/part-3.mp3": {
+    "hash": "5d196ec643d81323",
+    "chars": 2052,
+    "seconds": 74.6
+  },
+  "/audio/cambridge/starters-7/part-4.mp3": {
+    "hash": "c066063744357e9b",
+    "chars": 1516,
+    "seconds": 65.6
+  },
+  "/audio/cambridge/starters-8/part-1.mp3": {
+    "hash": "1b2d924bc70d8aed",
+    "chars": 1576,
+    "seconds": 60.1
+  },
+  "/audio/cambridge/starters-8/part-2.mp3": {
+    "hash": "f463db010e0c0858",
+    "chars": 1787,
+    "seconds": 58.9
+  },
+  "/audio/cambridge/starters-8/part-3.mp3": {
+    "hash": "141d742d39bb5eea",
+    "chars": 2076,
+    "seconds": 77.9
+  },
+  "/audio/cambridge/starters-8/part-4.mp3": {
+    "hash": "4d22652401c7d995",
+    "chars": 1474,
+    "seconds": 63.8
+  },
+  "/audio/cambridge/starters-9/part-1.mp3": {
+    "hash": "ec0f37d823296567",
+    "chars": 1518,
+    "seconds": 59.8
+  },
+  "/audio/cambridge/starters-9/part-2.mp3": {
+    "hash": "0ad28b5023145381",
+    "chars": 1727,
+    "seconds": 60.7
+  },
+  "/audio/cambridge/starters-9/part-3.mp3": {
+    "hash": "60466e55442b668c",
+    "chars": 2094,
+    "seconds": 76
+  },
+  "/audio/cambridge/starters-9/part-4.mp3": {
+    "hash": "0683f30182fee977",
+    "chars": 1473,
+    "seconds": 63.1
+  },
+  "/audio/cambridge/starters-10/part-1.mp3": {
+    "hash": "6caa415ceb099778",
+    "chars": 1497,
+    "seconds": 58.1
+  },
+  "/audio/cambridge/starters-10/part-2.mp3": {
+    "hash": "19b9a04de6e07a07",
+    "chars": 1707,
+    "seconds": 57.2
+  },
+  "/audio/cambridge/starters-10/part-3.mp3": {
+    "hash": "2434d97a574ab656",
+    "chars": 2068,
+    "seconds": 75.9
+  },
+  "/audio/cambridge/starters-10/part-4.mp3": {
+    "hash": "19882585f04098b0",
+    "chars": 1453,
+    "seconds": 62.5
+  },
+  "/audio/cambridge/starters-11/part-1.mp3": {
+    "hash": "1c15a892bdb44e7a",
+    "chars": 1512,
+    "seconds": 59.7
+  },
+  "/audio/cambridge/starters-11/part-2.mp3": {
+    "hash": "d0bea04870384b65",
+    "chars": 1799,
+    "seconds": 59.7
+  },
+  "/audio/cambridge/starters-11/part-3.mp3": {
+    "hash": "1c87dbbc9905080f",
+    "chars": 2069,
+    "seconds": 76.6
+  },
+  "/audio/cambridge/starters-11/part-4.mp3": {
+    "hash": "5f46076995f1ae0f",
+    "chars": 1476,
+    "seconds": 63.2
+  },
+  "/audio/cambridge/starters-12/part-1.mp3": {
+    "hash": "8f722a37e34e09d4",
+    "chars": 1525,
+    "seconds": 60.8
+  },
+  "/audio/cambridge/starters-12/part-2.mp3": {
+    "hash": "9695a383a6def789",
+    "chars": 1728,
+    "seconds": 60.7
+  },
+  "/audio/cambridge/starters-12/part-3.mp3": {
+    "hash": "96e06b8aa3f861b9",
+    "chars": 2024,
+    "seconds": 71.6
+  },
+  "/audio/cambridge/starters-12/part-4.mp3": {
+    "hash": "7bb46f96f734b35d",
+    "chars": 1463,
+    "seconds": 61.1
+  },
+  "/audio/cambridge/starters-13/part-1.mp3": {
+    "hash": "6e254ebd0cbe2e18",
+    "chars": 1491,
+    "seconds": 58
+  },
+  "/audio/cambridge/starters-13/part-2.mp3": {
+    "hash": "4fe17af442c55bb8",
+    "chars": 1755,
+    "seconds": 57.4
+  },
+  "/audio/cambridge/starters-13/part-3.mp3": {
+    "hash": "044610c17f86e25b",
+    "chars": 2049,
+    "seconds": 73.2
+  },
+  "/audio/cambridge/starters-13/part-4.mp3": {
+    "hash": "775bf6246a63917a",
+    "chars": 1451,
+    "seconds": 62.3
+  },
+  "/audio/cambridge/starters-14/part-1.mp3": {
+    "hash": "43e3d80d50064e6c",
+    "chars": 1502,
+    "seconds": 58.4
+  },
+  "/audio/cambridge/starters-14/part-2.mp3": {
+    "hash": "7cbc8fad5d3481ef",
+    "chars": 1677,
+    "seconds": 59.3
+  },
+  "/audio/cambridge/starters-14/part-3.mp3": {
+    "hash": "9b47507ef968f83e",
+    "chars": 2042,
+    "seconds": 74
+  },
+  "/audio/cambridge/starters-14/part-4.mp3": {
+    "hash": "2eef6ab41f592ef2",
+    "chars": 1452,
+    "seconds": 61.3
+  },
+  "/audio/cambridge/starters-15/part-1.mp3": {
+    "hash": "852be56eaf9d6c55",
+    "chars": 1513,
+    "seconds": 58.9
+  },
+  "/audio/cambridge/starters-15/part-2.mp3": {
+    "hash": "940740a50a25c382",
+    "chars": 1676,
+    "seconds": 57.9
+  },
+  "/audio/cambridge/starters-15/part-3.mp3": {
+    "hash": "07c3f3fc2ec0bc5b",
+    "chars": 2033,
+    "seconds": 73.8
+  },
+  "/audio/cambridge/starters-15/part-4.mp3": {
+    "hash": "1c8f56ce42201416",
+    "chars": 1474,
+    "seconds": 63.2
+  },
+  "/audio/cambridge/starters-16/part-1.mp3": {
+    "hash": "031e6bde9227b0c7",
+    "chars": 1508,
+    "seconds": 59
+  },
+  "/audio/cambridge/starters-16/part-2.mp3": {
+    "hash": "7a59af121f7b2565",
+    "chars": 1803,
+    "seconds": 57.5
+  },
+  "/audio/cambridge/starters-16/part-3.mp3": {
+    "hash": "7faca269fbdeb1c1",
+    "chars": 2048,
+    "seconds": 74.5
+  },
+  "/audio/cambridge/starters-16/part-4.mp3": {
+    "hash": "9e199ba899545aac",
+    "chars": 1469,
+    "seconds": 63.2
+  },
+  "/audio/cambridge/starters-17/part-1.mp3": {
+    "hash": "6631c42394b5daa0",
+    "chars": 1552,
+    "seconds": 59.1
+  },
+  "/audio/cambridge/starters-17/part-2.mp3": {
+    "hash": "19157700f36efb8f",
+    "chars": 1685,
+    "seconds": 60.7
+  },
+  "/audio/cambridge/starters-17/part-3.mp3": {
+    "hash": "92cd44d21709a4fa",
+    "chars": 2041,
+    "seconds": 75
+  },
+  "/audio/cambridge/starters-17/part-4.mp3": {
+    "hash": "d9afe3962d234076",
+    "chars": 1475,
+    "seconds": 63.4
+  },
+  "/audio/cambridge/starters-18/part-1.mp3": {
+    "hash": "545d96a6ac15c7fc",
+    "chars": 1477,
+    "seconds": 57.2
+  },
+  "/audio/cambridge/starters-18/part-2.mp3": {
+    "hash": "e778278a0b9db339",
+    "chars": 1682,
+    "seconds": 55.5
+  },
+  "/audio/cambridge/starters-18/part-3.mp3": {
+    "hash": "0670a65ec1b820a3",
+    "chars": 2039,
+    "seconds": 71.6
+  },
+  "/audio/cambridge/starters-18/part-4.mp3": {
+    "hash": "cc391ae9ea1ffd9b",
+    "chars": 1459,
+    "seconds": 61.3
+  },
+  "/audio/cambridge/starters-19/part-1.mp3": {
+    "hash": "1f33e415363c0c24",
+    "chars": 1498,
+    "seconds": 57.9
+  },
+  "/audio/cambridge/starters-19/part-2.mp3": {
+    "hash": "843b8c68b2218e41",
+    "chars": 1804,
+    "seconds": 58.2
+  },
+  "/audio/cambridge/starters-19/part-3.mp3": {
+    "hash": "aa795161d9b029ac",
+    "chars": 2069,
+    "seconds": 77.5
+  },
+  "/audio/cambridge/starters-19/part-4.mp3": {
+    "hash": "4fbe5f04e2600698",
+    "chars": 1451,
+    "seconds": 62.7
+  },
+  "/audio/cambridge/starters-20/part-1.mp3": {
+    "hash": "348ac1874dd5f74d",
+    "chars": 1502,
+    "seconds": 58.7
+  },
+  "/audio/cambridge/starters-20/part-2.mp3": {
+    "hash": "d7c0e91b91100de0",
+    "chars": 1666,
+    "seconds": 56.9
+  },
+  "/audio/cambridge/starters-20/part-3.mp3": {
+    "hash": "47ae016559c97bae",
+    "chars": 2017,
+    "seconds": 70.8
+  },
+  "/audio/cambridge/starters-20/part-4.mp3": {
+    "hash": "8b95cdaf8e5dfaa2",
+    "chars": 1437,
+    "seconds": 61.5
+  },
+  "/audio/cambridge/starters-21/part-1.mp3": {
+    "hash": "12d80b5e7f0c369a",
+    "chars": 1498,
+    "seconds": 58.4
+  },
+  "/audio/cambridge/starters-21/part-2.mp3": {
+    "hash": "27f274b21f1864de",
+    "chars": 1688,
+    "seconds": 58.3
+  },
+  "/audio/cambridge/starters-21/part-3.mp3": {
+    "hash": "c7afc6c6e5555052",
+    "chars": 2001,
+    "seconds": 71.5
+  },
+  "/audio/cambridge/starters-21/part-4.mp3": {
+    "hash": "f8ec818410e02bb7",
+    "chars": 1471,
+    "seconds": 62.6
+  },
+  "/audio/cambridge/starters-22/part-1.mp3": {
+    "hash": "b195d34d4bb1b7d2",
+    "chars": 1561,
+    "seconds": 58.3
+  },
+  "/audio/cambridge/starters-22/part-2.mp3": {
+    "hash": "8e1009c2855800d2",
+    "chars": 1726,
+    "seconds": 54.8
+  },
+  "/audio/cambridge/starters-22/part-3.mp3": {
+    "hash": "ed0d0a992d1c54b8",
+    "chars": 2024,
+    "seconds": 71.3
+  },
+  "/audio/cambridge/starters-22/part-4.mp3": {
+    "hash": "6e0774c4d86c7a38",
+    "chars": 1438,
+    "seconds": 60.2
+  },
+  "/audio/cambridge/starters-23/part-1.mp3": {
+    "hash": "07aeb80ea5454a0a",
+    "chars": 1485,
+    "seconds": 57.9
+  },
+  "/audio/cambridge/starters-23/part-2.mp3": {
+    "hash": "9e704fe2deaecd2a",
+    "chars": 1728,
+    "seconds": 58.3
+  },
+  "/audio/cambridge/starters-23/part-3.mp3": {
+    "hash": "0f8fff9bdd466088",
+    "chars": 2028,
+    "seconds": 74.7
+  },
+  "/audio/cambridge/starters-23/part-4.mp3": {
+    "hash": "9ace36a6bef361e2",
+    "chars": 1463,
+    "seconds": 62
+  },
+  "/audio/cambridge/starters-24/part-1.mp3": {
+    "hash": "03d600e7f09ea6ca",
+    "chars": 1481,
+    "seconds": 57.4
+  },
+  "/audio/cambridge/starters-24/part-2.mp3": {
+    "hash": "86e7af8a2dda3cbc",
+    "chars": 1745,
+    "seconds": 57.5
+  },
+  "/audio/cambridge/starters-24/part-3.mp3": {
+    "hash": "0f99d5d7a2abe42d",
+    "chars": 2007,
+    "seconds": 70.1
+  },
+  "/audio/cambridge/starters-24/part-4.mp3": {
+    "hash": "1985ffa090fc99d5",
+    "chars": 1456,
+    "seconds": 62.3
+  },
+  "/audio/cambridge/starters-25/part-1.mp3": {
+    "hash": "8b4558fca4433c8e",
+    "chars": 1497,
+    "seconds": 58.4
+  },
+  "/audio/cambridge/starters-25/part-2.mp3": {
+    "hash": "c51cff1e6b64acdf",
+    "chars": 1697,
+    "seconds": 58.9
+  },
+  "/audio/cambridge/starters-25/part-3.mp3": {
+    "hash": "3913e8cc8d274817",
+    "chars": 2011,
+    "seconds": 68.7
+  },
+  "/audio/cambridge/starters-25/part-4.mp3": {
+    "hash": "64794f440f6748c1",
+    "chars": 1456,
+    "seconds": 61.2
   }
 }
