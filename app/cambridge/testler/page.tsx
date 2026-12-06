@@ -7,7 +7,7 @@ import { getAuthContext } from "@/server/auth/context";
 import { savedTestRefs } from "@/server/services/saved-tests.service";
 import { savedTestRef } from "@/lib/saved-tests";
 import { AddTestButton } from "@/components/saved-tests/AddTestButton";
-import { KIDS_HOME, isKidsLevel } from "@/lib/kids";
+import { KIDS_HOME } from "@/lib/kids";
 
 export const metadata: Metadata = {
   title: "Cambridge Sınavları Test Kütüphanesi",
@@ -54,7 +54,7 @@ export default async function CambridgeLibraryPage() {
             </div>
             <div className="flex max-w-xl flex-col items-start gap-2 sm:items-end">
               <p className="text-sm text-[color:var(--muted)] sm:text-right">{lv.blurb}</p>
-              <AddTestButton testRef={savedTestRef("cambridge", lv.id)} title={`${lv.name}, tüm testler`} saved={saved.has(savedTestRef("cambridge", lv.id))} signedIn={Boolean(user)} goTo={isKidsLevel(lv.id) ? KIDS_HOME : undefined} />
+              <AddTestButton testRef={savedTestRef("cambridge", lv.id)} title={`${lv.name}, tüm testler`} saved={saved.has(savedTestRef("cambridge", lv.id))} signedIn={Boolean(user)} goTo={KIDS_HOME} />
             </div>
           </div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">

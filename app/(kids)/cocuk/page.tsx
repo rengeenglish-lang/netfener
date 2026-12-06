@@ -8,6 +8,7 @@ import { LEVELS } from "@/content/cambridge-tests/registry";
 import { KIDS_ART, levelArt } from "@/lib/kids";
 import { kidAvatarDataUrl } from "@/server/services/kid-avatar.service";
 import { KidAvatarPicker } from "@/components/kids/KidAvatarPicker";
+import { DashboardSwitcher } from "@/components/kids/DashboardSwitcher";
 
 export const metadata: Metadata = { title: "Çocuk Alanı" };
 
@@ -71,6 +72,7 @@ export default async function KidsHomePage() {
             <Link href="/cambridge/testler" className="k-tab inline-flex items-center gap-1.5"><Star size={16} aria-hidden="true" /> Yeni Test</Link>
           </nav>
           <div className="flex items-center gap-3">
+            <DashboardSwitcher current="/cocuk" />
             <span className="text-right">
               <span className="block text-[0.7rem] font-bold text-[color:var(--k-muted)]">{kid.totalShields} kalkan</span>
               <span className="block text-sm font-black uppercase">{first}</span>
@@ -170,9 +172,9 @@ export default async function KidsHomePage() {
                   <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">
                     {set.tests.map((t) => (
                       <li key={t.testId}>
-                        <Link href={t.href} className="flex h-full flex-col items-center gap-1 rounded-2xl bg-white px-2 py-3 text-center transition hover:-translate-y-0.5 hover:shadow-md" aria-label={`${t.title}${t.bestShields !== null ? `, en iyi ${t.bestShields} kalkan` : ", başlanmadı"}`}>
+                        <Link href={t.href} className="flex h-full flex-col items-center gap-1 rounded-2xl bg-white px-2 py-3 text-center transition hover:-translate-y-0.5 hover:shadow-md" aria-label={`${t.title}${t.bestShields !== null ? `, en iyi ${t.bestShields} kalkan` : t.bestScore !== null ? `, en iyi ${t.bestScore} puan` : ", başlanmadı"}`}>
                           <span className="text-sm font-black" lang="en">Test {t.no}</span>
-                          {t.bestShields !== null ? <Shields n={t.bestShields} size={11} /> : <span className="rounded-full px-2 py-0.5 text-[0.65rem] font-black text-white" style={{ background: set.colour }}>Başla</span>}
+                          {t.bestShields !== null ? <Shields n={t.bestShields} size={11} /> : t.bestScore !== null ? <span className="text-xs font-black text-[#5b49d6]">{t.bestScore} puan</span> : <span className="rounded-full px-2 py-0.5 text-[0.65rem] font-black text-white" style={{ background: set.colour }}>Başla</span>}
                         </Link>
                       </li>
                     ))}
@@ -181,7 +183,7 @@ export default async function KidsHomePage() {
               ))}
             </div>
           ) : (
-            <p className="k-tile mt-4 p-5 text-sm font-bold">Henüz bir set eklemedin. <Link href="/cambridge/testler" className="text-[#5b49d6] underline">Cambridge testlerine</Link> git ve Starters, Movers ya da Flyers başlığının yanındaki <b>Ekle</b> düğmesine bas.</p>
+            <p className="k-tile mt-4 p-5 text-sm font-bold">Henüz bir set eklemedin. <Link href="/cambridge/testler" className="text-[#5b49d6] underline">Cambridge testlerine</Link> git ve bir seviyenin (Starters, Movers, Flyers, Key ya da Preliminary) yanındaki <b>Ekle</b> düğmesine bas.</p>
           )}
         </section>
 

@@ -20,6 +20,9 @@ export const levelArt = (level: string) => (level === "starters" || level === "m
 /** True for a saved ref of a young learners' (Starters / Movers / Flyers) Cambridge set or single test. */
 export const isKidsRef = (ref: string) => /^cambridge:(starters|movers|flyers)(-\d+)?$/.test(ref);
 
+/** True for any saved Cambridge set or test: adding one takes the learner to Çocuk Alanı, where all their Cambridge sets live. */
+export const isCambridgeRef = (ref: string) => /^cambridge:[a-z]+(-\d+)?$/.test(ref);
+
 export const isKidsLevel = (level: string) => (KIDS_LEVELS as readonly string[]).includes(level);
 
 /** Journey level from all shields earned so far, with progress towards the next level. */

@@ -30,8 +30,8 @@ test("a whole Cambridge level can be added as one set", () => {
   const starters = resolveSavedTest("cambridge:starters")!;
   assert.deepEqual(starters.set, { level: "starters", count: 25 });
   assert.equal(starters.premium, false);
-  assert.equal(starters.parts[0].href, "/cocuk#testlerim", "young learners' sets open in Çocuk Alanı");
-  assert.equal(resolveSavedTest("cambridge:key")!.parts[0].href, "/cambridge/testler#key");
+  assert.equal(starters.parts[0].href, "/cocuk#testlerim", "Cambridge sets open in Çocuk Alanı");
+  assert.equal(resolveSavedTest("cambridge:key")!.parts[0].href, "/cocuk#testlerim");
 });
 
 test("unknown, unreleased or malformed refs are rejected", () => {
