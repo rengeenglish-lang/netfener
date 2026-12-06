@@ -3548,5 +3548,630 @@
     "hash": "64794f440f6748c1",
     "chars": 1456,
     "seconds": 61.2
+  },
+  "/audio/cambridge/movers-1/part-1.mp3": {
+    "hash": "a77627e3e9b4ad18",
+    "chars": 1603,
+    "seconds": 66.1
+  },
+  "/audio/cambridge/movers-1/part-2.mp3": {
+    "hash": "3258292a76fb0ed1",
+    "chars": 1832,
+    "seconds": 63.9
+  },
+  "/audio/cambridge/movers-1/part-3.mp3": {
+    "hash": "446d9e2658ce3cdd",
+    "chars": 1638,
+    "seconds": 64.1
+  },
+  "/audio/cambridge/movers-1/part-4.mp3": {
+    "hash": "339dbf7a20987b23",
+    "chars": 2182,
+    "seconds": 81.9
+  },
+  "/audio/cambridge/movers-1/part-5.mp3": {
+    "hash": "c095269668937f5a",
+    "chars": 1647,
+    "seconds": 71.4
+  },
+  "/audio/cambridge/movers-2/part-1.mp3": {
+    "hash": "5687ddfba21fea86",
+    "chars": 1539,
+    "seconds": 61
+  },
+  "/audio/cambridge/movers-2/part-2.mp3": {
+    "hash": "edff951fc6ee0f4a",
+    "chars": 1784,
+    "seconds": 62.2
+  },
+  "/audio/cambridge/movers-2/part-3.mp3": {
+    "hash": "584442248558ceee",
+    "chars": 1534,
+    "seconds": 61.7
+  },
+  "/audio/cambridge/movers-2/part-4.mp3": {
+    "hash": "dc96aa9bd5fd3854",
+    "chars": 2131,
+    "seconds": 75.3
+  },
+  "/audio/cambridge/movers-2/part-5.mp3": {
+    "hash": "660c11d83f9f8292",
+    "chars": 1573,
+    "seconds": 66.6
+  },
+  "/audio/cambridge/movers-3/part-1.mp3": {
+    "hash": "f24dd9d28ea2c772",
+    "chars": 1508,
+    "seconds": 60.3
+  },
+  "/audio/cambridge/movers-3/part-2.mp3": {
+    "hash": "ba3e7e0de1e9edaa",
+    "chars": 1684,
+    "seconds": 56.6
+  },
+  "/audio/cambridge/movers-3/part-3.mp3": {
+    "hash": "1994eb152bcdfa4c",
+    "chars": 1537,
+    "seconds": 64.5
+  },
+  "/audio/cambridge/movers-3/part-4.mp3": {
+    "hash": "d8e27273737ea9ba",
+    "chars": 2124,
+    "seconds": 76
+  },
+  "/audio/cambridge/movers-3/part-5.mp3": {
+    "hash": "fc15b47c8d1d75c2",
+    "chars": 1546,
+    "seconds": 64
+  },
+  "/audio/cambridge/movers-4/part-1.mp3": {
+    "hash": "6e31933ac32b3d33",
+    "chars": 1547,
+    "seconds": 63.1
+  },
+  "/audio/cambridge/movers-4/part-2.mp3": {
+    "hash": "4d547412c8772f13",
+    "chars": 1711,
+    "seconds": 57.7
+  },
+  "/audio/cambridge/movers-4/part-3.mp3": {
+    "hash": "fa3c270334df1615",
+    "chars": 1521,
+    "seconds": 60.5
+  },
+  "/audio/cambridge/movers-4/part-4.mp3": {
+    "hash": "d09c847e00dffb65",
+    "chars": 2088,
+    "seconds": 73.5
+  },
+  "/audio/cambridge/movers-4/part-5.mp3": {
+    "hash": "32fec3fffa58aacc",
+    "chars": 1569,
+    "seconds": 66.9
+  },
+  "/audio/cambridge/movers-5/part-1.mp3": {
+    "hash": "8ca1227b61530231",
+    "chars": 1543,
+    "seconds": 62.3
+  },
+  "/audio/cambridge/movers-5/part-2.mp3": {
+    "hash": "6cc51deb20322df5",
+    "chars": 1642,
+    "seconds": 59.1
+  },
+  "/audio/cambridge/movers-5/part-3.mp3": {
+    "hash": "207c3a509e08ec79",
+    "chars": 1587,
+    "seconds": 62
+  },
+  "/audio/cambridge/movers-5/part-4.mp3": {
+    "hash": "91f8c8e7e5596175",
+    "chars": 2111,
+    "seconds": 73.9
+  },
+  "/audio/cambridge/movers-5/part-5.mp3": {
+    "hash": "03c036c68122c44f",
+    "chars": 1573,
+    "seconds": 66.9
+  },
+  "/audio/cambridge/movers-6/part-1.mp3": {
+    "hash": "7bcba2d20900e550",
+    "chars": 1541,
+    "seconds": 62
+  },
+  "/audio/cambridge/movers-6/part-2.mp3": {
+    "hash": "a48b68ff95b0a82b",
+    "chars": 1817,
+    "seconds": 59.6
+  },
+  "/audio/cambridge/movers-6/part-3.mp3": {
+    "hash": "d5c200631ab04dd9",
+    "chars": 1593,
+    "seconds": 60.4
+  },
+  "/audio/cambridge/movers-6/part-4.mp3": {
+    "hash": "6f778f6ec370426a",
+    "chars": 2115,
+    "seconds": 73.4
+  },
+  "/audio/cambridge/movers-6/part-5.mp3": {
+    "hash": "ea776bf25c714b23",
+    "chars": 1550,
+    "seconds": 65.7
+  },
+  "/audio/cambridge/movers-7/part-1.mp3": {
+    "hash": "f50dc4109a2512c1",
+    "chars": 1503,
+    "seconds": 59.2
+  },
+  "/audio/cambridge/movers-7/part-2.mp3": {
+    "hash": "0a9b3e0719a82145",
+    "chars": 1671,
+    "seconds": 58.3
+  },
+  "/audio/cambridge/movers-7/part-3.mp3": {
+    "hash": "7a086e4ac3030cd1",
+    "chars": 1586,
+    "seconds": 59.3
+  },
+  "/audio/cambridge/movers-7/part-4.mp3": {
+    "hash": "f0e40076e365629f",
+    "chars": 2053,
+    "seconds": 72.7
+  },
+  "/audio/cambridge/movers-7/part-5.mp3": {
+    "hash": "69c7527fe6b57dfc",
+    "chars": 1532,
+    "seconds": 64.8
+  },
+  "/audio/cambridge/movers-8/part-1.mp3": {
+    "hash": "b2e441c40ab73803",
+    "chars": 1520,
+    "seconds": 61.4
+  },
+  "/audio/cambridge/movers-8/part-2.mp3": {
+    "hash": "fcb33a263cacd08b",
+    "chars": 1845,
+    "seconds": 60.2
+  },
+  "/audio/cambridge/movers-8/part-3.mp3": {
+    "hash": "6ac57302ecf05e67",
+    "chars": 1532,
+    "seconds": 59.2
+  },
+  "/audio/cambridge/movers-8/part-4.mp3": {
+    "hash": "218ccdc207c2dd7d",
+    "chars": 2075,
+    "seconds": 73.8
+  },
+  "/audio/cambridge/movers-8/part-5.mp3": {
+    "hash": "2355cb60a7d9c655",
+    "chars": 1527,
+    "seconds": 61.7
+  },
+  "/audio/cambridge/movers-9/part-1.mp3": {
+    "hash": "5ad626a59a896c5d",
+    "chars": 1580,
+    "seconds": 64.2
+  },
+  "/audio/cambridge/movers-9/part-2.mp3": {
+    "hash": "4185b6974a5a4128",
+    "chars": 1470,
+    "seconds": 53.9
+  },
+  "/audio/cambridge/movers-9/part-3.mp3": {
+    "hash": "956d4f9792abb9b3",
+    "chars": 1622,
+    "seconds": 62.4
+  },
+  "/audio/cambridge/movers-9/part-4.mp3": {
+    "hash": "0d1c7c5a7fe99aba",
+    "chars": 2058,
+    "seconds": 71
+  },
+  "/audio/cambridge/movers-9/part-5.mp3": {
+    "hash": "82c4c06862ed1798",
+    "chars": 1525,
+    "seconds": 60.3
+  },
+  "/audio/cambridge/movers-10/part-1.mp3": {
+    "hash": "d6a3e694c247eccf",
+    "chars": 1539,
+    "seconds": 61
+  },
+  "/audio/cambridge/movers-10/part-2.mp3": {
+    "hash": "4693b910647e3be5",
+    "chars": 1764,
+    "seconds": 57.7
+  },
+  "/audio/cambridge/movers-10/part-3.mp3": {
+    "hash": "87b6b0bb6dce26dc",
+    "chars": 1554,
+    "seconds": 58.8
+  },
+  "/audio/cambridge/movers-10/part-4.mp3": {
+    "hash": "d9bdb99dc4b12530",
+    "chars": 2095,
+    "seconds": 76.1
+  },
+  "/audio/cambridge/movers-10/part-5.mp3": {
+    "hash": "a06368b421e8bc99",
+    "chars": 1585,
+    "seconds": 66.8
+  },
+  "/audio/cambridge/movers-11/part-1.mp3": {
+    "hash": "17d436e9bf29077f",
+    "chars": 1520,
+    "seconds": 60.8
+  },
+  "/audio/cambridge/movers-11/part-2.mp3": {
+    "hash": "19141277fd4817e5",
+    "chars": 1812,
+    "seconds": 59.4
+  },
+  "/audio/cambridge/movers-11/part-3.mp3": {
+    "hash": "3bda9ade097b1ce6",
+    "chars": 1581,
+    "seconds": 60.9
+  },
+  "/audio/cambridge/movers-11/part-4.mp3": {
+    "hash": "bd9fbcc00fc3547a",
+    "chars": 2099,
+    "seconds": 74.3
+  },
+  "/audio/cambridge/movers-11/part-5.mp3": {
+    "hash": "c9d9d364779d8ee9",
+    "chars": 1592,
+    "seconds": 66.9
+  },
+  "/audio/cambridge/movers-12/part-1.mp3": {
+    "hash": "9e3c13e9e6e637b7",
+    "chars": 1544,
+    "seconds": 62.2
+  },
+  "/audio/cambridge/movers-12/part-2.mp3": {
+    "hash": "fa00cf00a815cb5f",
+    "chars": 1555,
+    "seconds": 50.4
+  },
+  "/audio/cambridge/movers-12/part-3.mp3": {
+    "hash": "eaa27ac02881e99a",
+    "chars": 1613,
+    "seconds": 59.2
+  },
+  "/audio/cambridge/movers-12/part-4.mp3": {
+    "hash": "1c2b9c3912813df5",
+    "chars": 2049,
+    "seconds": 70.9
+  },
+  "/audio/cambridge/movers-12/part-5.mp3": {
+    "hash": "50cb7d1ef8105813",
+    "chars": 1571,
+    "seconds": 65
+  },
+  "/audio/cambridge/movers-13/part-1.mp3": {
+    "hash": "a1f9ee77c52b6de1",
+    "chars": 1530,
+    "seconds": 61.1
+  },
+  "/audio/cambridge/movers-13/part-2.mp3": {
+    "hash": "9f52db3360419c0a",
+    "chars": 1730,
+    "seconds": 59.1
+  },
+  "/audio/cambridge/movers-13/part-3.mp3": {
+    "hash": "e4a05abd4bc59fb4",
+    "chars": 1459,
+    "seconds": 54
+  },
+  "/audio/cambridge/movers-13/part-4.mp3": {
+    "hash": "7d8f377509b41a81",
+    "chars": 2080,
+    "seconds": 71.6
+  },
+  "/audio/cambridge/movers-13/part-5.mp3": {
+    "hash": "457800292e25f4e8",
+    "chars": 1541,
+    "seconds": 62.4
+  },
+  "/audio/cambridge/movers-14/part-1.mp3": {
+    "hash": "96359befa32375d8",
+    "chars": 1533,
+    "seconds": 61.4
+  },
+  "/audio/cambridge/movers-14/part-2.mp3": {
+    "hash": "dcaea0d6bd1cfe21",
+    "chars": 1655,
+    "seconds": 56.5
+  },
+  "/audio/cambridge/movers-14/part-3.mp3": {
+    "hash": "b29c6d3f3853b7cf",
+    "chars": 1508,
+    "seconds": 54
+  },
+  "/audio/cambridge/movers-14/part-4.mp3": {
+    "hash": "5f08c69888f1f3cf",
+    "chars": 2093,
+    "seconds": 72.1
+  },
+  "/audio/cambridge/movers-14/part-5.mp3": {
+    "hash": "2b024a9577ebef5b",
+    "chars": 1546,
+    "seconds": 65.4
+  },
+  "/audio/cambridge/movers-15/part-1.mp3": {
+    "hash": "24de4e1a25cd7d7b",
+    "chars": 1525,
+    "seconds": 61.2
+  },
+  "/audio/cambridge/movers-15/part-2.mp3": {
+    "hash": "4a30d44327e334ac",
+    "chars": 1440,
+    "seconds": 50.1
+  },
+  "/audio/cambridge/movers-15/part-3.mp3": {
+    "hash": "e71bfe2a10208538",
+    "chars": 1511,
+    "seconds": 57.5
+  },
+  "/audio/cambridge/movers-15/part-4.mp3": {
+    "hash": "b40e37ee9c1874a4",
+    "chars": 2063,
+    "seconds": 70.8
+  },
+  "/audio/cambridge/movers-15/part-5.mp3": {
+    "hash": "e66552488f014c46",
+    "chars": 1528,
+    "seconds": 63.6
+  },
+  "/audio/cambridge/movers-16/part-1.mp3": {
+    "hash": "aad00fd959c92998",
+    "chars": 1514,
+    "seconds": 59.6
+  },
+  "/audio/cambridge/movers-16/part-2.mp3": {
+    "hash": "bd8750e5910f4c83",
+    "chars": 1404,
+    "seconds": 51
+  },
+  "/audio/cambridge/movers-16/part-3.mp3": {
+    "hash": "e5accdd2dd49b7db",
+    "chars": 1515,
+    "seconds": 53.5
+  },
+  "/audio/cambridge/movers-16/part-4.mp3": {
+    "hash": "13055bfd64d8118d",
+    "chars": 2025,
+    "seconds": 68.8
+  },
+  "/audio/cambridge/movers-16/part-5.mp3": {
+    "hash": "c761ee78bda018a8",
+    "chars": 1555,
+    "seconds": 61.9
+  },
+  "/audio/cambridge/movers-17/part-1.mp3": {
+    "hash": "2620c73003e97633",
+    "chars": 1501,
+    "seconds": 60.3
+  },
+  "/audio/cambridge/movers-17/part-2.mp3": {
+    "hash": "011705b7f4ff24ef",
+    "chars": 1707,
+    "seconds": 55.2
+  },
+  "/audio/cambridge/movers-17/part-3.mp3": {
+    "hash": "ef20d7388a332bb8",
+    "chars": 1482,
+    "seconds": 56.7
+  },
+  "/audio/cambridge/movers-17/part-4.mp3": {
+    "hash": "c669e9fb2949b402",
+    "chars": 2054,
+    "seconds": 70.6
+  },
+  "/audio/cambridge/movers-17/part-5.mp3": {
+    "hash": "194a4f533be632a3",
+    "chars": 1510,
+    "seconds": 64.1
+  },
+  "/audio/cambridge/movers-18/part-1.mp3": {
+    "hash": "140ca5260072b546",
+    "chars": 1527,
+    "seconds": 61.4
+  },
+  "/audio/cambridge/movers-18/part-2.mp3": {
+    "hash": "729bbf704e4d73b9",
+    "chars": 1641,
+    "seconds": 57
+  },
+  "/audio/cambridge/movers-18/part-3.mp3": {
+    "hash": "fe558a27e506e131",
+    "chars": 1576,
+    "seconds": 57.2
+  },
+  "/audio/cambridge/movers-18/part-4.mp3": {
+    "hash": "d054cacd797f3876",
+    "chars": 2053,
+    "seconds": 72.9
+  },
+  "/audio/cambridge/movers-18/part-5.mp3": {
+    "hash": "ec5cb4afa8571a73",
+    "chars": 1528,
+    "seconds": 64
+  },
+  "/audio/cambridge/movers-19/part-1.mp3": {
+    "hash": "5a8d0b17d50092eb",
+    "chars": 1549,
+    "seconds": 60.8
+  },
+  "/audio/cambridge/movers-19/part-2.mp3": {
+    "hash": "758515a840e138ef",
+    "chars": 1415,
+    "seconds": 46.5
+  },
+  "/audio/cambridge/movers-19/part-3.mp3": {
+    "hash": "f749e22a06e63e1b",
+    "chars": 1460,
+    "seconds": 55.8
+  },
+  "/audio/cambridge/movers-19/part-4.mp3": {
+    "hash": "0eef675bf49cdf80",
+    "chars": 2056,
+    "seconds": 71.4
+  },
+  "/audio/cambridge/movers-19/part-5.mp3": {
+    "hash": "23e655c6c5dd7d4a",
+    "chars": 1514,
+    "seconds": 64
+  },
+  "/audio/cambridge/movers-20/part-1.mp3": {
+    "hash": "356e0f8eccd266eb",
+    "chars": 1503,
+    "seconds": 60.5
+  },
+  "/audio/cambridge/movers-20/part-2.mp3": {
+    "hash": "de8625a22fec0e3a",
+    "chars": 1427,
+    "seconds": 51.2
+  },
+  "/audio/cambridge/movers-20/part-3.mp3": {
+    "hash": "1f9eb3a807aa701c",
+    "chars": 1516,
+    "seconds": 59.3
+  },
+  "/audio/cambridge/movers-20/part-4.mp3": {
+    "hash": "fc5eeb64172ae62d",
+    "chars": 2061,
+    "seconds": 71.4
+  },
+  "/audio/cambridge/movers-20/part-5.mp3": {
+    "hash": "4db3b99dbc09f40a",
+    "chars": 1536,
+    "seconds": 63.4
+  },
+  "/audio/cambridge/movers-21/part-1.mp3": {
+    "hash": "d825363a6e843f26",
+    "chars": 1509,
+    "seconds": 59.7
+  },
+  "/audio/cambridge/movers-21/part-2.mp3": {
+    "hash": "f2af6ec535a7cc3b",
+    "chars": 1561,
+    "seconds": 52.9
+  },
+  "/audio/cambridge/movers-21/part-3.mp3": {
+    "hash": "01c99febc91c0a72",
+    "chars": 1470,
+    "seconds": 52.7
+  },
+  "/audio/cambridge/movers-21/part-4.mp3": {
+    "hash": "73258b6a3921267e",
+    "chars": 1976,
+    "seconds": 66.4
+  },
+  "/audio/cambridge/movers-21/part-5.mp3": {
+    "hash": "abcf91ec4709258b",
+    "chars": 1513,
+    "seconds": 64.2
+  },
+  "/audio/cambridge/movers-22/part-1.mp3": {
+    "hash": "f11059966abaeb5e",
+    "chars": 1521,
+    "seconds": 61.1
+  },
+  "/audio/cambridge/movers-22/part-2.mp3": {
+    "hash": "447c40324981a9db",
+    "chars": 1368,
+    "seconds": 50.6
+  },
+  "/audio/cambridge/movers-22/part-3.mp3": {
+    "hash": "f2584167d0dd53ea",
+    "chars": 1526,
+    "seconds": 56.2
+  },
+  "/audio/cambridge/movers-22/part-4.mp3": {
+    "hash": "88c99bda869b25fd",
+    "chars": 2072,
+    "seconds": 72.1
+  },
+  "/audio/cambridge/movers-22/part-5.mp3": {
+    "hash": "bf82846c243fdbb4",
+    "chars": 1521,
+    "seconds": 63
+  },
+  "/audio/cambridge/movers-23/part-1.mp3": {
+    "hash": "499233a42b50670a",
+    "chars": 1496,
+    "seconds": 58.8
+  },
+  "/audio/cambridge/movers-23/part-2.mp3": {
+    "hash": "c26ebef5c8f39257",
+    "chars": 1419,
+    "seconds": 47.8
+  },
+  "/audio/cambridge/movers-23/part-3.mp3": {
+    "hash": "daac7637f19fb7bb",
+    "chars": 1536,
+    "seconds": 54.9
+  },
+  "/audio/cambridge/movers-23/part-4.mp3": {
+    "hash": "4ba71536733f4bd0",
+    "chars": 1996,
+    "seconds": 68.2
+  },
+  "/audio/cambridge/movers-23/part-5.mp3": {
+    "hash": "067ff838b298346e",
+    "chars": 1550,
+    "seconds": 65.4
+  },
+  "/audio/cambridge/movers-24/part-1.mp3": {
+    "hash": "9cad7d3edefae79a",
+    "chars": 1491,
+    "seconds": 59.1
+  },
+  "/audio/cambridge/movers-24/part-2.mp3": {
+    "hash": "d23fa33ef747ea3a",
+    "chars": 1366,
+    "seconds": 51
+  },
+  "/audio/cambridge/movers-24/part-3.mp3": {
+    "hash": "174a1d99396f70f8",
+    "chars": 1570,
+    "seconds": 57.7
+  },
+  "/audio/cambridge/movers-24/part-4.mp3": {
+    "hash": "f77064d4c0a755de",
+    "chars": 2013,
+    "seconds": 69.3
+  },
+  "/audio/cambridge/movers-24/part-5.mp3": {
+    "hash": "90a748c71420c1f2",
+    "chars": 1510,
+    "seconds": 63.6
+  },
+  "/audio/cambridge/movers-25/part-1.mp3": {
+    "hash": "a2877bb3479089fb",
+    "chars": 1511,
+    "seconds": 60.6
+  },
+  "/audio/cambridge/movers-25/part-2.mp3": {
+    "hash": "db48c168fafba0e9",
+    "chars": 1493,
+    "seconds": 51.1
+  },
+  "/audio/cambridge/movers-25/part-3.mp3": {
+    "hash": "ce8bf0b29ad395d8",
+    "chars": 1466,
+    "seconds": 59.4
+  },
+  "/audio/cambridge/movers-25/part-4.mp3": {
+    "hash": "c401f5462f1443b6",
+    "chars": 2080,
+    "seconds": 72.6
+  },
+  "/audio/cambridge/movers-25/part-5.mp3": {
+    "hash": "6c2d6664b4f03061",
+    "chars": 1483,
+    "seconds": 62.9
   }
 }
