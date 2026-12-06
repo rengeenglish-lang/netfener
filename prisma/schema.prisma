@@ -396,6 +396,7 @@ model User {
   reviews                 Review[]
   planSubscriptions       PlanSubscription[]
   savedExamTopics         SavedExamTopic[]
+  cambridgeResults        CambridgeResult[]
   visits                  UserVisit[]
   favorites               FavoriteProduct[]
   coachingProfile         CoachingProfile?
@@ -1314,6 +1315,32 @@ model SavedExamTopic {
 
   @@unique([userId, examTopicId])
   @@map("saved_exam_topics")
+}
+
+/**
+ * One finished Cambridge practice paper (e.g. Movers 3 Listening), marked on the server. Young learners'
+ * papers are reported in shields (1–5); Key and Preliminary get a Cambridge English Scale estimate.
+ */
+model CambridgeResult {
+  id         String   @id @default(cuid())
+  userId     String
+  testId     String
+  level      String
+  paperId    String
+  correct    Int
+  total      Int
+  shields    Int?
+  scaleScore Int?
+  grade      String?
+  /// Per part: [{ title, kind, correct, total }], for the skills breakdown.
+  parts      Json
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, level, paperId])
+  @@map("cambridge_results")
 }
 
 /**

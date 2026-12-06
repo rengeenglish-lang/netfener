@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, CheckCircle2, CalendarDays, ArrowRight, ClipboardList, TrendingUp } from "lucide-react";
+import { BookOpen, CheckCircle2, CalendarDays, ArrowRight, ClipboardList, Shield, TrendingUp } from "lucide-react";
 import { lessonDate, lessonTime } from "@/lib/availability";
 import { PrepJourney } from "./PrepJourney";
 import { TodayWidget } from "./TodayWidget";
@@ -13,6 +13,7 @@ const QUICK_ACTIONS = [
   { href: "/dashboard/books", label: "Kitaplarım", icon: BookOpen },
   { href: "/dashboard/practice", label: "Pratik Sorular", icon: ClipboardList },
   { href: "/dashboard/progress", label: "İlerlemeyi Gör", icon: TrendingUp },
+  { href: "/dashboard/cambridge-raporlarim", label: "Cambridge Raporlarım", icon: Shield },
   { href: "/dashboard/lessons", label: "Derslerim", icon: BookOpen },
 ];
 

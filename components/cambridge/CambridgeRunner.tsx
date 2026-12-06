@@ -3,29 +3,14 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Headphones, RotateCcw, Shield, XCircle } from "lucide-react";
-import type { CambridgeLevel, Paper, Part, Task } from "@/content/cambridge-tests/types";
-import { normalise, scaleEstimate, shields, taskItems } from "@/content/cambridge-tests/registry";
+import type { CambridgeLevel, Paper, Part } from "@/content/cambridge-tests/types";
+import { scaleEstimate, shields, taskItems } from "@/content/cambridge-tests/registry";
 import { LinesBoard } from "./LinesBoard";
 import { COLOUR_CSS, PicCard, SceneView } from "./Pictures";
+import { LETTERS, key, mark, order, type Answers } from "@/lib/cambridge-marking";
+import { saveCambridgeResultAction, type SaveCambridgeResult } from "@/app/actions/cambridge-results";
 
-type Answers = Record<string, string>;
-
-type Props = { testTitle: string; level: CambridgeLevel; levelName: string; colour: string; paper: Paper; libraryHref: string; otherPapers: { href: string; name: string }[] };
-
-const LETTERS = "ABCDEFGH";
-
-/** A stable shuffle, so the order of options never gives the answer away but stays the same on every visit. */
-function order(n: number, seed: string) {
-  let h = 2166136261;
-  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  const idx = Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) {
-    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
-    const j = h % (i + 1);
-    [idx[i], idx[j]] = [idx[j], idx[i]];
-  }
-  return idx;
-}
+type Props = { testId: string; testTitle: string; level: CambridgeLevel; levelName: string; colour: string; paper: Paper; libraryHref: string; otherPapers: { href: string; name: string }[] };
 
 /** Jumbled letters for the spelling task (never the word itself). */
 function jumble(word: string, seed: string) {
@@ -35,7 +20,6 @@ function jumble(word: string, seed: string) {
   return o.map((i) => letters[i]);
 }
 
-const key = (p: number, i: number | string) => `${p}:${i}`;
 const words = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0);
 
 /** Splits text on {n} gaps and renders a control for each. */
@@ -541,73 +525,9 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
   }
 }
 
-/** Marks every scored item: [correct?, the right answer to show]. */
-function mark(task: Task, p: number, answers: Answers, seed: string): { ok: boolean; right: string; given: string }[] {
-  const a = (i: number | string) => answers[key(p, i)] ?? "";
-  switch (task.kind) {
-    case "listen-lines":
-      return task.items.map((it, i) => ({ ok: a(i) === it.answer, right: `${it.name} → ${it.answer}`, given: a(i) ? `${it.name} → ${a(i)}` : "" }));
-    case "listen-tick":
-      return task.items.map((it, i) => ({ ok: a(i) === String(it.answer), right: `${LETTERS[it.answer]} ${it.pics[it.answer].e}`, given: a(i) ? `${LETTERS[Number(a(i))]} ${it.pics[Number(a(i))].e}` : "" }));
-    case "listen-colour": {
-      // The rows may be filled in any order: a row is right when its object and colour (or word) match one instruction not already used.
-      const colourLeft = new Set(task.items.map((_, k) => k));
-      const writeLeft = new Set((task.writes ?? []).map((_, k) => k));
-      const take = (left: Set<number>, hit: (k: number) => boolean) => {
-        const k = [...left].find(hit);
-        if (k === undefined) return false;
-        left.delete(k);
-        return true;
-      };
-      return [
-        ...task.items.map((it, i) => ({
-          ok: take(colourLeft, (k) => task.items[k].answer === a(i) && task.items[k].colour === a(`c${i}`)),
-          right: `${it.answer} – ${it.colour}`,
-          given: a(i) || a(`c${i}`) ? `${a(i) || "?"} – ${a(`c${i}`) || "?"}` : "",
-        })),
-        ...(task.writes ?? []).map((w, i) => ({
-          ok: take(writeLeft, (k) => task.writes![k].answer === a(`w${i}`) && task.writes![k].words.map(normalise).includes(normalise(a(`wt${i}`)))),
-          right: `${w.answer} – ${w.words[0]}`,
-          given: a(`w${i}`) || a(`wt${i}`) ? `${a(`w${i}`) || "?"} – ${a(`wt${i}`) || "?"}` : "",
-        })),
-      ];
-    }
-    case "listen-match":
-      return task.items.map((it, i) => ({ ok: a(i) === String(it.answer), right: `${it.label} → ${LETTERS[it.answer]} ${task.pics[it.answer].e}`, given: a(i) ? `${it.label} → ${LETTERS[Number(a(i))]}` : "" }));
-    case "picture-yesno":
-    case "scene-yesno":
-      return task.items.map((it, i) => ({ ok: a(i) === (it.answer ? "yes" : "no"), right: it.answer ? "yes ✔" : "no ✘", given: a(i) }));
-    case "spell":
-      return task.items.map((it, i) => ({ ok: normalise(a(i)) === it.answer, right: it.answer, given: a(i) }));
-    case "word-bank": {
-      const rows = task.answers.map((ans, i) => ({ ok: a(i) === ans, right: ans, given: a(i) }));
-      if (task.titleQuestion) rows.push({ ok: a("t") === String(task.titleQuestion.answer), right: task.titleQuestion.options[task.titleQuestion.answer], given: a("t") ? task.titleQuestion.options[Number(a("t"))] : "" });
-      return rows;
-    }
-    case "short-answer":
-      return task.items.map((it, i) => ({ ok: it.answers.map(normalise).includes(normalise(a(i))), right: it.answers[0], given: a(i) }));
-    case "definitions":
-      return task.items.map((it, i) => ({ ok: a(i) === it.answer, right: it.answer, given: a(i) }));
-    case "dialogue":
-    case "mcq":
-      return task.items.map((it, i) => ({ ok: a(i) === String(it.answer), right: it.options[it.answer], given: a(i) ? it.options[Number(a(i))] : "" }));
-    case "cloze-mc":
-      return task.gaps.map((g, i) => ({ ok: a(i) === String(g.answer), right: g.options[g.answer], given: a(i) ? g.options[Number(a(i))] : "" }));
-    case "open-cloze":
-      return task.answers.map((acc, i) => ({ ok: acc.includes(normalise(a(i))), right: acc.join(" / "), given: a(i) }));
-    case "matching":
-      return task.items.map((it, i) => ({ ok: a(i) === String(it.answer), right: LETTERS[it.answer], given: a(i) ? LETTERS[Number(a(i))] : "" }));
-    case "gapped-text": {
-      const pos = (orig: number) => LETTERS[order(task.sentences.length, `${seed}-${p}-sentences`).indexOf(orig)];
-      return task.answers.map((ans, i) => ({ ok: a(i) === String(ans), right: `${pos(ans)} – ${task.sentences[ans]}`, given: a(i) ? pos(Number(a(i))) : "" }));
-    }
-    case "writing":
-      return [];
-  }
-}
-
-export function CambridgeRunner({ testTitle, level, levelName, colour, paper, libraryHref, otherPapers }: Props) {
+export function CambridgeRunner({ testId, testTitle, level, levelName, colour, paper, libraryHref, otherPapers }: Props) {
   const [phase, setPhase] = useState<"intro" | "test" | "done">("intro");
+  const [saveState, setSaveState] = useState<SaveCambridgeResult["status"] | "saving" | null>(null);
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [endAt, setEndAt] = useState(0);
@@ -661,6 +581,7 @@ export function CambridgeRunner({ testTitle, level, levelName, colour, paper, li
   };
   const restart = () => {
     setAnswers({});
+    setSaveState(null);
     setIdx(0);
     setShowSample({});
     setPhase("intro");
@@ -693,6 +614,16 @@ export function CambridgeRunner({ testTitle, level, levelName, colour, paper, li
     );
   }
 
+  /** Shows the results and stores the score (marked again on the server) for Cambridge Raporlarım. */
+  function finish() {
+    setPhase("done");
+    if (!scored) return;
+    setSaveState("saving");
+    saveCambridgeResultAction(testId, paper.id, answers)
+      .then((r) => setSaveState(r.status))
+      .catch(() => setSaveState("error"));
+  }
+
   if (phase === "done") {
     const rows = paper.parts.map((pt, p) => ({ pt, p, marks: mark(pt.task, p, answers, testTitle) }));
     const right = rows.reduce((n, r) => n + r.marks.filter((m) => m.ok).length, 0);
@@ -719,6 +650,13 @@ export function CambridgeRunner({ testTitle, level, levelName, colour, paper, li
             ) : (
               <p className="mt-3 text-lg font-bold text-slate-600" lang="tr">Bu kâğıt yazma görevlerinden oluşuyor: cevaplarını aşağıdaki örneklerle karşılaştır.</p>
             )}
+            {saveState === "saved" ? (
+              <p className="mt-4 text-sm font-bold text-emerald-700" lang="tr">Sonucun kaydedildi. <Link href="/dashboard/cambridge-raporlarim" className="underline">Raporlarımda gelişimini gör →</Link></p>
+            ) : saveState === "guest" ? (
+              <p className="mt-4 text-sm font-bold text-slate-600" lang="tr">Sonuçlarını kaydetmek ve gelişimini görmek için <Link href={`/register?next=${encodeURIComponent("/dashboard/cambridge-raporlarim")}`} className="underline">ücretsiz üye ol</Link>.</p>
+            ) : saveState === "error" ? (
+              <p className="mt-4 text-sm font-bold text-rose-700" lang="tr">Sonuç kaydedilemedi; tekrar deneyebilirsin.</p>
+            ) : null}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button type="button" onClick={restart} className="inline-flex items-center gap-2 rounded-full border-2 border-slate-200 px-5 py-2 font-bold"><RotateCcw size={16} aria-hidden="true" /> Try again</button>
               {otherPapers.map((o) => (
@@ -807,7 +745,7 @@ export function CambridgeRunner({ testTitle, level, levelName, colour, paper, li
           {idx < paper.parts.length - 1 ? (
             <button type="button" onClick={() => setIdx(idx + 1)} className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 font-black text-white" style={{ background: colour }}>Next <ArrowRight size={18} aria-hidden="true" /></button>
           ) : (
-            <button type="button" onClick={() => setPhase("done")} className="rounded-full px-6 py-2.5 font-black text-white" style={{ background: colour }}>Finish ✓</button>
+            <button type="button" onClick={finish} className="rounded-full px-6 py-2.5 font-black text-white" style={{ background: colour }}>Finish ✓</button>
           )}
         </div>
       </div>
