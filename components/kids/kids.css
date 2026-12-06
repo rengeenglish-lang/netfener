@@ -21,7 +21,7 @@
 .kids-area .k-tile { background: var(--k-soft); border-radius: 1.4rem; }
 .kids-area .k-hero { background: linear-gradient(150deg, #a693f3 0%, #c7b7fb 55%, #efe6ff 100%); border-radius: 1.75rem; }
 .kids-area .k-tab { border-radius: 999px; padding: 0.5rem 1rem; font-weight: 800; font-size: 0.9rem; color: var(--k-muted); }
-.kids-area .k-tab[aria-current="page"] { background: var(--k-soft); color: #5b49d6; box-shadow: 0 2px 8px rgba(91, 73, 214, 0.15); }
+.kids-area .k-tab[aria-current="page"], .kids-area .k-tab[aria-current="step"] { background: var(--k-soft); color: #5b49d6; box-shadow: 0 2px 8px rgba(91, 73, 214, 0.15); }
 .kids-area .k-tab:hover { color: var(--k-ink); }
 .kids-area .k-go {
   background: linear-gradient(180deg, var(--k-green-1), var(--k-green-2));

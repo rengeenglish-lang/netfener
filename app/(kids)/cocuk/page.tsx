@@ -6,6 +6,8 @@ import { getAuthContext } from "@/server/auth/context";
 import { kidsOverview } from "@/server/services/kids.service";
 import { LEVELS } from "@/content/cambridge-tests/registry";
 import { KIDS_ART, levelArt } from "@/lib/kids";
+import { kidAvatarDataUrl } from "@/server/services/kid-avatar.service";
+import { KidAvatarPicker } from "@/components/kids/KidAvatarPicker";
 
 export const metadata: Metadata = { title: "Çocuk Alanı" };
 
@@ -49,7 +51,7 @@ function StatTile({ icon, value, label, note }: { icon: React.ReactNode; value: 
 export default async function KidsHomePage() {
   const user = await getAuthContext();
   if (!user) return null;
-  const kid = await kidsOverview(user.id);
+  const [kid, avatar] = await Promise.all([kidsOverview(user.id), kidAvatarDataUrl(user.id)]);
   const first = user.name?.split(" ")[0] ?? "Kahraman";
   const levelsShown = LEVELS.filter((l) => kid.papers.some((p) => p.level === l.id));
 
@@ -73,7 +75,7 @@ export default async function KidsHomePage() {
               <span className="block text-[0.7rem] font-bold text-[color:var(--k-muted)]">{kid.totalShields} kalkan</span>
               <span className="block text-sm font-black uppercase">{first}</span>
             </span>
-            <Image src={KIDS_ART.hero} alt="" width={44} height={44} className="h-11 w-11 rounded-full bg-[#ffe1c4] object-cover object-top ring-4 ring-[#f6f3ff]" />
+            <KidAvatarPicker src={avatar} fallback={KIDS_ART.hero} custom={Boolean(avatar)} />
           </div>
         </header>
 
