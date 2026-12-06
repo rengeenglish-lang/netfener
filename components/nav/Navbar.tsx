@@ -6,7 +6,7 @@ import { favoriteProductIds } from "@/server/services/favorites.service";
 import { recordVisit } from "@/server/services/visits.service";
 import { MobileNavToggle } from "@/components/nav/MobileNavToggle";
 import { signOutAction } from "@/app/actions/sign-out";
-import { ChevronDown, Heart, Search, ShoppingCart } from "lucide-react";
+import { ChevronDown, Heart, LogIn, LogOut, Search, ShoppingCart, UserRound } from "lucide-react";
 import { PLATFORM_EXAMS } from "@/lib/platform";
 import { LEVELS } from "@/content/cambridge-tests/registry";
 import { Logo } from "@/components/brand/Logo";
@@ -83,67 +83,56 @@ export async function Navbar() {
             </Link>
           ))}
         </nav>
-        <div className="hidden shrink-0 items-center gap-2 xl:flex">
-          <PaletteSwitcher />
-          <ThemeToggle />
-          <Link href="/ara" className="ghost-button px-2.5" aria-label="Sitede ara">
-            <Search size={18} aria-hidden="true" />
-          </Link>
-          <Link
-            href="/dashboard/favoriler"
-            className="ghost-button relative gap-2 whitespace-nowrap px-2.5"
-            aria-label={favoriteCount ? `Favorilerim (${favoriteCount} ürün)` : "Favorilerim"}
-          >
-            <Heart size={18} aria-hidden="true" />
-            {favoriteCount ? (
-              <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-[color:var(--accent)] px-1 text-[10px] font-semibold leading-5 text-white">
-                {favoriteCount}
-              </span>
-            ) : null}
-          </Link>
-          <Link
-            href="/cart"
-            className="ghost-button relative gap-2 whitespace-nowrap"
-            aria-label={cartCount ? `Sepet (${cartCount} ürün)` : "Sepet"}
-          >
-            <ShoppingCart size={18} aria-hidden="true" />
-            Sepet
-            {cartCount ? (
-              <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-[color:var(--accent)] px-1 text-[10px] font-semibold leading-5 text-white">
-                {cartCount}
-              </span>
-            ) : null}
-          </Link>
+        <div className="hidden shrink-0 flex-col items-end gap-0.5 xl:flex">
+          {/* One account button: "Giriş Yap" for visitors (the sign-in page offers sign-up), "Çıkış Yap" once signed in. */}
           {session?.user ? (
-            <>
-              <Link
-                href="/dashboard"
-                className="secondary-button whitespace-nowrap"
-              >
-                Hesabım
-              </Link>
-              <form action={signOutAction}>
-                <button
-                  type="submit"
-                  className="ghost-button whitespace-nowrap"
-                >
-                  Çıkış Yap
-                </button>
-              </form>
-            </>
+            <form action={signOutAction}>
+              <button type="submit" className="secondary-button !min-h-8 whitespace-nowrap !px-4 !py-1">
+                <LogOut size={15} aria-hidden="true" /> Çıkış Yap
+              </button>
+            </form>
           ) : (
-            <>
-              <Link href="/sign-in" className="ghost-button whitespace-nowrap">
-                Üye Girişi
-              </Link>
-              <Link
-                href="/register"
-                className="primary-button whitespace-nowrap"
-              >
-                Üye Ol
-              </Link>
-            </>
+            <Link href="/sign-in" className="primary-button !min-h-8 whitespace-nowrap !px-4 !py-1">
+              <LogIn size={15} aria-hidden="true" /> Giriş Yap
+            </Link>
           )}
+          <div className="flex items-center gap-0.5 [&_.ghost-button]:!min-h-8 [&_.ghost-button]:!py-1 [&_.ghost-button]:!px-2 [&_button.h-10]:!h-8 [&_button.h-10]:!w-8">
+            <PaletteSwitcher />
+            <ThemeToggle />
+            <Link href="/ara" className="ghost-button" aria-label="Sitede ara">
+              <Search size={17} aria-hidden="true" />
+            </Link>
+            {session?.user ? (
+              <Link href="/dashboard" className="ghost-button" aria-label="Hesabım" title="Hesabım">
+                <UserRound size={17} aria-hidden="true" />
+              </Link>
+            ) : null}
+            <Link
+              href="/dashboard/favoriler"
+              className="ghost-button relative"
+              aria-label={favoriteCount ? `Favorilerim (${favoriteCount} ürün)` : "Favorilerim"}
+            >
+              <Heart size={17} aria-hidden="true" />
+              {favoriteCount ? (
+                <span className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-[color:var(--accent)] px-1 text-[10px] font-semibold leading-4 text-white">
+                  {favoriteCount}
+                </span>
+              ) : null}
+            </Link>
+            <Link
+              href="/cart"
+              className="ghost-button relative gap-1.5 whitespace-nowrap"
+              aria-label={cartCount ? `Sepet (${cartCount} ürün)` : "Sepet"}
+            >
+              <ShoppingCart size={17} aria-hidden="true" />
+              Sepet
+              {cartCount ? (
+                <span className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-[color:var(--accent)] px-1 text-[10px] font-semibold leading-4 text-white">
+                  {cartCount}
+                </span>
+              ) : null}
+            </Link>
+          </div>
         </div>
         <div className="flex items-center gap-1 xl:hidden">
           <Link href="/ara" className="ghost-button px-2" aria-label="Sitede ara">
