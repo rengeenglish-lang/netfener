@@ -4463,5 +4463,90 @@
     "hash": "23990037ecb10001",
     "chars": 1427,
     "seconds": 53.2
+  },
+  "/audio/cambridge/flyers-12/part-4.mp3": {
+    "hash": "6600f1f5661ba7f5",
+    "chars": 2036,
+    "seconds": 69.1
+  },
+  "/audio/cambridge/flyers-12/part-5.mp3": {
+    "hash": "ab65d77bc3e4c232",
+    "chars": 1556,
+    "seconds": 59.6
+  },
+  "/audio/cambridge/flyers-13/part-1.mp3": {
+    "hash": "2ac724545692ad19",
+    "chars": 1518,
+    "seconds": 61
+  },
+  "/audio/cambridge/flyers-13/part-2.mp3": {
+    "hash": "fb65dcd18f3bcb78",
+    "chars": 1407,
+    "seconds": 46.8
+  },
+  "/audio/cambridge/flyers-13/part-3.mp3": {
+    "hash": "24d13281032dc980",
+    "chars": 1478,
+    "seconds": 54.9
+  },
+  "/audio/cambridge/flyers-13/part-4.mp3": {
+    "hash": "c82a116dc6dc2cc2",
+    "chars": 2044,
+    "seconds": 71.8
+  },
+  "/audio/cambridge/flyers-13/part-5.mp3": {
+    "hash": "001c187bae9d26c5",
+    "chars": 1513,
+    "seconds": 59.7
+  },
+  "/audio/cambridge/flyers-14/part-1.mp3": {
+    "hash": "f35f34bd97066d11",
+    "chars": 1523,
+    "seconds": 60.7
+  },
+  "/audio/cambridge/flyers-14/part-2.mp3": {
+    "hash": "605a5029798ff893",
+    "chars": 1355,
+    "seconds": 48.1
+  },
+  "/audio/cambridge/flyers-14/part-3.mp3": {
+    "hash": "dda91fdd28166f92",
+    "chars": 1492,
+    "seconds": 52.8
+  },
+  "/audio/cambridge/flyers-14/part-4.mp3": {
+    "hash": "495096a27997cf12",
+    "chars": 2013,
+    "seconds": 67.7
+  },
+  "/audio/cambridge/flyers-14/part-5.mp3": {
+    "hash": "2cd9ae81c57235ab",
+    "chars": 1470,
+    "seconds": 56.8
+  },
+  "/audio/cambridge/flyers-15/part-1.mp3": {
+    "hash": "41749019a0ac4946",
+    "chars": 1546,
+    "seconds": 62
+  },
+  "/audio/cambridge/flyers-15/part-2.mp3": {
+    "hash": "dc2bbc57ee3213bc",
+    "chars": 1431,
+    "seconds": 47.5
+  },
+  "/audio/cambridge/flyers-15/part-3.mp3": {
+    "hash": "ed5f67305372d14e",
+    "chars": 1491,
+    "seconds": 56.8
+  },
+  "/audio/cambridge/flyers-15/part-4.mp3": {
+    "hash": "59c9872f3ac75cb2",
+    "chars": 2012,
+    "seconds": 67.3
+  },
+  "/audio/cambridge/flyers-15/part-5.mp3": {
+    "hash": "87bad9f5feabeb41",
+    "chars": 1474,
+    "seconds": 59.2
   }
 }
