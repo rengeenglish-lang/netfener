@@ -3548,5 +3548,85 @@
     "hash": "64794f440f6748c1",
     "chars": 1456,
     "seconds": 61.2
+  },
+  "/audio/cambridge/movers-1/part-1.mp3": {
+    "hash": "a77627e3e9b4ad18",
+    "chars": 1603,
+    "seconds": 66.1
+  },
+  "/audio/cambridge/movers-1/part-2.mp3": {
+    "hash": "3258292a76fb0ed1",
+    "chars": 1832,
+    "seconds": 63.9
+  },
+  "/audio/cambridge/movers-1/part-3.mp3": {
+    "hash": "446d9e2658ce3cdd",
+    "chars": 1638,
+    "seconds": 64.1
+  },
+  "/audio/cambridge/movers-1/part-4.mp3": {
+    "hash": "339dbf7a20987b23",
+    "chars": 2182,
+    "seconds": 81.9
+  },
+  "/audio/cambridge/movers-1/part-5.mp3": {
+    "hash": "c095269668937f5a",
+    "chars": 1647,
+    "seconds": 71.4
+  },
+  "/audio/cambridge/movers-2/part-1.mp3": {
+    "hash": "5687ddfba21fea86",
+    "chars": 1539,
+    "seconds": 61
+  },
+  "/audio/cambridge/movers-2/part-2.mp3": {
+    "hash": "edff951fc6ee0f4a",
+    "chars": 1784,
+    "seconds": 62.2
+  },
+  "/audio/cambridge/movers-2/part-3.mp3": {
+    "hash": "584442248558ceee",
+    "chars": 1534,
+    "seconds": 61.7
+  },
+  "/audio/cambridge/movers-2/part-4.mp3": {
+    "hash": "dc96aa9bd5fd3854",
+    "chars": 2131,
+    "seconds": 75.3
+  },
+  "/audio/cambridge/movers-2/part-5.mp3": {
+    "hash": "660c11d83f9f8292",
+    "chars": 1573,
+    "seconds": 66.6
+  },
+  "/audio/cambridge/movers-3/part-1.mp3": {
+    "hash": "f24dd9d28ea2c772",
+    "chars": 1508,
+    "seconds": 60.3
+  },
+  "/audio/cambridge/movers-3/part-2.mp3": {
+    "hash": "ba3e7e0de1e9edaa",
+    "chars": 1684,
+    "seconds": 56.6
+  },
+  "/audio/cambridge/movers-3/part-3.mp3": {
+    "hash": "1994eb152bcdfa4c",
+    "chars": 1537,
+    "seconds": 64.5
+  },
+  "/audio/cambridge/movers-3/part-4.mp3": {
+    "hash": "d8e27273737ea9ba",
+    "chars": 2124,
+    "seconds": 76
+  },
+  "/audio/cambridge/movers-3/part-5.mp3": {
+    "hash": "fc15b47c8d1d75c2",
+    "chars": 1546,
+    "seconds": 64
+  },
+  "/audio/cambridge/movers-4/part-1.mp3": {
+    "hash": "6e31933ac32b3d33",
+    "chars": 1547,
+    "seconds": 63.1
   }
 }
