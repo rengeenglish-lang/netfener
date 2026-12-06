@@ -6,7 +6,7 @@ import type { Task } from "@/content/cambridge-tests/types";
 const PARTS: Record<string, Record<string, number>> = {
   starters: { "reading-writing": 5, listening: 4 },
   movers: { "reading-writing": 6, listening: 5 },
-  flyers: { "reading-writing": 7 },
+  flyers: { "reading-writing": 7, listening: 5 },
   key: { "reading-writing": 7 },
   preliminary: { reading: 6, writing: 3 },
 };
@@ -125,8 +125,9 @@ function checkTask(t: Task, tag: string) {
 for (const t of CAMBRIDGE_TESTS) {
   test(`${t.id}: papers follow the real exam layout and every task is well formed`, () => {
     const expected = { ...PARTS[t.level] };
-    // Movers Listening is being recorded; until a test has it, Reading & Writing ships alone.
-    if (t.level === "movers" && !t.papers.some((p) => p.id === "listening")) delete expected.listening;
+
+    // Flyers 16–25 Listening is recorded after the monthly Azure allowance resets; Reading & Writing ships first.
+    if (t.level === "flyers" && t.no > 15 && !t.papers.some((p) => p.id === "listening")) delete expected.listening;
     assert.deepEqual(Object.fromEntries(t.papers.map((p) => [p.id, p.parts.length])), expected);
     for (const paper of t.papers) {
       assert.ok(paper.minutes > 0);
@@ -137,8 +138,8 @@ for (const t of CAMBRIDGE_TESTS) {
   });
 }
 
-test("every Starters test has its Listening paper", () => {
-  for (const t of CAMBRIDGE_TESTS.filter((x) => x.level === "starters")) assert.ok(t.papers.some((p) => p.id === "listening"), t.id);
+test("every Starters and Movers test, and Flyers 1–15, has its Listening paper", () => {
+  for (const t of CAMBRIDGE_TESTS.filter((x) => ["starters", "movers"].includes(x.level) || (x.level === "flyers" && x.no <= 15))) assert.ok(t.papers.some((p) => p.id === "listening"), t.id);
 });
 
 test("results: shields for young learners, scale estimates for Key and Preliminary", () => {
@@ -162,7 +163,10 @@ const FORMAT: Record<string, Record<string, Spec[]>> = {
     "reading-writing": [["definitions", 5], ["dialogue", 6, 3], ["word-bank", 6], ["cloze-mc", 5, 3], ["short-answer", 7], ["writing", 0]],
     listening: [["listen-lines", 5], ["short-answer", 5], ["listen-match", 5], ["listen-tick", 5], ["listen-colour", 5]],
   },
-  flyers: { "reading-writing": [["definitions", 10], ["dialogue", 5], ["word-bank", 6], ["cloze-mc", 10, 3], ["short-answer", 7], ["open-cloze", 5], ["writing", 0]] },
+  flyers: {
+    "reading-writing": [["definitions", 10], ["dialogue", 5], ["word-bank", 6], ["cloze-mc", 10, 3], ["short-answer", 7], ["open-cloze", 5], ["writing", 0]],
+    listening: [["listen-lines", 5], ["short-answer", 5], ["listen-match", 5], ["listen-tick", 5], ["listen-colour", 5]],
+  },
   key: { "reading-writing": [["mcq", 6, 3], ["matching", 7, 3], ["mcq", 5, 3], ["cloze-mc", 6, 3], ["open-cloze", 6], ["writing", 0], ["writing", 0]] },
   preliminary: {
     reading: [["mcq", 5, 3], ["matching", 5, 8], ["mcq", 5, 4], ["gapped-text", 5, 8], ["cloze-mc", 6, 4], ["open-cloze", 6]],
