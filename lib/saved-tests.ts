@@ -1,4 +1,4 @@
-import { CAMBRIDGE_TESTS, cambridgeTestHref, levelMeta } from "@/content/cambridge-tests/registry";
+import { CAMBRIDGE_TESTS, LEVELS, cambridgeTestHref, levelMeta } from "@/content/cambridge-tests/registry";
 import { IELTS_LIBRARY, IELTS_TESTS, MODULE_META, ieltsTestHref } from "@/content/ielts-tests/registry";
 import { SECTION_META, TOEFL_TESTS, testSections, toeflTestHref } from "@/content/toefl-tests/registry";
 import { hasDeneme } from "@/lib/online-denemeler/catalog";
@@ -8,6 +8,7 @@ import { isFreePracticeTest } from "@/lib/practice-test-access";
 /**
  * Testlerim: practice tests a student added with "Ekle". A ref names one test in any library:
  *   deneme:<no>  (YDS / YÖKDİL online deneme, global number) · ielts:<id> · toefl:<id> · cambridge:<id>
+ *   cambridge:<level>  (a whole Cambridge level set, e.g. cambridge:starters = every Pre A1 Starters test)
  */
 export type SavedTestLibrary = "deneme" | "ielts" | "toefl" | "cambridge";
 
@@ -21,6 +22,8 @@ export type SavedTestInfo = {
   parts: { label: string; href: string }[];
   /** True when the test needs a plan (or a free pass) beyond the free previews. */
   premium: boolean;
+  /** Set when the ref is a whole Cambridge level set rather than one test. */
+  set?: { level: string; count: number };
 };
 
 export const savedTestRef = (library: SavedTestLibrary, id: string | number) => `${library}:${id}`;
@@ -63,6 +66,16 @@ export function resolveSavedTest(ref: string): SavedTestInfo | null {
       };
     }
     case "cambridge": {
+      const lv = LEVELS.find((l) => l.id === id);
+      if (lv) {
+        const count = CAMBRIDGE_TESTS.filter((t) => t.level === lv.id).length;
+        const kids = lv.id === "starters" || lv.id === "movers" || lv.id === "flyers";
+        return {
+          ref, library, shelf: "Cambridge", title: `${lv.name} · ${count} test`,
+          parts: [{ label: "Testleri gör", href: kids ? "/cocuk#testlerim" : `/cambridge/testler#${lv.id}` }],
+          premium: false, set: { level: lv.id, count },
+        };
+      }
       const test = CAMBRIDGE_TESTS.find((t) => t.id === id);
       if (!test) return null;
       return {

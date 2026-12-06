@@ -16,6 +16,7 @@ export async function saveCambridgeResultAction(testId: string, paperId: string,
   try {
     const saved = await saveCambridgeResult(user.id, testId, paperId, answers);
     revalidatePath("/dashboard/cambridge-raporlarim");
+    revalidatePath("/cocuk");
     return { status: saved ? "saved" : "skipped" };
   } catch {
     return { status: "error" };

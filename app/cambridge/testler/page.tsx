@@ -7,6 +7,7 @@ import { getAuthContext } from "@/server/auth/context";
 import { savedTestRefs } from "@/server/services/saved-tests.service";
 import { savedTestRef } from "@/lib/saved-tests";
 import { AddTestButton } from "@/components/saved-tests/AddTestButton";
+import { KIDS_HOME, isKidsLevel } from "@/lib/kids";
 
 export const metadata: Metadata = {
   title: "Cambridge Sınavları Test Kütüphanesi",
@@ -32,7 +33,7 @@ export default async function CambridgeLibraryPage() {
         <h1 className="page-title">Cambridge sınavları test kütüphanesi</h1>
         <p className="page-copy">
           Young Learners (Starters, Movers, Flyers) ile A2 Key ve B1 Preliminary için gerçek sınav bölümlerini izleyen pratik testler. Resimli kartlar, renkli sahneler ve
-          anında geri bildirim: çocuklar doğru cevabı hemen görür, büyükler Cambridge ölçeğinde tahmini puan alır. Pre A1 Starters testlerinin ilk beşinde Listening de var; diğer testlerin Listening ve Speaking bölümleri yakında eklenecek.
+          anında geri bildirim: çocuklar doğru cevabı hemen görür, büyükler Cambridge ölçeğinde tahmini puan alır. Starters ve Movers testlerinin hepsinde, Flyers 1–15’te Listening de var; diğer Listening ve Speaking bölümleri yakında. Bir seviyenin tüm testlerini <strong>Ekle</strong> ile tek seferde kendi alanına ekleyebilirsin.
         </p>
         <div className="mt-5 flex flex-wrap gap-3 text-sm font-bold">
           <span className="inline-flex items-center gap-2 rounded-2xl border border-[color:var(--border)] px-4 py-2"><Sparkles size={16} aria-hidden="true" /> Resimli görevler</span>
@@ -51,7 +52,10 @@ export default async function CambridgeLibraryPage() {
                 <p className="text-sm font-bold text-[color:var(--muted)]">{lv.cefr} · {lv.age}</p>
               </div>
             </div>
-            <p className="max-w-xl text-sm text-[color:var(--muted)]">{lv.blurb}</p>
+            <div className="flex max-w-xl flex-col items-start gap-2 sm:items-end">
+              <p className="text-sm text-[color:var(--muted)] sm:text-right">{lv.blurb}</p>
+              <AddTestButton testRef={savedTestRef("cambridge", lv.id)} title={`${lv.name}, tüm testler`} saved={saved.has(savedTestRef("cambridge", lv.id))} signedIn={Boolean(user)} goTo={isKidsLevel(lv.id) ? KIDS_HOME : undefined} />
+            </div>
           </div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {levelSlots(lv.id).map((no) => {
@@ -81,7 +85,6 @@ export default async function CambridgeLibraryPage() {
                         ) : null}
                       </ul>
                       <div className="mt-4 flex flex-wrap items-center gap-2">
-                        <AddTestButton testRef={savedTestRef("cambridge", test.id)} title={test.title} saved={saved.has(savedTestRef("cambridge", test.id))} signedIn={Boolean(user)} />
                         {test.papers.map((paper) => (
                           <Link key={paper.id} href={cambridgeTestHref(test.id, test.papers.length > 1 ? paper.id : undefined)} className="rounded-full px-4 py-1.5 text-sm font-black text-white" style={{ background: lv.colour }} lang="en">
                             {test.papers.length > 1 ? paper.name : "Start"}

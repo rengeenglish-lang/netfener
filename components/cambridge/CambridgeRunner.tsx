@@ -651,7 +651,7 @@ export function CambridgeRunner({ testId, testTitle, level, levelName, colour, p
               <p className="mt-3 text-lg font-bold text-slate-600" lang="tr">Bu kâğıt yazma görevlerinden oluşuyor: cevaplarını aşağıdaki örneklerle karşılaştır.</p>
             )}
             {saveState === "saved" ? (
-              <p className="mt-4 text-sm font-bold text-emerald-700" lang="tr">Sonucun kaydedildi. <Link href="/dashboard/cambridge-raporlarim" className="underline">Raporlarımda gelişimini gör →</Link></p>
+              <p className="mt-4 text-sm font-bold text-emerald-700" lang="tr">Sonucun kaydedildi. <Link href={young ? "/cocuk#karnem" : "/dashboard/cambridge-raporlarim"} className="underline">{young ? "Çocuk Alanı’nda kalkanlarını gör →" : "Raporlarımda gelişimini gör →"}</Link></p>
             ) : saveState === "guest" ? (
               <p className="mt-4 text-sm font-bold text-slate-600" lang="tr">Sonuçlarını kaydetmek ve gelişimini görmek için <Link href={`/register?next=${encodeURIComponent("/dashboard/cambridge-raporlarim")}`} className="underline">ücretsiz üye ol</Link>.</p>
             ) : saveState === "error" ? (

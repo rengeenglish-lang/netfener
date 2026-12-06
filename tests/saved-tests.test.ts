@@ -26,6 +26,14 @@ test("refs name one test in each library and resolve to its title, links and pri
   assert.ok(cambridge.parts.length >= 2);
 });
 
+test("a whole Cambridge level can be added as one set", () => {
+  const starters = resolveSavedTest("cambridge:starters")!;
+  assert.deepEqual(starters.set, { level: "starters", count: 25 });
+  assert.equal(starters.premium, false);
+  assert.equal(starters.parts[0].href, "/cocuk#testlerim", "young learners' sets open in Çocuk Alanı");
+  assert.equal(resolveSavedTest("cambridge:key")!.parts[0].href, "/cambridge/testler#key");
+});
+
 test("unknown, unreleased or malformed refs are rejected", () => {
   for (const ref of ["deneme:999", "deneme:0", "ielts:academic-99", "toefl:nope", "cambridge:key-500", "pte:1", "deneme:1; drop", "", "IELTS:academic-1"]) {
     assert.equal(resolveSavedTest(ref), null, ref);

@@ -103,6 +103,7 @@ export function studentSections(examFamily: ExamFamily | null): StudentSection[]
       icon: LineChart,
       items: [
         { href: "/dashboard/progress", label: "İlerleme Raporu", desc: "Nerede olduğunu ve neyi geliştirmen gerektiğini gör.", icon: TrendingUp },
+        { href: "/cocuk", label: "Çocuk Alanı", desc: "Starters, Movers ve Flyers için oyunlu panel.", icon: Award },
         { href: "/dashboard/cambridge-raporlarim", label: "Cambridge Raporlarım", desc: "Kalkanların, sonuçların ve gelişim grafiğin.", icon: Award },
         { href: "/dashboard/hatalarim", label: "Hatalarım", desc: "Yanlış yaptığın soruları tekrar çöz.", icon: History },
         { href: "/seviye-tespit", label: "Seviye Tespit", desc: "Seviyeni öğren, eksik konularını bul.", icon: ClipboardCheck },
