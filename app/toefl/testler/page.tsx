@@ -3,6 +3,9 @@ import Link from "next/link";
 import { BookOpen, Clock, Headphones, Lock, Mic2, Monitor, PenLine, Route, type LucideIcon } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 import { practiceTestAccess } from "@/server/services/practice-test-access.service";
+import { savedTestRefs } from "@/server/services/saved-tests.service";
+import { savedTestRef } from "@/lib/saved-tests";
+import { AddTestButton } from "@/components/saved-tests/AddTestButton";
 import { PRACTICE_PLANS_HREF, isFreePracticeTest } from "@/lib/practice-test-access";
 import { SECTION_META, SECTION_ORDER, TOEFL_SLOTS, TOEFL_TESTS, sectionItems, testSections, toeflTestHref } from "@/content/toefl-tests/registry";
 import type { ToeflSectionId } from "@/content/toefl-tests/types";
@@ -16,7 +19,8 @@ export const metadata: Metadata = {
 const ICONS: Record<ToeflSectionId, LucideIcon> = { reading: BookOpen, listening: Headphones, writing: PenLine, speaking: Mic2 };
 
 export default async function ToeflLibraryPage() {
-  const { gate } = await practiceTestAccess();
+  const { gate, user } = await practiceTestAccess();
+  const saved = await savedTestRefs(user?.id);
   return (
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
       <PageHero>
@@ -48,6 +52,9 @@ export default async function ToeflLibraryPage() {
                   {!test ? "Yakında" : isFreePracticeTest(no) ? "Ücretsiz önizleme" : lock === "open" ? "Tam test · planında" : "Premium"}
                 </span>
               </div>
+              {test ? (
+                <div className="mt-3"><AddTestButton testRef={savedTestRef("toefl", test.id)} title={`TOEFL iBT Practice Test ${no}`} saved={saved.has(savedTestRef("toefl", test.id))} signedIn={Boolean(user)} /></div>
+              ) : null}
               <ul className="mt-4 divide-y divide-[color:var(--border)] rounded-xl border border-[color:var(--border)]">
                 {SECTION_ORDER.map((id) => {
                   const Icon = ICONS[id];

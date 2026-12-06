@@ -397,6 +397,8 @@ model User {
   planSubscriptions       PlanSubscription[]
   savedExamTopics         SavedExamTopic[]
   cambridgeResults        CambridgeResult[]
+  savedTests              SavedTest[]
+  couponPassRedemptions   CouponPassRedemption[]
   visits                  UserVisit[]
   favorites               FavoriteProduct[]
   coachingProfile         CoachingProfile?
@@ -797,6 +799,8 @@ model Order {
 enum CouponType {
   PERCENT
   FIXED
+  /// Not a discount: redeemed on Testlerim for `passDays` of `passTier` plan access (a free pass).
+  FREE_PASS
 }
 
 model Coupon {
@@ -815,10 +819,31 @@ model Coupon {
   ownerUserId     String?
   /// When set, the discount covers one unit of this category only (e.g. review rewards: one plan).
   appliesTo       ProductCategory?
+  /// FREE_PASS only: how many days of access the pass gives, and at which plan tier.
+  passDays        Int?
+  passTier        PlanTier?
   createdAt       DateTime         @default(now())
+
+  passRedemptions CouponPassRedemption[]
 
   @@index([ownerUserId])
   @@map("coupons")
+}
+
+/** One account's use of a free-pass coupon; each account can use a given pass once. */
+model CouponPassRedemption {
+  id             String   @id @default(cuid())
+  couponId       String
+  userId         String
+  subscriptionId String   @unique
+  createdAt      DateTime @default(now())
+
+  coupon       Coupon           @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription PlanSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([couponId, userId])
+  @@map("coupon_pass_redemptions")
 }
 
 model OrderItem {
@@ -1282,6 +1307,7 @@ model PlanSubscription {
   orderItem  OrderItem?      @relation(fields: [orderItemId], references: [id])
   perkClaims PlanPerkClaim[]
   ebookPromotionAccess EbookPromotionAccess?
+  couponPassRedemption CouponPassRedemption?
 
   @@index([userId, status, expiresAt])
   @@map("plan_subscriptions")
@@ -1341,6 +1367,23 @@ model CambridgeResult {
   @@index([userId, createdAt])
   @@index([userId, level, paperId])
   @@map("cambridge_results")
+}
+
+/**
+ * A practice test the student added to Testlerim with "Ekle". `ref` names the test across libraries:
+ * "deneme:<no>" (YDS/YÖKDİL online deneme), "ielts:<id>", "toefl:<id>" or "cambridge:<id>".
+ */
+model SavedTest {
+  id        String   @id @default(cuid())
+  userId    String
+  ref       String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, ref])
+  @@index([userId, createdAt])
+  @@map("saved_tests")
 }
 
 /**

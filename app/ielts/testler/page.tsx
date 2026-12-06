@@ -3,6 +3,9 @@ import Link from "next/link";
 import { BookOpen, Clock, Headphones, Lock, Mic2, Monitor, PenLine, type LucideIcon } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 import { practiceTestAccess } from "@/server/services/practice-test-access.service";
+import { savedTestRefs } from "@/server/services/saved-tests.service";
+import { savedTestRef } from "@/lib/saved-tests";
+import { AddTestButton } from "@/components/saved-tests/AddTestButton";
 import { PRACTICE_PLANS_HREF, isFreePracticeTest } from "@/lib/practice-test-access";
 import { IELTS_LIBRARY, IELTS_TESTS, MODULE_META, ieltsTestHref, questionCount } from "@/content/ielts-tests/registry";
 import type { IeltsModuleId } from "@/content/ielts-tests/types";
@@ -17,7 +20,8 @@ const ICONS: Record<IeltsModuleId, LucideIcon> = { listening: Headphones, readin
 const ORDER: IeltsModuleId[] = ["listening", "reading", "writing", "speaking"];
 
 export default async function IeltsLibraryPage() {
-  const { gate } = await practiceTestAccess();
+  const { gate, user } = await practiceTestAccess();
+  const saved = await savedTestRefs(user?.id);
   return (
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
       <PageHero>
@@ -48,6 +52,9 @@ export default async function IeltsLibraryPage() {
                       {!test ? "Yakında" : isFreePracticeTest(no) ? "Ücretsiz önizleme" : lock === "open" ? "Tam test · planında" : "Premium"}
                     </span>
                   </div>
+                  {test ? (
+                    <div className="mt-3"><AddTestButton testRef={savedTestRef("ielts", test.id)} title={`IELTS ${shelf.name} Practice Test ${no}`} saved={saved.has(savedTestRef("ielts", test.id))} signedIn={Boolean(user)} /></div>
+                  ) : null}
                   <ul className="mt-4 divide-y divide-[color:var(--border)] rounded-xl border border-[color:var(--border)]">
                     {ORDER.filter((id) => !test || test.modules.some((m) => m.id === id)).map((id) => {
                       const Icon = ICONS[id];

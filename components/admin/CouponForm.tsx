@@ -1,14 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
 
 const initialState: AdminFormState = { status: "idle" };
 
 type Coupon = {
-  code: string; type: "PERCENT" | "FIXED"; value: unknown; description: string | null;
+  code: string; type: "PERCENT" | "FIXED" | "FREE_PASS"; value: unknown; description: string | null;
   isActive: boolean; isPublic: boolean; minOrderAmount: unknown; maxRedemptions: number | null;
-  expiresAt: Date | null;
+  expiresAt: Date | null; passDays?: number | null; passTier?: string | null;
 } | null;
 
 export function CouponForm({
@@ -19,6 +19,8 @@ export function CouponForm({
   action: (state: AdminFormState, formData: FormData) => Promise<AdminFormState>;
 }) {
   const [state, formAction, pending] = useActionState(action, initialState);
+  const [type, setType] = useState(coupon?.type ?? "PERCENT");
+  const pass = type === "FREE_PASS";
 
   return (
     <form action={formAction} className="panel space-y-5">
@@ -35,20 +37,46 @@ export function CouponForm({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <label className="label" htmlFor="type">Tip</label>
-          <select id="type" name="type" defaultValue={coupon?.type ?? "PERCENT"} className="auth-input">
+          <select id="type" name="type" value={type} onChange={(e) => setType(e.target.value as typeof type)} className="auth-input">
             <option value="PERCENT">Yüzde (%)</option>
             <option value="FIXED">Sabit Tutar (TL)</option>
+            <option value="FREE_PASS">Ücretsiz geçiş (gün)</option>
           </select>
         </div>
-        <div>
-          <label className="label" htmlFor="value">Değer</label>
-          <input id="value" name="value" type="number" step="0.01" required defaultValue={coupon ? String(coupon.value) : ""} className="auth-input" />
-        </div>
-        <div>
-          <label className="label" htmlFor="minOrderAmount">Min. Sepet Tutarı (opsiyonel)</label>
-          <input id="minOrderAmount" name="minOrderAmount" type="number" step="0.01" defaultValue={coupon?.minOrderAmount ? String(coupon.minOrderAmount) : ""} className="auth-input" />
-        </div>
+        {pass ? (
+          <>
+            <input type="hidden" name="value" value="0" />
+            <div>
+              <label className="label" htmlFor="passDays">Kaç gün erişim?</label>
+              <input id="passDays" name="passDays" type="number" min={1} max={366} required defaultValue={coupon?.passDays ?? 7} className="auth-input" />
+            </div>
+            <div>
+              <label className="label" htmlFor="passTier">Hangi plan kadar erişim?</label>
+              <select id="passTier" name="passTier" defaultValue={coupon?.passTier ?? "CIRAK"} className="auth-input">
+                <option value="BASLANGIC">Başlangıç (10 deneme)</option>
+                <option value="CIRAK">Çırak (sınırsız deneme)</option>
+                <option value="UZMAN">Uzman</option>
+              </select>
+            </div>
+          </>
+        ) : (
+          <>
+            <div>
+              <label className="label" htmlFor="value">Değer</label>
+              <input id="value" name="value" type="number" step="0.01" required defaultValue={coupon ? String(coupon.value) : ""} className="auth-input" />
+            </div>
+            <div>
+              <label className="label" htmlFor="minOrderAmount">Min. Sepet Tutarı (opsiyonel)</label>
+              <input id="minOrderAmount" name="minOrderAmount" type="number" step="0.01" defaultValue={coupon?.minOrderAmount ? String(coupon.minOrderAmount) : ""} className="auth-input" />
+            </div>
+          </>
+        )}
       </div>
+      {pass ? (
+        <p className="text-sm text-[color:var(--muted)]">
+          Öğrenci bu kodu <strong>Testlerim</strong> sayfasında girer; seçtiğin gün kadar tüm premium denemeler ve IELTS/TOEFL testleri açılır. Her hesap bir kodu bir kez kullanabilir; sepette indirim olarak çalışmaz.
+        </p>
+      ) : null}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="maxRedemptions">Maksimum Kullanım (opsiyonel)</label>
