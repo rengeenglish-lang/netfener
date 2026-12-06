@@ -11,7 +11,7 @@ export function PackageHighlights({ products }: { products: ProductCardData }) {
           <p className="eyebrow">Öne Çıkan Paketler</p>
           <h2 className="section-title">Sıfırdan başlayanlar için de puanını artırmak isteyenler için de</h2>
         </div>
-        <Link href="/packages" className="secondary-button">Tüm Paketleri Gör</Link>
+        <Link href="/planlar" className="secondary-button">Planları Gör</Link>
       </div>
       <div className="mt-8">
         <ProductGrid products={products} />

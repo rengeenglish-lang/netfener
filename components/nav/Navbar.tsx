@@ -7,27 +7,21 @@ import { recordVisit } from "@/server/services/visits.service";
 import { MobileNavToggle } from "@/components/nav/MobileNavToggle";
 import { signOutAction } from "@/app/actions/sign-out";
 import { ChevronDown, Heart, Search, ShoppingCart } from "lucide-react";
-import { PLATFORM_EXAMS, examGroupHref, examLearningHref, examMaterialHref } from "@/lib/platform";
+import { PLATFORM_EXAMS, examGroupHref, examLearningHref } from "@/lib/platform";
 import { Logo } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { PaletteSwitcher } from "@/components/theme/PaletteSwitcher";
 import { getAuthContext } from "@/server/auth/context";
 import { examCountdownBar } from "@/server/services/exam-interests.service";
 import { ExamCountdownBar } from "@/components/exam-interests/ExamCountdownBar";
-import { ResourcesMenu } from "@/components/nav/ResourcesMenu";
 
 const NAV_LINKS = [
   { href: "/exams", label: "Sınavlar" },
   { href: "/denemeler", label: "Denemeler" },
+  { href: "/kaynaklar/e-kitaplar", label: "E-kitaplar" },
   { href: "/group-lessons", label: "Grup Dersleri" },
   { href: "/planlar", label: "Planlar" },
   { href: "/kocluk", label: "Koçluk" },
-];
-
-const RESOURCE_LINKS = [
-  { href: "/kaynaklar/e-kitaplar", label: "E-kitaplar" },
-  { href: "/tools/free-resources", label: "Ücretsiz kaynaklar" },
-  { href: "/blog", label: "Blog" },
 ];
 
 const YOKDIL_LINKS = [
@@ -64,7 +58,6 @@ export async function Navbar() {
                     <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href="/dashboard/practice">Pratik</Link>
                     {exam.slug === "yds" || exam.slug === "yokdil" ? <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href={exam.slug === "yds" ? "/exams/yds/denemeler" : "/denemeler?sinav=yokdil-sosyal-bilimler"}>Denemeler</Link> : null}
                     <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href={examGroupHref(exam.slug)}>Grup dersleri</Link>
-                    <Link className="block rounded-lg px-2 py-2 hover:bg-white/80" href={examMaterialHref(exam.slug)}>Paketler</Link>
                   </div>
                 </div>)}
               </div>
@@ -83,7 +76,6 @@ export async function Navbar() {
               {link.label}
             </Link>
           ))}
-          <ResourcesMenu links={RESOURCE_LINKS} />
         </nav>
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
           <PaletteSwitcher />
@@ -160,7 +152,6 @@ export async function Navbar() {
             favoriteCount={favoriteCount}
             examLinks={[...PLATFORM_EXAMS.map((exam) => ({ href: `/exams/${exam.slug}`, label: exam.name })), { href: "/cambridge/testler", label: "Cambridge (YLE, KET, PET)" }]}
             yokdilLinks={YOKDIL_LINKS}
-            resourceLinks={RESOURCE_LINKS}
           />
         </div>
       </div>

@@ -60,7 +60,6 @@ export function Footer() {
             <li><Link href="/dashboard/mock-exam" className="transition hover:text-white">Deneme Sınavları</Link></li>
             <li><Link href="/group-lessons" className="transition hover:text-white">Canlı Grup Dersleri</Link></li>
             <li><Link href="/kaynaklar/e-kitaplar" className="transition hover:text-white">E-kitaplar</Link></li>
-            <li><Link href="/packages" className="transition hover:text-white">Paketler</Link></li>
           </ul>
         </div>
         <div>

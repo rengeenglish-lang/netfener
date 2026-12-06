@@ -27,17 +27,14 @@ test("e-book preview displays one page with bounded keyboard and button navigati
   await expect(reader.locator("img")).toHaveCount(1);
 });
 
-test("resource tools remain accessible from the desktop dropdown", async ({ page }) => {
+test("main menu links E-kitaplar directly; dictionary, thesaurus and blog live elsewhere", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
-  const trigger = page.getByRole("button", { name: "Kaynaklar", exact: true });
-  await trigger.click();
-  const menu = page.locator("#resources-navigation");
-  await expect(menu.getByRole("link", { name: "Sözlük", exact: true })).toHaveAttribute("href", "/sozluk");
-  await expect(menu.getByRole("link", { name: "Thesaurus", exact: true })).toHaveAttribute("href", "/thesaurus");
-  await page.keyboard.press("Escape");
-  await expect(trigger).toBeFocused();
-  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  const header = page.locator("header");
+  await expect(header.getByRole("link", { name: "E-kitaplar", exact: true })).toHaveAttribute("href", "/kaynaklar/e-kitaplar");
+  await expect(header.getByRole("button", { name: "Kaynaklar", exact: true })).toHaveCount(0);
+  for (const name of ["Sözlük", "Thesaurus", "Blog"]) await expect(header.getByRole("link", { name, exact: true })).toHaveCount(0);
+  await expect(page.locator("footer").getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", "/blog");
 });
 
 test("mobile preview fits horizontally and respects vertical gestures", async ({ page }) => {
@@ -91,8 +88,7 @@ test("desktop and mobile layouts in light and dark themes", async ({ page }, tes
   await page.screenshot({ path: testInfo.outputPath("homepage-mobile.png"), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole("button", { name: "Menüyü Aç", exact: true }).click();
-  await page.locator("#mobile-navigation summary").filter({ hasText: "Kaynaklar" }).click();
-  await expect(page.locator("#mobile-navigation").getByRole("link", { name: "Sözlük", exact: true })).toBeVisible();
+  await expect(page.locator("#mobile-navigation").getByRole("link", { name: "E-kitaplar", exact: true })).toBeVisible();
   await page.goto("/kaynaklar/e-kitaplar/onizleme/yokdil-saglik");
   await page.getByRole("region", { name: "YÖKDİL Sağlık: önizleme" }).scrollIntoViewIfNeeded();
   await expect.poll(() => page.getByRole("region", { name: "YÖKDİL Sağlık: önizleme" }).locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);

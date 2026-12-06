@@ -31,7 +31,7 @@ const PILLARS = [
   { label: "ÖĞREN", title: "Konu Anlatımları", copy: "Konuları kendi hızında öğren. Her sınavın ilk konusu ücretsiz, tamamı planına dahil.", href: "/konu-anlatim", icon: BookOpen, badge: "İLK KONU ÜCRETSİZ", membersOnly: false },
   { label: "PRATİK YAP", title: "Sınav pratiği", copy: "Soru tiplerini tanı, süreli görevlerle gerçek sınava hazırlan.", href: "/dashboard/speaking-practice", icon: Play, badge: null, membersOnly: true },
   { label: "CANLI ÖĞREN", title: "Grup dersleri", copy: "Sınavına özel küçük gruplarda programlı ve canlı ilerle.", href: "/group-lessons", icon: Users, badge: null, membersOnly: false },
-  { label: "GÜÇLEN", title: "Çalışma materyalleri", copy: "Soru bankaları, çalışma paketleri ve indirilebilir kaynaklar.", href: "/packages", icon: FileText, badge: null, membersOnly: false },
+  { label: "GÜÇLEN", title: "Çalışma materyalleri", copy: "Soru bankaları, çalışma paketleri ve indirilebilir kaynaklar.", href: "/kaynaklar/e-kitaplar", icon: FileText, badge: null, membersOnly: false },
 ] as const;
 
 
@@ -96,7 +96,9 @@ function GroupCard({ product }: { product: HomeGroup }) {
   </article>;
 }
 
-export function MaterialsHome({ products, groups = [], reviews = [], isSignedIn = false, stats }: { products: HomeProduct[]; groups?: HomeGroup[]; reviews?: PublicReview[]; isSignedIn?: boolean; stats?: HomeStatsInput }) {
+export type HomeFreeList = { slug: string; title: string; exam: string; description: string; words: number };
+
+export function MaterialsHome({ products, groups = [], reviews = [], isSignedIn = false, stats, freeLists = [] }: { products: HomeProduct[]; groups?: HomeGroup[]; reviews?: PublicReview[]; isSignedIn?: boolean; stats?: HomeStatsInput; freeLists?: HomeFreeList[] }) {
   const levelTestHref = memberHref("/seviye-tespit", isSignedIn);
   return <main id="main-content" className={styles.home}>
 
@@ -162,6 +164,21 @@ export function MaterialsHome({ products, groups = [], reviews = [], isSignedIn 
         <ExamMockShowcase counts={mockCounts()} />
       </div>
     </section>
+
+    {freeLists.length ? <section className={styles.section} aria-labelledby="free-resources-title">
+      <div className={styles.sectionHeader}>
+        <div><p className={styles.eyebrow}>Ücretsiz kaynaklar</p><h2 id="free-resources-title" className={styles.heading}>Üye ol, <span className={styles.accent}>ücretsiz</span> çalış.</h2><p className={styles.copy}>Türkçe anlamları ve örnek cümleleriyle hazırlanmış kelime listeleri. Ücretsiz bir hesapla hepsine eriş, yazdır ve çalış.</p></div>
+        <Link href={memberHref("/tools/free-resources", isSignedIn)} className="secondary-button">{isSignedIn ? "Tüm ücretsiz kaynaklar" : "Üye ol ve eriş"} <ArrowRight size={16} aria-hidden="true" /></Link>
+      </div>
+      <div className={styles.grid}>{freeLists.map((list) => (
+        <Link key={list.slug} href={memberHref(`/kaynaklar/ucretsiz/${list.slug}`, isSignedIn)} className="panel flex flex-col gap-2 transition hover:-translate-y-1 hover:border-[color:var(--brand)]">
+          <span className="eyebrow flex items-center gap-2"><FileText size={14} aria-hidden="true" /> {list.exam} · {list.words} kelime</span>
+          <h3 className="text-lg font-black text-[color:var(--foreground)]">{list.title}</h3>
+          <p className="text-sm leading-6 text-[color:var(--muted)]">{list.description}</p>
+          <span className="mt-auto pt-2 text-sm font-bold text-[color:var(--brand)]">{isSignedIn ? "Listeyi aç →" : "Ücretsiz üye ol →"}</span>
+        </Link>
+      ))}</div>
+    </section> : null}
 
     <AvailabilityHome />
     <WhyNetfener levelTestHref={levelTestHref} memberHref={(href) => memberHref(href, isSignedIn)} />

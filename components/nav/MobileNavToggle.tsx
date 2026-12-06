@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Heart, ShoppingCart } from "lucide-react";
 import { signOutAction } from "@/app/actions/sign-out";
 
-export function MobileNavToggle({ links, isSignedIn, cartCount = 0, favoriteCount = 0, examLinks, yokdilLinks, resourceLinks }: { links: readonly { href: string; label: string }[]; isSignedIn: boolean; cartCount?: number; favoriteCount?: number; examLinks: readonly { href: string; label: string }[]; yokdilLinks: readonly { href: string; label: string }[]; resourceLinks: readonly { href: string; label: string }[] }) {
+export function MobileNavToggle({ links, isSignedIn, cartCount = 0, favoriteCount = 0, examLinks, yokdilLinks }: { links: readonly { href: string; label: string }[]; isSignedIn: boolean; cartCount?: number; favoriteCount?: number; examLinks: readonly { href: string; label: string }[]; yokdilLinks: readonly { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -30,12 +30,6 @@ export function MobileNavToggle({ links, isSignedIn, cartCount = 0, favoriteCoun
                 {link.label}
               </Link>
             ))}
-            <details className="rounded-xl">
-              <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-medium hover:bg-[color:var(--brand-soft)]">Kaynaklar</summary>
-              <div className="ml-3 border-l border-[color:var(--border)] pl-2">
-                {resourceLinks.map(link => <Link key={link.href} href={link.href} onClick={close} className="block rounded-xl px-3 py-2.5 text-sm hover:bg-[color:var(--brand-soft)]">{link.label}</Link>)}
-              </div>
-            </details>
             <div className="my-2 border-t border-[color:var(--border)]" />
             <Link href="/dashboard/favoriler" onClick={close} className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-medium text-[color:var(--foreground)] transition hover:bg-[color:var(--brand-soft)]">
               <Heart size={18} aria-hidden="true" />

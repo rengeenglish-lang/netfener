@@ -2,10 +2,14 @@ import { PageHero } from "@/components/ui/PageHero";
 import type { Metadata } from "next";
 import { db } from "@/server/db";
 import { FollowCta } from "@/components/marketing/FollowCta";
+import { redirect } from "next/navigation";
+import { getAuthContext } from "@/server/auth/context";
 
-export const metadata: Metadata = { title: "Ücretsiz Kaynaklar" };
+export const metadata: Metadata = { title: "Ücretsiz Kaynaklar", robots: { index: false } };
 
 export default async function FreeResourcesPage() {
+  // Free, but only with an account.
+  if (!(await getAuthContext())) redirect(`/sign-in?next=${encodeURIComponent("/tools/free-resources")}`);
   const resources = await db.freeResource.findMany({
     include: { examType: true },
     orderBy: { createdAt: "desc" },

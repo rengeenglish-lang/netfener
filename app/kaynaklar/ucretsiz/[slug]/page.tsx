@@ -1,25 +1,25 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getAuthContext } from "@/server/auth/context";
 import type { Metadata } from "next";
-import { FREE_WORD_LIST_SLUGS, getFreeWordList, posLabel } from "@/lib/free-word-lists";
+import { getFreeWordList, posLabel } from "@/lib/free-word-lists";
 import { PrintButton } from "@/components/orders/PrintButton";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return FREE_WORD_LIST_SLUGS.map((slug) => ({ slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const list = getFreeWordList((await params).slug);
   if (!list) return { title: "Kaynak bulunamadı" };
-  return { title: `${list.title} — Ücretsiz Kelime Listesi`, description: list.description, alternates: { canonical: `/kaynaklar/ucretsiz/${list.slug}` } };
+  return { title: `${list.title} — Ücretsiz Kelime Listesi`, description: list.description, alternates: { canonical: `/kaynaklar/ucretsiz/${list.slug}` }, robots: { index: false } };
 }
 
 const sectionId = (i: number) => `bolum-${i + 1}`;
 
 export default async function FreeWordListPage({ params }: Props) {
-  const list = getFreeWordList((await params).slug);
+  const { slug } = await params;
+  // Free, but only with an account.
+  if (!(await getAuthContext())) redirect(`/sign-in?next=${encodeURIComponent(`/kaynaklar/ucretsiz/${slug}`)}`);
+  const list = getFreeWordList(slug);
   if (!list) notFound();
   const total = list.sections.reduce((sum, s) => sum + s.entries.length, 0);
 
