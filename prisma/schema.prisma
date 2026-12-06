@@ -1367,6 +1367,9 @@ model CambridgeResult {
   @@index([userId, createdAt])
   @@index([userId, level, paperId])
   @@map("cambridge_results")
+}
+
+/**
  * A practice test the student added to Testlerim with "Ekle". `ref` names the test across libraries:
  * "deneme:<no>" (YDS/YÖKDİL online deneme), "ielts:<id>", "toefl:<id>" or "cambridge:<id>".
  */
