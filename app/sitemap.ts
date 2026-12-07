@@ -3,12 +3,13 @@ import { db } from "@/server/db";
 import { getSiteUrl } from "@/server/env";
 import { allHeadwords } from "@/lib/dictionary";
 import { termSlug } from "@/lib/dictionary/text";
+import { LEVELS } from "@/content/cambridge-tests/registry";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl();
 
   const [examTypes, products, blogPosts] = await Promise.all([
-    db.examType.findMany({ where: { active: true }, select: { slug: true } }),
+    db.examType.findMany({ where: { active: true, code: { not: "ESOL" } }, select: { slug: true } }),
     db.product.findMany({ where: { isPublished: true, category: { not: "PLAN" } }, select: { slug: true, category: true, updatedAt: true } }),
     db.blogPost.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, publishedAt: true, updatedAt: true } }),
   ]);
@@ -16,7 +17,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${base}/` },
     { url: `${base}/exams` },
-    { url: `${base}/packages` },
     { url: `${base}/books` },
     { url: `${base}/blog` },
     { url: `${base}/tools` },
@@ -33,6 +33,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/campaigns` },
     { url: `${base}/ielts/testler` },
     { url: `${base}/toefl/testler` },
+    { url: `${base}/denemeler` },
+    { url: `${base}/esol` },
+    ...LEVELS.map((level) => ({ url: `${base}/esol/${level.id}` })),
     { url: `${base}/sozluk` },
     { url: `${base}/thesaurus` },
   ];

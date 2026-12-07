@@ -16,4 +16,5 @@ export const EXAM_META: Record<ExamCode, ExamPalette> = {
   YOKDIL_SOSYAL: { shortLabel: "YÖKDİL Sosyal", from: "#f2569a", to: "#b52d68", solid: "#e94a8c", soft: "#fce8f0" },
   YOKDIL_SAGLIK: { shortLabel: "YÖKDİL Sağlık", from: "#34c17b", to: "#16803f", solid: "#22a55e", soft: "#e4f7ec" },
   YOKDIL_FEN: { shortLabel: "YÖKDİL Fen", from: "#7069ee", to: "#4038ad", solid: "#5b4fe0", soft: "#eceafd" },
+  ESOL: { shortLabel: "ESOL", from: "#f59e0b", to: "#b45309", solid: "#d97706", soft: "#fef3c7" },
 };

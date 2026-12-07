@@ -27,6 +27,8 @@ enum ExamCode {
   YOKDIL_SOSYAL
   YOKDIL_SAGLIK
   YOKDIL_FEN
+  /** Cambridge English (Starters, Movers, Flyers, A2 Key, B1 Preliminary); its practice tests live under /esol. */
+  ESOL
 }
 
 enum ProductCategory {
