@@ -1,10 +1,10 @@
-import { Check, Crown } from "lucide-react";
+import { Check, Crown, Users } from "lucide-react";
 import { formatTRY } from "@/lib/pricing";
-import { PLAN_CARD_COPY, PLAN_NAMES, PLAN_RANK, type PlanTierCode } from "@/lib/plans";
+import { FAMILY_CARD_COPY, FAMILY_TIER, PLAN_CARD_COPY, PLAN_NAMES, PLAN_RANK, type AnyPlanTier, type PlanTierCode } from "@/lib/plans";
 import { buyPlanAction } from "@/app/actions/plans";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 
-type PlanProduct = { id: string; title: string; planTier: PlanTierCode | null; basePrice: unknown; salePrice: unknown };
+type PlanProduct = { id: string; title: string; planTier: AnyPlanTier | null; basePrice: unknown; salePrice: unknown };
 
 /**
  * The three Deneme Sınavı plan cards, each with its own payment button. Shared by
@@ -21,8 +21,8 @@ export function PlanCards({
   currentExpiresAt?: Date | null;
   favoriteIds?: Set<string>;
 }) {
-  const byTier = new Map(products.filter((p) => p.planTier).map((p) => [p.planTier!, p]));
-  const tiers = (["BASLANGIC", "CIRAK", "UZMAN"] as const).filter((tier) => byTier.has(tier));
+  const byTier = new Map<AnyPlanTier, PlanProduct>(products.filter((p) => p.planTier).map((p) => [p.planTier!, p]));
+  const tiers = (["BASLANGIC", "CIRAK", "UZMAN"] as const satisfies readonly PlanTierCode[]).filter((tier) => byTier.has(tier));
 
   if (tiers.length === 0) {
     return <p className="page-copy">Planlar çok yakında satışta olacak.</p>;
@@ -88,5 +88,40 @@ export function PlanCards({
         );
       })}
     </div>
+  );
+}
+
+/** The Aile planı card: an add-on for several ESOL levels on one account, shown under the exam plans. */
+export function FamilyPlanCard({ products, activeUntil, favoriteIds = new Set<string>() }: { products: PlanProduct[]; activeUntil?: Date | null; favoriteIds?: Set<string> }) {
+  const product = products.find((p) => p.planTier === FAMILY_TIER);
+  if (!product) return null;
+  const base = Number(product.basePrice);
+  const sale = Number(product.salePrice);
+  return (
+    <article id="aile" className="relative grid scroll-mt-24 gap-6 rounded-3xl border-2 border-amber-300 bg-amber-50/60 p-6 shadow-[0_12px_35px_rgb(var(--shadow-rgb)/.07)] md:grid-cols-[1fr_auto] md:items-center">
+      {activeUntil ? <span className="absolute -top-3 left-6 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-black tracking-wide text-white">AKTİF</span> : null}
+      <div>
+        <div className="flex items-center gap-2 pr-12">
+          <Users size={22} className="text-amber-600" aria-hidden="true" />
+          <h3 className="text-2xl font-black">Aile planı</h3>
+        </div>
+        <p className="mt-1 text-sm text-[color:var(--muted)]">{FAMILY_CARD_COPY.tagline}</p>
+        <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+          {FAMILY_CARD_COPY.bullets.map((bullet) => (
+            <li key={bullet} className="flex gap-2"><Check size={18} className="mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" /><span>{bullet}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div className="md:w-60">
+        <div className="absolute right-4 top-4"><FavoriteButton productId={product.id} initial={favoriteIds.has(product.id)} title="Aile planı" /></div>
+        {base > sale ? <p className="text-sm font-bold text-slate-400 line-through">{formatTRY(base)}</p> : null}
+        <p className="text-3xl font-black text-[color:var(--brand)]">{formatTRY(sale)}</p>
+        <p className="text-xs text-[color:var(--muted)]">KDV dahil · tek seferlik ödeme</p>
+        {activeUntil ? <p className="mt-2 text-xs font-semibold text-emerald-700">{activeUntil.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })} tarihine kadar aktif</p> : null}
+        <form action={buyPlanAction.bind(null, product.id)} className="mt-4">
+          <button type="submit" className="primary-button w-full justify-center">{activeUntil ? "Süreyi Uzat" : "Satın Al"}</button>
+        </form>
+      </div>
+    </article>
   );
 }

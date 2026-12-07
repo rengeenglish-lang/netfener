@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { BookOpen, Headphones, PenLine } from "lucide-react";
 import { CAMBRIDGE_SLOTS, CAMBRIDGE_TESTS, LEVELS, cambridgeTestHref, listeningPending, taskItems } from "@/content/cambridge-tests/registry";
-import { savedTestRef } from "@/lib/saved-tests";
-import { AddTestButton } from "@/components/saved-tests/AddTestButton";
-import { KIDS_HOME } from "@/lib/kids";
+import { EsolAddButton } from "@/components/esol/EsolAddButton";
 
 type Level = (typeof LEVELS)[number];
 
@@ -16,7 +14,7 @@ const levelSlots = (level: Level["id"]) => {
 };
 
 /** One ESOL level: its header, the "Ekle" button for the whole set, and a card per test. */
-export function LevelTests({ lv, saved, signedIn }: { lv: Level; saved: Set<string>; signedIn: boolean }) {
+export function LevelTests({ lv, added }: { lv: Level; /** This level is already on the student's account. */ added: boolean }) {
   return (
   <section id={lv.id} className="mt-10 scroll-mt-24">
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -29,7 +27,7 @@ export function LevelTests({ lv, saved, signedIn }: { lv: Level; saved: Set<stri
       </div>
       <div className="flex max-w-xl flex-col items-start gap-2 sm:items-end">
         <p className="text-sm text-[color:var(--muted)] sm:text-right">{lv.blurb}</p>
-        <AddTestButton testRef={savedTestRef("cambridge", lv.id)} title={`${lv.name}, tüm testler`} saved={saved.has(savedTestRef("cambridge", lv.id))} signedIn={signedIn} goTo={KIDS_HOME} />
+        <EsolAddButton level={lv.id} name={lv.name} colour={lv.colour} added={added} />
       </div>
     </div>
     <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">

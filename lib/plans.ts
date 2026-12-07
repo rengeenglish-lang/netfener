@@ -9,6 +9,14 @@ export type PlanTierCode = (typeof PLAN_TIERS)[number];
 
 export const PLAN_RANK: Record<PlanTierCode, number> = { BASLANGIC: 1, CIRAK: 2, UZMAN: 3 };
 
+/**
+ * Aile planı: an add-on next to the exam plans above, not a step on their ladder. It lets one account
+ * follow several ESOL (Cambridge English) levels at once; without it an account has one ESOL level.
+ */
+export const FAMILY_TIER = "AILE" as const;
+export type AnyPlanTier = PlanTierCode | typeof FAMILY_TIER;
+export const isExamTier = (tier: string | null | undefined): tier is PlanTierCode => (PLAN_TIERS as readonly string[]).includes(tier ?? "");
+
 export type PlanFeature =
   /** Online Deneme Sınavları — Başlangıç is capped at BASLANGIC_MOCK_EXAM_LIMIT starts. */
   | "MOCK_EXAMS"
@@ -30,7 +38,7 @@ const FEATURES: Record<PlanTierCode, PlanFeature[]> = {
 export const BASLANGIC_MOCK_EXAM_LIMIT = 10;
 
 /** Default plan lengths, used when a PLAN product has no accessMonths set. */
-export const DEFAULT_ACCESS_MONTHS: Record<PlanTierCode, number> = { BASLANGIC: 1, CIRAK: 4, UZMAN: 4 };
+export const DEFAULT_ACCESS_MONTHS: Record<AnyPlanTier, number> = { BASLANGIC: 1, CIRAK: 4, UZMAN: 4, AILE: 12 };
 
 export function planAllows(tier: PlanTierCode | null | undefined, feature: PlanFeature): boolean {
   return Boolean(tier && FEATURES[tier].includes(feature));
@@ -42,6 +50,17 @@ export function minimumTierFor(feature: PlanFeature): PlanTierCode {
 }
 
 export const PLAN_NAMES: Record<PlanTierCode, string> = { BASLANGIC: "Başlangıç", CIRAK: "Çırak", UZMAN: "Uzman" };
+export const ANY_PLAN_NAMES: Record<AnyPlanTier, string> = { ...PLAN_NAMES, AILE: "Aile" };
+
+export const FAMILY_CARD_COPY = {
+  tagline: "Birden fazla çocuk ya da seviye için",
+  bullets: [
+    "Aynı hesapta birden fazla ESOL seviyesi (ör. Starters ve Movers birlikte)",
+    "Her seviye Çocuk Alanı'nda ayrı set olarak görünür",
+    "Kalkanlar, karne ve gelişim grafiği her seviye için",
+    "Tek ödeme · otomatik yenilenmez",
+  ],
+};
 
 export const PLAN_CARD_COPY: Record<PlanTierCode, { tagline: string; bullets: string[] }> = {
   BASLANGIC: {

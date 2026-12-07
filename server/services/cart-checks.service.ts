@@ -3,12 +3,12 @@ import { findNetfenerEdition, type EbookEdition } from "@/lib/netfener-ebook-edi
 import { hasEbookAccess } from "@/server/services/ebooks.service";
 import { db } from "@/server/db";
 import { getGroupSlot } from "@/server/services/group-availability.service";
-import { getPlanAccess } from "@/server/services/plans.service";
+import { getFamilyPlan, getPlanAccess } from "@/server/services/plans.service";
 import type { CartWithItems } from "@/server/services/cart.service";
 import { enrollmentGrantsAccess } from "@/lib/diagnostics/access";
 import { isMonthlyBilledCategory } from "@/lib/billing";
 import { lessonDate, lessonTime } from "@/lib/availability";
-import { DEFAULT_ACCESS_MONTHS, PLAN_NAMES, PLAN_RANK } from "@/lib/plans";
+import { DEFAULT_ACCESS_MONTHS, FAMILY_TIER, PLAN_NAMES, PLAN_RANK } from "@/lib/plans";
 
 export type CartIssue = {
   itemId: string | null;
@@ -89,7 +89,10 @@ export async function inspectCart(cart: CartWithItems, user: User) {
       const months = p.accessMonths ?? DEFAULT_ACCESS_MONTHS[p.planTier];
       notes.push(`${months} aylık erişim`, "Tek seferlik ödeme · otomatik yenilenmez");
       const current = access.plan?.tier;
-      if (current && PLAN_RANK[current] > PLAN_RANK[p.planTier]) {
+      if (p.planTier === FAMILY_TIER) {
+        // The Aile planı sits next to the exam plans, so only an Aile planı already running matters.
+        if (user && await getFamilyPlan(user.id)) issues.push({ itemId: item.id, level: "info", message: `Aile planın zaten aktif; bu ödeme süreni mevcut bitiş tarihinden itibaren ${months} ay uzatır.` });
+      } else if (current && PLAN_RANK[current] > PLAN_RANK[p.planTier]) {
         issues.push({ itemId: item.id, level: "error", message: `Zaten daha üst bir planın (${PLAN_NAMES[current]}) var; ${PLAN_NAMES[p.planTier]} planı sana yeni bir özellik kazandırmaz. Sepetten kaldırabilirsin.` });
       } else if (current === p.planTier) {
         issues.push({ itemId: item.id, level: "info", message: `${PLAN_NAMES[current]} planın zaten aktif; bu ödeme süreni mevcut bitiş tarihinden itibaren ${months} ay uzatır.` });

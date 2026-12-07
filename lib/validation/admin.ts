@@ -32,7 +32,7 @@ export const blogCategorySchema = z.object({
 });
 
 export const productCategoryEnum = z.enum(["PREP_GROUP", "MOCK_CAMP", "STUDY_PACKAGE", "TRANSLATION_SUPPORT", "BOOK", "PLAN"]);
-export const planTierEnum = z.enum(["BASLANGIC", "CIRAK", "UZMAN"]);
+export const planTierEnum = z.enum(["BASLANGIC", "CIRAK", "UZMAN", "AILE"]);
 export const productLevelEnum = z.enum(["BEGINNER_TO_ADVANCED", "INTERMEDIATE_ADVANCED", "JUNIOR", "SENIOR"]);
 export const deliveryFormatEnum = z.enum(["HYBRID", "RECORDED_ONLY", "LIVE_ONLY"]);
 export const bookFormatEnum = z.enum(["PDF", "PRINT", "PRINT_AND_PDF"]);

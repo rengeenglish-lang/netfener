@@ -5,12 +5,15 @@ import { db, type TransactionClient } from "@/server/db";
 import {
   BASLANGIC_MOCK_EXAM_LIMIT,
   DEFAULT_ACCESS_MONTHS,
+  FAMILY_TIER,
   PLAN_RANK,
+  PLAN_TIERS,
   addMonths,
   perkCandidatesForCourse,
   planAllows,
   type PlanFeature,
   type PlanPerkCode,
+  type AnyPlanTier,
   type PlanTierCode,
 } from "@/lib/plans";
 import { nextPaidThrough } from "@/lib/billing";
@@ -21,11 +24,24 @@ export type ActivePlan = { subscriptionId: string; tier: PlanTierCode; startsAt:
 /** The student's best currently-running plan (highest tier; latest expiry breaks ties). */
 export const getActivePlan = cache(async (userId: string): Promise<ActivePlan | null> => {
   const now = new Date();
+  // Only the exam plans compete here; the Aile planı is an add-on read by getFamilyPlan.
   const subs = await db.planSubscription.findMany({
-    where: { userId, status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now } },
+    where: { userId, status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now }, tier: { in: [...PLAN_TIERS] } },
   });
-  const best = subs.sort((a, b) => PLAN_RANK[b.tier] - PLAN_RANK[a.tier] || b.expiresAt.getTime() - a.expiresAt.getTime())[0];
+  const best = subs
+    .map((s) => ({ ...s, tier: s.tier as PlanTierCode }))
+    .sort((a, b) => PLAN_RANK[b.tier] - PLAN_RANK[a.tier] || b.expiresAt.getTime() - a.expiresAt.getTime())[0];
   return best ? { subscriptionId: best.id, tier: best.tier, startsAt: best.startsAt, expiresAt: best.expiresAt } : null;
+});
+
+/** The running Aile planı, if any (latest expiry). */
+export const getFamilyPlan = cache(async (userId: string) => {
+  const now = new Date();
+  return db.planSubscription.findFirst({
+    where: { userId, tier: FAMILY_TIER, status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now } },
+    orderBy: { expiresAt: "desc" },
+    select: { id: true, expiresAt: true },
+  });
 });
 
 export type PlanAccess = {
@@ -76,7 +92,7 @@ export async function grantPlanForOrderItem(
   tx: TransactionClient,
   userId: string,
   orderItem: { id: string; quantity: number },
-  product: { planTier: PlanTierCode | null; accessMonths: number | null },
+  product: { planTier: AnyPlanTier | null; accessMonths: number | null },
 ) {
   if (!product.planTier) return null;
   const existing = await tx.planSubscription.findUnique({ where: { orderItemId: orderItem.id } });
