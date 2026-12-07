@@ -8,7 +8,6 @@ import { MobileNavToggle } from "@/components/nav/MobileNavToggle";
 import { signOutAction } from "@/app/actions/sign-out";
 import { ChevronDown, Heart, LogIn, LogOut, Search, ShoppingCart, UserRound } from "lucide-react";
 import { PLATFORM_EXAMS } from "@/lib/platform";
-import { LEVELS } from "@/content/cambridge-tests/registry";
 import { Logo } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { PaletteSwitcher } from "@/components/theme/PaletteSwitcher";
@@ -16,9 +15,8 @@ import { getAuthContext } from "@/server/auth/context";
 import { examCountdownBar } from "@/server/services/exam-interests.service";
 import { ExamCountdownBar } from "@/components/exam-interests/ExamCountdownBar";
 
-const CAMBRIDGE_HREF = "/cambridge/testler";
-/** Every Cambridge English (ESOL) exam, for the ESOL part of the Sınavlar menu. */
-const CAMBRIDGE_LINKS = LEVELS.map((level) => ({ href: `${CAMBRIDGE_HREF}#${level.id}`, label: level.name, note: level.age }));
+/** Cambridge English (ESOL) hub: level cards that lead to each exam. */
+const ESOL_HREF = "/esol";
 
 const NAV_LINKS = [
   { href: "/exams", label: "Sınavlar" },
@@ -54,17 +52,10 @@ export async function Navbar() {
         <nav className="hidden items-center gap-4 xl:flex xl:gap-[18px] 2xl:gap-6">
           <div className="group relative">
             <Link href="/exams" className="flex items-center gap-1 whitespace-nowrap py-6 text-sm font-medium text-[color:var(--muted)] transition hover:text-[color:var(--brand)]">Sınavlar <ChevronDown size={15} /></Link>
-            <div className="invisible absolute -left-4 top-full w-[620px] translate-y-2 rounded-2xl border border-[color:var(--border)] bg-white p-2 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-              <div className="grid grid-cols-5 gap-2 p-2">
+            <div className="invisible absolute -left-4 top-full w-[720px] translate-y-2 rounded-2xl border border-[color:var(--border)] bg-white p-2 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              <div className="grid grid-cols-6 gap-2 p-2">
                 {PLATFORM_EXAMS.map((exam) => <Link key={exam.slug} href={`/exams/${exam.slug}`} className="rounded-2xl p-3 text-base font-semibold transition hover:brightness-95" style={{ background: exam.soft, color: exam.color }}>{exam.name}</Link>)}
-              </div>
-              <div className="mx-2 mb-2 rounded-2xl bg-amber-50 p-3">
-                <Link href={CAMBRIDGE_HREF} className="flex items-center justify-between text-base font-semibold text-amber-700 hover:underline">ESOL <span className="text-xs font-medium text-slate-500">Cambridge English sınavları →</span></Link>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {CAMBRIDGE_LINKS.map((link) => (
-                    <Link key={link.href} href={link.href} className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-amber-100">{link.label}</Link>
-                  ))}
-                </div>
+                <Link href={ESOL_HREF} className="rounded-2xl bg-amber-50 p-3 text-base font-semibold text-amber-700 transition hover:brightness-95">ESOL</Link>
               </div>
             </div>
           </div>
@@ -140,8 +131,7 @@ export async function Navbar() {
             isSignedIn={Boolean(session?.user)}
             cartCount={cartCount}
             favoriteCount={favoriteCount}
-            examLinks={PLATFORM_EXAMS.map((exam) => ({ href: `/exams/${exam.slug}`, label: exam.name }))}
-            esolLinks={[...CAMBRIDGE_LINKS, { href: CAMBRIDGE_HREF, label: "Tüm ESOL testleri", note: "" }]}
+            examLinks={[...PLATFORM_EXAMS.map((exam) => ({ href: `/exams/${exam.slug}`, label: exam.name })), { href: ESOL_HREF, label: "ESOL" }]}
             yokdilLinks={YOKDIL_LINKS}
           />
         </div>

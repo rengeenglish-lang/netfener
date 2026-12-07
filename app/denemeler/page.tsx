@@ -10,6 +10,8 @@ import { PublicDenemeGrid, type PublicBatch, type TileState } from "@/components
 import { savedTestRefs } from "@/server/services/saved-tests.service";
 import { savedTestRef } from "@/lib/saved-tests";
 import { IELTS_TESTS } from "@/content/ielts-tests/registry";
+import { ChoiceCard } from "@/components/ui/ChoiceCard";
+import { PLATFORM_EXAMS } from "@/lib/platform";
 import { TOEFL_TESTS } from "@/content/toefl-tests/registry";
 
 /** Other exam libraries, shown as extra pills after the YDS / YÖKDİL tracks. */
@@ -25,8 +27,49 @@ export const metadata: Metadata = {
   alternates: { canonical: "/denemeler" },
 };
 
+const colour = (slug: string) => PLATFORM_EXAMS.find((e) => e.slug === slug)?.color ?? "#138a43";
+const YOKDIL_FIELD_COPY: Record<string, string> = {
+  "yokdil-sosyal-bilimler": "Sosyal bilim metinleriyle okuma, cloze ve çeviri soruları.",
+  "yokdil-saglik-bilimleri": "Tıp ve sağlık metinleriyle okuma, cloze ve çeviri soruları.",
+  "yokdil-fen-bilimleri": "Fen ve mühendislik metinleriyle okuma, cloze ve çeviri soruları.",
+};
+
+/** Every exam with online denemeler, as cards: each opens that exam's own deneme list or library. */
+const HUB_CARDS = [
+  ...TRACKS.map((t) => ({
+    key: t.slug,
+    href: `/denemeler?sinav=${t.slug}`,
+    colour: colour(t.family === "yds" ? "yds" : "yokdil"),
+    badge: t.family === "yds" ? "Y" : "Ö",
+    title: t.name,
+    meta: `${releasedCount(t)} deneme · 80 soru · 180 dk`,
+    copy: t.family === "yds" ? `Kelime, dil bilgisi, cloze, çeviri ve paragraf. İlk ${FREE_YDS_DENEME_COUNT} deneme ücretsiz.` : YOKDIL_FIELD_COPY[t.slug],
+    cta: "Denemeleri gör",
+  })),
+  { key: "ielts", href: "/ielts/testler", colour: colour("ielts"), badge: "I", title: "IELTS", meta: `${IELTS_TESTS.length} test · Academic ve General`, copy: "Bilgisayarda yapılan IELTS ekranının düzeninde Listening, Reading, Writing ve Speaking.", cta: "Testleri gör" },
+  { key: "toefl", href: "/toefl/testler", colour: colour("toefl"), badge: "T", title: "TOEFL iBT", meta: `${TOEFL_TESTS.length} deneme · 2026 formatı`, copy: "Adaptif Reading ve Listening, yeni Writing ve Speaking görevleriyle tam denemeler.", cta: "Denemeleri gör" },
+  { key: "esol", href: "/esol", colour: "#d97706", badge: "E", title: "ESOL (Cambridge)", meta: "Starters'tan B1 Preliminary'ye beş seviye", copy: "Çocuklar ve gençler için resimli Cambridge English pratik testleri.", cta: "Seviyeleri gör" },
+  { key: "pte", href: "/exams/pte/denemeler", colour: colour("pte"), badge: "P", title: "PTE Academic", meta: "Yakında", copy: "PTE Academic denemeleri hazırlanıyor.", cta: "Sınav sayfası", muted: true },
+];
+
+function DenemeHub() {
+  return (
+    <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
+      <PageHero>
+        <p className="eyebrow">Denemeler</p>
+        <h1 className="page-title">Hangi sınava hazırlanıyorsun?</h1>
+        <p className="page-copy">Sınavını seç, o sınavın gerçek formatındaki online denemelerini gör. Her deneme süreli; bitirdiğin anda puanını ve çözümlerini görürsün.</p>
+      </PageHero>
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {HUB_CARDS.map(({ key, ...card }) => <ChoiceCard key={key} {...card} />)}
+      </div>
+    </main>
+  );
+}
+
 export default async function DenemelerHubPage({ searchParams }: { searchParams: Promise<{ sinav?: string }> }) {
-  const track = trackBySlug((await searchParams).sinav) ?? TRACKS[0];
+  const track = trackBySlug((await searchParams).sinav);
+  if (!track) return <DenemeHub />;
   const user = await getAuthContext();
   const [access, saved] = await Promise.all([getPlanAccess(user), savedTestRefs(user?.id)]);
   const released = new Set(releasedNumbers(track));
@@ -48,9 +91,10 @@ export default async function DenemelerHubPage({ searchParams }: { searchParams:
 
   return (
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
+      <Link href="/denemeler" className="ghost-button -ml-4 mb-2">← Tüm sınavlar</Link>
       <PageHero>
         <p className="eyebrow">Denemeler</p>
-        <h1 className="page-title">YDS ve YÖKDİL online denemeleri</h1>
+        <h1 className="page-title">{track.name} online denemeleri</h1>
         <p className="page-copy">Her deneme gerçek sınavın soru tiplerini ve sırasını izler: 80 soru, 180 dakika. e-sınav ekranına benzer geri sayımla çöz, bitirdiğin anda puanını ve her sorunun çözümünü gör.</p>
         <div className="mt-5 flex flex-wrap gap-3 text-sm font-bold">
           <span className="inline-flex items-center gap-2 rounded-2xl border border-[color:var(--border)] px-4 py-2"><ListChecks size={16} aria-hidden="true" /> 80 soru · A–E</span>
@@ -63,7 +107,7 @@ export default async function DenemelerHubPage({ searchParams }: { searchParams:
         {TRACKS.map((t) => (
           <Link
             key={t.slug}
-            href={t.slug === "yds" ? "/denemeler" : `/denemeler?sinav=${t.slug}`}
+            href={`/denemeler?sinav=${t.slug}`}
             scroll={false}
             aria-current={t.slug === track.slug ? "page" : undefined}
             className={`rounded-full border px-4 py-2 text-sm font-bold transition ${t.slug === track.slug ? "border-[color:var(--accent)] bg-[color:var(--accent)] text-[color:var(--on-accent)]" : "border-[color:var(--border)] bg-[color:var(--surface)] text-[color:var(--foreground)] hover:border-[color:var(--accent)]"}`}

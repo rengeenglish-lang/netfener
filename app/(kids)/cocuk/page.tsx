@@ -69,7 +69,7 @@ export default async function KidsHomePage() {
             <Link href="/cocuk" aria-current="page" className="k-tab inline-flex items-center gap-1.5"><Gamepad2 size={16} aria-hidden="true" /> Oyun Alanı</Link>
             <a href="#testlerim" className="k-tab inline-flex items-center gap-1.5"><BookOpen size={16} aria-hidden="true" /> Testlerim</a>
             <a href="#karnem" className="k-tab inline-flex items-center gap-1.5"><BarChart3 size={16} aria-hidden="true" /> Karnem</a>
-            <Link href="/cambridge/testler" className="k-tab inline-flex items-center gap-1.5"><Star size={16} aria-hidden="true" /> Yeni Test</Link>
+            <Link href="/esol" className="k-tab inline-flex items-center gap-1.5"><Star size={16} aria-hidden="true" /> Yeni Test</Link>
           </nav>
           <div className="flex items-center gap-3">
             <DashboardSwitcher current="/cocuk" />
@@ -153,7 +153,7 @@ export default async function KidsHomePage() {
         <section id="testlerim" className="mt-10 scroll-mt-6" aria-labelledby="k-tests">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="k-tests" className="text-2xl font-black">Testlerim</h2>
-            <Link href="/cambridge/testler" className="text-sm font-black text-[#5b49d6] underline">+ Set ekle</Link>
+            <Link href="/esol" className="text-sm font-black text-[#5b49d6] underline">+ Set ekle</Link>
           </div>
           {kid.sets.length ? (
             <div className="mt-4 space-y-5">
@@ -183,7 +183,7 @@ export default async function KidsHomePage() {
               ))}
             </div>
           ) : (
-            <p className="k-tile mt-4 p-5 text-sm font-bold">Henüz bir set eklemedin. <Link href="/cambridge/testler" className="text-[#5b49d6] underline">Cambridge testlerine</Link> git ve bir seviyenin (Starters, Movers, Flyers, Key ya da Preliminary) yanındaki <b>Ekle</b> düğmesine bas.</p>
+            <p className="k-tile mt-4 p-5 text-sm font-bold">Henüz bir set eklemedin. <Link href="/esol" className="text-[#5b49d6] underline">Cambridge testlerine</Link> git ve bir seviyenin (Starters, Movers, Flyers, Key ya da Preliminary) yanındaki <b>Ekle</b> düğmesine bas.</p>
           )}
         </section>
 

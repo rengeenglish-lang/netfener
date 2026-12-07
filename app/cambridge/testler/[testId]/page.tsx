@@ -29,7 +29,7 @@ export default async function CambridgeTestPage({ params, searchParams }: Props)
       levelName={meta.name}
       colour={meta.colour}
       paper={paper}
-      libraryHref={`/cambridge/testler#${test.level}`}
+      libraryHref={`/esol/${test.level}`}
       otherPapers={others}
     />
   );
