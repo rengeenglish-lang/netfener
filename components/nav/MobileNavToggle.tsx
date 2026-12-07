@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Heart, ShoppingCart } from "lucide-react";
 import { signOutAction } from "@/app/actions/sign-out";
 
-export function MobileNavToggle({ links, isSignedIn, cartCount = 0, favoriteCount = 0, examLinks, yokdilLinks, cambridgeLinks }: { links: readonly { href: string; label: string }[]; isSignedIn: boolean; cartCount?: number; favoriteCount?: number; examLinks: readonly { href: string; label: string }[]; yokdilLinks: readonly { href: string; label: string }[]; cambridgeLinks: readonly { href: string; label: string }[] }) {
+export function MobileNavToggle({ links, isSignedIn, cartCount = 0, favoriteCount = 0, examLinks, yokdilLinks, esolLinks }: { links: readonly { href: string; label: string }[]; isSignedIn: boolean; cartCount?: number; favoriteCount?: number; examLinks: readonly { href: string; label: string }[]; yokdilLinks: readonly { href: string; label: string }[]; esolLinks: readonly { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -23,15 +23,10 @@ export function MobileNavToggle({ links, isSignedIn, cartCount = 0, favoriteCoun
               <div className="ml-3 border-l border-[color:var(--border)] pl-2">
                 {examLinks.map((link) => <Link key={link.href} href={link.href} onClick={close} className="block rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[color:var(--brand-soft)]">{link.label}</Link>)}
                 <details><summary className="cursor-pointer list-none rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[color:var(--brand-soft)]">YÖKDİL alanları</summary><div className="ml-3 border-l border-[color:var(--border)] pl-2">{yokdilLinks.map((link) => <Link key={link.href} href={link.href} onClick={close} className="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[color:var(--brand-soft)]">{link.label}</Link>)}</div></details>
+                <details><summary className="cursor-pointer list-none rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[color:var(--brand-soft)]">ESOL</summary><div className="ml-3 border-l border-[color:var(--border)] pl-2">{esolLinks.map((link) => <Link key={link.href} href={link.href} onClick={close} className="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[color:var(--brand-soft)]">{link.label}</Link>)}</div></details>
               </div>
             </details>
-            <details className="group rounded-xl">
-              <summary className="cursor-pointer list-none rounded-xl px-3 py-3 text-sm font-medium text-[color:var(--foreground)] hover:bg-[color:var(--brand-soft)]">Cambridge</summary>
-              <div className="ml-3 border-l border-[color:var(--border)] pl-2">
-                {cambridgeLinks.map((link) => <Link key={link.href} href={link.href} onClick={close} className="block rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[color:var(--brand-soft)]">{link.label}</Link>)}
-              </div>
-            </details>
-            {links.filter((link) => link.href !== "/exams" && link.href !== "/cambridge/testler").map((link) => (
+            {links.filter((link) => link.href !== "/exams").map((link) => (
               <Link key={link.href} href={link.href} onClick={close} className="rounded-xl px-3 py-3 text-sm font-medium text-[color:var(--foreground)] transition hover:bg-[color:var(--brand-soft)]">
                 {link.label}
               </Link>
