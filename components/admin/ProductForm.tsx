@@ -124,11 +124,12 @@ export function ProductForm({
               <option value="BASLANGIC">Başlangıç</option>
               <option value="CIRAK">Çırak</option>
               <option value="UZMAN">Uzman</option>
+              <option value="AILE">Aile (birden fazla ESOL seviyesi)</option>
             </select>
           </div>
           <div>
             <label className="label" htmlFor="accessMonths">Erişim süresi (ay)</label>
-            <input id="accessMonths" name="accessMonths" type="number" min={1} max={36} defaultValue={product?.accessMonths ?? ""} placeholder="Başlangıç 1 · Çırak 4 · Uzman 4" className="auth-input" />
+            <input id="accessMonths" name="accessMonths" type="number" min={1} max={36} defaultValue={product?.accessMonths ?? ""} placeholder="Başlangıç 1 · Çırak 4 · Uzman 4 · Aile 12" className="auth-input" />
           </div>
           <p className="col-span-full text-xs text-[color:var(--muted)]">Planın hangi özellikleri açtığı sabittir (lib/plans.ts); burada yalnızca fiyat ve süre değiştirilir.</p>
         </div>

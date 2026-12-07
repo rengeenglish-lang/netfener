@@ -41,11 +41,14 @@ enum ProductCategory {
 /**
  * Deneme Sınavı subscription tiers (Başlangıç / Çırak / Uzman). Which features each tier unlocks
  * lives in lib/plans.ts — the single place site-wide access checks read from.
+ * AILE (Aile planı) is a separate add-on, not a step on that ladder: it lets one account follow
+ * several ESOL (Cambridge English) levels at once, e.g. Starters for one child and Movers for another.
  */
 enum PlanTier {
   BASLANGIC
   CIRAK
   UZMAN
+  AILE
 }
 
 /**

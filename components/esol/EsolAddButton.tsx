@@ -1,0 +1,95 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { ArrowRight, Check, Plus, Users } from "lucide-react";
+import { addEsolLevelAction, moveToNextEsolLevelAction, type EsolAddResult } from "@/app/actions/esol";
+import { LEVELS } from "@/content/cambridge-tests/registry";
+import { KIDS_HOME } from "@/lib/kids";
+import type { CambridgeLevel } from "@/content/cambridge-tests/types";
+
+const levelName = (id: CambridgeLevel) => LEVELS.find((l) => l.id === id)?.name ?? id;
+
+/**
+ * ESOL "Ekle": adds a whole level and opens Çocuk Alanı. Without an Aile planı an account holds one
+ * level, so adding a second one opens a pop-up offering the next level instead.
+ */
+export function EsolAddButton({ level, name, colour, added }: { level: CambridgeLevel; name: string; colour: string; added: boolean }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [choice, setChoice] = useState<Extract<EsolAddResult, { status: "one-level" }> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const yesRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!choice) return;
+    yesRef.current?.focus();
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setChoice(null);
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [choice]);
+
+  const handle = (r: EsolAddResult) => {
+    if (r.status === "signIn") router.push(r.href);
+    else if (r.status === "one-level") setChoice(r);
+    else setError(r.message);
+  };
+
+  if (added) {
+    return (
+      <Link href={KIDS_HOME} aria-label={`${name}: Çocuk Alanı’nda aç`} className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white" style={{ background: colour }}>
+        <Check size={16} aria-hidden="true" /> Eklendi · Aç <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+    );
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        disabled={pending}
+        aria-label={`${name}: tüm testleri ekle`}
+        onClick={() => start(async () => { setError(null); handle(await addEsolLevelAction(level)); })}
+        className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white transition hover:brightness-95 disabled:opacity-60"
+        style={{ background: colour }}
+      >
+        <Plus size={16} aria-hidden="true" /> {pending ? "Ekleniyor…" : "Ekle"}
+      </button>
+      {error ? <span role="alert" className="mt-1 block text-xs font-semibold text-[color:var(--danger)]">{error}</span> : null}
+
+      {choice ? (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4" onClick={() => setChoice(null)}>
+          <section role="dialog" aria-modal="true" aria-labelledby="esol-next-title" className="w-full max-w-md rounded-3xl bg-[color:var(--surface)] p-6 text-left shadow-[0_24px_60px_rgba(15,23,42,.35)] sm:p-8" onClick={(e) => e.stopPropagation()}>
+            {choice.next ? (
+              <>
+                <h2 id="esol-next-title" className="text-xl font-black text-[color:var(--foreground)]">Bir sonraki seviyeye geçmek ister misin?</h2>
+                <p className="mt-3 text-sm leading-6 text-[color:var(--muted)]">
+                  Aile planı olmadan hesabında aynı anda bir ESOL seviyesi olabilir. Şu an <b>{levelName(choice.current)}</b> seviyesindesin.
+                  <b> {levelName(choice.next)}</b> seviyesine geçersen Çocuk Alanı’nda yeni seviyenin testleri açılır; önceki sonuçların ve kalkanların raporlarında kalır.
+                </p>
+                <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+                  <button ref={yesRef} type="button" disabled={pending} onClick={() => start(async () => handle(await moveToNextEsolLevelAction()))} className="primary-button flex-1 justify-center">
+                    {pending ? "Ekleniyor…" : `Evet, ${levelName(choice.next)} ekle`}
+                  </button>
+                  <button type="button" onClick={() => setChoice(null)} className="secondary-button flex-1 justify-center">Hayır</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 id="esol-next-title" className="text-xl font-black text-[color:var(--foreground)]">En üst seviyedesin</h2>
+                <p className="mt-3 text-sm leading-6 text-[color:var(--muted)]">
+                  Hesabında <b>{levelName(choice.current)}</b> var; bu, ESOL’ün son seviyesi. Aile planı olmadan aynı anda bir seviye takip edilebilir.
+                </p>
+                <button ref={yesRef} type="button" onClick={() => setChoice(null)} className="primary-button mt-6 w-full justify-center">Tamam</button>
+              </>
+            )}
+            <Link href="/planlar#aile" className="mt-4 flex items-center justify-center gap-2 text-sm font-bold text-[color:var(--brand)] underline">
+              <Users size={16} aria-hidden="true" /> Aile planı ile birden fazla seviye ekle
+            </Link>
+          </section>
+        </div>
+      ) : null}
+    </>
+  );
+}
