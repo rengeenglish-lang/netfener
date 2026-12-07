@@ -189,7 +189,7 @@ export function renderOrderAwaitingTransferEmail(input: { order: OrderSummary; p
 }
 
 /** Payment confirmed (card capture or havale approved by staff). */
-export function renderOrderPaidEmail(input: { order: OrderSummary; viaTransfer: boolean; receiptUrl: string; accessUrl: string; siteUrl: string }): EmailContent {
+export function renderOrderPaidEmail(input: { order: OrderSummary; viaTransfer: boolean; accessUrl: string; siteUrl: string }): EmailContent {
   const o = input.order;
   const subject = input.viaTransfer ? `Havalen onaylandı — siparişin hazır (#${orderNo(o.id)})` : `Ödemen alındı — siparişin hazır (#${orderNo(o.id)})`;
   return {
@@ -199,7 +199,8 @@ export function renderOrderPaidEmail(input: { order: OrderSummary; viaTransfer: 
       intro: [`Merhaba ${firstName(o.name)}, ${input.viaTransfer ? "havale/EFT ödemen doğrulandı" : "ödemen başarıyla alındı"}. Satın aldıkların hesabında hazır.`],
       rows: itemRows(o),
       cta: { label: "Satın aldıklarıma git", href: input.accessUrl },
-      outro: [`Makbuzun: ${input.receiptUrl}`, "Basılı kitap siparişlerinde kargo bilgisi ayrıca iletilir."],
+      // Customers get no receipt; their purchases are listed in Siparişlerim. Receipts stay with the admin team.
+      outro: ["Satın aldıklarını hesabındaki Siparişlerim bölümünde (satın alma geçmişi) görebilirsin.", "Basılı kitap siparişlerinde kargo bilgisi ayrıca iletilir."],
       siteUrl: input.siteUrl,
       footer: ORDER_FOOTER,
     }),

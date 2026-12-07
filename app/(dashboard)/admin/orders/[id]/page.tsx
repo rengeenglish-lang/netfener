@@ -39,7 +39,11 @@ export default async function AdminOrderDetailPage({ params }: Props) {
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="page-title">Sipariş Detayı</h1>
-        <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${status.className}`}>{status.label}</span>
+        <div className="flex items-center gap-2">
+          <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${status.className}`}>{status.label}</span>
+          {/* Customers get no receipt; the admin team keeps it here and sends it when one is requested. */}
+          <Link href={`/orders/${id}/receipt`} target="_blank" className="secondary-button !min-h-9 !py-1.5 text-xs">Makbuz</Link>
+        </div>
       </div>
 
       <div className="dashboard-panel mt-6">

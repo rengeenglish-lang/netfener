@@ -1,6 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { auth } from "@/auth";
 import { db } from "@/server/db";
 import { getAuthContext } from "@/server/auth/context";
 import { formatTRY } from "@/lib/pricing";
@@ -20,11 +19,10 @@ export default async function OrderReceiptPage({ params }: Props) {
   });
   if (!order) notFound();
 
-  const session = await auth();
+  // Receipts are kept for the admin team (sent on request); customers see their purchase history instead.
   const viewer = await getAuthContext();
-  const isOwner = order.userId ? session?.user?.id === order.userId : true;
   const isStaff = viewer?.role === "SUPER_ADMIN" || viewer?.role === "ADMIN";
-  if (!isOwner && !isStaff) notFound();
+  if (!isStaff) redirect(viewer ? "/dashboard/orders" : "/sign-in");
 
   const kdvTotal = kdvIncludedIn(String(order.total));
   const formatter = new Intl.DateTimeFormat("tr-TR", {

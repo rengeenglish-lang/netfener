@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { getAuthContext } from "@/server/auth/context";
 import { db } from "@/server/db";
@@ -44,9 +43,6 @@ export default async function OrdersPage() {
                       {order.invoice.status === "VOID" ? "Fatura (iptal)" : "Faturayı indir"}
                     </a>
                   ) : null}
-                  <Link href={`/orders/${order.id}/receipt`} className="ghost-button text-xs">
-                    Siparişi görüntüle
-                  </Link>
                 </div>
               </li>
             ))}

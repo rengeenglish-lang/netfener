@@ -146,7 +146,8 @@ test("order emails: havale instructions once, paid confirmation once (guests too
     await markOrderPaid(havale.id); // a second approval click
     const paid = sentTo(user.email).filter((m) => /onaylandı/.test(m.subject));
     assert.equal(paid.length, 1);
-    assert.ok(paid[0].text.includes(`/orders/${havale.id}/receipt`));
+    assert.ok(!paid[0].text.includes("/receipt"), "customers get no receipt");
+    assert.ok(paid[0].text.includes("/dashboard/orders"), "they are pointed to their purchase history");
 
     await markOrderPaid(card.id);
     assert.equal(sentTo(guestEmail).filter((m) => /Ödemen alındı/.test(m.subject)).length, 1);
