@@ -48,3 +48,10 @@ export function serializeCookieConsent(choices: CookieChoices, now = new Date())
   const value: CookieConsent = { v: COOKIE_CONSENT_VERSION, at: now.toISOString(), ...choices };
   return encodeURIComponent(JSON.stringify(value));
 }
+
+/** Speaking Club: consent to sessions being recorded and shared on Netfener's social media (a condition of joining). */
+export const SPEAKING_CLUB_CONSENT_KIND = "SPEAKING_CLUB_MEDIA";
+export const SPEAKING_CLUB_CONSENT_VERSION = "2026-12-07";
+export const SPEAKING_CLUB_TERMS_HREF = "/legal/speaking-club-katilim-kosullari";
+export const SPEAKING_CLUB_CONSENT_TEXT =
+  "Speaking Club Katılım Koşulları'nı okudum. Oturumlarda görüntümün, sesimin ve adımın (18 yaşından küçük katılımcı için velisi olarak çocuğumun) kaydedilmesine ve bu kayıtların Netfener'in resmi sosyal medya hesaplarında ve web sitesinde yayımlanmasına açık rıza veriyorum.";

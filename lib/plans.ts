@@ -52,13 +52,22 @@ export function minimumTierFor(feature: PlanFeature): PlanTierCode {
 export const PLAN_NAMES: Record<PlanTierCode, string> = { BASLANGIC: "Başlangıç", CIRAK: "Çırak", UZMAN: "Uzman" };
 export const ANY_PLAN_NAMES: Record<AnyPlanTier, string> = { ...PLAN_NAMES, AILE: "Aile" };
 
+/**
+ * What the Aile planı unlocks for the owner and every member profile: the exam practice of the Çırak plan
+ * except plan-included materials (e-kitaplar), and no live-lesson perks (canlı dersler). Speaking Club is
+ * open to every member anyway; the Aile planı card says so.
+ */
+export const FAMILY_FEATURES: PlanFeature[] = ["MOCK_EXAMS", "UNLIMITED_MOCK_EXAMS", "KONU_ANLATIMI", "PRACTICE_QUESTIONS"];
+
 export const FAMILY_CARD_COPY = {
-  tagline: "Birden fazla çocuk ya da seviye için",
+  tagline: "Bir hesapta birden fazla öğrenci ve sınav için",
   bullets: [
-    "Aynı hesapta birden fazla ESOL seviyesi (ör. Starters ve Movers birlikte)",
-    "Her seviye Çocuk Alanı'nda ayrı set olarak görünür",
-    "Kalkanlar, karne ve gelişim grafiği her seviye için",
-    "Tek ödeme · otomatik yenilenmez",
+    "Birden fazla sınav: her aile üyesi kendi sınavını ekler (ESOL, IELTS, TOEFL, YDS, YÖKDİL)",
+    "En fazla 3 aile üyesi, her birinin kendi paneli ve gelişim raporu",
+    "Birden fazla ESOL seviyesi (ör. Starters ve Movers birlikte)",
+    "Tüm denemeler, konu anlatımı ve pratik sorular",
+    "Speaking Club katılımı dahil",
+    "E-kitaplar ve canlı dersler dahil değildir",
   ],
 };
 

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Check, Crown, Users } from "lucide-react";
 import { formatTRY } from "@/lib/pricing";
 import { FAMILY_CARD_COPY, FAMILY_TIER, PLAN_CARD_COPY, PLAN_NAMES, PLAN_RANK, type AnyPlanTier, type PlanTierCode } from "@/lib/plans";
@@ -111,6 +112,10 @@ export function FamilyPlanCard({ products, activeUntil, favoriteIds = new Set<st
             <li key={bullet} className="flex gap-2"><Check size={18} className="mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" /><span>{bullet}</span></li>
           ))}
         </ul>
+        <p className="mt-3 text-xs text-[color:var(--muted)]">
+          Speaking Club katılımı, oturumların kaydedilip sosyal medyada paylaşılmasına onay vermeyi gerektirir:{" "}
+          <Link href="/legal/speaking-club-katilim-kosullari" className="font-bold underline">Speaking Club Katılım Koşulları</Link>.
+        </p>
       </div>
       <div className="md:w-60">
         <div className="absolute right-4 top-4"><FavoriteButton productId={product.id} initial={favoriteIds.has(product.id)} title="Aile planı" /></div>

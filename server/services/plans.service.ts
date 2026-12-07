@@ -11,6 +11,7 @@ import {
   addMonths,
   perkCandidatesForCourse,
   planAllows,
+  FAMILY_FEATURES,
   type PlanFeature,
   type PlanPerkCode,
   type AnyPlanTier,
@@ -21,8 +22,15 @@ import { notify } from "@/server/services/notifications.service";
 
 export type ActivePlan = { subscriptionId: string; tier: PlanTierCode; startsAt: Date; expiresAt: Date };
 
+/** Whose plans apply: a family member profile uses the plans of the account that owns it. */
+export const planHolderId = cache(async (userId: string) => {
+  const row = await db.user.findUnique({ where: { id: userId }, select: { familyOwnerId: true } });
+  return row?.familyOwnerId ?? userId;
+});
+
 /** The student's best currently-running plan (highest tier; latest expiry breaks ties). */
-export const getActivePlan = cache(async (userId: string): Promise<ActivePlan | null> => {
+export const getActivePlan = cache(async (profileId: string): Promise<ActivePlan | null> => {
+  const userId = await planHolderId(profileId);
   const now = new Date();
   // Only the exam plans compete here; the Aile planı is an add-on read by getFamilyPlan.
   const subs = await db.planSubscription.findMany({
@@ -35,7 +43,8 @@ export const getActivePlan = cache(async (userId: string): Promise<ActivePlan | 
 });
 
 /** The running Aile planı, if any (latest expiry). */
-export const getFamilyPlan = cache(async (userId: string) => {
+export const getFamilyPlan = cache(async (profileId: string) => {
+  const userId = await planHolderId(profileId);
   const now = new Date();
   return db.planSubscription.findFirst({
     where: { userId, tier: FAMILY_TIER, status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now } },
@@ -54,8 +63,8 @@ export type PlanAccess = {
 export async function getPlanAccess(user: { id: string; role: string } | null): Promise<PlanAccess> {
   if (!user) return { plan: null, isStaff: false, can: () => false };
   const isStaff = user.role === "ADMIN" || user.role === "TEACHER";
-  const plan = await getActivePlan(user.id);
-  return { plan, isStaff, can: (feature) => isStaff || planAllows(plan?.tier, feature) };
+  const [plan, family] = await Promise.all([getActivePlan(user.id), getFamilyPlan(user.id)]);
+  return { plan, isStaff, can: (feature) => isStaff || planAllows(plan?.tier, feature) || (Boolean(family) && FAMILY_FEATURES.includes(feature)) };
 }
 
 /**

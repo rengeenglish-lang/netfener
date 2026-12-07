@@ -4,13 +4,16 @@ import { CalendarClock, Mic, Video } from "lucide-react";
 import { getAuthContext } from "@/server/auth/context";
 import { getSpeakingClubRooms, speakingLevel } from "@/server/services/speaking-club.service";
 import { CLUB_GROUPS, clubGroupName } from "@/lib/speaking-club";
+import { hasSpeakingClubConsent } from "@/server/services/consent.service";
+import { SPEAKING_CLUB_CONSENT_TEXT, SPEAKING_CLUB_TERMS_HREF } from "@/lib/consent";
+import { giveSpeakingClubConsentAction, withdrawSpeakingClubConsentAction } from "@/app/actions/speaking-club";
 
 export const metadata: Metadata = { title: "Speaking Club" };
 
-export default async function SpeakingClubPage({ searchParams }: { searchParams: Promise<{ sonuc?: string }> }) {
+export default async function SpeakingClubPage({ searchParams }: { searchParams: Promise<{ sonuc?: string; onay?: string }> }) {
   const user = await getAuthContext();
   if (!user) return null;
-  const [{ sonuc }, level, { rooms, note }] = await Promise.all([searchParams, speakingLevel(user.id), getSpeakingClubRooms()]);
+  const [{ sonuc, onay }, level, { rooms, note }, consented] = await Promise.all([searchParams, speakingLevel(user.id), getSpeakingClubRooms(), hasSpeakingClubConsent(user.id)]);
   const room = level ? rooms.find((r) => r.key === level.group)! : null;
 
   return (
@@ -19,6 +22,7 @@ export default async function SpeakingClubPage({ searchParams }: { searchParams:
         <p className="eyebrow">Speaking Club</p>
         <h1 className="page-title flex items-center gap-2"><Mic aria-hidden="true" /> Speaking Club</h1>
         <p className="page-copy">Seviyene göre üç ayrı oda: {CLUB_GROUPS.map((g) => `${g.name} (${g.bands})`).join(" · ")}.</p>
+        <p className="mt-2 text-sm"><Link href={SPEAKING_CLUB_TERMS_HREF} className="font-bold underline">Speaking Club Katılım Koşulları</Link></p>
       </div>
 
       {!level ? (
@@ -42,11 +46,33 @@ export default async function SpeakingClubPage({ searchParams }: { searchParams:
           </div>
           {room?.schedule ? <p className="flex items-center gap-2 rounded-xl bg-[color:var(--brand-soft)] p-3 text-sm font-bold"><CalendarClock size={16} aria-hidden="true" /> {room.schedule}</p> : null}
           {note ? <p className="whitespace-pre-wrap text-sm leading-6">{note}</p> : null}
-          {room?.url ? (
+          {!consented ? (
+            <form action={giveSpeakingClubConsentAction} className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <p className="text-sm font-bold text-amber-900">Katılmadan önce koşulları onayla</p>
+              <p className="text-sm leading-6 text-amber-900">
+                Speaking Club oturumları kaydedilebilir ve Netfener&apos;in sosyal medya hesaplarında paylaşılabilir. Bu, katılımın ana koşuludur.{" "}
+                <Link href={SPEAKING_CLUB_TERMS_HREF} target="_blank" className="font-bold underline">Koşulların tamamı</Link>
+              </p>
+              <label className="flex items-start gap-3 text-sm leading-6">
+                <input type="checkbox" name="consent" required className="mt-1 size-4 shrink-0" />
+                <span>{SPEAKING_CLUB_CONSENT_TEXT}</span>
+              </label>
+              {onay === "eksik" ? <p role="alert" className="text-sm font-semibold text-[color:var(--danger)]">Katılmak için kutuyu işaretlemelisin.</p> : null}
+              <button type="submit" className="primary-button">Onaylıyorum</button>
+            </form>
+          ) : room?.url ? (
             <a href={room.url} target="_blank" rel="noopener noreferrer" className="primary-button"><Video size={18} aria-hidden="true" /> {clubGroupName(level.group)} odasına katıl</a>
           ) : (
             <p className="rounded-xl border border-[color:var(--border)] p-3 text-sm text-[color:var(--muted)]">Grubunun oturum bağlantısı yakında burada olacak.</p>
           )}
+          {consented ? (
+            <form action={withdrawSpeakingClubConsentAction}>
+              <p className="text-xs text-[color:var(--muted)]">
+                Kayıt ve paylaşım iznini verdin.{" "}
+                <button type="submit" className="underline">Rızamı geri çek</button> (Speaking Club katılımın sona erer.)
+              </p>
+            </form>
+          ) : null}
           <p className="text-xs text-[color:var(--muted)]">
             Grubun sana uygun değil mi? <Link href="/dashboard/speaking-club/seviye-testi" className="underline">Testi yeniden çöz</Link>; en son sonucun geçerlidir.
           </p>

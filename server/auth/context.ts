@@ -21,6 +21,7 @@ export const getAuthContext = cache(async () => {
       occupation: true,
       educationLevel: true,
       emailVerifiedAt: true,
+      familyOwnerId: true,
     },
   });
   if (!user || !user.isActive) return null;

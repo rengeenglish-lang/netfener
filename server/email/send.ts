@@ -19,7 +19,12 @@ export class EmailSendError extends Error {
 
 export type OutgoingEmail = { to: string; subject: string; html: string; text: string; unsubscribeUrl?: string; tag?: string };
 
+/** Family member profiles (Aile planı) carry a placeholder address under the reserved .invalid TLD. */
+export const isPlaceholderAddress = (to: string) => /\.invalid$/i.test(to.trim());
+
 export async function sendEmail(email: OutgoingEmail): Promise<{ id: string | null }> {
+  // Never try to mail a family member's placeholder address; the owner gets the account emails.
+  if (isPlaceholderAddress(email.to)) return { id: null };
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!key || !from) throw new EmailSendError(0, "Email is not configured");
