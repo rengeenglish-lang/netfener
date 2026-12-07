@@ -42,15 +42,14 @@ export async function sendOrderAwaitingTransfer(orderId: string) {
   return sendOnce(`order-awaiting:${orderId}`, "ORDER_AWAITING_TRANSFER", loaded.to, content);
 }
 
-/** Card payment captured or havale approved: confirmation with the receipt link. */
+/** Card payment captured or havale approved: a short confirmation (no receipt; receipts are kept for the admin team). */
 export async function sendOrderPaid(orderId: string) {
   const loaded = await loadOrder(orderId);
   if (!loaded || loaded.order.status !== "PAID") return false;
   const content = renderOrderPaidEmail({
     order: loaded.summary,
     viaTransfer: loaded.order.payment?.provider === "MANUAL",
-    receiptUrl: `${site()}/orders/${orderId}/receipt`,
-    accessUrl: `${site()}${loaded.order.userId ? "/dashboard/orders" : "/kaynaklar"}`,
+    accessUrl: `${site()}${loaded.order.userId ? "/dashboard/orders" : "/kaynaklar/e-kitaplar"}`,
     siteUrl: site(),
   });
   return sendOnce(`order-paid:${orderId}`, "ORDER_PAID", loaded.to, content);

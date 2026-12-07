@@ -91,12 +91,9 @@ export default async function OrderReceivedPage({ searchParams }: Props) {
         <Link href="/" className="primary-button inline-flex">
           Ana Sayfaya Dön
         </Link>
-        {order ? (
-          <Link
-            href={`/orders/${order.id}/receipt`}
-            className="secondary-button inline-flex"
-          >
-            Makbuzu Görüntüle
+        {order?.userId ? (
+          <Link href="/dashboard/orders" className="secondary-button inline-flex">
+            Siparişlerim
           </Link>
         ) : null}
       </div>
