@@ -132,7 +132,7 @@ export default async function CambridgeReportsPage() {
       ) : (
         <section className="dashboard-panel space-y-3">
           <p className="page-copy">Henüz kayıtlı bir Cambridge sonucun yok. Bir testi bitirdiğinde kalkanların ve gelişim grafiğin burada görünür.</p>
-          <Link href="/cambridge/testler" className="primary-button">Cambridge testlerine git</Link>
+          <Link href="/esol" className="primary-button">Cambridge testlerine git</Link>
         </section>
       )}
 

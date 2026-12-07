@@ -16,7 +16,7 @@ const LIBRARIES = [
   { href: "/denemeler", label: "YDS ve YÖKDİL denemeleri" },
   { href: "/ielts/testler", label: "IELTS testleri" },
   { href: "/toefl/testler", label: "TOEFL testleri" },
-  { href: "/cambridge/testler", label: "Cambridge testleri" },
+  { href: "/esol", label: "ESOL (Cambridge) testleri" },
 ];
 
 const dateTR = (d: Date) => d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" });

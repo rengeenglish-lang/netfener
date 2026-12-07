@@ -74,7 +74,7 @@ export async function kidsOverview(userId: string) {
     ? { title: nextAdded.title, href: nextAdded.href }
     : nextInLibrary
       ? { title: nextInLibrary.title, href: cambridgeTestHref(nextInLibrary.id) }
-      : { title: "Cambridge testleri", href: "/cambridge/testler" };
+      : { title: "Cambridge testleri", href: "/esol" };
 
   // Shields per level and paper, latest result each, for the progress chart.
   const latestByPaper = new Map<string, { level: CambridgeLevel; paper: string; shields: number }>();

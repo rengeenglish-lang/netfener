@@ -22,11 +22,11 @@ export function ExamMockShowcase({ counts }: { counts: MockCounts }) {
   const ielts = counts.ielts.academic + counts.ielts.general;
   const cambridge = counts.cambridge.reduce((s, l) => s + l.count, 0);
   const exams: { id: ExamId; name: string; total: number; unit: string; detail: string; format: string; href: string }[] = [
-    { id: "yds", name: "YDS", total: counts.yds, unit: "deneme", detail: "Her deneme 80 soru · 180 dakika", format: "Elektronik sınav görünümü ve optik cevap kâğıdı", href: "/denemeler" },
+    { id: "yds", name: "YDS", total: counts.yds, unit: "deneme", detail: "Her deneme 80 soru · 180 dakika", format: "Elektronik sınav görünümü ve optik cevap kâğıdı", href: "/denemeler?sinav=yds" },
     { id: "yokdil", name: "YÖKDİL", total: yokdil, unit: "deneme", detail: `Sosyal ${counts.yokdil.sosyal} · Sağlık ${counts.yokdil.saglik} · Fen ${counts.yokdil.fen}`, format: "Alanına göre 80 soruluk deneme, optik cevap kâğıdıyla", href: "/denemeler?sinav=yokdil-sosyal-bilimler" },
     { id: "ielts", name: "IELTS", total: ielts, unit: "tam test", detail: `Academic ${counts.ielts.academic} · General Training ${counts.ielts.general}`, format: "Bilgisayarda IELTS ekranı: metin solda, sorular sağda", href: "/ielts/testler" },
     { id: "toefl", name: "TOEFL", total: counts.toefl, unit: "tam test", detail: "Reading, Listening, Writing ve Speaking", format: "2026 TOEFL iBT formatında, uyarlanabilir bölümlerle", href: "/toefl/testler" },
-    { id: "cambridge", name: "Cambridge", total: cambridge, unit: "test", detail: counts.cambridge.map((l) => `${l.level} ${l.count}`).join(" · "), format: "Starters'tan Preliminary'ye beş seviye", href: "/cambridge/testler" },
+    { id: "cambridge", name: "Cambridge", total: cambridge, unit: "test", detail: counts.cambridge.map((l) => `${l.level} ${l.count}`).join(" · "), format: "Starters'tan Preliminary'ye beş seviye", href: "/esol" },
   ];
   const [active, setActive] = useState<ExamId>("yds");
   const exam = exams.find((e) => e.id === active)!;
