@@ -13,6 +13,7 @@ const LEGAL_LINKS = [
   { doc: "cerez-politikasi", name: "Çerez Politikası" },
   { doc: "aydinlatma-metni", name: "Aydınlatma Metni" },
   { doc: "acik-riza-metni", name: "Açık Rıza Metni" },
+  { doc: "speaking-club-katilim-kosullari", name: "Speaking Club Koşulları" },
 ];
 
 export function Footer() {

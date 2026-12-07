@@ -7,6 +7,8 @@ import { LearningDashboard } from "@/components/dashboard/LearningDashboard";
 import { getSpeakingClubRooms, speakingLevel } from "@/server/services/speaking-club.service";
 import { clubGroupName } from "@/lib/speaking-club";
 import { BooksSummary } from "@/components/dashboard/BooksSummary";
+import { FamilyStrip } from "@/components/family/FamilyStrip";
+import { hasSpeakingClubConsent } from "@/server/services/consent.service";
 
 export const metadata: Metadata = { title: "Çalışma Alanım" };
 
@@ -14,7 +16,7 @@ export default async function StudentDashboardPage() {
   const user = await getAuthContext();
   if (!user) return null;
 
-  const [enrollments, groupBookings, { rooms, note }, level] = await Promise.all([
+  const [enrollments, groupBookings, { rooms, note }, level, consented] = await Promise.all([
     listEnrollmentsForUser(user.id),
     db.groupLessonEnrollment.findMany({
       where: { studentId: user.id, status: "ACTIVE", slot: { cancelled: false, endsAt: { gte: new Date() } } },
@@ -24,10 +26,11 @@ export default async function StudentDashboardPage() {
     }),
     getSpeakingClubRooms(),
     speakingLevel(user.id),
+    hasSpeakingClubConsent(user.id),
   ]);
   // Speaking Club: the learner's level room, or null until their level is known (placement test).
   const room = level ? rooms.find((r) => r.key === level.group)! : null;
-  const speakingClub = { note, level: level && room ? { cefr: level.cefr, groupName: clubGroupName(level.group), url: room.url, schedule: room.schedule } : null };
+  const speakingClub = { note, consented, level: level && room ? { cefr: level.cefr, groupName: clubGroupName(level.group), url: room.url, schedule: room.schedule } : null };
 
   const courses = enrollments.map((e) => ({
     id: e.courseId,
@@ -44,7 +47,8 @@ export default async function StudentDashboardPage() {
   const resumeCourse = courses.find((c) => c.completed > 0 && c.nextLesson) ?? courses.find((c) => c.nextLesson) ?? null;
 
   return (
-    <><BooksSummary userId={user.id} />
+    <><FamilyStrip userId={user.id} />
+    <BooksSummary userId={user.id} />
     <LearningDashboard
       name={user.name}
       activeCourseCount={courses.length}

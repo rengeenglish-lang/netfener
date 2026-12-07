@@ -1,9 +1,9 @@
 import "server-only";
 import { headers } from "next/headers";
 import { db } from "@/server/db";
-import { CONSENT_TEXT_VERSION, MARKETING_CHANNELS, type MarketingKey } from "@/lib/consent";
+import { CONSENT_TEXT_VERSION, MARKETING_CHANNELS, SPEAKING_CLUB_CONSENT_KIND, SPEAKING_CLUB_CONSENT_VERSION, type MarketingKey } from "@/lib/consent";
 
-type Source = "REGISTER" | "GOOGLE" | "PROFILE";
+type Source = "REGISTER" | "GOOGLE" | "PROFILE" | "SPEAKING_CLUB";
 
 /** Who/where for the consent log; outside a request (tests, jobs) it is simply left empty. */
 async function requestMeta() {
@@ -39,4 +39,16 @@ export async function setMarketingConsents(userId: string, wanted: Record<Market
     ...changed.map((c) => db.consentLog.create({ data: { userId, kind: c.kind, granted: wanted[c.key], textVersion: CONSENT_TEXT_VERSION, source, ...meta } })),
   ]);
   return changed.length;
+}
+
+/** Whether the profile currently consents to Speaking Club recording and social-media sharing (latest decision wins). */
+export async function hasSpeakingClubConsent(userId: string) {
+  const last = await db.consentLog.findFirst({ where: { userId, kind: SPEAKING_CLUB_CONSENT_KIND }, orderBy: { createdAt: "desc" }, select: { granted: true } });
+  return Boolean(last?.granted);
+}
+
+/** Logs a Speaking Club consent decision (give or withdraw), with when and from where. */
+export async function setSpeakingClubConsent(userId: string, granted: boolean) {
+  const meta = await requestMeta();
+  await db.consentLog.create({ data: { userId, kind: SPEAKING_CLUB_CONSENT_KIND, granted, textVersion: SPEAKING_CLUB_CONSENT_VERSION, source: "SPEAKING_CLUB", ...meta } });
 }

@@ -363,6 +363,60 @@ export const NETFENER_LEGAL_DOCS: Record<string, LegalDoc> = {
     ],
   },
 
+  "speaking-club-katilim-kosullari": {
+    title: "Speaking Club Katılım Koşulları",
+    updatedAt: "7 Aralık 2026",
+    draft: false,
+    body: "Speaking Club, Netfener öğrencilerinin seviyelerine göre gruplanmış odalarda İngilizce konuşma pratiği yaptığı canlı oturumlardır. Bu metin katılımın koşullarını ve oturumların kaydedilip sosyal medyada paylaşılmasına ilişkin açık rızayı düzenler. Speaking Club'a katılmak için bu koşulları kabul etmen gerekir.",
+    sections: [
+      {
+        heading: "1. Kimler katılabilir",
+        paragraphs: [
+          "• Netfener üyeleri, kısa Genel İngilizce Seviye Testi'ni tamamladıktan sonra kendi seviye odalarına (Elementary, Intermediate, Advanced) katılabilir.",
+          "• Aile planındaki her aile üyesi kendi profiliyle katılır; 18 yaşından küçük katılımcılar için koşulları ana hesap sahibi olan veli kabul eder.",
+          "• Oturum bağlantıları kişiseldir; başkalarıyla paylaşılamaz.",
+        ],
+      },
+      {
+        heading: "2. Oturumların kaydedilmesi ve sosyal medyada paylaşılması (ana koşul)",
+        paragraphs: [
+          "Speaking Club oturumları; eğitim kalitesinin artırılması, öğrenci gelişiminin gösterilmesi ve Netfener'in tanıtımı amacıyla görüntü ve ses olarak kaydedilebilir. Kayıtlardan seçilen bölümler Netfener'in resmi sosyal medya hesaplarında (Instagram, YouTube, TikTok, Facebook, X ve benzeri) ve netfener.com'da yayımlanabilir.",
+          "> Speaking Club oturumlarında görüntümün, sesimin ve adımın (18 yaşından küçük katılımcı için velisi olarak çocuğumun görüntüsünün, sesinin ve adının) kaydedilmesine; bu kayıtların eğitim ve tanıtım amacıyla Netfener'in resmi sosyal medya hesaplarında ve web sitesinde yayımlanmasına açık rıza veriyorum.",
+          "• Bu rıza Speaking Club'a katılımın ön koşuludur; rıza vermek istemeyen üyeler Speaking Club oturumlarına katılamaz, ancak Netfener'in diğer hizmetlerini kullanmaya devam eder.",
+          "• Yayımlanan kayıtlarda soyadın, iletişim bilgilerin ve sınav sonuçların paylaşılmaz.",
+          "• Belirli bir paylaşımın kaldırılmasını istediğinde {{EPOSTA}} adresine yazabilirsin; talebin makul sürede değerlendirilir.",
+        ],
+      },
+      {
+        heading: "3. Rızanın geri çekilmesi",
+        paragraphs: [
+          "Rızanı Speaking Club sayfasındaki “Rızamı geri çek” düğmesiyle veya {{EPOSTA}} adresine yazarak dilediğin zaman geri çekebilirsin. Geri çekme geleceğe etkilidir: sonraki oturumlarda kaydın alınmaz ve Speaking Club'a katılımın sona erer. Geri çekmeden önce hukuka uygun olarak yayımlanmış paylaşımlar için kaldırma talebinde bulunabilirsin.",
+        ],
+      },
+      {
+        heading: "4. Oturum kuralları",
+        paragraphs: [
+          "• Katılımcılar birbirlerine saygılı davranır; hakaret, ayrımcılık, taciz ve uygunsuz içerik yasaktır.",
+          "• Diğer katılımcıların görüntü ve seslerini kaydetmek veya paylaşmak yasaktır; kayıt yalnızca Netfener tarafından yapılır.",
+          "• Kurallara uymayan katılımcının Speaking Club erişimi uyarı yapılmaksızın kapatılabilir.",
+          "• Oturum saatleri ve oda bağlantıları Speaking Club sayfasında duyurulur; Netfener, öğretmen ve katılımcı sayısına göre programı değiştirebilir.",
+        ],
+      },
+      {
+        heading: "5. Planlar ve ücret",
+        paragraphs: [
+          "Speaking Club katılımı Aile planına dahildir. Speaking Club oturumları canlı ders sayılmaz; canlı dersler ve e-kitaplar Aile planına dahil değildir.",
+        ],
+      },
+      {
+        heading: "6. Kişisel verilerin korunması",
+        paragraphs: [
+          "Kayıtlar, KVKK Aydınlatma Metni'nde açıklanan ilkelere göre işlenir ve saklanır. Ayrıntılar için KVKK Aydınlatma Metni'ni ve Gizlilik Politikası'nı inceleyebilirsin.",
+        ],
+      },
+    ],
+  },
+
   "cerez-politikasi": {
     title: "Çerez Politikası",
     updatedAt: UPDATED,

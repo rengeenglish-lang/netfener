@@ -8,6 +8,8 @@ import { MobileNavToggle } from "@/components/nav/MobileNavToggle";
 import { signOutAction } from "@/app/actions/sign-out";
 import { ChevronDown, Heart, LogIn, LogOut, Search, ShoppingCart, UserRound } from "lucide-react";
 import { PLATFORM_EXAMS } from "@/lib/platform";
+import { FamilyProfileBar } from "@/components/family/FamilyProfileBar";
+import { db } from "@/server/db";
 import { Logo } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { PaletteSwitcher } from "@/components/theme/PaletteSwitcher";
@@ -43,6 +45,8 @@ export async function Navbar() {
   // Learners who picked their exams see a countdown to each one on every page.
   const viewer = userId ? await getAuthContext() : null;
   const bar = viewer?.role === "STUDENT" ? await examCountdownBar(viewer.id).catch(() => null) : null;
+  // Inside a family member's profile (Aile planı): say whose dashboard this is, with a way back.
+  const familyOwner = viewer?.familyOwnerId ? await db.user.findUnique({ where: { id: viewer.familyOwnerId }, select: { id: true, name: true } }) : null;
   return (
     <header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex h-[76px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -136,6 +140,7 @@ export async function Navbar() {
           />
         </div>
       </div>
+      {viewer && familyOwner ? <FamilyProfileBar memberName={viewer.name} ownerId={familyOwner.id} ownerName={familyOwner.name} /> : null}
       {bar?.items.length ? <ExamCountdownBar items={bar.items} initialDays={bar.initialDays} /> : null}
     </header>
   );

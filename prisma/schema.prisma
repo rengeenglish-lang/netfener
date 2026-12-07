@@ -368,8 +368,14 @@ model User {
   referredById       String?
   /// Set once the referrer has been rewarded for this user's first paid order.
   referralRewardedAt DateTime?
+  /// Set on a family member profile (Aile planı): the account that pays and manages it. Members have no
+  /// login of their own; the owner switches into their dashboard. Deleting the owner deletes the members.
+  familyOwnerId      String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
+
+  familyOwner   User?  @relation("FamilyMembers", fields: [familyOwnerId], references: [id], onDelete: Cascade)
+  familyMembers User[] @relation("FamilyMembers")
 
   authTokens              AuthToken[]
   consentLogs             ConsentLog[]
@@ -435,6 +441,7 @@ model User {
   teachingCohorts         ProgrammeCohort[]         @relation("CohortTeacher")
   verifiedActivities      ActivityCompletion[]      @relation("ActivityVerifier")
 
+  @@index([familyOwnerId])
   @@map("users")
 }
 
@@ -2277,6 +2284,8 @@ enum AuthTokenKind {
   BOOK_SIGNIN
   PASSWORD_RESET
   EMAIL_VERIFY
+  /// One-time hop between profiles of the same family (owner ⇄ member), issued after checking the family.
+  FAMILY_SWITCH
 }
 
 /// Single-use links sent by email. Only the SHA-256 of the token is stored.

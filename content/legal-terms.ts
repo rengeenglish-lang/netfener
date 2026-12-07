@@ -26,4 +26,5 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
   "aydinlatma-metni": NETFENER_LEGAL_DOCS["aydinlatma-metni"],
   "acik-riza-metni": NETFENER_LEGAL_DOCS["acik-riza-metni"],
   "cerez-politikasi": NETFENER_LEGAL_DOCS["cerez-politikasi"],
+  "speaking-club-katilim-kosullari": NETFENER_LEGAL_DOCS["speaking-club-katilim-kosullari"],
 };

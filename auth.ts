@@ -8,6 +8,7 @@ import { validateCanonicalUrl } from "@/server/env";
 import { authConfig } from "@/auth.config";
 import { isGoogleConfigured, resolveGoogleUser } from "@/server/auth/google";
 import { consumeBookSigninToken, sendGoogleWelcome } from "@/server/services/account-email.service";
+import { consumeProfileSwitch } from "@/server/services/family.service";
 import { recordTermsAcceptance } from "@/server/services/consent.service";
 import { applyReferral, REFERRAL_COOKIE } from "@/server/services/referrals.service";
 import { cookies } from "next/headers";
@@ -47,6 +48,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       id: "book-email",
       credentials: { token: { type: "text" } },
       async authorize(credentials) { return consumeBookSigninToken(credentials.token); },
+    }),
+    Credentials({
+      // Aile planı: hop between the owner's and the members' profiles. The token is issued by a server
+      // action only after it checked that both profiles are one family, and it works once, for a minute.
+      id: "family-switch",
+      credentials: { token: { type: "text" } },
+      async authorize(credentials) { return consumeProfileSwitch(credentials.token); },
     }),
     ...(isGoogleConfigured() ? [Google({ clientId: process.env.AUTH_GOOGLE_ID, clientSecret: process.env.AUTH_GOOGLE_SECRET })] : []),
     Credentials({

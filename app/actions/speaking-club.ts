@@ -5,6 +5,7 @@ import { forbidden, redirect } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
 import { saveSpeakingClubRooms, submitPlacement } from "@/server/services/speaking-club.service";
 import { CLUB_GROUPS } from "@/lib/speaking-club";
+import { setSpeakingClubConsent } from "@/server/services/consent.service";
 
 export async function submitPlacementAction(form: FormData) {
   const user = await getAuthContext();
@@ -34,4 +35,23 @@ export async function saveSpeakingClubRoomsAction(_prev: RoomsFormState, form: F
   revalidatePath("/admin/speaking-club");
   revalidatePath("/dashboard", "layout");
   return { status: "success", message: "Speaking Club odaları kaydedildi." };
+}
+
+/** Speaking Club: accept the conditions, including recording and social-media sharing (required to join). */
+export async function giveSpeakingClubConsentAction(form: FormData) {
+  const user = await getAuthContext();
+  if (!user) redirect("/sign-in?next=/dashboard/speaking-club");
+  if (form.get("consent") !== "on") redirect("/dashboard/speaking-club?onay=eksik");
+  await setSpeakingClubConsent(user.id, true);
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/speaking-club");
+}
+
+/** "Rızamı geri çek": stops recording from now on and ends Speaking Club access. */
+export async function withdrawSpeakingClubConsentAction() {
+  const user = await getAuthContext();
+  if (!user) redirect("/sign-in?next=/dashboard/speaking-club");
+  await setSpeakingClubConsent(user.id, false);
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/speaking-club");
 }
