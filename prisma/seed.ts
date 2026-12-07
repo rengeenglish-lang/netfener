@@ -31,6 +31,7 @@ const EXAM_TYPES = [
   { code: "YOKDIL_SOSYAL", slug: "yokdil-sosyal-bilimler", name: "YÖKDİL Sosyal Bilimler", shortDescription: "Sosyal bilimler alanında akademik personel ve lisansüstü İngilizce sınavı.", displayOrder: 5 },
   { code: "YOKDIL_SAGLIK", slug: "yokdil-saglik-bilimleri", name: "YÖKDİL Sağlık Bilimleri", shortDescription: "Sağlık bilimleri alanında akademik personel ve lisansüstü İngilizce sınavı.", displayOrder: 6 },
   { code: "YOKDIL_FEN", slug: "yokdil-fen-bilimleri", name: "YÖKDİL Fen Bilimleri", shortDescription: "Fen bilimleri alanında akademik personel ve lisansüstü İngilizce sınavı.", displayOrder: 7 },
+  { code: "ESOL", slug: "esol", name: "ESOL (Cambridge English)", shortDescription: "Cambridge English sınavları: Pre A1 Starters, A1 Movers, A2 Flyers, A2 Key ve B1 Preliminary.", displayOrder: 8 },
 ];
 
 async function main() {

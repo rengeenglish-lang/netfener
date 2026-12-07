@@ -12,7 +12,7 @@ export default async function GoalPage() {
   const user = await getAuthContext();
   if (!user) return null;
   const { allowed } = await viewerExamAccess();
-  const exams = (await db.examType.findMany({ where: { active: true }, orderBy: { displayOrder: "asc" } })).filter((e) => canOpenExam(allowed, e.slug));
+  const exams = (await db.examType.findMany({ where: { active: true, code: { not: "ESOL" } }, orderBy: { displayOrder: "asc" } })).filter((e) => canOpenExam(allowed, e.slug));
   await logEvent("goal_started", user.id);
 
   return (

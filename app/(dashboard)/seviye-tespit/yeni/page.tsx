@@ -24,7 +24,7 @@ export default async function NewLevelTestPage({ searchParams }: { searchParams:
   const user = await getAuthContext();
   if (!user) return null;
   const { hata } = await searchParams;
-  const exams = await db.examType.findMany({ where: { active: true }, orderBy: { displayOrder: "asc" } });
+  const exams = await db.examType.findMany({ where: { active: true, code: { not: "ESOL" } }, orderBy: { displayOrder: "asc" } });
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">

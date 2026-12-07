@@ -9,6 +9,7 @@ const FAMILY_BY_EXAM_CODE: Record<ExamCode, ExamFamily> = {
   YOKDIL_SOSYAL: ExamFamily.TRANSLATION_GRAMMAR,
   YOKDIL_SAGLIK: ExamFamily.TRANSLATION_GRAMMAR,
   YOKDIL_FEN: ExamFamily.TRANSLATION_GRAMMAR,
+  ESOL: ExamFamily.ACADEMIC_SKILLS,
 };
 
 export function examFamilyForCode(code: ExamCode): ExamFamily {
