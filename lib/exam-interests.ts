@@ -5,7 +5,8 @@
  */
 import { EXAM_CALENDAR, type CalendarExam } from "@/content/exam-calendar";
 
-export const MAX_EXAM_INTERESTS = 2;
+/** Without an Aile planı a learner follows one exam (ESOL included); the Aile planı allows them all. */
+export const MAX_EXAM_INTERESTS = 1;
 
 export type InterestCode = "YDS" | "YOKDIL_SOSYAL" | "YOKDIL_SAGLIK" | "YOKDIL_FEN" | "IELTS" | "TOEFL" | "PTE";
 
@@ -71,8 +72,8 @@ export function allowedExamSlugs(codes: InterestCode[] | null) {
 
 export const canOpenExam = (allowed: Set<string> | null, slug: string) => !allowed || allowed.has(slug);
 
-/** Validates a form submission: known codes, no repeats, at most two, dates as YYYY-MM-DD. */
-export function parseInterests(raw: { code: string; examDate?: string | null }[]) {
+/** Validates a form submission: known codes, no repeats, at most `max`, dates as YYYY-MM-DD. */
+export function parseInterests(raw: { code: string; examDate?: string | null }[], max = MAX_EXAM_INTERESTS) {
   const seen = new Set<string>();
   const out: { code: InterestCode; examDate: string | null }[] = [];
   for (const r of raw) {
@@ -81,6 +82,6 @@ export function parseInterests(raw: { code: string; examDate?: string | null }[]
     const date = r.examDate && /^\d{4}-\d{2}-\d{2}$/.test(r.examDate) ? r.examDate : null;
     out.push({ code: r.code, examDate: date });
   }
-  if (out.length > MAX_EXAM_INTERESTS) throw new Error(`En fazla ${MAX_EXAM_INTERESTS} sınav seçebilirsin.`);
+  if (out.length > max) throw new Error(max === 1 ? "Aile planı olmadan bir sınav seçebilirsin." : `En fazla ${max} sınav seçebilirsin.`);
   return out;
 }

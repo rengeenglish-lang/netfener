@@ -47,26 +47,27 @@ test("material access follows the chosen exams; no choice means no restriction",
   assert.ok(canOpenExam(null, "ielts"));
 });
 
-test("at most two exams, no repeats, unknown codes and bad dates dropped", () => {
-  assert.deepEqual(parseInterests([{ code: "YDS" }, { code: "YDS" }, { code: "NOPE" }, { code: "IELTS", examDate: "05/12/2026" }]), [
+test("one exam without an Aile planı (more with it), no repeats, unknown codes and bad dates dropped", () => {
+  assert.deepEqual(parseInterests([{ code: "YDS" }, { code: "YDS" }, { code: "NOPE" }, { code: "IELTS", examDate: "05/12/2026" }], 2), [
     { code: "YDS", examDate: null },
     { code: "IELTS", examDate: null },
   ]);
-  assert.throws(() => parseInterests([{ code: "YDS" }, { code: "IELTS" }, { code: "PTE" }]), /En fazla 2/);
+  assert.throws(() => parseInterests([{ code: "YDS" }, { code: "IELTS" }]), /bir sınav/);
+  assert.throws(() => parseInterests([{ code: "YDS" }, { code: "IELTS" }, { code: "PTE" }], 2), /En fazla 2/);
 });
 
 test("saving replaces the previous choice and feeds the countdown bar", async () => {
   const user = await db.user.create({ data: { email: `int-${randomUUID()}@example.test`, name: "İlgi Test", role: "STUDENT" } });
   try {
     await setExamInterests(user.id, [{ code: "IELTS", examDate: "2026-12-05" }]);
-    await setExamInterests(user.id, [{ code: "YDS" }, { code: "TOEFL", examDate: "2026-11-30" }]);
+    await setExamInterests(user.id, [{ code: "YDS" }, { code: "TOEFL", examDate: "2026-11-30" }], 2);
     assert.deepEqual(await getExamInterests(user.id), [
       { code: "YDS", examDate: null },
       { code: "TOEFL", examDate: "2026-11-30" },
     ]);
     const bar = await examCountdowns(user.id, new Date("2026-10-11T12:00:00Z"));
     assert.deepEqual(bar.map((c) => c.state), ["DATE", "DATE"]);
-    await assert.rejects(setExamInterests(user.id, [{ code: "YDS" }, { code: "PTE" }, { code: "IELTS" }]), /En fazla 2/);
+    await assert.rejects(setExamInterests(user.id, [{ code: "YDS" }, { code: "PTE" }, { code: "IELTS" }]), /bir sınav/);
     assert.equal((await getExamInterests(user.id)).length, 2, "a rejected save changes nothing");
   } finally {
     await db.user.delete({ where: { id: user.id } });

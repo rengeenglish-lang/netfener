@@ -36,7 +36,9 @@ export type EsolAddDecision =
   | { kind: "add" }
   | { kind: "already" }
   /** No Aile planı and another level is already on the account: offer the next level instead. */
-  | { kind: "one-level"; current: CambridgeLevel; next: CambridgeLevel | null };
+  | { kind: "one-level"; current: CambridgeLevel; next: CambridgeLevel | null }
+  /** No Aile planı and the learner already follows another exam (e.g. IELTS): offer to switch to ESOL. */
+  | { kind: "other-exam"; current: string };
 
 export function decideEsolAdd(current: CambridgeLevel[], target: CambridgeLevel, family: boolean): EsolAddDecision {
   if (current.includes(target)) return { kind: "already" };
