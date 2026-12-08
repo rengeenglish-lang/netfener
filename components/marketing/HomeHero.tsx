@@ -1,23 +1,27 @@
 import Link from "next/link";
 import { Anton } from "next/font/google";
 import { GraduationCap, Headphones, Zap } from "lucide-react";
+import { EXAM_META } from "@/lib/exam-types";
 import styles from "./HomeHero.module.css";
+
+/** The same colours the exams have everywhere else on the site. */
+const g = (code: keyof typeof EXAM_META) => `linear-gradient(150deg, ${EXAM_META[code].from}, ${EXAM_META[code].to})`;
 
 const display = Anton({ weight: "400", subsets: ["latin", "latin-ext"], display: "swap" });
 
 /** The exams as a fan of cards, the way a wallet shows its cards. */
 const CARDS = [
-  { name: "IELTS", note: "Academic · General", bg: "linear-gradient(150deg,#16c2b3,#0a7d75)", x: 6, y: 0, r: -16 },
-  { name: "TOEFL", note: "iBT", bg: "linear-gradient(150deg,#f5f5f5,#d9d9d9)", ink: "#1b1b1b", x: 20, y: 6, r: -9 },
-  { name: "YDS", note: "ÖSYM", bg: "linear-gradient(150deg,#2b2b2b,#101010)", x: 34, y: 12, r: -3 },
-  { name: "YÖKDİL", note: "Fen · Sağlık · Sosyal", bg: "linear-gradient(150deg,#ff8a3d,#ff5b1f)", x: 30, y: 40, r: 5 },
-  { name: "AP", note: "College Board", bg: "linear-gradient(150deg,#4d7cf7,#2450b8)", x: 46, y: 44, r: 10 },
-  { name: "ESOL", note: "Cambridge", bg: "linear-gradient(150deg,#ffd23f,#f5a300)", ink: "#1b1b1b", x: 60, y: 50, r: 15 },
+  { name: "IELTS", note: "Academic · General", bg: g("IELTS"), x: 6, y: 0, r: -16 },
+  { name: "TOEFL", note: "iBT", bg: g("TOEFL"), x: 20, y: 6, r: -9 },
+  { name: "YDS", note: "ÖSYM", bg: g("YDS"), x: 34, y: 12, r: -3 },
+  { name: "YÖKDİL", note: "Fen · Sağlık · Sosyal", bg: g("YOKDIL_FEN"), x: 30, y: 40, r: 5 },
+  { name: "AP", note: "College Board", bg: "linear-gradient(150deg, #334155, #0f172a)", x: 46, y: 44, r: 10 },
+  { name: "ESOL", note: "Cambridge", bg: g("ESOL"), x: 60, y: 50, r: 15 },
 ];
 
 function ExamCard({ c, style }: { c: (typeof CARDS)[number]; style?: React.CSSProperties }) {
   return (
-    <div className={styles.card} style={{ background: c.bg, color: c.ink ?? "#fff", ...style }}>
+    <div className={styles.card} style={{ background: c.bg, color: "#fff", ...style }}>
       <b>{c.name}</b>
       <em>{c.name}</em>
       <small>{c.note}</small>
@@ -46,13 +50,13 @@ export function HomeHero({ levelTestHref }: { levelTestHref: string }) {
         </div>
         <div className={`${styles.toggle} ${styles.float2}`}><span /></div>
         <div className={styles.tiles}>
-          <div className={`${styles.tile} ${styles.float}`} style={{ left: "0%", top: "6%", background: "linear-gradient(150deg,#2e2e2e,#121212)", transform: "rotate(-8deg)", ["--r" as string]: "-8deg" }}>
-            <Zap fill="#ffcc1a" color="#ffcc1a" />
+          <div className={`${styles.tile} ${styles.float}`} style={{ left: "0%", top: "6%", background: "linear-gradient(150deg, var(--fill), var(--fill-strong))", transform: "rotate(-8deg)", ["--r" as string]: "-8deg" }}>
+            <Zap fill="#fff" color="#fff" />
           </div>
-          <div className={`${styles.tile} ${styles.float2}`} style={{ left: "34%", top: "22%", background: "linear-gradient(150deg,rgb(255 255 255 / .9),rgb(225 225 225 / .7))", transform: "rotate(4deg)", ["--r" as string]: "4deg" }}>
-            <Headphones color="#ff5b1f" strokeWidth={2.2} />
+          <div className={`${styles.tile} ${styles.float2}`} style={{ left: "34%", top: "22%", background: "linear-gradient(150deg, var(--surface, #fff), var(--brand-soft))", transform: "rotate(4deg)", ["--r" as string]: "4deg" }}>
+            <Headphones color="var(--hot)" strokeWidth={2.2} />
           </div>
-          <div className={`${styles.tile} ${styles.float}`} style={{ left: "62%", top: "40%", background: "linear-gradient(150deg,#4d7cf7,#2450b8)", transform: "rotate(10deg)", ["--r" as string]: "10deg" }}>
+          <div className={`${styles.tile} ${styles.float}`} style={{ left: "62%", top: "40%", background: "linear-gradient(150deg, var(--accent), var(--accent-strong))", transform: "rotate(10deg)", ["--r" as string]: "10deg" }}>
             <GraduationCap color="#fff" strokeWidth={2.2} />
           </div>
         </div>
