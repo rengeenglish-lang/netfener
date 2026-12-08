@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Calculator, Clock, ChevronLeft, ChevronRight, Contrast, Flag, NotebookPen, Type, WifiOff, X } from "lucide-react";
+import { BookOpen, Calculator, Clock, ScanLine, ChevronLeft, ChevronRight, Contrast, Flag, NotebookPen, Type, WifiOff, X } from "lucide-react";
 import {
   apFinishSectionAction,
   apSaveAction,
@@ -15,6 +15,7 @@ import type { RunnerState } from "@/server/services/ap.service";
 import { ApImage } from "@/components/ap/ApMedia";
 import { Highlightable } from "@/components/ap/Highlightable";
 import { CalculatorWindow } from "@/components/ap/CalculatorWindow";
+import { LineReader } from "@/components/ap/LineReader";
 
 type Answer = { response: string | null; flagged: boolean };
 type Pending = Record<string, { response?: string | null; flagged?: boolean }>;
@@ -102,6 +103,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
   // Highlights & Notes on the passage and question text, kept in this browser for the attempt.
   const [highlights, setHighlights] = usePref<Record<string, Highlight[]>>(`ap-highlights:${initial.attemptId}`, {});
   const [timerHidden, setTimerHidden] = usePref("ap-timer-hidden", false);
+  const [lineReader, setLineReader] = usePref("ap-line-reader", false);
   // Answer eliminator: crossed-out choices are kept in this browser for the attempt.
   const [eliminator, setEliminator] = usePref("ap-eliminator", false);
   const [crossed, setCrossed] = usePref<Record<string, string[]>>(`ap-crossed:${initial.attemptId}`, {});
@@ -302,6 +304,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => { const v = textSize >= 1.5 ? 1 : +(textSize + 0.25).toFixed(2); setTextSize(v); }} aria-label={`Text size (${Math.round(textSize * 100)}%)`} className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Type size={18} aria-hidden="true" /></button>
           <button type="button" onClick={() => { setContrast(!contrast); }} aria-pressed={contrast} aria-label="High contrast" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Contrast size={18} aria-hidden="true" /></button>
+          <button type="button" onClick={() => setLineReader(!lineReader)} aria-pressed={lineReader} aria-label="Line reader" title="Line reader (Alt+↑ / Alt+↓ to move)" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><ScanLine size={18} aria-hidden="true" /></button>
           {state.reference ? <button type="button" onClick={() => setPanel(panel === "ref" ? null : "ref")} aria-pressed={panel === "ref"} aria-label="Reference sheet" title="Reference" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><BookOpen size={18} aria-hidden="true" /></button> : null}
           {state.calculator ? <button type="button" onClick={() => setCalcOpen(!calcOpen)} aria-pressed={calcOpen} aria-label="Calculator" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Calculator size={18} aria-hidden="true" /></button> : null}
           {state.scratchNotes ? <button type="button" onClick={() => setPanel(panel === "notes" ? null : "notes")} aria-pressed={panel === "notes"} aria-label="Scratch notes" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><NotebookPen size={18} aria-hidden="true" /></button> : null}
@@ -451,9 +454,10 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
               </article>
               </div>
             ) : null}
-            <p className="mx-auto mt-4 max-w-3xl text-center text-[11px] opacity-60">{AP_PRACTICE_LABEL} Shortcuts: Alt+← / Alt+→ move between questions, Alt+F flags.</p>
+            <p className="mx-auto mt-4 max-w-3xl text-center text-[11px] opacity-60">{AP_PRACTICE_LABEL} Shortcuts: Alt+← / Alt+→ move between questions, Alt+F flags, Alt+↑ / Alt+↓ move the line reader.</p>
           </main>
 
+          {lineReader ? <LineReader contrast={contrast} /> : null}
           {calcOpen ? <CalculatorWindow contrast={contrast} onClose={() => setCalcOpen(false)} /> : null}
           {panel ? (
             <aside aria-label={PANEL_NAME[panel]} className={`w-full shrink-0 border-t p-3 md:border-l md:border-t-0 ${panel === "ref" ? "md:w-[420px]" : "md:w-72"} ${card}`}>
