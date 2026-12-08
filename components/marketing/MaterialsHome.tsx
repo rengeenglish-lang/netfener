@@ -1,6 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Check, FileText, Play, Users } from "lucide-react";
+import { ArrowRight, BookOpen, FileText, Users } from "lucide-react";
 import { PLATFORM_EXAMS } from "@/lib/platform";
 import { ExamMockShowcase } from "./ExamMockShowcase";
 import { mockCounts } from "@/lib/mock-counts";
@@ -12,21 +11,12 @@ import { WhyNetfener } from "./WhyNetfener";
 import type { HomeStatsInput } from "@/lib/home-stats";
 import { AvailabilityHome } from "@/components/availability/AvailabilityHome";
 import styles from "./MaterialsHome.module.css";
+import { HomeHero } from "./HomeHero";
 
 /** Return to the intended activity after registration. */
 function memberHref(href: string, isSignedIn: boolean) {
   return isSignedIn ? href : `/register?next=${encodeURIComponent(href)}`;
 }
-
-const PILLARS = [
-  { label: "ÖĞREN", title: "Konu Anlatımları", copy: "Konuları kendi hızında öğren. Her sınavın ilk konusu ücretsiz, tamamı planına dahil.", href: "/konu-anlatim", icon: BookOpen, badge: "İLK KONU ÜCRETSİZ", membersOnly: false },
-  { label: "PRATİK YAP", title: "Sınav pratiği", copy: "Soru tiplerini tanı, süreli görevlerle gerçek sınava hazırlan.", href: "/dashboard/speaking-practice", icon: Play, badge: null, membersOnly: true },
-  { label: "CANLI ÖĞREN", title: "Grup dersleri", copy: "Sınavına özel küçük gruplarda programlı ve canlı ilerle.", href: "/group-lessons", icon: Users, badge: null, membersOnly: false },
-  { label: "GÜÇLEN", title: "Çalışma materyalleri", copy: "Soru bankaları, çalışma paketleri ve indirilebilir kaynaklar.", href: "/kaynaklar/e-kitaplar", icon: FileText, badge: null, membersOnly: false },
-] as const;
-
-
-const MEMBER_NOTE = "Ücretsiz üyelikle";
 
 export type HomeFreeList = { slug: string; title: string; exam: string; description: string; words: number };
 
@@ -34,25 +24,7 @@ export function MaterialsHome({ reviews = [], isSignedIn = false, stats, freeLis
   const levelTestHref = memberHref("/seviye-tespit", isSignedIn);
   return <main id="main-content" className={styles.home}>
 
-    <section className="relative overflow-hidden bg-[#071b34] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_35%,rgb(var(--glow-rgb)/.32),transparent_32%)]" />
-      <div className="relative mx-auto grid w-full max-w-[1320px] items-center gap-12 px-4 py-14 sm:px-6 lg:min-h-[650px] lg:grid-cols-[1.1fr_.9fr] lg:px-8 lg:py-24">
-        <div>
-          <p className="inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[.18em] text-blue-100">{PLATFORM_EXAMS.map((exam) => exam.name).join(" • ")}</p>
-          <h1 className="mt-6 max-w-4xl text-5xl font-black leading-[1.04] tracking-[-.03em] sm:text-7xl">Sınavına hazırlan.<br/><span className="text-blue-300">Hedefine ulaş.</span></h1>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">Konu anlatımları, deneme sınavları, canlı grup dersleri ve çalışma materyalleri tek platformda.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="#sinavini-sec" className="primary-button">Sınavını seç <ArrowRight size={18}/></Link>
-            <Link href={levelTestHref} className="inline-flex min-h-12 items-center rounded-xl border border-white/30 px-6 text-sm font-bold hover:bg-white/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30">Ücretsiz seviye tespiti</Link>
-          </div>
-          <p className="mt-5 flex items-center gap-2 text-sm text-blue-100"><Check size={18}/> İlk konu her sınavda ücretsiz.</p>
-          <nav aria-label="Çalışma alanın" className="mt-8 flex flex-wrap gap-2">{PILLARS.map(({label,href,membersOnly,icon:Icon})=><Link key={label} href={membersOnly ? memberHref(href, isSignedIn) : href} title={membersOnly && !isSignedIn ? MEMBER_NOTE : undefined} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-extrabold transition hover:bg-white/15 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30"><Icon size={16} className="text-blue-300"/>{label}</Link>)}</nav>
-        </div>
-        <div className="relative mx-auto w-full max-w-sm sm:max-w-md lg:max-w-[34rem]">
-          <Image src="/images/home/exam-success.webp" alt="Netfener sonuç raporu: IELTS genel puan 8.0, hedef 7.5 aşıldı; TOEFL 112, YDS 92,5 ve YÖKDİL 90 puan kartları ve mezuniyet kepi" width={1200} height={1467} priority sizes="(min-width:1024px) 34rem, (min-width:640px) 28rem, 24rem" className="h-auto w-full drop-shadow-2xl" />
-        </div>
-      </div>
-    </section>
+    <HomeHero levelTestHref={levelTestHref} />
 
     <div className={styles.trust} aria-label="Başlamadan önce">
       <div className={styles.trustInner}>
