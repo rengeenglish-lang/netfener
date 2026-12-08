@@ -22,7 +22,7 @@ export function WeekView({
   const range = weekRange(week),
     base = admin ? "/admin/group-availability" : "/group-lessons";
   const href = (target: string) =>
-    `${base}?week=${target}${!admin && exam ? `&exam=${exam}` : ""}`;
+    `${base}?week=${target}${!admin && exam ? `&exam=${exam}` : ""}${admin ? "" : "#takvim"}`;
   return (
     <>
       <nav

@@ -15,5 +15,5 @@ export const PLATFORM_EXAMS = [
  * nothing. /group-lessons genuinely supports "yokdil" as a filter value, so it's left as-is.
  */
 export function examLearningHref(slug: string) { return slug === "yokdil" ? "/exams/yokdil#exam-sections" : `/konu-anlatim?exam=${slug}`; }
-export function examGroupHref(slug: string) { return `/group-lessons?exam=${slug}`; }
+export function examGroupHref(slug: string) { return `/group-lessons?exam=${slug}#takvim`; }
 export function examResourcesHref(slug: string) { return slug === "yokdil" ? "/exams/yokdil#exam-sections" : `/kaynaklar/konu-konu/${slug}`; }
