@@ -9,7 +9,7 @@ import { TEACHER_APPLICATIONS_ADMIN, TEACHER_APPLICATION_HREF, applyAsTeacher, d
 export async function applyAsTeacherAction(formData: FormData) {
   const user = await getAuthContext();
   if (!user) redirect(`/sign-in?next=${encodeURIComponent(TEACHER_APPLICATION_HREF)}`);
-  const input = teacherApplicationInput({ institution: formData.get("institution"), subjects: formData.get("subjects"), note: formData.get("note") });
+  const input = teacherApplicationInput({ institution: formData.get("institution"), subjects: formData.getAll("subject"), other: formData.get("otherSubject"), note: formData.get("note") });
   if (!input) redirect(`${TEACHER_APPLICATION_HREF}?hata=1`);
   await applyAsTeacher(user.id, input);
   revalidatePath(TEACHER_APPLICATION_HREF);

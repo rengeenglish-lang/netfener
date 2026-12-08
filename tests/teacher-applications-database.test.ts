@@ -22,11 +22,13 @@ async function account(role: "STUDENT" | "TEACHER" | "ADMIN") {
 test("teacher fields are required and tidied", () => {
   assert.equal(teacherApplicationInput({ institution: " ", subjects: "AP CSP" }), null);
   assert.deepEqual(teacherApplicationInput({ institution: "  Ata  Lisesi ", subjects: "AP CSP", note: "" }), { institution: "Ata Lisesi", subjects: "AP CSP", note: null });
+  assert.equal(teacherApplicationInput({ institution: "Ata", subjects: ["IELTS", "AP Biology", "IELTS"], other: "Robotics, coding" })?.subjects, "IELTS, AP Biology, Diğer: Robotics; coding");
+  assert.equal(teacherApplicationInput({ institution: "Ata", subjects: [], other: "" }), null, "at least one subject");
 });
 
 test("a teacher sign-up waits for an admin; approval makes the account a teacher", async () => {
   const [applicant, admin, teacher] = await Promise.all([account("STUDENT"), account("ADMIN"), account("TEACHER")]);
-  await applyAsTeacher(applicant.id, { institution: "Ata Lisesi", subjects: "AP CSP", note: null });
+  await applyAsTeacher(applicant.id, { institution: "Ata Lisesi", subjects: "IELTS, AP Computer Science Principles, AP Biology, Diğer: Robotics", note: null });
   assert.equal((await db.user.findUniqueOrThrow({ where: { id: applicant.id } })).role, "STUDENT", "not a teacher until approved");
   assert.equal(await studentLandingPath(applicant.id), "/dashboard/ogretmen-basvurusu");
   assert.ok(await db.notification.findFirst({ where: { userId: admin.id, dedupeKey: "teacher-applications" } }), "admins are told");
@@ -37,6 +39,8 @@ test("a teacher sign-up waits for an admin; approval makes the account a teacher
 
   assert.equal(await decideTeacherApplication(admin, applicant.id, true), true);
   assert.equal((await db.user.findUniqueOrThrow({ where: { id: applicant.id } })).role, "TEACHER");
+  const added = (await db.userApExam.findMany({ where: { userId: applicant.id } })).map((r) => r.subjectId).sort();
+  assert.deepEqual(added, ["ap-biology", "ap-computer-science-principles"], "the AP exams they picked are added");
   assert.equal(await decideTeacherApplication(admin, applicant.id, false), false, "decided once");
   assert.ok(await db.notification.findFirst({ where: { userId: applicant.id, dedupeKey: "teacher-application" } }));
 });

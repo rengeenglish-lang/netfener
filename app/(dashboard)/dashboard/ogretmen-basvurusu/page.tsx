@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
-import { myTeacherApplication } from "@/server/services/teacher-applications.service";
+import { myTeacherApplication, pickedSubjects } from "@/server/services/teacher-applications.service";
+import { listSubjects } from "@/server/services/ap.service";
+import { teacherSubjectGroups } from "@/lib/teacher-subjects";
+import { SubjectPicker } from "@/components/auth/SubjectPicker";
 import { applyAsTeacherAction } from "@/app/actions/teacher-applications";
 
 export const metadata: Metadata = { title: "Öğretmen başvurusu" };
@@ -12,7 +15,8 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
   const user = await getAuthContext();
   if (!user) return null;
   if (user.role === "TEACHER" || user.role === "ADMIN" || user.role === "SUPER_ADMIN") redirect("/admin/ap");
-  const [{ hata }, app] = await Promise.all([searchParams, myTeacherApplication(user.id)]);
+  const [{ hata }, app, ap] = await Promise.all([searchParams, myTeacherApplication(user.id), listSubjects()]);
+  const groups = teacherSubjectGroups(ap.map((s) => s.name));
   return (
     <main className="mx-auto max-w-2xl space-y-6">
       <section className="dashboard-panel">
@@ -32,10 +36,14 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
           <>
             {app?.status === "REJECTED" ? <p className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Önceki başvurun onaylanmadı. Bilgilerini güncelleyip yeniden başvurabilirsin.</p> : null}
             <p className="page-copy mt-2">Öğretmen hesabıyla AP denemeleri yazar, öğrencilerinin denemelerini değerlendirir ve raporlarını görürsün. Öğretmenler öğrenci bilgilerini gördüğü için hesaplar yönetici onayıyla açılır.</p>
-            {hata ? <p role="alert" className="mt-3 text-sm font-semibold text-red-700">Kurumunu ve öğrettiğin ders veya sınavları yaz.</p> : null}
+            {hata ? <p role="alert" className="mt-3 text-sm font-semibold text-red-700">Kurumunu yaz ve öğrettiğin en az bir ders veya sınavı seç.</p> : null}
             <form action={applyAsTeacherAction} className="mt-4 space-y-3">
               <label className="block text-sm font-bold">Okul veya kurum<input name="institution" required maxLength={160} defaultValue={app?.institution} className="auth-input mt-1 font-normal" /></label>
-              <label className="block text-sm font-bold">Öğrettiğin dersler veya sınavlar<input name="subjects" required maxLength={300} defaultValue={app?.subjects} placeholder="Örn. AP Computer Science Principles, IELTS" className="auth-input mt-1 font-normal" /></label>
+              <div className="text-sm font-bold">
+                <label htmlFor="subjects">Öğrettiğin dersler veya sınavlar</label>
+                <div className="mt-1 font-normal"><SubjectPicker groups={groups} defaultSelected={app ? pickedSubjects(app.subjects) : []} /></div>
+              </div>
+              <label className="block text-sm font-bold">Diğer (listede yoksa, opsiyonel)<input name="otherSubject" maxLength={200} className="auth-input mt-1 font-normal" /></label>
               <label className="block text-sm font-bold">Not (opsiyonel)<textarea name="note" rows={2} maxLength={1000} defaultValue={app?.note ?? ""} className="auth-input mt-1 font-normal" /></label>
               <button type="submit" className="primary-button">Başvur</button>
             </form>

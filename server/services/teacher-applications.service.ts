@@ -9,12 +9,22 @@ const clean = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").
 export const TEACHER_APPLICATION_HREF = "/dashboard/ogretmen-basvurusu";
 export const TEACHER_APPLICATIONS_ADMIN = "/admin/ogretmen-basvurulari";
 
-/** Checks the teacher fields of the sign-up form; null when something required is missing. */
-export function teacherApplicationInput(form: { institution: unknown; subjects: unknown; note?: unknown }) {
+/**
+ * Checks the teacher fields of the sign-up form; null when something required is missing.
+ * `subjects` are the picked choices; `other` is free text for anything not in the list.
+ */
+export function teacherApplicationInput(form: { institution: unknown; subjects: unknown; other?: unknown; note?: unknown }) {
   const institution = clean(form.institution, 160);
-  const subjects = clean(form.subjects, 300);
+  const picked = (Array.isArray(form.subjects) ? form.subjects : [form.subjects]).map((s) => clean(s, 120).replace(/,/g, " ")).filter(Boolean);
+  const other = clean(form.other, 200);
+  const subjects = [...new Set(picked)].slice(0, 40).join(", ") + (other ? `${picked.length ? ", " : ""}Diğer: ${other.replace(/,/g, ";")}` : "");
   if (institution.length < 2 || subjects.length < 2) return null;
-  return { institution, subjects, note: clean(form.note, 1000) || null };
+  return { institution, subjects: subjects.slice(0, 2000), note: clean(form.note, 1000) || null };
+}
+
+/** The listed choices back from the stored text (the "Diğer" part is left out). */
+export function pickedSubjects(subjects: string) {
+  return subjects.split(", ").filter((s) => s && !s.startsWith("Diğer: "));
 }
 
 /**
@@ -59,7 +69,12 @@ export async function decideTeacherApplication(viewer: Viewer, userId: string, a
   await db.$transaction(async (tx) => {
     await tx.teacherApplication.update({ where: { userId }, data: { status: approve ? "APPROVED" : "REJECTED", decidedById: viewer.id, decidedAt: new Date() } });
     // Only a plain account is promoted; staff roles are never changed here.
-    if (approve && app.user.role === "STUDENT") await tx.user.update({ where: { id: userId }, data: { role: "TEACHER" } });
+    if (approve && app.user.role === "STUDENT") {
+      await tx.user.update({ where: { id: userId }, data: { role: "TEACHER" } });
+      // The AP exams the teacher picked are added to their account, so their AP area and reports are ready.
+      const ap = await tx.apSubject.findMany({ where: { name: { in: pickedSubjects(app.subjects) } }, select: { id: true } });
+      if (ap.length) await tx.userApExam.createMany({ data: ap.map((s) => ({ userId, subjectId: s.id })), skipDuplicates: true });
+    }
   });
   await notify(userId, approve
     ? { title: "Öğretmen hesabın onaylandı", body: "Artık öğretmen panelini kullanabilirsin: AP denemeleri, değerlendirme ve raporlar.", href: "/admin/ap", category: "ACCOUNT", key: "teacher-application" }

@@ -3,10 +3,11 @@
 import { useActionState, useState } from "react";
 import { registerAction, type RegisterFormState } from "@/app/actions/register";
 import { MARKETING_CHANNELS, MARKETING_CONSENT_TEXT } from "@/lib/consent";
+import { SubjectPicker, type SubjectGroup } from "@/components/auth/SubjectPicker";
 
 const initialState: RegisterFormState = { status: "idle" };
 
-export function RegisterForm({next, src, referral, bookFlow = false, teacher = false}: {next?: string; src?: string; referral?: string; bookFlow?: boolean; teacher?: boolean}) {
+export function RegisterForm({next, src, referral, bookFlow = false, teacher = false, subjectGroups = []}: {next?: string; src?: string; referral?: string; bookFlow?: boolean; teacher?: boolean; subjectGroups?: SubjectGroup[]}) {
   const [state, formAction, pending] = useActionState(registerAction, initialState);
   const [type, setType] = useState<"student" | "teacher">(teacher ? "teacher" : "student");
   return (
@@ -51,7 +52,11 @@ export function RegisterForm({next, src, referral, bookFlow = false, teacher = f
           </div>
           <div>
             <label className="label" htmlFor="subjects">Öğrettiğin dersler veya sınavlar</label>
-            <input id="subjects" name="subjects" required maxLength={300} placeholder="Örn. AP Computer Science Principles, IELTS" className="auth-input" />
+            <SubjectPicker groups={subjectGroups} />
+          </div>
+          <div>
+            <label className="label" htmlFor="otherSubject">Diğer (listede yoksa, opsiyonel)</label>
+            <input id="otherSubject" name="otherSubject" maxLength={200} className="auth-input" />
           </div>
           <div>
             <label className="label" htmlFor="note">Not (opsiyonel)</label>
