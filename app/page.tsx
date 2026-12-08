@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { MaterialsHome } from "@/components/marketing/MaterialsHome";
-import { listHomepageGroups } from "@/server/services/catalog.service";
 import { getHomeStats } from "@/server/services/home-stats.service";
 import { listPublishedSiteReviews } from "@/server/services/site-reviews.service";
 import { FREE_WORD_LIST_SLUGS, getFreeWordList } from "@/lib/free-word-lists";
@@ -16,8 +15,7 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   // Only real, approved reviews are shown (featured first); three fill one row of the grid.
-  const [groups, reviews, session, stats] = await Promise.all([
-    listHomepageGroups(),
+  const [reviews, session, stats] = await Promise.all([
     listPublishedSiteReviews(3),
     auth(),
     getHomeStats(),
@@ -29,7 +27,6 @@ export default async function HomePage() {
   return (
     <MaterialsHome
       freeLists={freeLists}
-      groups={groups}
       reviews={reviews}
       isSignedIn={Boolean(session?.user)}
       stats={stats}

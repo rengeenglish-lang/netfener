@@ -1,11 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, FileText, Play, Users } from "lucide-react";
-import type { listHomepageGroups } from "@/server/services/catalog.service";
-import { formatTRY } from "@/lib/pricing";
-import { isMonthlyBilledCategory } from "@/lib/billing";
+import { ArrowRight, BookOpen, Check, FileText, Play, Users } from "lucide-react";
 import { PLATFORM_EXAMS } from "@/lib/platform";
-import { lessonDate, lessonTime } from "@/lib/availability";
 import { ExamMockShowcase } from "./ExamMockShowcase";
 import { mockCounts } from "@/lib/mock-counts";
 import { HomeFaq } from "@/components/marketing/HomeFaq";
@@ -16,8 +12,6 @@ import { WhyNetfener } from "./WhyNetfener";
 import type { HomeStatsInput } from "@/lib/home-stats";
 import { AvailabilityHome } from "@/components/availability/AvailabilityHome";
 import styles from "./MaterialsHome.module.css";
-
-type HomeGroup = Awaited<ReturnType<typeof listHomepageGroups>>[number];
 
 /** Return to the intended activity after registration. */
 function memberHref(href: string, isSignedIn: boolean) {
@@ -34,38 +28,9 @@ const PILLARS = [
 
 const MEMBER_NOTE = "Ücretsiz üyelikle";
 
-function GroupCard({ product }: { product: HomeGroup }) {
-  const sessions = product.course?.liveSessions ?? [];
-  const minutes = sessions.reduce((sum, session) => sum + Math.round((session.endsAt.getTime() - session.startsAt.getTime()) / 60000), 0);
-  const instructors = [...new Set(sessions.flatMap(session => session.instructor?.name ? [session.instructor.name] : []))];
-  const monthly = isMonthlyBilledCategory(product.category);
-  return <article className={styles.card}>
-    <div className={styles.cardBody}>
-      <p className={styles.meta}>{product.examType?.name ?? "İngilizce"} · Canlı grup dersi</p>
-      <h3 className={styles.cardTitle}>{product.title}</h3>
-      <p className={styles.cardCopy}>{product.course?.syllabusSummary || product.shortDescription || product.description}</p>
-      <div className={styles.facts}>
-        {sessions.length ? <>
-          <span className={styles.fact}><CalendarDays size={15} aria-hidden="true" />Sonraki ders: {lessonDate(sessions[0].startsAt)}, {lessonTime(sessions[0].startsAt)} (TR)</span>
-          <span className={styles.fact}><Clock3 size={15} aria-hidden="true" />Açık takvimde {sessions.length} ders · toplam {minutes} dakika</span>
-        </> : <span className={styles.fact}><CalendarDays size={15} aria-hidden="true" />Güncel programı ders detayında inceleyin.</span>}
-        {instructors.length ? <span className={styles.fact}><Users size={15} aria-hidden="true" />Eğitmen: {instructors.join(", ")}</span> : null}
-      </div>
-      <div className={styles.cardFooter}>
-        <div>
-          <p className={styles.meta}>KDV dahil{monthly ? " · aylık ücret" : " · paket ücreti"}</p>
-          <p className={styles.price}>{formatTRY(String(product.salePrice))}{monthly ? <small> / ay</small> : null}</p>
-          <p className={styles.meta}>İçerik ve katılım koşullarını inceleyin.</p>
-        </div>
-        <Link href={`/packages/${product.slug}`} className="secondary-button">Program ve kapsam <ArrowRight size={16} aria-hidden="true" /></Link>
-      </div>
-    </div>
-  </article>;
-}
-
 export type HomeFreeList = { slug: string; title: string; exam: string; description: string; words: number };
 
-export function MaterialsHome({ groups = [], reviews = [], isSignedIn = false, stats, freeLists = [] }: { groups?: HomeGroup[]; reviews?: PublicReview[]; isSignedIn?: boolean; stats?: HomeStatsInput; freeLists?: HomeFreeList[] }) {
+export function MaterialsHome({ reviews = [], isSignedIn = false, stats, freeLists = [] }: { reviews?: PublicReview[]; isSignedIn?: boolean; stats?: HomeStatsInput; freeLists?: HomeFreeList[] }) {
   const levelTestHref = memberHref("/seviye-tespit", isSignedIn);
   return <main id="main-content" className={styles.home}>
 
@@ -150,13 +115,6 @@ export function MaterialsHome({ groups = [], reviews = [], isSignedIn = false, s
     <AvailabilityHome />
     <WhyNetfener levelTestHref={levelTestHref} memberHref={(href) => memberHref(href, isSignedIn)} />
 
-    {groups.length ? <section className={styles.section} aria-labelledby="group-plans-title">
-      <div className={styles.sectionHeader}>
-        <div><p className={styles.eyebrow}>Programlı, canlı öğrenme</p><h2 id="group-plans-title" className={styles.heading}>Sana uygun <span className={styles.accent}>programı</span> bul.</h2><p className={styles.copy}>Ders takvimini, eğitmeni ve kapsamı karşılaştır; hazırlığına uygun grubu seç.</p></div>
-        <Link href="/group-lessons" className="secondary-button">Tüm grup dersleri <ArrowRight size={16} aria-hidden="true" /></Link>
-      </div>
-      <div className={styles.grid}>{groups.map(product => <GroupCard key={product.id} product={product} />)}</div>
-    </section> : null}
 
 
     <SiteReviewsSection reviews={reviews} className="py-16" />

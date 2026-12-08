@@ -62,12 +62,13 @@ test("mobile preview fits horizontally and respects vertical gestures", async ({
   expect(image!.height).toBeLessThanOrEqual(viewport!.height);
 });
 
-test("homepage preserves the hero and no longer shows the e-book library section", async ({ page }) => {
+test("homepage preserves the hero; the e-book library and group-programme sections are gone", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sınavına hazırlan.Hedefine ulaş.");
   await expect(page.getByText("İlk yorumu sen yaz", { exact: true })).toHaveCount(0);
   await expect(page.getByText("İlk katılan sen ol", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "İçeriğini gör. Kaynağını seç." })).toHaveCount(0);
+  await expect(page.locator("#group-plans-title")).toHaveCount(0);
 });
 
 test("desktop and mobile layouts in light and dark themes", async ({ page }, testInfo) => {
