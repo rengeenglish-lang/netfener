@@ -192,7 +192,7 @@ export function formatClock(ms: number) {
  * The exam calculator: + − × ÷ ^, brackets, sqrt, sin, cos, tan (radians), log (base 10), ln,
  * abs, pi and e. A small parser, never eval. Returns null for anything it cannot read.
  */
-export function calculate(expression: string): number | null {
+export function calculate(expression: string, vars: Record<string, number> = {}): number | null {
   const src = expression.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/\s+/g, "").toLowerCase();
   if (!src || src.length > 200) return null;
   let pos = 0;
@@ -203,10 +203,15 @@ export function calculate(expression: string): number | null {
     while (peek() === "+" || peek() === "-") v = src[pos++] === "+" ? v + term() : v - term();
     return v;
   }
+  // Implicit multiplication: 2x, 3(x+1), 2pi, x sin(x).
+  const implicit = () => pos < src.length && /[a-z(.0-9]/.test(src[pos]) && /[0-9a-z)]/.test(src[pos - 1] ?? "");
   function term(): number {
     let v = unary();
-    while (peek() === "*" || peek() === "/") v = src[pos++] === "*" ? v * unary() : v / unary();
-    return v;
+    for (;;) {
+      if (peek() === "*" || peek() === "/") v = src[pos++] === "*" ? v * unary() : v / unary();
+      else if (implicit()) v *= power();
+      else return v;
+    }
   }
   // A leading minus applies after the power: -2^2 = -4, as on a scientific calculator.
   function unary(): number {
@@ -243,11 +248,19 @@ export function calculate(expression: string): number | null {
     const word = /^[a-z]+/.exec(src.slice(pos));
     if (word) {
       pos += word[0].length;
-      if (word[0] === "pi") return Math.PI;
-      if (word[0] === "e") return Math.E;
-      const fn = FUNCS[word[0]];
-      if (!fn || peek() !== "(") throw new Error("name");
-      return fn(atom());
+      // Function names first, then variables and constants (letters next to each other multiply: "xx" = x·x).
+      const name = word[0];
+      const fnName = Object.keys(FUNCS).find((f) => name.startsWith(f) && name.length === f.length);
+      if (fnName) {
+        if (peek() !== "(") throw new Error("name");
+        return FUNCS[fnName](atom());
+      }
+      if (name === "pi") return Math.PI;
+      pos -= name.length - 1;
+      const letter = name[0];
+      if (letter in vars) return vars[letter];
+      if (letter === "e") return Math.E;
+      throw new Error("name");
     }
     throw new Error("token");
   }

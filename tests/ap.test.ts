@@ -46,3 +46,13 @@ test("highlights merge when they touch and split text into runs", async () => {
     { text: " new world", highlight: null },
   ]);
 });
+
+test("the calculator takes x and implicit multiplication for graphing", () => {
+  assert.equal(calculate("2x+1", { x: 3 }), 7);
+  assert.equal(calculate("3(x+1)", { x: 1 }), 6);
+  assert.equal(calculate("x^2", { x: -3 }), 9);
+  assert.equal(calculate("2pi"), Math.round(2 * Math.PI * 1e10) / 1e10);
+  assert.equal(calculate("x sin(x)", { x: 0 }), 0);
+  assert.equal(calculate("x+1"), null, "x needs a value");
+  assert.equal(calculate("1e3"), 1000);
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Calculator, Clock, ChevronLeft, ChevronRight, Contrast, Flag, NotebookPen, Type, WifiOff, X } from "lucide-react";
 import {
@@ -10,10 +10,11 @@ import {
   apSubmitAction,
   apTabAction,
 } from "@/app/actions/ap";
-import { type Highlight, AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, calculate, choiceLetters, formatClock, wordCount } from "@/lib/ap";
+import { type Highlight, AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, choiceLetters, formatClock, wordCount } from "@/lib/ap";
 import type { RunnerState } from "@/server/services/ap.service";
 import { ApImage } from "@/components/ap/ApMedia";
 import { Highlightable } from "@/components/ap/Highlightable";
+import { CalculatorWindow } from "@/components/ap/CalculatorWindow";
 
 type Answer = { response: string | null; flagged: boolean };
 type Pending = Record<string, { response?: string | null; flagged?: boolean }>;
@@ -35,7 +36,7 @@ const store = {
 };
 
 const PREF_EVENT = "ap-pref";
-const PANEL_NAME = { calc: "Calculator", notes: "Scratch notes", ref: "Reference sheet" } as const;
+const PANEL_NAME = { notes: "Scratch notes", ref: "Reference sheet" } as const;
 
 /**
  * The exam screen's own calm testing palette (white workspace, dark text, blue for actions and
@@ -108,7 +109,8 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
     const list = crossed[questionId] ?? [];
     setCrossed({ ...crossed, [questionId]: list.includes(letter) ? list.filter((l) => l !== letter) : [...list, letter] });
   };
-  const [panel, setPanel] = useState<"calc" | "notes" | "ref" | null>(null);
+  const [panel, setPanel] = useState<"notes" | "ref" | null>(null);
+  const [calcOpen, setCalcOpen] = useState(false);
   const pendingKey = `ap-pending:${initial.attemptId}`;
   const pending = useRef<Pending>(store.get<Pending>(pendingKey, {}));
   const warned = useRef(new Set<number>());
@@ -301,7 +303,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
           <button type="button" onClick={() => { const v = textSize >= 1.5 ? 1 : +(textSize + 0.25).toFixed(2); setTextSize(v); }} aria-label={`Text size (${Math.round(textSize * 100)}%)`} className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Type size={18} aria-hidden="true" /></button>
           <button type="button" onClick={() => { setContrast(!contrast); }} aria-pressed={contrast} aria-label="High contrast" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Contrast size={18} aria-hidden="true" /></button>
           {state.reference ? <button type="button" onClick={() => setPanel(panel === "ref" ? null : "ref")} aria-pressed={panel === "ref"} aria-label="Reference sheet" title="Reference" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><BookOpen size={18} aria-hidden="true" /></button> : null}
-          {state.calculator ? <button type="button" onClick={() => setPanel(panel === "calc" ? null : "calc")} aria-pressed={panel === "calc"} aria-label="Calculator" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Calculator size={18} aria-hidden="true" /></button> : null}
+          {state.calculator ? <button type="button" onClick={() => setCalcOpen(!calcOpen)} aria-pressed={calcOpen} aria-label="Calculator" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Calculator size={18} aria-hidden="true" /></button> : null}
           {state.scratchNotes ? <button type="button" onClick={() => setPanel(panel === "notes" ? null : "notes")} aria-pressed={panel === "notes"} aria-label="Scratch notes" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><NotebookPen size={18} aria-hidden="true" /></button> : null}
         </div>
         {state.sectionEndsAt ? (
@@ -452,10 +454,11 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
             <p className="mx-auto mt-4 max-w-3xl text-center text-[11px] opacity-60">{AP_PRACTICE_LABEL} Shortcuts: Alt+← / Alt+→ move between questions, Alt+F flags.</p>
           </main>
 
+          {calcOpen ? <CalculatorWindow contrast={contrast} onClose={() => setCalcOpen(false)} /> : null}
           {panel ? (
             <aside aria-label={PANEL_NAME[panel]} className={`w-full shrink-0 border-t p-3 md:border-l md:border-t-0 ${panel === "ref" ? "md:w-[420px]" : "md:w-72"} ${card}`}>
               <div className="mb-2 flex items-center justify-between"><p className="text-sm font-black">{PANEL_NAME[panel]}</p><button type="button" onClick={() => setPanel(null)} aria-label="Close" className="rounded p-1 focus-ring"><X size={16} aria-hidden="true" /></button></div>
-              {panel === "calc" ? <CalculatorPanel contrast={contrast} /> : panel === "ref" && state.reference ? <ReferencePanel reference={state.reference} /> : <NotesPanel attemptId={state.attemptId} contrast={contrast} />}
+              {panel === "ref" && state.reference ? <ReferencePanel reference={state.reference} /> : <NotesPanel attemptId={state.attemptId} contrast={contrast} />}
             </aside>
           ) : null}
         </div>
@@ -483,33 +486,6 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
           </div>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-function CalculatorPanel({ contrast }: { contrast: boolean }) {
-  const [expr, setExpr] = useState("");
-  const [history, setHistory] = useState<string[]>([]);
-  const result = useMemo(() => (expr ? calculate(expr) : null), [expr]);
-  const keys = ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "-", "0", ".", "^", "+", "(", ")", "sqrt(", "pi"];
-  const commit = () => {
-    if (result === null) return;
-    setHistory((h) => [`${expr} = ${result}`, ...h].slice(0, 5));
-    setExpr(String(result));
-  };
-  return (
-    <div>
-      <label htmlFor="ap-calc" className="sr-only">Expression</label>
-      <input id="ap-calc" value={expr} onChange={(e) => setExpr(e.target.value)} onKeyDown={(e) => e.key === "Enter" && commit()} className={`w-full rounded-lg border px-2 py-2 font-mono ${contrast ? "border-yellow-200 bg-black" : "bg-white text-slate-900"}`} autoComplete="off" />
-      <p aria-live="polite" className="mt-1 h-5 text-right font-mono text-sm">{expr ? (result === null ? "—" : `= ${result}`) : ""}</p>
-      <div className="mt-2 grid grid-cols-4 gap-1">
-        {keys.map((k) => <button key={k} type="button" onClick={() => setExpr((e) => e + k)} className="rounded-md border py-1.5 text-sm font-bold">{k.replace("(", "")}</button>)}
-        <button type="button" onClick={() => setExpr("")} className="rounded-md border py-1.5 text-sm font-bold">C</button>
-        <button type="button" onClick={() => setExpr((e) => e.slice(0, -1))} className="rounded-md border py-1.5 text-sm font-bold" aria-label="Delete">⌫</button>
-        <button type="button" onClick={commit} className="col-span-2 rounded-md bg-[color:var(--brand)] py-1.5 text-sm font-black text-white">=</button>
-      </div>
-      <p className="mt-2 text-[11px] opacity-70">You can also type sin, cos, tan (radians), log, ln, abs and sqrt.</p>
-      {history.length ? <ul className="mt-2 space-y-0.5 font-mono text-xs opacity-80">{history.map((h, i) => <li key={i}>{h}</li>)}</ul> : null}
     </div>
   );
 }
