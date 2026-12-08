@@ -1,9 +1,13 @@
 /**
- * Netfener book covers: one series design for every book (deep green, the N logo, a serif title in
- * the book's accent colour, a subject illustration, three fact chips). No lighthouse: the brand
- * mark is the N. Rendered to HTML here; scripts/build-ebook-covers.mts turns it into the cover
- * JPGs and the first/last PDF pages, and the phrasal verbs generator uses it for its own cover.
+ * Netfener book covers, in the style of the exam cards on the site: the book's colour as a gradient
+ * (EBOOK_LOOK in lib/netfener-ebooks.ts, the same colour as its card), a big condensed title, the
+ * subject illustration on a glass panel, the faded word behind it, glass fact chips and the N logo.
+ * Rendered to HTML here; scripts/build-ebook-covers.mts turns it into the cover JPGs and the
+ * first/last PDF pages, and the book generators use it for their own covers.
  */
+import { readFileSync } from "node:fs";
+import { EXAM_META } from "../../lib/exam-types";
+import { ebookLook } from "../../lib/netfener-ebooks";
 
 export type CoverDesign = {
   slug: string;
@@ -213,62 +217,86 @@ export const COVERS: CoverDesign[] = [
   },
 ];
 
+/** Anton (SIL Open Font License), embedded so covers render the same everywhere. */
+const ANTON = readFileSync(new URL("./Anton-Regular.ttf", import.meta.url)).toString("base64");
+
+/** Mixes a #rrggbb colour with black; t = share of black. */
+const darken = (hex: string, t: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v: number) => Math.round(v * (1 - t)).toString(16).padStart(2, "0");
+  return `#${ch(n >> 16)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+};
+
+/** The book's colours: gradient ends and a deep ink for the highlighted title lines. */
+function colours(slug: string) {
+  const meta = EXAM_META[ebookLook(slug).colour];
+  return { from: meta.from, to: meta.to, ink: darken(meta.to, 0.55) };
+}
+const vars = (slug: string) => {
+  const c = colours(slug);
+  return `--from:${c.from};--to:${c.to};--ink:${c.ink}`;
+};
+
 export const COVER_CSS = `
+@font-face { font-family: "NF Display"; src: url(data:font/ttf;base64,${ANTON}) format("truetype"); }
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 .nf-cover, .nf-back { width: 210mm; height: 297mm; position: relative; overflow: hidden; color: #fff; font-family: "Liberation Sans", Arial, sans-serif;
-  background: radial-gradient(120% 80% at 50% 62%, #174a31 0%, #0f2f1f 45%, #0b2216 100%); }
-.nf-cover::before, .nf-back::before { content: ""; position: absolute; inset: 0; opacity: .5;
-  background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1.2px); background-size: 7mm 7mm; }
-.nf-cover::after, .nf-back::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3.2mm; background: var(--accent); }
-.nf-inner { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 15mm 14mm 13mm; text-align: center; }
-.nf-brand { display: flex; flex-direction: column; align-items: center; gap: 3mm; }
-.nf-brand p { display: flex; align-items: center; gap: 4mm; font-weight: 700; letter-spacing: .38em; font-size: 10.5pt; }
-.nf-brand p span { display: inline-block; width: 13mm; height: 1px; background: var(--accent); }
-.nf-exam { margin-top: 9mm; display: inline-block; border: 1px solid var(--accent); color: var(--accent); border-radius: 10mm; padding: 1.8mm 6mm; font-weight: 700; font-size: 10pt; letter-spacing: .24em; }
-.nf-title { margin-top: 7mm; font-family: "Liberation Serif", Georgia, serif; font-weight: 700; line-height: .98; display: flex; flex-direction: column; }
-.nf-title span { font-size: 46pt; letter-spacing: .01em; }
-.nf-title span + span { color: var(--accent); }
-.nf-title.long span { font-size: 38pt; }
-.nf-title.xlong span { font-size: 31pt; }
-.nf-sub { margin-top: 6mm; font-size: 12.5pt; color: rgba(255,255,255,.9); }
-.nf-tag { margin-top: 3mm; font-size: 7.6pt; font-weight: 700; letter-spacing: .24em; color: rgba(255,255,255,.55); }
-.nf-art { margin-top: 11mm; width: 168mm; height: 124mm; }
-.nf-facts { margin-top: auto; display: flex; gap: 3mm; }
-.nf-facts span { border: 1px solid rgba(255,255,255,.28); border-radius: 3mm; padding: 2.4mm 4.5mm; font-size: 9.5pt; font-weight: 700; color: #fff; background: rgba(255,255,255,.05); }
-.nf-site { margin-top: 6mm; letter-spacing: .26em; font-size: 9pt; color: rgba(255,255,255,.8); }
-.nf-back .nf-inner { justify-content: center; }
-.nf-back h1 { margin-top: 8mm; font-family: "Liberation Serif", serif; font-size: 23pt; }
-.nf-back h1 b { color: var(--accent); }
-.nf-back .nf-blurb { margin-top: 9mm; font-size: 10pt; line-height: 1.65; color: rgba(255,255,255,.85); max-width: 150mm; }
+  background: radial-gradient(90% 60% at 15% 8%, rgba(255,255,255,.22), transparent 60%), linear-gradient(150deg, var(--from), var(--to)); }
+.nf-ghost { position: absolute; right: -8mm; bottom: -20mm; font-family: "NF Display", Impact, sans-serif; font-size: 190pt; line-height: 1; text-transform: uppercase; white-space: nowrap; opacity: .13; }
+.nf-inner { position: relative; height: 100%; display: flex; flex-direction: column; padding: 14mm 15mm 13mm; }
+.nf-top { display: flex; align-items: center; justify-content: space-between; }
+.nf-brand { display: flex; align-items: center; gap: 3mm; font-weight: 700; letter-spacing: .32em; font-size: 10pt; }
+.nf-chip { display: inline-block; border-radius: 10mm; padding: 2mm 5.5mm; font-weight: 700; font-size: 9.5pt; letter-spacing: .14em; background: rgba(255,255,255,.2); box-shadow: inset 0 0 0 .3mm rgba(255,255,255,.4); }
+.nf-title { margin-top: 16mm; font-family: "NF Display", Impact, sans-serif; font-weight: 400; line-height: 1.04; text-transform: uppercase; display: flex; flex-direction: column; }
+.nf-title span { font-size: 66pt; letter-spacing: .005em; }
+.nf-title span + span { color: var(--ink); }
+.nf-title.long span { font-size: 54pt; }
+.nf-title.xlong span { font-size: 44pt; }
+.nf-sub { margin-top: 6mm; font-size: 13pt; font-weight: 700; color: rgba(255,255,255,.95); max-width: 150mm; }
+.nf-tag { margin-top: 2.5mm; font-size: 7.8pt; font-weight: 700; letter-spacing: .24em; color: rgba(255,255,255,.7); }
+.nf-art { margin-top: 10mm; height: 112mm; border-radius: 8mm; padding: 6mm 8mm; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 .3mm rgba(255,255,255,.3), inset 0 .6mm 0 rgba(255,255,255,.35); }
+.nf-bottom { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 4mm; }
+.nf-facts { display: flex; gap: 2.5mm; flex-wrap: wrap; }
+.nf-facts span { border-radius: 10mm; padding: 2.2mm 4.5mm; font-size: 9.5pt; font-weight: 700; background: rgba(255,255,255,.2); box-shadow: inset 0 0 0 .3mm rgba(255,255,255,.35); }
+.nf-site { letter-spacing: .2em; font-size: 9pt; font-weight: 700; color: rgba(255,255,255,.85); }
+.nf-back .nf-inner { align-items: center; justify-content: center; text-align: center; }
+.nf-back h1 { margin-top: 9mm; font-family: "NF Display", Impact, sans-serif; font-weight: 400; font-size: 40pt; line-height: 1.1; text-transform: uppercase; }
+.nf-back h1 b { font-weight: 400; color: var(--ink); }
+.nf-back .nf-tag { margin-top: 4mm; }
+.nf-back .nf-blurb { margin-top: 9mm; font-size: 10.5pt; line-height: 1.65; color: rgba(255,255,255,.95); max-width: 150mm; }
 .nf-back .nf-stats { display: flex; gap: 5mm; margin-top: 10mm; }
-.nf-back .nf-stats div { border: 1px solid rgba(255,255,255,.22); border-radius: 3mm; padding: 4mm 9mm; background: rgba(255,255,255,.04); }
-.nf-back .nf-stats b { display: block; color: var(--accent); font-size: 19pt; }
-.nf-back .nf-stats span { font-size: 8pt; color: rgba(255,255,255,.75); }
-.nf-back .nf-list { margin-top: 9mm; font-size: 8.4pt; line-height: 1.6; color: rgba(255,255,255,.65); max-width: 150mm; }
-.nf-back .nf-site { position: absolute; bottom: 14mm; left: 0; right: 0; }
+.nf-back .nf-stats div { border-radius: 6mm; padding: 4.5mm 9mm; background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 .3mm rgba(255,255,255,.35); }
+.nf-back .nf-stats b { display: block; font-family: "NF Display", Impact, sans-serif; font-weight: 400; font-size: 26pt; line-height: 1.1; }
+.nf-back .nf-stats span { font-size: 8.5pt; font-weight: 700; color: rgba(255,255,255,.85); }
+.nf-back .nf-list { margin-top: 9mm; font-size: 8.8pt; line-height: 1.6; color: rgba(255,255,255,.85); max-width: 150mm; }
+.nf-back .nf-site { position: absolute; bottom: 14mm; left: 0; right: 0; text-align: center; }
 `;
+
+/** The illustration in white on the book's colour: filled shapes take the deep ink for their text. */
+function art(d: CoverDesign) {
+  const { ink } = colours(d.slug);
+  return d.art("#ffffff").replaceAll("#0d2418", ink).replaceAll("#17402b", "rgba(0,0,0,.16)");
+}
 
 export function coverHtml(d: CoverDesign): string {
   const longest = Math.max(...d.title.map((t) => t.length));
   const size = longest > 13 ? "xlong" : longest > 10 ? "long" : "";
-  return `<div class="nf-cover" style="--accent:${d.accent}"><div class="nf-inner">
-    <div class="nf-brand">${logoWhite(68)}<p><span></span>NETFENER<span></span></p></div>
-    <p class="nf-exam">${esc(d.exam)}</p>
+  return `<div class="nf-cover" style="${vars(d.slug)}"><span class="nf-ghost" aria-hidden="true">${esc(ebookLook(d.slug).ghost)}</span><div class="nf-inner">
+    <div class="nf-top"><div class="nf-brand">${logoWhite(46)}NETFENER</div><span class="nf-chip">${esc(d.exam)}</span></div>
     <h1 class="nf-title ${size}">${d.title.map((t) => `<span>${esc(t)}</span>`).join("")}</h1>
     <p class="nf-sub">${esc(d.subtitle)}</p>
     <p class="nf-tag">${esc(d.tagline)}</p>
-    <div class="nf-art">${d.art(d.accent)}</div>
-    <div class="nf-facts">${d.facts.map((f) => `<span>${esc(f)}</span>`).join("")}</div>
-    <p class="nf-site">netfener.com</p>
+    <div class="nf-art">${art(d)}</div>
+    <div class="nf-bottom"><div class="nf-facts">${d.facts.map((f) => `<span>${esc(f)}</span>`).join("")}</div><p class="nf-site">netfener.com</p></div>
   </div></div>`;
 }
 
 export function backCoverHtml(d: CoverDesign): string {
   if (!d.back) throw new Error(`${d.slug} has no back cover`);
   const [first, ...rest] = d.title;
-  return `<div class="nf-back" style="--accent:${d.accent}"><div class="nf-inner">
-    <div class="nf-brand">${logoWhite(80)}<p><span></span>NETFENER<span></span></p></div>
+  return `<div class="nf-back" style="${vars(d.slug)}"><span class="nf-ghost" aria-hidden="true">${esc(ebookLook(d.slug).ghost)}</span><div class="nf-inner">
+    <div class="nf-brand">${logoWhite(64)}NETFENER</div>
     <h1>${esc(first)} <b>${rest.map(esc).join(" ")}</b></h1>
     <p class="nf-tag">${esc(d.tagline)}</p>
     <p class="nf-blurb">${esc(d.back.blurb)}</p>
