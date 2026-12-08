@@ -1,7 +1,7 @@
 /**
  * Builds "The Ultimate Phrasal Verbs Guide (YDS & YÖKDİL)" from content/phrasal-verbs into
  *   content/ebooks/netfener-phrasal-verbs.pdf           (the book, private)
- *   public/ebooks/covers/phrasal-verbs.jpg              (cover)
+ *   public/ebooks/covers/v2/phrasal-verbs.jpg              (cover)
  *   public/ebooks/previews/phrasal-verbs-{1..10}.jpg    (preview pages) and phrasal-verbs.pdf
  * in the same visual system as the other Netfener books (navy band, gold rule, cream page).
  *
@@ -495,7 +495,7 @@ const PREVIEW_PAGES = [1, 2, 3, 4, 7, unitStart[0], unitStart[0] + 1, unitStart[
 async function main() {
   const out = (...p: string[]) => path.join(ROOT, ...p);
   await mkdir(out("public/ebooks/previews"), { recursive: true });
-  await mkdir(out("public/ebooks/covers"), { recursive: true });
+  await mkdir(out("public/ebooks/covers/v2"), { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const ctx = await browser.newContext({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 1.25 });
   const page = await ctx.newPage();
@@ -524,7 +524,7 @@ async function main() {
   for (const [i, n] of [[0, 1], ...PREVIEW_PAGES.map((n, k) => [k + 1, n] as const)] as const) {
     await shot.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${CSS} body{margin:0}</style></head><body>${`<div class="page page-${pages[n - 1].kind}">${pages[n - 1].html}</div>`}</body></html>`, { waitUntil: "load" });
     const jpeg = await shot.screenshot({ type: "jpeg", quality: 82, clip: { x: 0, y: 0, width: 794, height: 1123 }, scale: "device" });
-    await writeFile(i === 0 ? out("public/ebooks/covers/phrasal-verbs.jpg") : out(`public/ebooks/previews/${SLUG}-${i}.jpg`), jpeg);
+    await writeFile(i === 0 ? out("public/ebooks/covers/v2/phrasal-verbs.jpg") : out(`public/ebooks/previews/${SLUG}-${i}.jpg`), jpeg);
   }
   const previewHtml = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${CSS}</style></head><body>${PREVIEW_PAGES.map((n) => `<div class="page page-${pages[n - 1].kind}">${pages[n - 1].html}</div>`).join("")}</body></html>`;
   await page.setContent(previewHtml, { waitUntil: "load" });

@@ -1,7 +1,7 @@
 /**
  * Builds "Prepositions Master Class" from content/prepositions into
  *   content/ebooks/netfener-prepositions-master-class.pdf        (the book, private)
- *   public/ebooks/covers/prepositions-master-class.jpg           (cover)
+ *   public/ebooks/covers/v2/prepositions-master-class.jpg           (cover)
  *   public/ebooks/previews/prepositions-master-class-{1..10}.jpg (preview pages) and .pdf
  *
  * Front matter (title, copyright, how-to, contents), five part dividers, 30 units (opener,
@@ -339,10 +339,10 @@ async function main() {
   const indexAt = await find(".ix");
   const preview = [0, 2, 3, firstDivider, firstDivider + 1, firstEntry, firstPractice, laterEntry, finalAt, indexAt];
   await mkdir(out("public/ebooks/previews"), { recursive: true });
-  await mkdir(out("public/ebooks/covers"), { recursive: true });
+  await mkdir(out("public/ebooks/covers/v2"), { recursive: true });
   for (const [i, at] of preview.entries()) {
     const jpeg = await all.nth(at).screenshot({ type: "jpeg", quality: 84, scale: "device" });
-    if (i === 0) await writeFile(out(`public/ebooks/covers/${SLUG}.jpg`), jpeg);
+    if (i === 0) await writeFile(out(`public/ebooks/covers/v2/${SLUG}.jpg`), jpeg);
     await writeFile(out(`public/ebooks/previews/${SLUG}-${i + 1}.jpg`), jpeg);
   }
   const full = mupdf.Document.openDocument(pdf, "application/pdf") as mupdf.PDFDocument;
