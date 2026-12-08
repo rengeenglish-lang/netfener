@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
 import { claimEbookWithPlan } from "@/server/services/ebooks.service";
 
-/** Uzman planı: read this e-book online for free (two a month), then open it. */
+/** Premium planı: read this e-book online for free (two a month), then open it. */
 export async function claimEbookWithPlanAction(slug: string) {
   const user = await getAuthContext();
   if (!user) redirect(`/sign-in?next=${encodeURIComponent(`/dashboard/books?book=${slug}`)}`);

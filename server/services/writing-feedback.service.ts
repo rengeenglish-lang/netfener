@@ -26,7 +26,7 @@ export const writingFeedbackConfigured = () => Boolean(process.env.ANTHROPIC_API
 
 /** This month's allowance for the student; FAILED gradings don't count. */
 export async function getWritingAllowance(user: User, now = new Date()) {
-  // Plan allowance: Çırak 2, Uzman unlimited, Başlangıç and free accounts none (lib/plans PLAN_LIMITS).
+  // Plan allowance: Pro 2, Premium unlimited, Başlangıç and free accounts none (lib/plans PLAN_LIMITS).
   const limit = await planLimit(user, "writingChecks");
   const used = await db.writingFeedback.count({ where: { userId: user.id, createdAt: { gte: monthStart(now) }, status: { not: "FAILED" } } });
   return { limit, used, remaining: Math.max(0, limit - used), unlimited: !Number.isFinite(limit) };
@@ -64,7 +64,7 @@ export async function gradeWriting(user: User, input: WritingInput, call: typeof
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(782943, 2)`;
     const since = monthStart(now);
     const used = await tx.writingFeedback.count({ where: { userId: user.id, createdAt: { gte: since }, status: { not: "FAILED" } } });
-    if (allowance.limit <= 0) throw new WritingFeedbackError("Yazma kontrolü planına dahil değil. Çırak planında ayda 2, Uzman planında sınırsız.");
+    if (allowance.limit <= 0) throw new WritingFeedbackError("Yazma kontrolü planına dahil değil. Pro planında ayda 2, Premium planında sınırsız.");
     if (used >= allowance.limit) throw new WritingFeedbackError("Bu ayki yazma kontrolü hakkın doldu. Yeni ay başında yenilenir ya da planını yükseltebilirsin.");
     const sums = await tx.writingFeedback.groupBy({ by: ["status"], where: { createdAt: { gte: since }, status: { in: ["PENDING", "DONE"] } }, _sum: { estimatedUsd: true, actualUsd: true } });
     const spent = sums.reduce((t, s) => t + Number(s.status === "DONE" ? (s._sum.actualUsd ?? s._sum.estimatedUsd ?? 0) : (s._sum.estimatedUsd ?? 0)), 0);

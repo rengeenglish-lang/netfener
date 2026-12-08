@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Users } from "lucide-react";
 import { getAuthContext } from "@/server/auth/context";
 import { familyOf } from "@/server/services/family.service";
-import { FAMILY_MEMBER_LIMIT } from "@/lib/family";
 import { AddFamilyMemberForm } from "@/components/family/AddFamilyMemberForm";
 import { FamilyMemberCard } from "@/components/family/FamilyMemberCard";
 
@@ -14,20 +13,20 @@ export default async function FamilyPage() {
   if (!user) return null;
   const family = await familyOf(user.id);
   if (!family) return null;
-  const { me, owner, members, isOwner, plan, canAdd } = family;
+  const { me, owner, members, isOwner, plan, canAdd, slots } = family;
 
   return (
     <main className="space-y-6">
       <section className="dashboard-panel">
-        <p className="eyebrow flex items-center gap-2"><Users size={15} aria-hidden="true" /> Aile planı</p>
+        <p className="eyebrow flex items-center gap-2"><Users size={15} aria-hidden="true" /> Family Gold</p>
         <h1 className="page-title mt-2">Aile üyeleri</h1>
         <p className="page-copy mt-2">
           Her aile üyesinin kendi paneli olur: kendi testleri, sonuçları, kalkanları ve gelişim raporu. ESOL, IELTS, TOEFL, YDS ve YÖKDİL dahil
-          tüm sınavlarda çalışır. Aile planıyla en fazla {FAMILY_MEMBER_LIMIT} aile üyesi ekleyebilirsin.
+          tüm sınavlarda çalışır. Family Gold kişi başına ücretlendirilir; her aile üyesi Premium planın tüm özelliklerini kullanır.
         </p>
         {plan ? (
           <p className="mt-3 text-sm font-semibold text-emerald-700">
-            Aile planın {plan.expiresAt.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })} tarihine kadar aktif · {members.length}/{FAMILY_MEMBER_LIMIT} üye
+            Family Gold planın {plan.expiresAt.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })} tarihine kadar aktif · {members.length}/{slots} aile üyesi
           </p>
         ) : null}
       </section>
@@ -42,13 +41,13 @@ export default async function FamilyPage() {
       {isOwner ? (
         <section className="dashboard-panel">
           {canAdd ? (
-            <AddFamilyMemberForm remaining={FAMILY_MEMBER_LIMIT - members.length} />
+            <AddFamilyMemberForm remaining={slots - members.length} />
           ) : plan ? (
-            <p className="text-sm font-semibold text-[color:var(--muted)]">{FAMILY_MEMBER_LIMIT} aile üyesi sınırına ulaştın. Yeni biri için önce bir üyeyi kaldırabilirsin.</p>
+            <p className="text-sm font-semibold text-[color:var(--muted)]">Planındaki {slots} aile üyesi yerinin hepsi dolu. Yeni biri için Family Gold’a kişi ekle ya da bir üyeyi kaldır.</p>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-[color:var(--muted)]">Aile üyesi eklemek için Aile planı gerekir. Planı aldığında <b>Aile üyesi ekle</b> düğmesi burada görünür.</p>
-              <Link href="/planlar#aile" className="primary-button">Aile planını incele</Link>
+              <p className="text-sm text-[color:var(--muted)]">Aile üyesi eklemek için Family Gold gerekir. Planı aldığında <b>Aile üyesi ekle</b> düğmesi burada görünür.</p>
+              <Link href="/planlar#aile" className="primary-button">Family Gold’u incele</Link>
             </div>
           )}
         </section>

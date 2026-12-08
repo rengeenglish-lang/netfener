@@ -10,7 +10,7 @@ export type PlanTierCode = (typeof PLAN_TIERS)[number];
 export const PLAN_RANK: Record<PlanTierCode, number> = { BASLANGIC: 1, CIRAK: 2, UZMAN: 3 };
 
 /**
- * Aile planı: an add-on next to the exam plans above, not a step on their ladder. It lets one account
+ * Family Gold: an add-on next to the exam plans above, not a step on their ladder. It lets one account
  * follow several ESOL (Cambridge English) levels at once; without it an account has one ESOL level.
  */
 export const FAMILY_TIER = "AILE" as const;
@@ -26,11 +26,11 @@ export type PlanFeature =
   | "PRACTICE_QUESTIONS"
   /** Plan-included e-books/extra materials without a separate purchase. */
   | "FREE_MATERIALS"
-  /** Uzman's free konuşma kulübü, sistematik canlı ders and seçmeli canlı ders. */
+  /** Premium's free konuşma kulübü, sistematik canlı ders and seçmeli canlı ders. */
   | "LIVE_LESSON_PERKS";
 
 // Sözlük, Thesaurus, Kelime Motoru and İlerleme are open to every member, so they need no feature here.
-// E-books are no longer free with a plan: Uzman reads two a month online (PLAN_LIMITS.ebooks); PDFs and
+// E-books are no longer free with a plan: Premium reads two a month online (PLAN_LIMITS.ebooks); PDFs and
 // print copies are always bought separately. Live lessons are a monthly allowance (PLAN_LIMITS.liveLessons).
 const FEATURES: Record<PlanTierCode, PlanFeature[]> = {
   BASLANGIC: ["MOCK_EXAMS", "KONU_ANLATIMI", "PRACTICE_QUESTIONS"],
@@ -62,10 +62,10 @@ export const PLAN_LIMITS: Record<PlanTierCode | "NONE", PlanLimits> = {
   UZMAN: { liveLessons: 4, speakingClub: 4, writingChecks: Infinity, speakingChecks: Infinity, ebooks: 2 },
 };
 
-/** The Aile planı adds Speaking Club for every profile; no live lessons, e-books or checks. */
-export const FAMILY_LIMITS: PlanLimits = { ...NONE_LIMITS, speakingClub: 4 };
+/** Family Gold: every profile in the family gets the Premium allowances. */
+export const FAMILY_LIMITS: PlanLimits = PLAN_LIMITS.UZMAN;
 
-/** A profile's allowance: the best of its exam plan and, when it runs, the Aile planı. */
+/** A profile's allowance: the best of its exam plan and, when it runs, the Family Gold. */
 export function limitFor(tier: PlanTierCode | null | undefined, family: boolean, key: LimitKey): number {
   return Math.max(PLAN_LIMITS[tier ?? "NONE"][key], family ? FAMILY_LIMITS[key] : 0);
 }
@@ -87,8 +87,8 @@ export const LIMIT_LABELS: Record<LimitKey, string> = {
 
 export const BASLANGIC_MOCK_EXAM_LIMIT = 10;
 
-/** Default plan lengths, used when a PLAN product has no accessMonths set. */
-export const DEFAULT_ACCESS_MONTHS: Record<AnyPlanTier, number> = { BASLANGIC: 1, CIRAK: 4, UZMAN: 4, AILE: 12 };
+/** Plan lengths when a PLAN product has no accessMonths set: every paid plan is monthly. */
+export const DEFAULT_ACCESS_MONTHS: Record<AnyPlanTier, number> = { BASLANGIC: 1, CIRAK: 1, UZMAN: 1, AILE: 1 };
 
 export function planAllows(tier: PlanTierCode | null | undefined, feature: PlanFeature): boolean {
   return Boolean(tier && FEATURES[tier].includes(feature));
@@ -99,25 +99,27 @@ export function minimumTierFor(feature: PlanFeature): PlanTierCode {
   return PLAN_TIERS.find((tier) => FEATURES[tier].includes(feature)) ?? "UZMAN";
 }
 
-export const PLAN_NAMES: Record<PlanTierCode, string> = { BASLANGIC: "Başlangıç", CIRAK: "Çırak", UZMAN: "Uzman" };
-export const ANY_PLAN_NAMES: Record<AnyPlanTier, string> = { ...PLAN_NAMES, AILE: "Aile" };
+export const PLAN_NAMES: Record<PlanTierCode, string> = { BASLANGIC: "Başlangıç", CIRAK: "Pro", UZMAN: "Premium" };
+export const ANY_PLAN_NAMES: Record<AnyPlanTier, string> = { ...PLAN_NAMES, AILE: "Family Gold" };
 
-/**
- * What the Aile planı unlocks for the owner and every member profile: the exam practice of the Çırak plan
- * except plan-included materials (e-kitaplar), and no live-lesson perks (canlı dersler). Speaking Club is
- * open to every member anyway; the Aile planı card says so.
- */
-export const FAMILY_FEATURES: PlanFeature[] = ["MOCK_EXAMS", "UNLIMITED_MOCK_EXAMS", "KONU_ANLATIMI", "PRACTICE_QUESTIONS"];
+/** What Family Gold unlocks for the owner and every member profile: everything Premium does. */
+export const FAMILY_FEATURES: PlanFeature[] = FEATURES.UZMAN;
+
+/** Family Gold is priced per person (the account owner counts as one) and covers as many people as paid for. */
+export const FAMILY_MIN_PEOPLE = 2;
+export const FAMILY_MAX_PEOPLE = 12;
 
 export const FAMILY_CARD_COPY = {
-  tagline: "Bir hesapta birden fazla öğrenci ve sınav için",
+  tagline: "Premium planın tüm özellikleri, ailedeki her kişi için",
   bullets: [
-    "Birden fazla sınav: her aile üyesi kendi sınavını ekler (ESOL, IELTS, TOEFL, YDS, YÖKDİL)",
-    "En fazla 3 aile üyesi, her birinin kendi paneli ve gelişim raporu",
-    "Birden fazla ESOL seviyesi (ör. Starters ve Movers birlikte)",
-    "Tüm denemeler, konu anlatımı ve pratik sorular",
-    "Ayda 4 Speaking Club oturumu",
-    "E-kitaplar ve canlı dersler dahil değildir",
+    "Premium planın tüm özellikleri, her aile üyesine ayrı",
+    "İstediğin kadar aile üyesi: kişi başına ücretlendirilir",
+    "Her aile üyesinin kendi paneli ve gelişim raporu",
+    "Birden fazla sınav (ESOL, IELTS, TOEFL, YDS, YÖKDİL)",
+    "Ayda 4 canlı ders ve 4 Speaking Club oturumu (kişi başı)",
+    "Sınırsız yazma ve konuşma kontrolü",
+    "Ayda 2 e-kitap ücretsiz online okuma",
+    "Aylık erişim",
   ],
 };
 
@@ -131,7 +133,7 @@ export const FREE_CARD_COPY = {
     "1 Speaking Club oturumu",
     "Sözlük, Thesaurus ve Kelime Motoru",
     "Ücretsiz kaynaklar",
-    "Ömür boyu bu şekilde erişim",
+    "Ömür boyu erişim",
   ],
 };
 
@@ -146,7 +148,7 @@ export const PLAN_CARD_COPY: Record<PlanTierCode, { tagline: string; bullets: st
       "İlerleme raporu",
       "Ücretsiz plandaki 1 canlı ders ve 1 Speaking Club hakkı korunur",
       "Yazma ve konuşma kontrolü dahil değildir",
-      "1 aylık erişim",
+      "Aylık erişim",
     ],
   },
   CIRAK: {
@@ -159,7 +161,7 @@ export const PLAN_CARD_COPY: Record<PlanTierCode, { tagline: string; bullets: st
       "Ayda 2 yazma kontrolü",
       "Ayda 2 konuşma sınavı kontrolü ve puanlama",
       "İlerleme raporu",
-      "4 aylık erişim",
+      "Aylık erişim",
     ],
   },
   UZMAN: {
@@ -173,7 +175,7 @@ export const PLAN_CARD_COPY: Record<PlanTierCode, { tagline: string; bullets: st
       "Sınırsız konuşma sınavı kontrolü ve puanlama",
       "Ayda 2 e-kitap ücretsiz online okuma (PDF ve basılı kitap ayrıca satın alınır)",
       "İlerleme raporu",
-      "4 aylık erişim",
+      "Aylık erişim",
     ],
   },
 };
@@ -186,7 +188,7 @@ export const PLAN_PERK_LABELS = {
 export type PlanPerkCode = keyof typeof PLAN_PERK_LABELS;
 
 /**
- * Which Uzman perk a live course can be claimed with, most specific first: a konuşma kulübü
+ * Which Premium perk a live course can be claimed with, most specific first: a konuşma kulübü
  * uses the SPEAKING_CLUB perk, a hazırlık grubu the SYSTEMATIC_LIVE one, and ELECTIVE_LIVE
  * ("istediğin canlı ders") covers any live course as the fallback.
  */

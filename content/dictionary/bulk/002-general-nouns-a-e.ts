@@ -26,7 +26,7 @@ export const BULK_002_GENERAL_NOUNS_A_E: BulkEntry[] = [
   ["GENERAL", "apology", "n", "özür", "He offered a public apology.", "Alenen özür diledi."],
   ["GENERAL", "applause", "n", "alkış", "The speech ended to loud applause.", "Konuşma yüksek sesli alkışla sona erdi."],
   ["GENERAL", "applicant", "n", "başvuran kişi, aday", "There were fifty applicants for the job.", "İş için elli başvuran vardı."],
-  ["GENERAL", "apprentice", "n", "çırak, stajyer", "The apprentice learned from a master baker.", "Çırak usta bir fırıncıdan öğrendi."],
+  ["GENERAL", "apprentice", "n", "çırak, stajyer", "The apprentice learned from a master baker.", "Pro usta bir fırıncıdan öğrendi."],
   ["GENERAL", "approval", "n", "onay, kabul", "The plan needs the council's approval.", "Plan konseyin onayına ihtiyaç duyuyor."],
   ["GENERAL", "arbitration", "n", "hakemlik, tahkim", "The dispute went to arbitration.", "Uyuşmazlık tahkime gitti."],
   ["GENERAL", "arrangement", "n", "düzenleme, hazırlık", "We made arrangements for the trip.", "Gezi için hazırlıklar yaptık."],

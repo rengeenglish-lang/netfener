@@ -54,8 +54,8 @@ export function CouponForm({
               <label className="label" htmlFor="passTier">Hangi plan kadar erişim?</label>
               <select id="passTier" name="passTier" defaultValue={coupon?.passTier ?? "CIRAK"} className="auth-input">
                 <option value="BASLANGIC">Başlangıç (10 deneme)</option>
-                <option value="CIRAK">Çırak (sınırsız deneme)</option>
-                <option value="UZMAN">Uzman</option>
+                <option value="CIRAK">Pro (sınırsız deneme)</option>
+                <option value="UZMAN">Premium</option>
               </select>
             </div>
           </>

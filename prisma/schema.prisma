@@ -1314,6 +1314,8 @@ model PlanSubscription {
   id          String           @id @default(cuid())
   userId      String
   tier        PlanTier
+  /// Family Gold (AILE): how many people the plan covers, the owner included (priced per person).
+  seats       Int              @default(1)
   orderItemId String?          @unique
   status      EnrollmentStatus @default(ACTIVE)
   startsAt    DateTime         @default(now())

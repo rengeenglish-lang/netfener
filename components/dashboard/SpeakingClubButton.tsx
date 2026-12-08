@@ -9,7 +9,7 @@ export type SpeakingClubInfo = {
   level: { cefr: string; groupName: string; url: string; schedule: string } | null;
   /** Accepted the Speaking Club conditions (recording and social-media sharing), which joining requires. */
   consented: boolean;
-  /** The plan includes Speaking Club (Çırak 2, Uzman and Aile 4 sessions a month). */
+  /** The plan includes Speaking Club (Pro 2, Premium and Aile 4 sessions a month). */
   included: boolean;
 };
 

@@ -48,7 +48,7 @@ export default async function GroupLessonPage({
     : null;
   const entitled = enrollmentGrantsAccess(access);
   const locked = access?.status === "ACTIVE" && billingState(access.paidThrough) === "LOCKED";
-  // Çırak / Uzman: a monthly allowance of single sessions, counted in the month the lesson takes place.
+  // Pro / Premium: a monthly allowance of single sessions, counted in the month the lesson takes place.
   const planLessons = user && !entitled ? await quota(user, "liveLessons", slot.startsAt) : null;
   const perk = planLessons?.included ? planLessons : null;
   const monthly = isMonthlyBilledCategory(slot.course.product.category);
@@ -145,7 +145,7 @@ export default async function GroupLessonPage({
                     </p>
                   </form>
                 ) : (
-                  <p className="mt-5 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">{perk.lifetime ? "Ücretsiz plandaki canlı ders hakkını kullandın. Çırak planında ayda 2, Uzman planında ayda 4 canlı ders var." : `Bu ayki ${perk.limit} canlı ders hakkını kullandın; yeni ay başında yenilenir.`}</p>
+                  <p className="mt-5 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">{perk.lifetime ? "Ücretsiz plandaki canlı ders hakkını kullandın. Pro planında ayda 2, Premium planında ayda 4 canlı ders var." : `Bu ayki ${perk.limit} canlı ders hakkını kullandın; yeni ay başında yenilenir.`}</p>
                 )
               ) : null}
               {hata ? <p role="alert" className="mt-3 text-sm font-semibold text-[color:var(--danger)]">{hata}</p> : null}

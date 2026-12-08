@@ -9,17 +9,19 @@ import { claimPerkForCourse } from "@/server/services/plans.service";
 import { enrollGroupSlotAndSeries, enrollSlotWithPlan } from "@/server/services/group-availability.service";
 
 /** Plan card "Satın Al" button: puts the plan in the cart and goes straight to payment. */
-export async function buyPlanAction(productId: string) {
+export async function buyPlanAction(productId: string, formData?: FormData) {
   const user = await getAuthContext();
   if (!user) redirect(`/sign-in?next=${encodeURIComponent("/planlar")}`);
   const product = await db.product.findFirst({ where: { id: productId, category: "PLAN", isPublished: true } });
   if (!product) redirect("/planlar");
-  await addToCart(product.id, user.id);
+  // Family Gold: the people picker on the card sets how many people the plan covers.
+  const people = Number(formData?.get("people") ?? 0) || undefined;
+  await addToCart(product.id, user.id, { people });
   revalidatePath("/cart");
   redirect("/checkout");
 }
 
-/** Uzman plan: join a live group for free using one of the plan's live-lesson perks. */
+/** Premium plan: join a live group for free using one of the plan's live-lesson perks. */
 export async function claimPerkAction(courseId: string, slotId: string | null) {
   const user = await getAuthContext();
   if (!user) redirect(`/sign-in?next=${encodeURIComponent(slotId ? `/group-lessons/${slotId}` : "/dashboard/live-sessions")}`);
@@ -29,7 +31,7 @@ export async function claimPerkAction(courseId: string, slotId: string | null) {
   redirect("/dashboard/live-sessions");
 }
 
-/** Çırak / Uzman: book this one session with the plan's monthly live-lesson allowance. */
+/** Pro / Premium: book this one session with the plan's monthly live-lesson allowance. */
 export async function bookWithPlanAction(slotId: string) {
   const user = await getAuthContext();
   if (!user) redirect(`/sign-in?next=${encodeURIComponent(`/group-lessons/${slotId}`)}`);

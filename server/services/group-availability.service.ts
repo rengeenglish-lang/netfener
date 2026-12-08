@@ -99,15 +99,15 @@ export async function enrollGroupSlot(slotId: string, studentId: string) {
   });
 }
 /**
- * Books one session with the plan's monthly live-lesson allowance (Çırak 2, Uzman 4) instead of a paid
+ * Books one session with the plan's monthly live-lesson allowance (Pro 2, Premium 4) instead of a paid
  * course. Counted by the month the lesson takes place; cancelling gives the slot back.
  */
 export async function enrollSlotWithPlan(slotId: string, user: { id: string; role: string }) {
   const slotRow = await db.liveSession.findUnique({ where: { id: slotId }, select: { startsAt: true } });
   if (!slotRow) throw new Error("Ders bulunamadı.");
-  // Çırak 2 / Uzman 4 a month; the Ücretsiz plan (and Başlangıç) one lesson for life.
+  // Pro 2 / Premium 4 a month; the Ücretsiz plan (and Başlangıç) one lesson for life.
   const { limit, lifetime, start, end } = await allowanceScope(user, "liveLessons", slotRow.startsAt);
-  if (limit <= 0) throw new Error("Canlı ders planına dahil değil. Çırak planında ayda 2, Uzman planında ayda 4 ders var.");
+  if (limit <= 0) throw new Error("Canlı ders planına dahil değil. Pro planında ayda 2, Premium planında ayda 4 ders var.");
   return db.$transaction(async (tx) => {
     const slot = await lockSlot(tx, slotId);
     if (!slot || slot.cohortId || !slot.availabilityEnabled || !slot.course.product.isPublished) throw new Error("Ders bulunamadı.");
@@ -116,7 +116,7 @@ export async function enrollSlotWithPlan(slotId: string, user: { id: string; rol
     const actual = await tx.groupLessonEnrollment.count({ where: { slotId, status: "ACTIVE" } });
     if (!availability(slot, actual).canEnroll) throw new Error("Bu derse kayıt kapalı veya kontenjan dolu. Başka bir saat seçin.");
     const used = await tx.groupLessonEnrollment.count({ where: { studentId: user.id, viaPlan: true, status: "ACTIVE", slot: { startsAt: { gte: start, lt: end } } } });
-    if (used >= limit) throw new Error(lifetime ? "Ücretsiz plandaki canlı ders hakkını kullandın. Çırak veya Uzman planıyla her ay canlı derse katılabilirsin." : `Bu ay için ${limit} canlı ders hakkının hepsini kullandın. Yeni ay başında yenilenir.`);
+    if (used >= limit) throw new Error(lifetime ? "Ücretsiz plandaki canlı ders hakkını kullandın. Pro veya Premium planıyla her ay canlı derse katılabilirsin." : `Bu ay için ${limit} canlı ders hakkının hepsini kullandın. Yeni ay başında yenilenir.`);
     return tx.groupLessonEnrollment.upsert({
       where: { slotId_studentId: { slotId, studentId: user.id } },
       create: { slotId, studentId: user.id, viaPlan: true },

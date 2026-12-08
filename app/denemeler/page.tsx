@@ -58,7 +58,7 @@ const HUB_CARDS: { key: string; exam?: InterestCode | "ESOL"; href: string; colo
   { key: "pte", href: "/exams/pte/denemeler", colour: colour("pte"), badge: "P", title: "PTE Academic", meta: "Yakında", copy: "PTE Academic denemeleri hazırlanıyor.", cta: "Sınav sayfası", muted: true },
 ];
 
-/** Ekle on each card adds the exam (one without an Aile planı) and opens its denemeler; what opens follows the plan. */
+/** Ekle on each card adds the exam (one without an Family Gold) and opens its denemeler; what opens follows the plan. */
 async function DenemeHub() {
   const user = await getAuthContext();
   const mine = user ? await myExamKeys(user.id) : [];
@@ -67,7 +67,7 @@ async function DenemeHub() {
       <PageHero>
         <p className="eyebrow">Denemeler</p>
         <h1 className="page-title">Hangi sınava hazırlanıyorsun?</h1>
-        <p className="page-copy">Sınavını <strong>Ekle</strong>; o sınavın gerçek formatındaki online denemeleri açılır. Hangi denemelerin açık olduğu planına göre belirlenir: ücretsiz planda her sınavın ilk denemesi, Başlangıç&apos;ta 10 deneme, Çırak ve Uzman&apos;da tüm denemeler.</p>
+        <p className="page-copy">Sınavını <strong>Ekle</strong>; o sınavın gerçek formatındaki online denemeleri açılır. Hangi denemelerin açık olduğu planına göre belirlenir: ücretsiz planda her sınavın ilk denemesi, Başlangıç&apos;ta 10 deneme, Pro ve Premium&apos;da tüm denemeler.</p>
       </PageHero>
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {HUB_CARDS.map(({ key, exam, ...card }) => (

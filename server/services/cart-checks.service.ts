@@ -87,11 +87,11 @@ export async function inspectCart(cart: CartWithItems, user: User) {
 
     if (p.category === "PLAN" && p.planTier) {
       const months = p.accessMonths ?? DEFAULT_ACCESS_MONTHS[p.planTier];
-      notes.push(`${months} aylık erişim`, "Tek seferlik ödeme · otomatik yenilenmez");
+      notes.push(months === 1 ? "Aylık erişim" : `${months} aylık erişim`, "Otomatik yenilenmez · süreni her ay uzatabilirsin");
       const current = access.plan?.tier;
       if (p.planTier === FAMILY_TIER) {
-        // The Aile planı sits next to the exam plans, so only an Aile planı already running matters.
-        if (user && await getFamilyPlan(user.id)) issues.push({ itemId: item.id, level: "info", message: `Aile planın zaten aktif; bu ödeme süreni mevcut bitiş tarihinden itibaren ${months} ay uzatır.` });
+        // The Family Gold sits next to the exam plans, so only an Family Gold already running matters.
+        if (user && await getFamilyPlan(user.id)) issues.push({ itemId: item.id, level: "info", message: `Family Gold planın zaten aktif; bu ödeme süreni mevcut bitiş tarihinden itibaren ${months} ay uzatır.` });
       } else if (current && PLAN_RANK[current] > PLAN_RANK[p.planTier]) {
         issues.push({ itemId: item.id, level: "error", message: `Zaten daha üst bir planın (${PLAN_NAMES[current]}) var; ${PLAN_NAMES[p.planTier]} planı sana yeni bir özellik kazandırmaz. Sepetten kaldırabilirsin.` });
       } else if (current === p.planTier) {

@@ -29,7 +29,7 @@ export default async function MockExamPage({ searchParams }: { searchParams: Pro
         {access.plan
           ? remaining === null
             ? "Tüm deneme sınavlarına sınırsız erişimin var. Dilediğin zaman planını yükseltebilir veya süreni uzatabilirsin."
-            : `Başlangıç planınla ${BASLANGIC_MOCK_EXAM_LIMIT} denemeden ${remaining} tanesi kaldı. Sınırsız deneme için Çırak veya Uzman plana geçebilirsin.`
+            : `Başlangıç planınla ${BASLANGIC_MOCK_EXAM_LIMIT} denemeden ${remaining} tanesi kaldı. Sınırsız deneme için Pro veya Premium plana geçebilirsin.`
           : access.isStaff
             ? "Eğitmen hesabıyla tüm denemelere erişimin var."
             : "Planlar tek seferlik ödemedir; otomatik yenilenmez. Satın alma sonrası 14 gün içinde iade talep edebilirsin."}

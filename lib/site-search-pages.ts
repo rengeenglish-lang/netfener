@@ -12,7 +12,7 @@ export const SITE_PAGES: SitePage[] = [
   { href: "/exams/pte", title: "PTE", snippet: "PTE Academic hazırlığı", keywords: "pte pearson" },
   { href: "/denemeler", title: "Denemeler", snippet: "YDS ve YÖKDİL online deneme sınavları, 80 soru, 180 dakika", keywords: "deneme denemeler deneme sınavı mock exam test" },
   { href: "/konu-anlatim", title: "Konu anlatımı", snippet: "Sınavına göre konu konu ders anlatımları", keywords: "konu anlatımı ders gramer kelime" },
-  { href: "/planlar", title: "Planlar", snippet: "Başlangıç, Çırak ve Uzman planları", keywords: "plan planlar fiyat üyelik abonelik" },
+  { href: "/planlar", title: "Planlar", snippet: "Pro ve Premium planları", keywords: "plan planlar fiyat üyelik abonelik" },
   { href: "/group-lessons", title: "Grup dersleri", snippet: "Canlı hazırlık grupları", keywords: "grup dersi canlı ders kurs" },
   { href: "/kocluk", title: "Koçluk", snippet: "Ücretsiz sınav koçluğu görüşmesi", keywords: "koçluk koç danışmanlık rehberlik" },
   { href: "/kaynaklar/e-kitaplar", title: "E-kitaplar", snippet: "Netfener e-kitapları ve ücretsiz önizlemeler", keywords: "e-kitap ekitap kitap pdf" },

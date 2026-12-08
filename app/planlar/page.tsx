@@ -8,7 +8,7 @@ import { favoriteProductIds } from "@/server/services/favorites.service";
 
 export const metadata: Metadata = {
   title: "Planlar",
-  description: "Başlangıç, Çırak ve Uzman planlarıyla deneme sınavlarına, konu anlatımlarına, pratik sorulara ve canlı derslere erişin.",
+  description: "Ücretsiz plan ömür boyu; Pro, Premium ve kişi başı Family Gold aylık planlarıyla deneme sınavlarına, konu anlatımlarına, pratik sorulara ve canlı derslere erişin.",
 };
 
 export default async function PlansPage() {
@@ -30,7 +30,7 @@ export default async function PlansPage() {
         <FamilyPlanCard products={products} activeUntil={family?.expiresAt} favoriteIds={favoriteIds} />
       </div>
       <p className="mt-8 text-center text-sm text-[color:var(--muted)]">
-        Ödemenin onayından itibaren Başlangıç planında 7 gün, Çırak ve Uzman planlarında 14 gün içinde iade talep edebilirsin. Plan kapsamındaki tüm içerikler yalnızca planın iade koşullarına tabidir. Koşulları karşılayan iadeler başvurunun bize ulaştığı tarihten itibaren en geç 7 takvim günü içinde yapılır. Yasal hakların saklıdır. Ayrıntılar için{" "}
+        Ödemenin onayından itibaren Pro, Premium ve Family Gold planlarında 14 gün içinde iade talep edebilirsin. Plan kapsamındaki tüm içerikler yalnızca planın iade koşullarına tabidir. Koşulları karşılayan iadeler başvurunun bize ulaştığı tarihten itibaren en geç 7 takvim günü içinde yapılır. Yasal hakların saklıdır. Ayrıntılar için{" "}
         <Link href="/legal/iade-politikasi" className="font-bold underline">İade Politikası</Link>.
       </p>
     </main>

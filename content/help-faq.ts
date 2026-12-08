@@ -38,7 +38,7 @@ export const HELP_FAQ: FaqCategory[] = [
     items: [
       {
         q: "Hangi planlar var, aralarındaki fark nedir?",
-        a: "Üç plan sunuyoruz. Başlangıç: 10 deneme sınavı, konu anlatımı erişimi ve 1 aylık erişim (ek materyal ve kitaplar ayrı satın alınır). Çırak: tüm deneme sınavları, konu anlatımları, pratik sorular ve ücretsiz ek materyaller, 4 aylık erişim. Uzman: Çırak'taki her şeye ek olarak 1 ay ücretsiz konuşma kulübü, ücretsiz bir sistematik canlı ders ve istediğiniz bir canlı ders.",
+        a: "Ücretsiz plan (ömür boyu): seçtiğin sınavın ilk konusu, her sınavın ilk denemesi, 1 canlı ders ve 1 Speaking Club oturumu, Sözlük, Thesaurus ve Kelime Motoru. Pro (aylık): tüm konu anlatımları, pratik sorular ve denemeler; ayda 2 canlı ders, 2 Speaking Club oturumu, 2 yazma ve 2 konuşma kontrolü. Premium (aylık): ayda 4 canlı ders ve 4 Speaking Club oturumu, sınırsız yazma ve konuşma kontrolü, ayda 2 e-kitap online. Family Gold (aylık, kişi başı): Premium'un tüm özellikleri, ailedeki her kişi için.",
       },
       {
         q: "Planım ne zaman başlar ve ne zaman biter?",
@@ -57,12 +57,12 @@ export const HELP_FAQ: FaqCategory[] = [
         a: "Her yeni deneme başlatışınız bir hak kullanır; aynı denemeyi tekrar çözmek de yeni bir başlangıç sayılır. Yarım bıraktığınız bir denemeye devam etmek hak düşürmez. Kalan hakkınızı Deneme Sınavı sayfasında görebilirsiniz.",
       },
       {
-        q: "Uzman plandaki ücretsiz canlı ders haklarını nasıl kullanırım?",
-        a: "Grup dersleri takviminden bir ders saati seçin; ders sayfasında “Uzman planınla ücretsiz katıl” butonunu göreceksiniz. Konuşma kulübü, sistematik canlı ders ve istediğiniz canlı ders haklarının her biri bir kez ve bir aylık dönem için kullanılır. Ücretsiz ayın sonunda gruba devam etmek isterseniz aylık ödemeyle devam edebilirsiniz.",
+        q: "Premium plandaki ücretsiz canlı ders haklarını nasıl kullanırım?",
+        a: "Grup dersleri takviminden bir ders saati seçin; ders sayfasında “Premium planınla ücretsiz katıl” butonunu göreceksiniz. Konuşma kulübü, sistematik canlı ders ve istediğiniz canlı ders haklarının her biri bir kez ve bir aylık dönem için kullanılır. Ücretsiz ayın sonunda gruba devam etmek isterseniz aylık ödemeyle devam edebilirsiniz.",
       },
       {
         q: "Konu anlatımları ücretli mi?",
-        a: "Her sınavın ilk konusunu ücretsiz önizleme olarak inceleyebilirsiniz. Tüm konu anlatımlarına erişim Başlangıç, Çırak ve Uzman planlarının hepsine dahildir.",
+        a: "Her sınavın ilk konusunu ücretsiz önizleme olarak inceleyebilirsiniz. Tüm konu anlatımlarına erişim Pro ve Premium planlarının hepsine dahildir.",
       },
     ],
   },
@@ -102,7 +102,7 @@ export const HELP_FAQ: FaqCategory[] = [
     items: [
       {
         q: "İade hakkım var mı?",
-        a: "Başlangıç planı ve ayrı satın alınan konu anlatımları için 7 gün; Çırak ve Uzman planları için 14 gün içinde iade talep edebilirsiniz. Süre ödemenin onaylandığı tarihten itibaren hesaplanır. Plan kapsamında erişilen tüm içeriklerde yalnızca planın iade koşulları geçerlidir. Ayrı satın alınan kaynaklar ve kitaplarda isteğe bağlı iade yoktur; yasal haklar saklıdır. Ayrıntılar İade Politikası sayfamızdadır.",
+        a: "Başlangıç planı ve ayrı satın alınan konu anlatımları için 7 gün; Pro ve Premium planları için 14 gün içinde iade talep edebilirsiniz. Süre ödemenin onaylandığı tarihten itibaren hesaplanır. Plan kapsamında erişilen tüm içeriklerde yalnızca planın iade koşulları geçerlidir. Ayrı satın alınan kaynaklar ve kitaplarda isteğe bağlı iade yoktur; yasal haklar saklıdır. Ayrıntılar İade Politikası sayfamızdadır.",
       },
       {
         q: "İade talebini nasıl oluştururum?",

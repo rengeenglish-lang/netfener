@@ -63,7 +63,7 @@ export async function startPracticeAction(topicId: string | null) {
   if (!user) redirect(`/sign-in?next=${encodeURIComponent("/dashboard/practice")}`);
   const goal = await getActiveGoal(user.id);
   if (!goal) redirect("/seviye-tespit/hedef");
-  // Pratik Bankası is a Çırak/Uzman feature — enforced here, not just hidden in the UI.
+  // Pratik Bankası is a Pro/Premium feature — enforced here, not just hidden in the UI.
   if (!(await getPlanAccess(user)).can("PRACTICE_QUESTIONS")) redirect("/dashboard/practice");
 
   const { attempt } = await findOrCreatePracticeAttempt(

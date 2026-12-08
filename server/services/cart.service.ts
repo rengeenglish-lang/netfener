@@ -1,4 +1,5 @@
 import "server-only";
+import { FAMILY_MAX_PEOPLE, FAMILY_MIN_PEOPLE } from "@/lib/plans";
 import { cookies } from "next/headers";
 import { db } from "@/server/db";
 
@@ -80,18 +81,20 @@ export type CartWithItems = NonNullable<Awaited<ReturnType<typeof findCart>>>;
 /** Plans and monthly group lessons are one-per-order — re-adding them never bumps the quantity. */
 const SINGLE_QUANTITY_CATEGORIES = new Set(["PLAN", "PREP_GROUP"]);
 
-export async function addToCart(productId: string, userId?: string, opts: { groupSlotId?: string } = {}) {
+export async function addToCart(productId: string, userId?: string, opts: { groupSlotId?: string; /** Family Gold: number of people. */ people?: number } = {}) {
   const cart = await getOrCreateCart(userId);
   const product = await db.product.findUniqueOrThrow({ where: { id: productId }, include: { course: true } });
   // Membership and structured programmes are sold through their own seat-aware checkout.
   if (!product.isPublished || product.course?.curriculumKey || product.slug === "platform-premium-subscription") throw new Error("Bu ürün sepet üzerinden alınamaz.");
   const single = SINGLE_QUANTITY_CATEGORIES.has(product.category);
+  // Family Gold is priced per person: the quantity is how many people the plan covers.
+  const people = product.planTier === "AILE" ? Math.min(FAMILY_MAX_PEOPLE, Math.max(FAMILY_MIN_PEOPLE, Math.round(opts.people ?? FAMILY_MIN_PEOPLE))) : 1;
   return db.cartItem.upsert({
     where: { cartId_productId: { cartId: cart.id, productId } },
     update: single
-      ? { quantity: 1, unitPriceSnapshot: product.salePrice, ...(opts.groupSlotId ? { groupSlotId: opts.groupSlotId } : {}) }
+      ? { quantity: people, unitPriceSnapshot: product.salePrice, ...(opts.groupSlotId ? { groupSlotId: opts.groupSlotId } : {}) }
       : { quantity: { increment: 1 } },
-    create: { cartId: cart.id, productId, unitPriceSnapshot: product.salePrice, groupSlotId: opts.groupSlotId ?? null },
+    create: { cartId: cart.id, productId, quantity: people, unitPriceSnapshot: product.salePrice, groupSlotId: opts.groupSlotId ?? null },
   });
 }
 

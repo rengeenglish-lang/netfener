@@ -361,7 +361,7 @@ export function KonuAnlatimDashboard({
               </p>
               <p className="mx-auto mt-2 max-w-lg text-base text-slate-600">
                 Her sınavın ilk konusu ücretsiz önizlemedir. Tüm konu
-                anlatımlarına erişmek için Başlangıç, Çırak veya Uzman planlarından
+                anlatımlarına erişmek için Pro veya Premium planlarından
                 birini seç.
               </p>
               <Link
