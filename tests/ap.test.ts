@@ -68,3 +68,13 @@ test("device check: ticks on a good computer, notes on a phone, a cross without 
   assert.equal(deviceVerdict(deviceChecks({ ...laptop, storageWorks: false })).tone, "fail");
   assert.equal(deviceChecks({ ...laptop, memoryGb: null }).find((c) => c.id === "memory")?.status, "ok", "unreported memory is not a problem");
 });
+
+test("rich text: code, bold, italic, super/subscript; highlights count shown text", async () => {
+  const { parseRich, plainText, richRuns } = await import("@/lib/ap");
+  assert.deepEqual(parseRich("ID `1001 0011` is **bold**, x^{2} and H_{2}O"), [
+    { text: "ID " }, { text: "1001 0011", code: true }, { text: " is " }, { text: "bold", bold: true }, { text: ", x" }, { text: "2", sup: true }, { text: " and H" }, { text: "2", sub: true }, { text: "O" },
+  ]);
+  assert.equal(plainText("a `b` c"), "a b c");
+  const runs = richRuns(parseRich("ab `cd` ef"), [{ start: 1, end: 4 }]);
+  assert.deepEqual(runs.map((r) => [r.text, r.highlight, Boolean(r.code)]), [["a", null, false], ["b ", 0, false], ["c", 0, true], ["d", null, true], [" ef", null, false]]);
+});

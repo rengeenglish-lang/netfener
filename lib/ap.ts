@@ -389,3 +389,52 @@ export function deviceVerdict(checks: DeviceCheck[]) {
   if (checks.some((c) => c.status === "warn")) return { title: "This device can be used, with notes", tone: "warn" as const };
   return { title: "This device meets the listed requirements", tone: "ok" as const };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Rich text in questions: `code`, **bold**, *italic*, x^{2}, H_{2}O
+// ---------------------------------------------------------------------------------------------
+
+export type RichSeg = { text: string; code?: boolean; bold?: boolean; italic?: boolean; sup?: boolean; sub?: boolean };
+
+const RICH = /`([^`\n]+)`|\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*?)\*|\^\{([^}\n]+)\}|_\{([^}\n]+)\}/g;
+
+/** Splits question text into styled pieces; the markers themselves are not shown. */
+export function parseRich(src: string): RichSeg[] {
+  const out: RichSeg[] = [];
+  let at = 0;
+  for (const m of src.matchAll(RICH)) {
+    if (m.index > at) out.push({ text: src.slice(at, m.index) });
+    if (m[1] !== undefined) out.push({ text: m[1], code: true });
+    else if (m[2] !== undefined) out.push({ text: m[2], bold: true });
+    else if (m[3] !== undefined) out.push({ text: m[3], italic: true });
+    else if (m[4] !== undefined) out.push({ text: m[4], sup: true });
+    else out.push({ text: m[5], sub: true });
+    at = m.index + m[0].length;
+  }
+  if (at < src.length) out.push({ text: src.slice(at) });
+  return out;
+}
+
+/** The text as shown (and as read aloud, and as counted for highlights). */
+export const plainText = (src: string) => parseRich(src).map((s) => s.text).join("");
+
+/** Styled pieces cut at highlight edges: each run carries its style and highlight (or null). */
+export function richRuns(segs: RichSeg[], list: Highlight[]) {
+  const cuts = new Set<number>();
+  list.forEach((h) => (cuts.add(h.start), cuts.add(h.end)));
+  const runs: (RichSeg & { highlight: number | null })[] = [];
+  let at = 0;
+  for (const seg of segs) {
+    const end = at + seg.text.length;
+    const points = [at, ...[...cuts].filter((c) => c > at && c < end).sort((a, b) => a - b), end];
+    for (let i = 0; i < points.length - 1; i++) {
+      const from = points[i];
+      const to = points[i + 1];
+      if (to <= from) continue;
+      const hi = list.findIndex((h) => h.start <= from && h.end >= to);
+      runs.push({ ...seg, text: seg.text.slice(from - at, to - at), highlight: hi >= 0 ? hi : null });
+    }
+    at = end;
+  }
+  return runs;
+}

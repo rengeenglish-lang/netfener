@@ -168,8 +168,8 @@ function SidebarContent({
 }) {
   const pathname = usePathname();
   const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
-  // AP-only students see the AP track in English.
-  const apOnly = Boolean(studentInfo.apOnly);
+  // AP-only students, and students on AP pages, see the AP track in English.
+  const apOnly = Boolean(studentInfo.apOnly) || (role === "STUDENT" && (pathname === "/dashboard/ap" || pathname.startsWith("/dashboard/ap/")));
   // Staff groups start open; a group holding the current page cannot be collapsed.
   const [closedGroups, setClosedGroups] = useState<Set<string>>(() => new Set());
   const toggleGroup = (label: string) =>
@@ -192,7 +192,7 @@ function SidebarContent({
         onClick={onNavigate}
         className="mb-7 flex items-center gap-3 px-3 py-2 text-white"
       >
-        <Logo size={40} tone="dark" subtitle={isAdmin ? "Yönetim paneli" : apOnly ? "AP practice" : "Öğrenme alanınız"} />
+        <span lang={apOnly ? "en" : undefined}><Logo size={40} tone="dark" subtitle={isAdmin ? "Yönetim paneli" : apOnly ? "AP practice" : "Öğrenme alanınız"} /></span>
       </Link>
       {isAdmin ? null : <StudentSidebar examFamily={examFamily} unreadCount={unreadCount} info={studentInfo} onNavigate={onNavigate} />}
       <nav aria-label="Yönetim menüsü" className={isAdmin ? "space-y-4" : "mt-4 space-y-3"}>

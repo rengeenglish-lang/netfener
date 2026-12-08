@@ -212,6 +212,8 @@ export async function startAttempt(user: ApViewer, mockId: string) {
 
 export type RunnerState = {
   attemptId: string;
+  /** Shown in the bottom bar, as on test day. */
+  studentName: string;
   mockTitle: string;
   subjectName: string;
   status: "IN_PROGRESS" | "SUBMITTED" | "MARKED";
@@ -238,7 +240,7 @@ export type RunnerState = {
 export async function runnerState(user: ApViewer, attemptId: string): Promise<RunnerState> {
   const attempt = await ownAttempt(user, attemptId);
   const mock = await db.apMock.findUniqueOrThrow({ where: { id: attempt.mockId }, select: { title: true, calculator: true, scratchNotes: true, reference: true, referenceImageId: true, subject: { select: { name: true } } } });
-  const accommodation = await db.apAccommodation.findUnique({ where: { userId: user.id } });
+  const [accommodation, me] = await Promise.all([db.apAccommodation.findUnique({ where: { userId: user.id } }), db.user.findUnique({ where: { id: user.id }, select: { name: true } })]);
   // Section times shown on screen include the student's extra time.
   const sections = parseSections(attempt.mock.sections).map((s) => ({ ...s, minutes: Math.round(s.minutes * (1 + (accommodation?.extraTimePercent ?? 0) / 100)) }));
   const open = attempt.status === "IN_PROGRESS" && attempt.sectionEndsAt;
@@ -249,6 +251,7 @@ export async function runnerState(user: ApViewer, attemptId: string): Promise<Ru
   const answers = open ? await db.apAttemptAnswer.findMany({ where: { attemptId, questionId: { in: questions.map((q) => q.id) } } }) : [];
   return {
     attemptId,
+    studentName: me?.name ?? "",
     mockTitle: mock.title,
     subjectName: mock.subject.name,
     status: attempt.status,
@@ -308,6 +311,12 @@ export async function saveAnswers(user: ApViewer, attemptId: string, input: Answ
     await logEvent(attemptId, "autosave", { count: saved, section: attempt.sectionIndex });
   }
   return { saved };
+}
+
+/** Unscheduled breaks and exits are recorded for the teacher (the clock keeps running either way). */
+export async function logRunnerEvent(user: ApViewer, attemptId: string, kind: "unscheduled-break" | "resume" | "exit") {
+  const attempt = await ownAttempt(user, attemptId);
+  if (attempt.status === "IN_PROGRESS") await logEvent(attemptId, kind);
 }
 
 /** Leaving the tab is only recorded (a soft signal for the marker), never punished. */

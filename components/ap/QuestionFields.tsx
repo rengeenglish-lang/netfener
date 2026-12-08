@@ -55,6 +55,7 @@ export function QuestionFields({ sections, images, q, locked = false }: { sectio
       <label className="block text-xs font-bold">
         Question
         <textarea name="prompt" required rows={3} defaultValue={q?.prompt} className="mt-1 w-full rounded-lg border px-3 py-2 font-normal" />
+        <span className="mt-1 block font-normal text-[color:var(--muted)]">Formatting (questions, choices, passages): `code` · **bold** · *italic* · x^{"{2}"} · H_{"{2}"}O</span>
       </label>
       <label className="flex items-center gap-2 text-xs font-bold">
         Question image (graph, diagram, table)

@@ -2,22 +2,24 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Calculator, Clock, ScanLine, ChevronLeft, ChevronRight, Contrast, Flag, NotebookPen, Type, WifiOff, X } from "lucide-react";
+import { Accessibility, Bookmark, Calculator, ChevronDown, ChevronUp, Clock, Coffee, HelpCircle, Highlighter, Keyboard, MapPin, MoreVertical, NotebookPen, ScanLine, Sigma, TriangleAlert, WifiOff, X } from "lucide-react";
 import {
   apFinishSectionAction,
+  apLogAction,
   apRunnerStateAction,
   apSaveAction,
   apStartNextSectionAction,
   apSubmitAction,
   apTabAction,
 } from "@/app/actions/ap";
-import { type Highlight, AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, choiceLetters, formatClock, wordCount } from "@/lib/ap";
+import { type Highlight, plainText, AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, choiceLetters, formatClock, wordCount } from "@/lib/ap";
 import type { AnswerInput, RunnerState } from "@/server/services/ap.service";
 import { ApImage } from "@/components/ap/ApMedia";
 import { Highlightable } from "@/components/ap/Highlightable";
 import { CalculatorWindow } from "@/components/ap/CalculatorWindow";
 import { LineReader } from "@/components/ap/LineReader";
 import { ReadAloud } from "@/components/ap/ReadAloud";
+import { RichText } from "@/components/ap/RichText";
 
 type Answer = { response: string | null; flagged: boolean };
 type Pending = Record<string, { response?: string | null; flagged?: boolean }>;
@@ -39,7 +41,7 @@ const store = {
 };
 
 const PREF_EVENT = "ap-pref";
-const PANEL_NAME = { notes: "Scratch notes", ref: "Reference sheet" } as const;
+const PANEL_NAME = { notes: "Scratch notes", ref: "Reference", hl: "Highlights & Notes", help: "Help", shortcuts: "Shortcuts", assist: "Assistive Technology" } as const;
 
 /**
  * The exam screen's own calm testing palette (white workspace, dark text, blue for actions and
@@ -96,6 +98,7 @@ export type RunnerApi = {
   submit: (attemptId: string, answers: AnswerInput[]) => Promise<RunnerResult>;
   refresh: (attemptId: string) => Promise<RunnerResult>;
   tab: (attemptId: string) => Promise<void>;
+  log: (attemptId: string, kind: "unscheduled-break" | "resume" | "exit") => Promise<void>;
 };
 
 const SERVER_API: RunnerApi = {
@@ -105,6 +108,7 @@ const SERVER_API: RunnerApi = {
   submit: apSubmitAction,
   refresh: apRunnerStateAction,
   tab: apTabAction,
+  log: apLogAction,
 };
 
 /** `api` and `doneHref` are replaced by the test preview, which runs entirely in the browser. */
@@ -133,7 +137,11 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
     const list = crossed[questionId] ?? [];
     setCrossed({ ...crossed, [questionId]: list.includes(letter) ? list.filter((l) => l !== letter) : [...list, letter] });
   };
-  const [panel, setPanel] = useState<"notes" | "ref" | null>(null);
+  const [panel, setPanel] = useState<keyof typeof PANEL_NAME | null>(null);
+  const [menu, setMenu] = useState<"more" | "directions" | null>(null);
+  const [navOpen, setNavOpen] = useState(false);
+  const [confirmMore, setConfirmMore] = useState<"break" | "exit" | null>(null);
+  const [onBreak, setOnBreak] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const pendingKey = `ap-pending:${initial.attemptId}`;
@@ -294,6 +302,11 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
   // Keyboard: Alt+→ / Alt+← move between questions, Alt+F flags.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenu(null);
+        setNavOpen(false);
+        return;
+      }
       if (!e.altKey || !q) return;
       if (e.key === "ArrowRight") setCurrent((c) => Math.min(c + 1, questions.length - 1));
       else if (e.key === "ArrowLeft") setCurrent((c) => Math.max(c - 1, 0));
@@ -305,180 +318,168 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
     return () => window.removeEventListener("keydown", key);
   });
 
-  const frame = contrast ? "bg-black text-yellow-200" : "bg-[color:var(--canvas)] text-[color:var(--foreground)]";
+  const frame = contrast ? "bg-black text-yellow-200" : "bg-[color:var(--surface)] text-[color:var(--foreground)]";
   const card = contrast ? "border-yellow-200 bg-black" : "border-[color:var(--border)] bg-[color:var(--surface)]";
+  const bar = contrast ? "border-yellow-200 bg-black" : "border-[color:var(--border)] bg-[#e8eefb]";
   const font = { fontSize: `${textSize}rem` };
+  const inSection = Boolean(state.sectionEndsAt);
+  const flaggedCount = questions.filter((x) => answers[x.id]?.flagged).length;
+  const goTo = (i: number) => {
+    setCurrent(i);
+    setReviewing(false);
+    setNavOpen(false);
+  };
+  const hlFor = (id: string) => [...(highlights[`${id}:stimulus`] ?? []).map((h) => ({ ...h, field: "stimulus" as const })), ...(highlights[`${id}:prompt`] ?? []).map((h) => ({ ...h, field: "prompt" as const }))];
+  const exit = async () => {
+    await flush();
+    await api.log(state.attemptId, "exit").catch(() => undefined);
+    router.push(doneHref ?? AP_HOME);
+  };
 
   return (
     <div lang="en" className={`fixed inset-0 z-[70] flex flex-col overflow-hidden ${frame}`} style={contrast ? undefined : EXAM_THEME} data-contrast={contrast || undefined}>
-      <header className={`flex flex-wrap items-center gap-3 border-b px-4 py-2.5 ${card}`}>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-black">{state.mockTitle}</p>
-          <p className="truncate text-xs opacity-75">{section ? `Section ${state.sectionIndex + 1} of ${state.sections.length}: ${section.title}` : ""}</p>
+      {/* Top bar: section and directions · timer · tools */}
+      <header className={`relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b-2 border-dashed px-3 py-2 sm:px-5 ${bar}`}>
+        <div className="min-w-0">
+          <p className="truncate text-base font-black sm:text-lg">{section ? `Section ${state.sectionIndex + 1}: ${section.title}` : state.mockTitle}</p>
+          {section?.directions ? (
+            <button type="button" onClick={() => setMenu(menu === "directions" ? null : "directions")} aria-expanded={menu === "directions"} className="flex items-center gap-1 text-sm font-semibold focus-ring">
+              Directions <ChevronDown size={16} aria-hidden="true" className={menu === "directions" ? "rotate-180" : ""} />
+            </button>
+          ) : null}
         </div>
-        <span aria-live="polite" className="flex items-center gap-1 text-xs font-semibold opacity-80">
-          {saveState === "offline" ? <><WifiOff size={14} aria-hidden="true" /> Offline: will save when reconnected</> : saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved"}
-        </span>
-        {left !== null ? (
-          <div className="flex items-center gap-1.5">
-            {/* The timer can be hidden; it comes back by itself for the last 5 minutes. */}
-            {timerHidden && left >= 300_000 ? (
-              <span className="flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-bold opacity-70"><Clock size={16} aria-hidden="true" /> Timer hidden</span>
+        <div className="flex flex-col items-center">
+          {left !== null ? (
+            timerHidden && left >= 300_000 ? (
+              <span className="flex items-center gap-1 text-sm font-bold opacity-70"><Clock size={16} aria-hidden="true" /> Timer hidden</span>
             ) : (
-              <span role="timer" aria-label={`Time remaining ${formatClock(left)}`} className={`rounded-lg px-3 py-1 font-mono text-lg font-black tabular-nums ${left < 60_000 ? "bg-red-600 text-white" : left < 300_000 ? "bg-amber-300 text-black" : contrast ? "border border-yellow-200" : "bg-slate-100 text-slate-900"}`}>
+              <span role="timer" aria-label={`Time remaining ${formatClock(left)}`} className={`rounded-md px-2 font-mono text-xl font-black tabular-nums sm:text-2xl ${left < 60_000 ? "bg-red-600 text-white" : left < 300_000 ? "bg-amber-300 text-black" : ""}`}>
                 {formatClock(left)}
               </span>
-            )}
-            {left >= 300_000 ? (
-              <button type="button" onClick={() => setTimerHidden(!timerHidden)} aria-pressed={timerHidden} className="rounded-lg border px-2 py-1 text-xs font-bold focus-ring">{timerHidden ? "Show" : "Hide"}</button>
-            ) : null}
+            )
+          ) : breakLeft !== null ? (
+            <span className="font-mono text-xl font-black tabular-nums">{formatClock(breakLeft)}</span>
+          ) : null}
+          {left !== null && left >= 300_000 ? (
+            <button type="button" onClick={() => setTimerHidden(!timerHidden)} aria-pressed={timerHidden} className="mt-0.5 rounded-full border border-current px-3 py-px text-xs font-bold focus-ring">{timerHidden ? "Show" : "Hide"}</button>
+          ) : null}
+        </div>
+        <div className="flex items-start justify-end gap-0.5 sm:gap-1">
+          {inSection ? (
+            <>
+              <ToolButton icon={<Highlighter size={18} />} label="Highlights & Notes" pressed={panel === "hl"} onClick={() => setPanel(panel === "hl" ? null : "hl")} />
+              {state.reference ? <ToolButton icon={<Sigma size={18} />} label="Reference" pressed={panel === "ref"} onClick={() => setPanel(panel === "ref" ? null : "ref")} /> : null}
+              {state.calculator ? <ToolButton icon={<Calculator size={18} />} label="Calculator" pressed={calcOpen} onClick={() => setCalcOpen(!calcOpen)} /> : null}
+              {state.scratchNotes ? <ToolButton icon={<NotebookPen size={18} />} label="Notes" pressed={panel === "notes"} onClick={() => setPanel(panel === "notes" ? null : "notes")} /> : null}
+            </>
+          ) : null}
+          <ToolButton icon={<MoreVertical size={18} />} label="More" pressed={menu === "more"} onClick={() => setMenu(menu === "more" ? null : "more")} />
+        </div>
+
+        {menu === "directions" && section ? (
+          <div role="dialog" aria-label="Directions" className={`absolute left-3 top-full z-30 mt-2 w-[min(640px,calc(100vw-24px))] rounded-xl border p-5 shadow-2xl ${card}`} style={font}>
+            <p className="whitespace-pre-line leading-relaxed"><RichText text={section.directions} /></p>
+            <div className="mt-4 text-right"><button type="button" autoFocus onClick={() => setMenu(null)} className="rounded-full bg-[color:var(--brand)] px-5 py-2 text-sm font-black text-white">Close</button></div>
           </div>
         ) : null}
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => { const v = textSize >= 1.5 ? 1 : +(textSize + 0.25).toFixed(2); setTextSize(v); }} aria-label={`Text size (${Math.round(textSize * 100)}%)`} className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Type size={18} aria-hidden="true" /></button>
-          <button type="button" onClick={() => { setContrast(!contrast); }} aria-pressed={contrast} aria-label="High contrast" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Contrast size={18} aria-hidden="true" /></button>
-          <button type="button" onClick={() => setLineReader(!lineReader)} aria-pressed={lineReader} aria-label="Line reader" title="Line reader (Alt+↑ / Alt+↓ to move)" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><ScanLine size={18} aria-hidden="true" /></button>
-          {state.reference ? <button type="button" onClick={() => setPanel(panel === "ref" ? null : "ref")} aria-pressed={panel === "ref"} aria-label="Reference sheet" title="Reference" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><BookOpen size={18} aria-hidden="true" /></button> : null}
-          {state.calculator ? <button type="button" onClick={() => setCalcOpen(!calcOpen)} aria-pressed={calcOpen} aria-label="Calculator" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Calculator size={18} aria-hidden="true" /></button> : null}
-          {state.scratchNotes ? <button type="button" onClick={() => setPanel(panel === "notes" ? null : "notes")} aria-pressed={panel === "notes"} aria-label="Scratch notes" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><NotebookPen size={18} aria-hidden="true" /></button> : null}
-        </div>
-        {state.sectionEndsAt ? (
-          <button type="button" disabled={busy} onClick={() => setConfirm("submit")} className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-black text-white disabled:opacity-60">Submit exam</button>
+        {menu === "more" ? (
+          <div role="menu" aria-label="More" className={`absolute right-3 top-full z-30 mt-2 w-64 rounded-xl border py-2 shadow-2xl ${card}`}>
+            {[
+              { id: "help", label: "Help", icon: <HelpCircle size={18} />, run: () => setPanel("help") },
+              { id: "shortcuts", label: "Shortcuts", icon: <Keyboard size={18} />, run: () => setPanel("shortcuts") },
+              { id: "assist", label: "Assistive Technology", icon: <Accessibility size={18} />, run: () => setPanel("assist") },
+              { id: "line", label: lineReader ? "Line Reader (on)" : "Line Reader", icon: <ScanLine size={18} />, run: () => setLineReader(!lineReader) },
+              ...(inSection ? [{ id: "break", label: "Unscheduled Break", icon: <Coffee size={18} />, run: () => setConfirmMore("break") }] : []),
+              { id: "exit", label: "Exit the Exam", icon: <TriangleAlert size={18} />, run: () => setConfirmMore("exit") },
+            ].map((item) => (
+              <button key={item.id} role="menuitem" type="button" onClick={() => { setMenu(null); item.run(); }} className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-semibold hover:bg-black/5 focus-ring">
+                <span aria-hidden="true">{item.icon}</span>{item.label}
+              </button>
+            ))}
+          </div>
         ) : null}
       </header>
 
-      {banner}
+      {/* Status strip: calculator rule · preview label · saving */}
+      <div className={`grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 py-1 text-[11px] font-bold uppercase tracking-wide sm:px-5 ${contrast ? "" : "bg-slate-100"}`}>
+        <span className="flex items-center gap-1.5">{inSection && !state.calculator ? <><CalculatorOff /> No calculator allowed</> : null}</span>
+        <span className="text-center">{banner}</span>
+        <span aria-live="polite" className="flex items-center justify-end gap-1 normal-case tracking-normal opacity-80">
+          {saveState === "offline" ? <><WifiOff size={13} aria-hidden="true" /> Offline: will save when reconnected</> : saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved"}
+        </span>
+      </div>
+
       {notice ? <p role="alert" className="bg-amber-300 px-4 py-2 text-center text-sm font-black text-black">{notice}</p> : null}
       {error ? <p role="alert" className="bg-red-600 px-4 py-2 text-center text-sm font-bold text-white">{error}</p> : null}
 
-      {!state.sectionEndsAt ? (
-        // The break screen between sections.
-        <main className="flex flex-1 items-center justify-center overflow-auto p-6" style={font}>
-          <div className={`max-w-xl rounded-2xl border p-6 ${card}`}>
-            <h1 className="text-xl font-black">Break</h1>
-            {breakLeft !== null ? (
-              <p role="timer" aria-label={`Break time remaining ${formatClock(breakLeft)}`} className="mt-3 font-mono text-4xl font-black tabular-nums">{formatClock(breakLeft)}</p>
-            ) : null}
-            <p className="mt-2 opacity-80">
-              Section {state.sectionIndex} is closed; its answers can no longer be changed.{" "}
-              {breakLeft !== null ? "The next section starts by itself when the break ends, or you can resume now." : "Start the next section when you are ready. The timer starts when you begin."}
-            </p>
-            {section ? (
-              <div className="mt-4">
-                <p className="font-bold">Section {state.sectionIndex + 1}: {section.title} · {section.minutes} min</p>
-                {section.directions ? <p className="mt-1 whitespace-pre-line text-sm opacity-80">{section.directions}</p> : null}
+      <div className="flex min-h-0 flex-1">
+        <main className="min-h-0 flex-1 overflow-auto p-4 sm:p-6" style={font}>
+          {!inSection ? (
+            // The break screen between sections.
+            <div className="flex min-h-full items-center justify-center">
+              <div className={`max-w-xl rounded-2xl border p-6 ${card}`}>
+                <h1 className="text-xl font-black">Break</h1>
+                {breakLeft !== null ? <p role="timer" aria-label={`Break time remaining ${formatClock(breakLeft)}`} className="mt-3 font-mono text-4xl font-black tabular-nums">{formatClock(breakLeft)}</p> : null}
+                <p className="mt-2 opacity-80">
+                  Section {state.sectionIndex} is closed; its answers can no longer be changed.{" "}
+                  {breakLeft !== null ? "The next section starts by itself when the break ends, or you can resume now." : "Start the next section when you are ready. The timer starts when you begin."}
+                </p>
+                {section ? (
+                  <div className="mt-4">
+                    <p className="font-bold">Section {state.sectionIndex + 1}: {section.title} · {section.minutes} min</p>
+                    {section.directions ? <p className="mt-1 whitespace-pre-line text-sm opacity-80"><RichText text={section.directions} /></p> : null}
+                  </div>
+                ) : null}
+                <button type="button" disabled={busy} onClick={() => void run(() => api.startNextSection(state.attemptId))} className="mt-5 rounded-full bg-[color:var(--brand)] px-6 py-2.5 font-black text-white disabled:opacity-60">{breakLeft !== null ? "Resume testing" : "Start next section"}</button>
               </div>
-            ) : null}
-            <button type="button" disabled={busy} onClick={() => void run(() => api.startNextSection(state.attemptId))} className="mt-5 rounded-lg bg-[color:var(--brand)] px-5 py-2.5 font-black text-white disabled:opacity-60">{breakLeft !== null ? "Resume testing" : "Start next section"}</button>
-          </div>
-        </main>
-      ) : (
-        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          <nav aria-label="Questions" className={`shrink-0 overflow-auto border-b p-3 md:w-56 md:border-b-0 md:border-r ${card}`}>
-            {section?.directions ? <details className="mb-3 text-xs"><summary className="cursor-pointer font-bold">Section directions</summary><p className="mt-1 whitespace-pre-line opacity-80">{section.directions}</p></details> : null}
-            <p className="mb-2 text-xs opacity-75">{questions.length - unanswered} answered · {unanswered} unanswered · {questions.filter((x) => answers[x.id]?.flagged).length} flagged</p>
-            <ol className="grid grid-cols-6 gap-1.5 md:grid-cols-4">
-              {questions.map((x, i) => {
-                const a = answered(x.id);
-                const f = answers[x.id]?.flagged;
-                return (
-                  <li key={x.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCurrent(i);
-                        setReviewing(false);
-                      }}
-                      aria-current={i === current && !reviewing ? "step" : undefined}
-                      aria-label={`Question ${i + 1}: ${a ? "answered" : "unanswered"}${f ? ", flagged" : ""}`}
-                      className={`relative h-9 w-full rounded-md border text-sm font-bold focus-ring ${i === current ? "ring-2 ring-[color:var(--brand)]" : ""} ${a ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : ""}`}
-                    >
-                      {i + 1}
-                      {f ? <Flag size={10} aria-hidden="true" className="absolute right-0.5 top-0.5 fill-amber-400 text-amber-500" /> : null}
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-            <button type="button" disabled={busy} onClick={() => setReviewing(true)} className="mt-4 w-full rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-60">Review section</button>
-          </nav>
-
-          <main className="min-h-0 flex-1 overflow-auto p-4 sm:p-6" style={font}>
-            {reviewing ? (
-              // Check your work: every question of the section, with its state; pick one to go back.
-              <section aria-labelledby="review-title" className={`mx-auto max-w-3xl rounded-2xl border p-6 ${card}`}>
-                <h1 id="review-title" className="text-xl font-black">Check your work</h1>
-                <p className="mt-1 text-sm opacity-80">
-                  Section {state.sectionIndex + 1}: {section?.title}. Select a question to go back to it. When you finish the section, its answers lock.
-                </p>
-                <p className="mt-3 flex flex-wrap gap-4 text-xs font-semibold">
-                  <span className="flex items-center gap-1.5"><span className={`inline-block size-3.5 rounded ${contrast ? "bg-yellow-200" : "bg-[color:var(--brand)]"}`} /> Answered ({questions.length - unanswered})</span>
-                  <span className="flex items-center gap-1.5"><span className="inline-block size-3.5 rounded border-2 border-dashed" /> Unanswered ({unanswered})</span>
-                  <span className="flex items-center gap-1.5"><Flag size={13} aria-hidden="true" className="fill-amber-400 text-amber-500" /> For review ({questions.filter((x) => answers[x.id]?.flagged).length})</span>
-                </p>
-                <ol className="mt-5 grid grid-cols-5 gap-2 sm:grid-cols-8">
-                  {questions.map((x, i) => {
-                    const a = answered(x.id);
-                    const f = answers[x.id]?.flagged;
-                    return (
-                      <li key={x.id}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCurrent(i);
-                            setReviewing(false);
-                          }}
-                          aria-label={`Question ${i + 1}: ${a ? "answered" : "unanswered"}${f ? ", flagged for review" : ""}`}
-                          className={`relative h-11 w-full rounded-lg text-sm font-black focus-ring ${a ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : "border-2 border-dashed"}`}
-                        >
-                          {i + 1}
-                          {f ? <Flag size={12} aria-hidden="true" className="absolute right-1 top-1 fill-amber-400 text-amber-500" /> : null}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-                <div className="mt-6 flex flex-wrap justify-between gap-3">
-                  <button type="button" onClick={() => setReviewing(false)} className="flex items-center gap-1 rounded-lg border px-4 py-2 text-sm font-bold"><ChevronLeft size={16} aria-hidden="true" /> Back to questions</button>
-                  <button type="button" disabled={busy} onClick={() => setConfirm("section")} className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-black text-white disabled:opacity-60">{isLast ? "Finish and submit" : "Finish this section"}</button>
-                </div>
-              </section>
-            ) : q ? (
-              <div className={hasStimulus ? "mx-auto grid max-w-[1400px] gap-4 lg:grid-cols-2" : ""}>
+            </div>
+          ) : reviewing ? (
+            // Check your work: every question of the section, with its state; pick one to go back.
+            <section aria-labelledby="review-title" className="mx-auto max-w-3xl text-center">
+              <h1 id="review-title" className="text-2xl font-black">Check your work</h1>
+              <p className="mt-2 text-sm opacity-80">On test day, you won&rsquo;t be able to move on to the next section until time expires. For this mock, select a question to go back to it, or finish the section when you are ready.</p>
+              <div className={`mt-6 rounded-2xl border p-6 text-left ${card}`}>
+                <QuestionGrid title={`Section ${state.sectionIndex + 1}: ${section?.title ?? ""}`} questions={questions} current={-1} answered={answered} flagged={(id) => Boolean(answers[id]?.flagged)} onPick={goTo} contrast={contrast} />
+                <p className="mt-4 text-center text-xs opacity-75">{questions.length - unanswered} answered · {unanswered} unanswered · {flaggedCount} for review</p>
+              </div>
+            </section>
+          ) : q ? (
+            <div className={hasStimulus ? "mx-auto grid max-w-[1400px] gap-6 lg:grid-cols-2" : ""}>
               {hasStimulus ? (
                 // Split screen: the passage or source on the left, the question on the right.
-                <section aria-label="Passage" className={`rounded-2xl border p-5 lg:max-h-[calc(100dvh-170px)] lg:overflow-auto ${card}`}>
+                <section aria-label="Passage" className="lg:max-h-[calc(100dvh-210px)] lg:overflow-auto lg:border-r-2 lg:border-dashed lg:pr-6">
                   {q.stimulus ? <Highlightable label="Passage text" text={q.stimulus} highlights={highlights[`${q.id}:stimulus`] ?? []} onChange={(list) => setHighlights({ ...highlights, [`${q.id}:stimulus`]: list })} /> : null}
                   {q.stimulusImage ? <ApImage image={q.stimulusImage} className={q.stimulus ? "mt-4" : ""} /> : null}
                 </section>
               ) : null}
-              <article aria-labelledby={`q-${q.id}`} className={`${hasStimulus ? "" : "mx-auto max-w-3xl "}rounded-2xl border p-5 ${card}`}>
-                <div className="flex items-center justify-between gap-3">
-                  <h1 id={`q-${q.id}`} className="text-sm font-black">Question {current + 1} of {questions.length} <span className="font-semibold opacity-70">· {q.marks} {q.marks === 1 ? "mark" : "marks"}</span></h1>
-                  <div className="flex flex-wrap items-center gap-2">
-                  {state.textToSpeech ? <ReadAloud contrast={contrast} text={[q.stimulus, q.prompt, ...q.choices.map((c, i) => `${"ABCDEF"[i]}. ${c}`)].filter(Boolean).join(". ")} /> : null}
-                  <button type="button" onClick={() => change(q.id, { flagged: !answers[q.id]?.flagged })} aria-pressed={Boolean(answers[q.id]?.flagged)} className="flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold focus-ring">
-                    <Flag size={14} aria-hidden="true" className={answers[q.id]?.flagged ? "fill-amber-400 text-amber-500" : ""} /> {answers[q.id]?.flagged ? "Flagged" : "Flag for review"}
+              <article aria-labelledby={`q-${q.id}`} className={hasStimulus ? "" : "mx-auto max-w-3xl"}>
+                {/* Question header: number · Mark for Review · read aloud · answer eliminator */}
+                <div className={`flex items-center gap-2 border-b-2 border-dashed ${contrast ? "border-yellow-200" : "border-slate-800 bg-slate-100"}`}>
+                  <h1 id={`q-${q.id}`} className={`grid min-w-9 place-items-center self-stretch px-2 text-base font-black ${contrast ? "bg-yellow-200 text-black" : "bg-slate-900 text-white"}`}>
+                    <span className="sr-only">Question </span>{current + 1}
+                  </h1>
+                  <button type="button" onClick={() => change(q.id, { flagged: !answers[q.id]?.flagged })} aria-pressed={Boolean(answers[q.id]?.flagged)} className="flex items-center gap-1.5 py-2 text-sm font-semibold focus-ring">
+                    <Bookmark size={17} aria-hidden="true" className={answers[q.id]?.flagged ? "fill-red-600 text-red-600" : ""} /> Mark for Review
                   </button>
-                  </div>
+                  <span className="ml-auto text-xs opacity-70">{q.marks} {q.marks === 1 ? "mark" : "marks"}</span>
+                  {state.textToSpeech ? <ReadAloud contrast={contrast} text={[q.stimulus, q.prompt, ...q.choices.map((c, i) => `${"ABCDEF"[i]}. ${c}`)].filter(Boolean).map((t) => plainText(t as string)).join(". ")} /> : null}
+                  {q.type === "MCQ" ? (
+                    <button type="button" onClick={() => setEliminator(!eliminator)} aria-pressed={eliminator} aria-label="Answer eliminator" title="Answer eliminator: cross out choices" className={`mr-1 rounded-md border px-1.5 py-0.5 text-xs font-black focus-ring ${eliminator ? (contrast ? "bg-yellow-200 text-black" : "border-[color:var(--brand)] bg-[color:var(--brand)] text-white") : ""}`}>
+                      <span className="line-through decoration-2">ABC</span>
+                    </button>
+                  ) : null}
                 </div>
                 <Highlightable className="mt-4" label="Question text" text={q.prompt} highlights={highlights[`${q.id}:prompt`] ?? []} onChange={(list) => setHighlights({ ...highlights, [`${q.id}:prompt`]: list })} />
                 {q.image ? <ApImage image={q.image} className="mt-4" /> : null}
                 {q.type === "MCQ" ? (
-                  <>
-                  <div className="mt-4 flex justify-end">
-                    <button type="button" onClick={() => setEliminator(!eliminator)} aria-pressed={eliminator} className={`flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold focus-ring ${eliminator ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : ""}`}>
-                      <span className="line-through decoration-2">ABC</span> Answer eliminator
-                    </button>
-                  </div>
-                  <fieldset className="mt-5 space-y-2">
+                  <fieldset className="mt-5 space-y-3">
                     <legend className="sr-only">Choose one answer</legend>
                     {choiceLetters(q.choices.length).map((letter, i) => {
                       const on = answers[q.id]?.response === letter;
                       const out = (crossed[q.id] ?? []).includes(letter);
                       return (
-                        <div key={letter} className="flex items-stretch gap-2">
-                          <label className={`flex flex-1 cursor-pointer items-start gap-3 rounded-xl border p-3 ${on ? (contrast ? "border-yellow-200 bg-yellow-200/20" : "border-[color:var(--brand)] bg-[color:var(--brand-soft)]") : ""} ${out ? "opacity-50" : ""}`}>
+                        <div key={letter} className="flex items-center gap-3">
+                          <label className={`flex flex-1 cursor-pointer items-center gap-3 rounded-xl border-2 p-3 ${on ? (contrast ? "border-yellow-200 bg-yellow-200/20" : "border-[color:var(--brand)] bg-[color:var(--brand-soft)]") : contrast ? "border-yellow-200/60" : "border-slate-400"} ${out ? "opacity-50" : ""}`}>
                             <input
                               type="radio"
                               name={`q-${q.id}`}
@@ -489,9 +490,10 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                                 if (out) toggleCross(q.id, letter);
                                 change(q.id, { response: letter });
                               }}
-                              className="mt-1"
+                              className="sr-only"
                             />
-                            <span className={out ? "line-through" : ""}><b>{letter})</b> {q.choices[i]}</span>
+                            <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-full border-2 text-sm font-bold ${on ? (contrast ? "border-yellow-200 bg-yellow-200 text-black" : "border-[color:var(--brand)] bg-[color:var(--brand)] text-white") : "border-current"}`}>{letter}</span>
+                            <span className={out ? "line-through" : ""}><span className="sr-only">{letter}) </span><RichText text={q.choices[i]} /></span>
                             {out ? <span className="sr-only"> (crossed out)</span> : null}
                           </label>
                           {eliminator ? (
@@ -502,9 +504,9 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                                 toggleCross(q.id, letter);
                               }}
                               aria-label={out ? `Undo cross-out of choice ${letter}` : `Cross out choice ${letter}`}
-                              className={`w-16 shrink-0 rounded-xl border text-xs font-bold focus-ring ${out ? "underline" : ""}`}
+                              className="w-12 shrink-0 text-xs font-bold focus-ring"
                             >
-                              {out ? "Undo" : <span className="line-through decoration-2">{letter}</span>}
+                              {out ? <span className="underline">Undo</span> : <span className="mx-auto grid size-6 place-items-center rounded-full border-2 border-current text-[11px] line-through decoration-2">{letter}</span>}
                             </button>
                           ) : null}
                         </div>
@@ -512,7 +514,6 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                     })}
                     {answers[q.id]?.response ? <button type="button" onClick={() => change(q.id, { response: null })} className="text-xs font-bold underline">Clear selection</button> : null}
                   </fieldset>
-                  </>
                 ) : (
                   <div className="mt-5">
                     <label htmlFor={`frq-${q.id}`} className="sr-only">Your answer</label>
@@ -526,36 +527,177 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                         change(q.id, { response: text });
                       }}
                       aria-describedby={`wc-${q.id}`}
-                      className={`w-full rounded-xl border p-3 leading-relaxed ${contrast ? "border-yellow-200 bg-black text-yellow-100" : "bg-white text-slate-900"}`}
+                      className={`w-full rounded-xl border-2 p-3 leading-relaxed ${contrast ? "border-yellow-200 bg-black text-yellow-100" : "border-slate-400 bg-white text-slate-900"}`}
                       style={font}
                     />
                     <p id={`wc-${q.id}`} className="mt-1 text-xs opacity-75">{wordCount(answers[q.id]?.response ?? "")}{q.wordLimit ? ` / ${q.wordLimit}` : ""} words</p>
                   </div>
                 )}
-                <div className="mt-6 flex justify-between gap-3">
-                  <button type="button" disabled={current === 0} onClick={() => setCurrent(current - 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40"><ChevronLeft size={16} aria-hidden="true" /> Back</button>
-                  {current >= questions.length - 1 ? (
-                    <button type="button" onClick={() => setReviewing(true)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold">Review section <ChevronRight size={16} aria-hidden="true" /></button>
-                  ) : (
-                    <button type="button" onClick={() => setCurrent(current + 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold">Next <ChevronRight size={16} aria-hidden="true" /></button>
-                  )}
-                </div>
               </article>
+            </div>
+          ) : null}
+          <p className="mx-auto mt-8 max-w-3xl text-center text-[11px] opacity-60">{AP_PRACTICE_LABEL}</p>
+        </main>
+
+        {panel ? (
+          <aside aria-label={PANEL_NAME[panel]} className={`w-full max-w-[420px] shrink-0 overflow-auto border-l p-4 max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-20 max-md:max-w-[92vw] max-md:shadow-2xl ${card}`}>
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-base font-black">{PANEL_NAME[panel]}</p>
+              <button type="button" onClick={() => setPanel(null)} aria-label="Close" className="rounded p-1 focus-ring"><X size={18} aria-hidden="true" /></button>
+            </div>
+            {panel === "ref" && state.reference ? <ReferencePanel reference={state.reference} /> : null}
+            {panel === "notes" ? <NotesPanel attemptId={state.attemptId} contrast={contrast} /> : null}
+            {panel === "hl" ? (
+              <div className="text-sm">
+                <p className="opacity-80">Select words in the passage or question, then choose <b>Highlight</b> or <b>Highlight and add a note</b>. Select a highlight to change its note or remove it.</p>
+                {q && hlFor(q.id).length ? (
+                  <ul className="mt-4 space-y-3">
+                    {hlFor(q.id).map((h, i) => {
+                      const src = h.field === "stimulus" ? q.stimulus ?? "" : q.prompt;
+                      const key = `${q.id}:${h.field}`;
+                      return (
+                        <li key={i} className="rounded-lg border p-3">
+                          <p className="border-l-4 border-yellow-300 pl-2 italic">{plainText(src).slice(h.start, h.end)}</p>
+                          {h.note ? <p className="mt-1">{h.note}</p> : null}
+                          <button type="button" onClick={() => setHighlights({ ...highlights, [key]: (highlights[key] ?? []).filter((x) => !(x.start === h.start && x.end === h.end)) })} className="mt-1 text-xs font-bold underline">Remove</button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="mt-4 opacity-70">No highlights on this question yet.</p>
+                )}
               </div>
             ) : null}
-            <p className="mx-auto mt-4 max-w-3xl text-center text-[11px] opacity-60">{AP_PRACTICE_LABEL} Shortcuts: Alt+← / Alt+→ move between questions, Alt+F flags, Alt+↑ / Alt+↓ move the line reader.</p>
-          </main>
+            {panel === "help" ? (
+              <div className="space-y-3 text-sm leading-relaxed">
+                <p><b>Answering.</b> Choose one answer for multiple-choice questions; type written answers in the box. Answers save automatically; if the connection drops they are kept on this device and sent when it is back.</p>
+                <p><b>Moving around.</b> Use <b>Back</b> and <b>Next</b>, or open <b>Question {current + 1} of {questions.length}</b> at the bottom to jump to any question. <b>Mark for Review</b> flags a question to come back to.</p>
+                <p><b>Timing.</b> Each section has its own time, kept on Netfener&rsquo;s server. At 5 and 1 minutes you get a warning; at zero the section closes and its answers lock.</p>
+                <p><b>Tools.</b> Highlights &amp; Notes, the answer eliminator (ABC), Reference, Calculator and Notes when the mock allows them; Line Reader, text size and high contrast under More.</p>
+                <p><b>Breaks.</b> Scheduled breaks come between sections. An unscheduled break hides the questions, but the clock keeps running.</p>
+              </div>
+            ) : null}
+            {panel === "shortcuts" ? (
+              <table className="w-full text-sm">
+                <tbody>
+                  {[
+                    ["Alt + →", "Next question"],
+                    ["Alt + ←", "Previous question"],
+                    ["Alt + F", "Mark for Review"],
+                    ["Alt + ↑ / ↓", "Move the line reader"],
+                    ["Alt + Shift + ↑ / ↓", "Make the line reader taller or shorter"],
+                    ["Tab / Shift + Tab", "Move between controls"],
+                    ["Space", "Choose the focused answer"],
+                    ["Esc", "Close menus and pop-ups"],
+                  ].map(([k, v]) => (
+                    <tr key={k} className="border-t"><td className="whitespace-nowrap py-2 pr-3 font-mono text-xs font-bold">{k}</td><td className="py-2">{v}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : null}
+            {panel === "assist" ? (
+              <div className="space-y-4 text-sm">
+                <div>
+                  <p className="font-bold">Text size</p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <button type="button" onClick={() => setTextSize(Math.max(0.875, +(textSize - 0.125).toFixed(3)))} aria-label="Smaller text" className="rounded-lg border px-3 py-1 font-bold">A−</button>
+                    <span className="w-14 text-center tabular-nums">{Math.round(textSize * 100)}%</span>
+                    <button type="button" onClick={() => setTextSize(Math.min(1.75, +(textSize + 0.125).toFixed(3)))} aria-label="Larger text" className="rounded-lg border px-3 py-1 font-bold">A+</button>
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 font-bold"><input type="checkbox" checked={contrast} onChange={() => setContrast(!contrast)} /> High contrast</label>
+                <label className="flex items-center gap-2 font-bold"><input type="checkbox" checked={lineReader} onChange={() => setLineReader(!lineReader)} /> Line reader</label>
+                <p className="opacity-80">{state.textToSpeech ? "Read aloud is on for you: use the speaker button on each question." : "Read aloud is available as an approved accommodation; ask your school or Netfener."}{state.extraTimePercent ? ` Your extra time (+${state.extraTimePercent}%) is included in the timer.` : ""}</p>
+                <p className="opacity-80">Screen readers: questions, answers and tools have labels; the timer is announced on request.</p>
+              </div>
+            ) : null}
+          </aside>
+        ) : null}
+      </div>
 
-          {lineReader ? <LineReader contrast={contrast} /> : null}
-          {calcOpen ? <CalculatorWindow contrast={contrast} onClose={() => setCalcOpen(false)} /> : null}
-          {panel ? (
-            <aside aria-label={PANEL_NAME[panel]} className={`w-full shrink-0 border-t p-3 md:border-l md:border-t-0 ${panel === "ref" ? "md:w-[420px]" : "md:w-72"} ${card}`}>
-              <div className="mb-2 flex items-center justify-between"><p className="text-sm font-black">{PANEL_NAME[panel]}</p><button type="button" onClick={() => setPanel(null)} aria-label="Close" className="rounded p-1 focus-ring"><X size={16} aria-hidden="true" /></button></div>
-              {panel === "ref" && state.reference ? <ReferencePanel reference={state.reference} /> : <NotesPanel attemptId={state.attemptId} contrast={contrast} />}
-            </aside>
+      {/* Bottom bar: name · question navigator · Back/Next */}
+      <footer className={`relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-t-2 border-dashed px-3 py-2.5 sm:px-5 ${bar}`}>
+        <span className="truncate text-sm font-bold sm:text-base">{state.studentName}</span>
+        <div className="flex justify-center">
+          {inSection ? (
+            <button type="button" onClick={() => setNavOpen(!navOpen)} aria-expanded={navOpen} className="flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-black text-white focus-ring">
+              {reviewing ? "Review page" : `Question ${current + 1} of ${questions.length}`} <ChevronUp size={16} aria-hidden="true" className={navOpen ? "" : "rotate-180"} />
+            </button>
           ) : null}
         </div>
-      )}
+        <div className="flex justify-end gap-2">
+          {inSection && reviewing ? (
+            <>
+              <button type="button" onClick={() => goTo(questions.length - 1)} className="rounded-full border-2 border-[color:var(--brand)] px-5 py-2 text-sm font-black text-[color:var(--brand)]">Back</button>
+              <button type="button" disabled={busy} onClick={() => setConfirm("section")} className="rounded-full bg-[color:var(--brand)] px-5 py-2 text-sm font-black text-white disabled:opacity-60">{isLast ? "Submit" : "Next section"}</button>
+            </>
+          ) : inSection ? (
+            <>
+              {current > 0 ? <button type="button" onClick={() => setCurrent(current - 1)} className="rounded-full bg-[color:var(--brand)] px-5 py-2 text-sm font-black text-white">Back</button> : null}
+              <button type="button" onClick={() => (current >= questions.length - 1 ? setReviewing(true) : setCurrent(current + 1))} className="rounded-full bg-[color:var(--brand)] px-5 py-2 text-sm font-black text-white">Next</button>
+            </>
+          ) : null}
+        </div>
+
+        {navOpen && inSection ? (
+          <div role="dialog" aria-label="Questions" className={`absolute bottom-full left-1/2 z-30 mb-3 w-[min(560px,calc(100vw-24px))] -translate-x-1/2 rounded-xl border p-5 shadow-2xl ${card}`}>
+            <div className="flex items-center justify-between border-b pb-3">
+              <p className="mx-auto font-black">Section {state.sectionIndex + 1} Questions</p>
+              <button type="button" onClick={() => setNavOpen(false)} aria-label="Close" className="rounded p-1 focus-ring"><X size={18} aria-hidden="true" /></button>
+            </div>
+            <QuestionGrid questions={questions} current={reviewing ? -1 : current} answered={answered} flagged={(id) => Boolean(answers[id]?.flagged)} onPick={goTo} contrast={contrast} />
+            <div className="mt-4 text-center">
+              <button type="button" onClick={() => { setReviewing(true); setNavOpen(false); }} className="rounded-full border-2 border-[color:var(--brand)] px-5 py-1.5 text-sm font-black text-[color:var(--brand)]">Go to Review Page</button>
+            </div>
+          </div>
+        ) : null}
+      </footer>
+
+      {lineReader ? <LineReader contrast={contrast} /> : null}
+      {calcOpen ? <CalculatorWindow contrast={contrast} onClose={() => setCalcOpen(false)} /> : null}
+
+      {onBreak ? (
+        <div role="dialog" aria-modal="true" aria-labelledby="ub-title" className="fixed inset-0 z-[85] flex items-center justify-center bg-[#1e3a8a] p-6 text-white">
+          <div className="max-w-md text-center">
+            <Coffee size={40} aria-hidden="true" className="mx-auto" />
+            <h2 id="ub-title" className="mt-3 text-2xl font-black">Unscheduled break</h2>
+            <p className="mt-2 opacity-90">The questions are hidden, but the clock keeps running.</p>
+            {left !== null ? <p className="mt-4 font-mono text-5xl font-black tabular-nums">{formatClock(left)}</p> : null}
+            <button type="button" autoFocus onClick={() => { setOnBreak(false); void api.log(state.attemptId, "resume"); }} className="mt-6 rounded-full bg-white px-8 py-2.5 font-black text-[#1e3a8a]">Resume testing</button>
+          </div>
+        </div>
+      ) : null}
+
+      {confirmMore ? (
+        <div role="dialog" aria-modal="true" aria-labelledby="more-confirm" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4">
+          <div className={`w-full max-w-md rounded-2xl border p-5 ${card}`}>
+            <h2 id="more-confirm" className="text-lg font-black">{confirmMore === "break" ? "Take an unscheduled break?" : "Exit the exam?"}</h2>
+            <p className="mt-2 text-sm opacity-80">
+              {confirmMore === "break"
+                ? "The questions will be hidden while you are away, but the section clock keeps running."
+                : "Your answers are saved. The section clock keeps running while you are away; open the mock again from My AP mocks to continue before time runs out."}
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" autoFocus onClick={() => setConfirmMore(null)} className="rounded-lg border px-4 py-2 text-sm font-bold">Cancel</button>
+              <button
+                type="button"
+                onClick={() => {
+                  const which = confirmMore;
+                  setConfirmMore(null);
+                  if (which === "break") {
+                    setOnBreak(true);
+                    void api.log(state.attemptId, "unscheduled-break");
+                  } else void exit();
+                }}
+                className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-black text-white"
+              >
+                {confirmMore === "break" ? "Start break" : "Exit"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {confirm ? (
         <div role="dialog" aria-modal="true" aria-labelledby="ap-confirm" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4">
@@ -579,6 +721,59 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** A labelled tool in the top bar: icon above, name below (the name hides on narrow screens). */
+function ToolButton({ icon, label, pressed, onClick }: { icon: React.ReactNode; label: string; pressed: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={pressed} aria-label={label} className={`flex min-w-11 flex-col items-center rounded-md px-1.5 py-1 text-[11px] font-bold focus-ring sm:px-2 ${pressed ? "underline decoration-2 underline-offset-4" : ""}`}>
+      <span aria-hidden="true">{icon}</span>
+      <span className="hidden whitespace-nowrap sm:block">{label}</span>
+    </button>
+  );
+}
+
+function CalculatorOff() {
+  return (
+    <span aria-hidden="true" className="relative inline-grid size-4 place-items-center">
+      <Calculator size={14} />
+      <span className="absolute h-[2px] w-5 rotate-45 bg-current" />
+    </span>
+  );
+}
+
+/** The question numbers with Current, Unanswered and For Review markers. */
+function QuestionGrid({ title, questions, current, answered, flagged, onPick, contrast }: { title?: string; questions: { id: string }[]; current: number; answered: (id: string) => boolean; flagged: (id: string) => boolean; onPick: (i: number) => void; contrast: boolean }) {
+  return (
+    <div>
+      {title ? <p className="mb-3 text-center font-black">{title}</p> : null}
+      <p className="flex flex-wrap justify-center gap-x-5 gap-y-1 border-b pb-3 text-sm">
+        <span className="flex items-center gap-1.5"><MapPin size={15} aria-hidden="true" /> Current</span>
+        <span className="flex items-center gap-1.5"><span className="inline-block size-4 border border-dashed border-current" /> Unanswered</span>
+        <span className="flex items-center gap-1.5"><Bookmark size={15} aria-hidden="true" className="fill-red-600 text-red-600" /> For Review</span>
+      </p>
+      <ol className="mt-4 flex flex-wrap justify-center gap-x-3 gap-y-6 pt-3">
+        {questions.map((x, i) => {
+          const a = answered(x.id);
+          const f = flagged(x.id);
+          return (
+            <li key={x.id} className="relative">
+              {i === current ? <MapPin size={15} aria-hidden="true" className="absolute -top-5 left-1/2 -translate-x-1/2" /> : null}
+              <button
+                type="button"
+                onClick={() => onPick(i)}
+                aria-label={`Question ${i + 1}: ${a ? "answered" : "unanswered"}${f ? ", marked for review" : ""}${i === current ? ", current" : ""}`}
+                className={`relative grid size-9 place-items-center text-base font-black focus-ring ${a ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : `border border-dashed ${contrast ? "border-yellow-200" : "border-slate-700 text-[color:var(--brand)]"}`} ${i === current ? "underline" : ""}`}
+              >
+                {i + 1}
+                {f ? <Bookmark size={13} aria-hidden="true" className="absolute -right-1.5 -top-1.5 fill-red-600 text-red-600" /> : null}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

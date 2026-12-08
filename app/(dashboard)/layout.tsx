@@ -20,6 +20,7 @@ import { ActiveExamBar } from "@/components/exams/subsite/ActiveExamBar";
 import { UpgradeButton } from "@/components/plans/UpgradeButton";
 import { apStanding } from "@/server/services/ap.service";
 import { AP_HOME } from "@/lib/ap";
+import { HideOnAp } from "@/components/ap/HideOnAp";
 
 /** Name, the one "next step", and the three first-visit steps shown in the student sidebar. */
 async function buildStudentInfo(user: { id: string; name: string | null }, hasGoal: boolean): Promise<StudentSidebarInfo> {
@@ -75,12 +76,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const freeBookAccess = user.role === "STUDENT" && Boolean(await db.userEbookSelection.findFirst({ where: { userId: user.id }, select: { userId: true } }));
   return (
     <DashboardShell role={user.role} examFamily={examFamily} unreadCount={unreadCount} studentInfo={studentInfo}>
-      {user.role === "STUDENT" && goal ? <ActiveExamBar examTypeId={goal.examTypeId} wrapperClassName="-mx-4 -mt-4 mb-6 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8" /> : null}
-      {user.role === "STUDENT" && !apOnly ? <div className="mb-4 flex justify-end"><UpgradeButton user={user} /></div> : null}
+      {user.role === "STUDENT" && goal ? <HideOnAp><ActiveExamBar examTypeId={goal.examTypeId} wrapperClassName="-mx-4 -mt-4 mb-6 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8" /></HideOnAp> : null}
+      {user.role === "STUDENT" && !apOnly ? <HideOnAp><div className="mb-4 flex justify-end"><UpgradeButton user={user} /></div></HideOnAp> : null}
       {showVerify ? <VerifyEmailBanner email={user.email} /> : null}
-      {needsExams ? <ChooseExamsBanner /> : null}
+      {needsExams ? <HideOnAp><ChooseExamsBanner /></HideOnAp> : null}
       {children}
-      {user.role === "STUDENT" ? <DashboardHelp userKey={user.id} whatsappUrl={whatsappLink(WHATSAPP_NUMBER, "Öğrenci paneli")} freeAccess={freeBookAccess} /> : null}
+      {user.role === "STUDENT" ? <HideOnAp><DashboardHelp userKey={user.id} whatsappUrl={whatsappLink(WHATSAPP_NUMBER, "Öğrenci paneli")} freeAccess={freeBookAccess} /></HideOnAp> : null}
     </DashboardShell>
   );
 }

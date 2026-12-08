@@ -7,6 +7,7 @@ import { markQuestionAction } from "@/app/actions/ap";
 import { FlashMessage } from "@/components/ap/ApNotice";
 import { wordCount } from "@/lib/ap";
 import { ApImageById } from "@/components/ap/ApMedia";
+import { RichText } from "@/components/ap/RichText";
 
 export const metadata: Metadata = { title: "Mark AP attempt" };
 
@@ -37,12 +38,12 @@ export default async function ApMarkAttemptPage({ params, searchParams }: { para
           <li key={q.id} id={`q-${q.id}`} className="dashboard-panel grid gap-4 lg:grid-cols-2">
             <div>
               <p className="text-xs font-bold text-[color:var(--muted)]">Question {i + 1} · {attempt.sections[q.section]?.title} · {q.type === "MCQ" ? "Multiple choice" : "Free response"} · {q.marks} {q.marks === 1 ? "mark" : "marks"}{q.flagged ? " · flagged by the student" : ""}</p>
-              {q.stimulus ? <p className="mt-2 whitespace-pre-line rounded-lg bg-slate-50 px-3 py-2 text-sm">{q.stimulus}</p> : null}
+              {q.stimulus ? <p className="mt-2 whitespace-pre-line rounded-lg bg-slate-50 px-3 py-2 text-sm"><RichText text={q.stimulus} /></p> : null}
               {q.stimulusImageId ? <ApImageById id={q.stimulusImageId} /> : null}
-              <p className="mt-2 whitespace-pre-line font-semibold">{q.prompt}</p>
+              <p className="mt-2 whitespace-pre-line font-semibold"><RichText text={q.prompt} /></p>
               {q.imageId ? <ApImageById id={q.imageId} /> : null}
               {q.type === "MCQ" ? (
-                <ul className="mt-2 space-y-0.5 text-sm">{q.choices.map((c, ci) => { const l = "ABCDEF"[ci]; return <li key={l} className={l === q.answerKey ? "font-bold text-emerald-700" : ""}>{l}) {c}{l === q.answerKey ? " ✓" : ""}</li>; })}</ul>
+                <ul className="mt-2 space-y-0.5 text-sm">{q.choices.map((c, ci) => { const l = "ABCDEF"[ci]; return <li key={l} className={l === q.answerKey ? "font-bold text-emerald-700" : ""}>{l}) <RichText text={c} />{l === q.answerKey ? " ✓" : ""}</li>; })}</ul>
               ) : q.rubric ? (
                 <p className="mt-2 whitespace-pre-line rounded-lg bg-slate-50 px-3 py-2 text-sm"><b>Rubric: </b>{q.rubric}</p>
               ) : null}
