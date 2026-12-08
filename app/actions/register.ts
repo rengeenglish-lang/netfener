@@ -27,8 +27,8 @@ export async function registerAction(_prev: RegisterFormState, formData: FormDat
   if (formData.get("terms") !== "on") return { status: "error", message: "Devam etmek için Üyelik Sözleşmesi'ni kabul etmelisin." };
   // Teachers sign up like everyone else and also file an application; an admin approves it.
   const asTeacher = formData.get("accountType") === "teacher";
-  const teacher = asTeacher ? teacherApplicationInput({ institution: formData.get("institution"), subjects: formData.get("subjects"), note: formData.get("note") }) : null;
-  if (asTeacher && !teacher) return { status: "error", message: "Öğretmen kaydı için kurumunu ve öğrettiğin ders veya sınavları yaz." };
+  const teacher = asTeacher ? teacherApplicationInput({ institution: formData.get("institution"), subjects: formData.getAll("subject"), other: formData.get("otherSubject"), note: formData.get("note") }) : null;
+  if (asTeacher && !teacher) return { status: "error", message: "Öğretmen kaydı için kurumunu yaz ve öğrettiğin en az bir ders veya sınavı seç." };
 
 
   const email = parsed.data.email.trim().toLowerCase();

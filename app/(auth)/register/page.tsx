@@ -6,6 +6,8 @@ import { GoogleButton } from "@/components/auth/GoogleButton";
 import { isGoogleConfigured } from "@/server/auth/google";
 import { ebookFromNextPath } from "@/lib/ebook-library";
 import { RegisterForm } from "@/components/auth/RegisterForm";
+import { listSubjects } from "@/server/services/ap.service";
+import { teacherSubjectGroups } from "@/lib/teacher-subjects";
 import { cookies } from "next/headers";
 import { REFERRAL_COOKIE, REFERRAL_PERCENT, isReferralCode } from "@/server/services/referrals.service";
 
@@ -36,7 +38,7 @@ const ref = isReferralCode(params.ref?.toUpperCase()) ? params.ref!.toUpperCase(
             </p>
           </div>
         ) : null}
-        <RegisterForm bookFlow={Boolean(book)} next={next} src={src} referral={isReferralCode(ref) ? ref : undefined} teacher={params.rol === "ogretmen"} />
+        <RegisterForm bookFlow={Boolean(book)} next={next} src={src} referral={isReferralCode(ref) ? ref : undefined} teacher={params.rol === "ogretmen"} subjectGroups={teacherSubjectGroups((await listSubjects().catch(() => [])).map((s) => s.name))} />
       </div>
       <p className="mt-4 text-center text-sm text-slate-500">
         Zaten üye misin?{" "}
