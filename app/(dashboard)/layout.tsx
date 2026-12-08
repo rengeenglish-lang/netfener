@@ -55,8 +55,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // the student's notifications (the daily cron covers students who don't log in).
   const [goal] = await Promise.all([getActiveGoal(user.id), syncBillingNotices(user.id).catch(() => 0)]);
   const unreadCount = await countUnreadNotifications(user.id).catch(() => 0);
-  const apOnly = user.role === "STUDENT" && (await apStanding(user).catch(() => null))?.apOnly === true;
-  const studentInfo = user.role === "STUDENT" ? (apOnly ? AP_ONLY_INFO(user.name) : await buildStudentInfo(user, Boolean(goal))) : undefined;
+  const standing = user.role === "STUDENT" ? await apStanding(user).catch(() => null) : null;
+  const apOnly = standing?.apOnly === true;
+  const studentInfo = user.role === "STUDENT" ? (apOnly ? AP_ONLY_INFO(user.name) : { ...(await buildStudentInfo(user, Boolean(goal))), hasAp: Boolean(standing?.hasAp) }) : undefined;
   const examFamily = goal ? examFamilyForCode(goal.examType.code) : null;
   // Coaching follow-ups run after the response is sent, so they never slow a page down. The
   // daily cron covers students who don't visit; the delivery log's unique key stops duplicates.
@@ -68,7 +69,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   });
 
   // Students only: staff accounts are created by hand, and without email set up there is no link to send.
-  const needsExams = user.role === "STUDENT" && !apOnly && (await getExamInterests(user.id).catch(() => [{}])).length === 0;
+  // Students who added AP exams have picked an exam; no "choose your exam" banner for them.
+  const needsExams = user.role === "STUDENT" && !standing?.hasAp && (await getExamInterests(user.id).catch(() => [{}])).length === 0;
   const showVerify = user.role === "STUDENT" && !user.emailVerifiedAt && emailConfigured();
   const freeBookAccess = user.role === "STUDENT" && Boolean(await db.userEbookSelection.findFirst({ where: { userId: user.id }, select: { userId: true } }));
   return (

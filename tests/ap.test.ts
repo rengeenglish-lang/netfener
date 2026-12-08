@@ -56,3 +56,15 @@ test("the calculator takes x and implicit multiplication for graphing", () => {
   assert.equal(calculate("x+1"), null, "x needs a value");
   assert.equal(calculate("1e3"), 1000);
 });
+
+test("device check: ticks on a good computer, notes on a phone, a cross without storage", async () => {
+  const { deviceChecks, deviceVerdict, osName } = await import("@/lib/ap");
+  const laptop = { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", platform: "Windows", mobile: false, modernBrowser: true, memoryGb: 8, storageFreeMb: 2000, storageWorks: true, cookies: true, screen: { width: 1920, height: 1080 }, online: true, latencyMs: 120, clockSkewMs: 500 };
+  assert.equal(deviceVerdict(deviceChecks(laptop)).tone, "ok");
+  assert.ok(deviceChecks(laptop).every((c) => c.status === "ok"));
+  const phone = { ...laptop, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile", platform: "", mobile: true, screen: { width: 390, height: 844 } };
+  assert.equal(osName(phone), "iPhone (iOS)");
+  assert.equal(deviceVerdict(deviceChecks(phone)).tone, "warn");
+  assert.equal(deviceVerdict(deviceChecks({ ...laptop, storageWorks: false })).tone, "fail");
+  assert.equal(deviceChecks({ ...laptop, memoryGb: null }).find((c) => c.id === "memory")?.status, "ok", "unreported memory is not a problem");
+});

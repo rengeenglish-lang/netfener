@@ -69,9 +69,12 @@ export async function myApSubjectIds(userId: string) {
   return (await db.userApExam.findMany({ where: { userId }, select: { subjectId: true } })).map((r) => r.subjectId);
 }
 
-/** Any signed-in student may add AP subjects; no plan choice is needed for the AP track. */
+/**
+ * Students and teachers (and admins) add AP exams. Students need no Netfener plan for the AP
+ * track; for teachers the added exams set up their AP area and reports.
+ */
 export async function addApExam(user: ApViewer, subjectId: string) {
-  need(isStudent(user), "AP subjects can only be added to student accounts.");
+  need(isStudent(user) || isTeacher(user) || isAdmin(user), "AP exams can be added by students and teachers.");
   const subject = await db.apSubject.findFirst({ where: { id: subjectId, isActive: true } });
   need(subject, "Subject not found.");
   await db.userApExam.upsert({ where: { userId_subjectId: { userId: user.id, subjectId } }, create: { userId: user.id, subjectId }, update: {} });
@@ -903,4 +906,96 @@ export async function setAccommodation(user: ApViewer, input: { email: string; e
   }
   const data = { extraTimePercent: input.extraTimePercent, textToSpeech: input.textToSpeech, updatedById: user.id };
   return db.apAccommodation.upsert({ where: { userId: student.id }, create: { userId: student.id, ...data }, update: data });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Reports
+// ---------------------------------------------------------------------------------------------
+
+const pct = (score: number | null, max: number) => (score !== null && max > 0 ? Math.round((score / max) * 100) : null);
+
+/** A student's report per added AP exam: mocks taken, marked, average, best and latest score (%). */
+export async function studentReport(user: ApViewer) {
+  const [subjects, attempts] = await Promise.all([
+    db.userApExam.findMany({ where: { userId: user.id }, include: { subject: { select: { id: true, name: true } } }, orderBy: { subject: { sortOrder: "asc" } } }),
+    db.apAttempt.findMany({ where: { userId: user.id, status: { not: "IN_PROGRESS" } }, select: { status: true, score: true, maxScore: true, markedAt: true, submittedAt: true, mock: { select: { subjectId: true, title: true } } }, orderBy: { submittedAt: "asc" } }),
+  ]);
+  return subjects.map(({ subject }) => {
+    const mine = attempts.filter((a) => a.mock.subjectId === subject.id);
+    const marked = mine.filter((a) => a.status === "MARKED").map((a) => ({ pct: pct(a.score, a.maxScore) ?? 0, title: a.mock.title, at: a.markedAt }));
+    return {
+      subjectId: subject.id,
+      name: subject.name,
+      taken: mine.length,
+      waiting: mine.length - marked.length,
+      marked: marked.length,
+      average: marked.length ? Math.round(marked.reduce((s, m) => s + m.pct, 0) / marked.length) : null,
+      best: marked.length ? Math.max(...marked.map((m) => m.pct)) : null,
+      latest: marked.at(-1) ?? null,
+      trend: marked.map((m) => m.pct),
+    };
+  });
+}
+
+/**
+ * A teacher's report per added AP exam, over their own mocks (admins: every mock): mocks written
+ * and published, students who took them, attempts waiting to be marked, marked, average score (%).
+ */
+export async function teacherReport(user: ApViewer) {
+  if (!isTeacher(user) && !isAdmin(user)) return [];
+  const subjects = await db.userApExam.findMany({ where: { userId: user.id }, include: { subject: { select: { id: true, name: true } } }, orderBy: { subject: { sortOrder: "asc" } } });
+  const ids = subjects.map((s) => s.subjectId);
+  const owner = isAdmin(user) ? {} : { ownerTeacherId: user.id };
+  const [mocks, attempts] = await Promise.all([
+    db.apMock.findMany({ where: { subjectId: { in: ids }, ...owner }, select: { id: true, subjectId: true, status: true } }),
+    db.apAttempt.findMany({ where: { status: { not: "IN_PROGRESS" }, mock: { subjectId: { in: ids }, ...owner } }, select: { userId: true, status: true, score: true, maxScore: true, mock: { select: { subjectId: true } } } }),
+  ]);
+  return subjects.map(({ subject }) => {
+    const theirs = attempts.filter((a) => a.mock.subjectId === subject.id);
+    const marked = theirs.filter((a) => a.status === "MARKED");
+    return {
+      subjectId: subject.id,
+      name: subject.name,
+      mocks: mocks.filter((m) => m.subjectId === subject.id).length,
+      published: mocks.filter((m) => m.subjectId === subject.id && m.status === "PUBLISHED").length,
+      students: new Set(theirs.map((a) => a.userId)).size,
+      waiting: theirs.length - marked.length,
+      marked: marked.length,
+      average: marked.length ? Math.round(marked.reduce((s, a) => s + (pct(a.score, a.maxScore) ?? 0), 0) / marked.length) : null,
+    };
+  });
+}
+
+/**
+ * The teacher tries their own mock in the exam tool: every section and question as students see
+ * them (no answer keys or rubrics), run in the browser and never saved.
+ */
+export async function mockForTeacherPreview(user: ApViewer, mockId: string) {
+  const mock = await manageableMock(user, mockId);
+  const questions = await db.apMockQuestion.findMany({ where: { mockId }, orderBy: [{ section: "asc" }, { order: "asc" }] });
+  const images = await imageRefs([...questions.flatMap((q) => [q.imageId, q.stimulusImageId]), mock.referenceImageId]);
+  const sections = parseSections(mock.sections);
+  return {
+    title: mock.title,
+    sections,
+    calculator: mock.calculator,
+    scratchNotes: mock.scratchNotes,
+    breakMinutes: mock.breakMinutes,
+    reference: mock.reference || mock.referenceImageId ? { text: mock.reference, image: (mock.referenceImageId && images.get(mock.referenceImageId)) || null } : null,
+    questions: sections.map((_, i) =>
+      questions
+        .filter((q) => q.section === i)
+        .map((q) => ({
+          id: q.id,
+          type: q.type,
+          prompt: q.prompt,
+          choices: parseChoices(q.choices),
+          marks: q.marks,
+          wordLimit: q.wordLimit,
+          stimulus: q.stimulus,
+          stimulusImage: (q.stimulusImageId && images.get(q.stimulusImageId)) || null,
+          image: (q.imageId && images.get(q.imageId)) || null,
+        })),
+    ),
+  };
 }

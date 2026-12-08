@@ -54,10 +54,10 @@ export default async function ExamsIndexPage() {
         })}
         <article lang="en" className="flex flex-col rounded-3xl border-2 border-[color:var(--border)] bg-[color:var(--surface)] p-6">
           <span className="flex h-12 w-fit items-center rounded-2xl bg-slate-100 px-4 text-lg font-black text-slate-800">AP</span>
-          <h2 className="mt-4 text-xl font-black text-[color:var(--foreground)]">AP practice mocks</h2>
-          <p className="mt-2 flex-1 text-sm leading-6 text-[color:var(--muted)]">Timed mocks for AP subjects, marked by a teacher. No Netfener plan needed.</p>
+          <h2 className="mt-4 text-xl font-black text-[color:var(--foreground)]">College Board AP Exams</h2>
+          <p className="mt-2 flex-1 text-sm leading-6 text-[color:var(--muted)]">Every AP exam: timed practice mocks, teacher marking and score reports, for students and teachers. No Netfener plan needed.</p>
           <div className="mt-5">
-            <Link href={AP_CATALOG} className="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-5 py-2.5 text-sm font-black text-white">Add · choose subjects <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link href={AP_CATALOG} className="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-5 py-2.5 text-sm font-black text-white">View AP exams <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </article>
       </div>

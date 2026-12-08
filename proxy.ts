@@ -1,12 +1,14 @@
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 import { authConfig } from "@/auth.config";
-import { AP_PAGE_HEADER, isApPath } from "@/lib/ap";
 
 const { auth } = NextAuth(authConfig);
 
-/** Pages anyone may open although they sit under a members-only path: the Sınavlar cards (Ekle asks guests to sign up). */
-const PUBLIC_PAGES = ["/exams"];
+/**
+ * Pages anyone may open although they sit under a members-only path: the Sınavlar cards and the
+ * College Board AP Exams cards (Ekle / Add asks guests to sign up).
+ */
+const PUBLIC_PAGES = ["/exams", "/ap"];
 
 /** Account areas: signing in brings the member back here. */
 const ACCOUNT_AREAS = ["/dashboard", "/admin", "/seviye-tespit", "/cocuk", "/ap/sinav"];
@@ -21,14 +23,7 @@ const ACCOUNT_AREAS = ["/dashboard", "/admin", "/seviye-tespit", "/cocuk", "/ap/
  */
 export default auth((req) => {
   const path = req.nextUrl.pathname;
-  if (req.auth) {
-    // AP pages are English only: tell the shared header and footer (never trusted from the client).
-    const headers = new Headers(req.headers);
-    headers.delete(AP_PAGE_HEADER);
-    if (isApPath(path)) headers.set(AP_PAGE_HEADER, "1");
-    return NextResponse.next({ request: { headers } });
-  }
-  if (PUBLIC_PAGES.includes(path)) return;
+  if (req.auth || PUBLIC_PAGES.includes(path)) return;
   const next = path + req.nextUrl.search;
   const account = ACCOUNT_AREAS.some((p) => path === p || path.startsWith(`${p}/`));
   const url = new URL(account ? "/sign-in" : "/register", req.url);

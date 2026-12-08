@@ -59,13 +59,16 @@ export async function addApExamAction(subjectId: string) {
   }
   if (error) redirect(back(AP_CATALOG, "hata", error));
   revalidatePath(AP_HOME);
-  redirect(AP_HOME);
+  revalidatePath("/admin/ap");
+  // Teachers and admins work in their AP area; students in their AP dashboard.
+  redirect(user.role === "STUDENT" ? AP_HOME : "/admin/ap");
 }
 
 export async function removeApExamAction(subjectId: string) {
   const user = await signedIn(AP_HOME);
   await removeApExam(user, subjectId);
   revalidatePath(AP_HOME);
+  revalidatePath("/admin/ap");
 }
 
 export async function startAttemptAction(mockId: string) {

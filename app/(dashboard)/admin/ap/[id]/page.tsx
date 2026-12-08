@@ -48,6 +48,7 @@ export default async function EditApMockPage({ params, searchParams }: { params:
             <p className="mt-1 text-sm text-[color:var(--muted)]">{mock.timeLimitMinutes} min · {mock.questions.length} questions · {mock.attemptCounts.submitted} awaiting marking · {mock.attemptCounts.marked} marked · {mock.attemptCounts.inProgress} in progress</p>
           </div>
           <div className="flex flex-wrap gap-2">
+            {mock.questions.length ? <Link href={`/ap/try/${mock.id}`} className="ghost-button text-xs">Try in the exam tool</Link> : null}
             {mock.status === "DRAFT" ? (admin ? status("PUBLISHED", "Publish", true) : status("REVIEW", "Send for approval", true)) : null}
             {mock.status === "REVIEW" ? <>{admin ? status("PUBLISHED", "Approve and publish", true) : null}{status("DRAFT", "Back to draft")}</> : null}
             {mock.status === "ARCHIVED" ? status("DRAFT", "Restore from archive") : status("ARCHIVED", "Archive")}

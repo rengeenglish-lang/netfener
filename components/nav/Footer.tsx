@@ -1,7 +1,4 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { ApFooter } from "@/components/nav/ApChrome";
-import { AP_PAGE_HEADER } from "@/lib/ap";
 import { PLATFORM_EXAMS } from "@/lib/platform";
 import { SOCIAL_LINKS } from "@/lib/social";
 import { Logo } from "@/components/brand/Logo";
@@ -19,8 +16,7 @@ const LEGAL_LINKS = [
   { doc: "speaking-club-katilim-kosullari", name: "Speaking Club Koşulları" },
 ];
 
-export async function Footer() {
-  if ((await headers()).get(AP_PAGE_HEADER) === "1") return <ApFooter />;
+export function Footer() {
   return (
     <footer className="border-t border-[color:var(--border)] bg-[color:var(--brand-strong)] text-white/80">
       <div className="mx-auto grid w-full max-w-[1320px] grid-cols-2 gap-8 px-4 py-14 sm:grid-cols-3 sm:px-6 lg:grid-cols-5 lg:px-8">
