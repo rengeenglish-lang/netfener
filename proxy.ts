@@ -5,6 +5,9 @@ import { AP_PAGE_HEADER, isApPath } from "@/lib/ap";
 
 const { auth } = NextAuth(authConfig);
 
+/** Pages anyone may open although they sit under a members-only path: the Sınavlar cards (Ekle asks guests to sign up). */
+const PUBLIC_PAGES = ["/exams"];
+
 /** Account areas: signing in brings the member back here. */
 const ACCOUNT_AREAS = ["/dashboard", "/admin", "/seviye-tespit", "/cocuk", "/ap/sinav"];
 
@@ -25,6 +28,7 @@ export default auth((req) => {
     if (isApPath(path)) headers.set(AP_PAGE_HEADER, "1");
     return NextResponse.next({ request: { headers } });
   }
+  if (PUBLIC_PAGES.includes(path)) return;
   const next = path + req.nextUrl.search;
   const account = ACCOUNT_AREAS.some((p) => path === p || path.startsWith(`${p}/`));
   const url = new URL(account ? "/sign-in" : "/register", req.url);
