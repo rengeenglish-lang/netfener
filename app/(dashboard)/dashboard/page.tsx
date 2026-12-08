@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
+import { apStanding } from "@/server/services/ap.service";
+import { AP_HOME } from "@/lib/ap";
 import { db } from "@/server/db";
 import { listEnrollmentsForUser } from "@/server/services/learning.service";
 import { summarizeLearning } from "@/lib/learning-overview";
@@ -16,6 +19,7 @@ export const metadata: Metadata = { title: "Çalışma Alanım" };
 export default async function StudentDashboardPage() {
   const user = await getAuthContext();
   if (!user) return null;
+  if (user.role === "STUDENT" && (await apStanding(user)).apOnly) redirect(AP_HOME);
 
   const [enrollments, groupBookings, { rooms, note }, level, consented, clubQuota] = await Promise.all([
     listEnrollmentsForUser(user.id),

@@ -26,7 +26,7 @@ const WIDGET_ID = process.env.NEXT_PUBLIC_TAWK_WIDGET_ID || "1k36i9qc3";
 
 /** Timed exam screens and the admin panel stay distraction-free — the bubble is hidden there. */
 function hiddenOn(pathname: string) {
-  return pathname.startsWith("/dashboard/sinav") || pathname.startsWith("/admin");
+  return pathname.startsWith("/dashboard/sinav") || pathname.startsWith("/ap/sinav") || pathname.startsWith("/admin");
 }
 
 export const isLiveChatConfigured = Boolean(PROPERTY_ID && WIDGET_ID);

@@ -18,6 +18,8 @@ import { ChooseExamsBanner } from "@/components/exam-interests/ChooseExamsBanner
 import type { StudentSidebarInfo } from "@/components/dashboard/StudentSidebar";
 import { ActiveExamBar } from "@/components/exams/subsite/ActiveExamBar";
 import { UpgradeButton } from "@/components/plans/UpgradeButton";
+import { apStanding } from "@/server/services/ap.service";
+import { AP_HOME } from "@/lib/ap";
 
 /** Name, the one "next step", and the three first-visit steps shown in the student sidebar. */
 async function buildStudentInfo(user: { id: string; name: string | null }, hasGoal: boolean): Promise<StudentSidebarInfo> {
@@ -38,6 +40,14 @@ async function buildStudentInfo(user: { id: string; name: string | null }, hasGo
   };
 }
 
+/** AP-only students (AP subjects added, no Netfener plan yet) see AP and nothing else. */
+const AP_ONLY_INFO = (name: string | null): StudentSidebarInfo => ({
+  firstName: name?.trim().split(/\s+/)[0] ?? null,
+  today: { eyebrow: "AP", label: "AP denemelerine git", href: AP_HOME },
+  steps: [],
+  apOnly: true,
+});
+
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getAuthContext();
   if (!user) redirect("/sign-in");
@@ -45,7 +55,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // the student's notifications (the daily cron covers students who don't log in).
   const [goal] = await Promise.all([getActiveGoal(user.id), syncBillingNotices(user.id).catch(() => 0)]);
   const unreadCount = await countUnreadNotifications(user.id).catch(() => 0);
-  const studentInfo = user.role === "STUDENT" ? await buildStudentInfo(user, Boolean(goal)) : undefined;
+  const apOnly = user.role === "STUDENT" && (await apStanding(user).catch(() => null))?.apOnly === true;
+  const studentInfo = user.role === "STUDENT" ? (apOnly ? AP_ONLY_INFO(user.name) : await buildStudentInfo(user, Boolean(goal))) : undefined;
   const examFamily = goal ? examFamilyForCode(goal.examType.code) : null;
   // Coaching follow-ups run after the response is sent, so they never slow a page down. The
   // daily cron covers students who don't visit; the delivery log's unique key stops duplicates.
@@ -57,13 +68,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
   });
 
   // Students only: staff accounts are created by hand, and without email set up there is no link to send.
-  const needsExams = user.role === "STUDENT" && (await getExamInterests(user.id).catch(() => [{}])).length === 0;
+  const needsExams = user.role === "STUDENT" && !apOnly && (await getExamInterests(user.id).catch(() => [{}])).length === 0;
   const showVerify = user.role === "STUDENT" && !user.emailVerifiedAt && emailConfigured();
   const freeBookAccess = user.role === "STUDENT" && Boolean(await db.userEbookSelection.findFirst({ where: { userId: user.id }, select: { userId: true } }));
   return (
     <DashboardShell role={user.role} examFamily={examFamily} unreadCount={unreadCount} studentInfo={studentInfo}>
       {user.role === "STUDENT" && goal ? <ActiveExamBar examTypeId={goal.examTypeId} wrapperClassName="-mx-4 -mt-4 mb-6 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8" /> : null}
-      {user.role === "STUDENT" ? <div className="mb-4 flex justify-end"><UpgradeButton user={user} /></div> : null}
+      {user.role === "STUDENT" && !apOnly ? <div className="mb-4 flex justify-end"><UpgradeButton user={user} /></div> : null}
       {showVerify ? <VerifyEmailBanner email={user.email} /> : null}
       {needsExams ? <ChooseExamsBanner /> : null}
       {children}

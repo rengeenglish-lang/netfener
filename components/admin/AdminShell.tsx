@@ -88,6 +88,14 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
     ],
   },
   {
+    label: "AP DENEMELERİ",
+    items: [
+      { href: "/admin/ap", label: "AP denemelerim", icon: ClipboardCheck },
+      { href: "/admin/ap/degerlendirme", label: "AP değerlendirme sırası", icon: FileCheck2 },
+      { href: "/admin/ap/materyaller", label: "AP materyalleri", icon: BookOpen },
+    ],
+  },
+  {
     label: "KOÇLUK VE CANLI DERS",
     items: [
       { href: "/admin/kocluk/oneriler", label: "Gelen koçluk önerileri", icon: Sparkles, adminOnly: true },

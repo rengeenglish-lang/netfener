@@ -7,6 +7,7 @@ import { EXAM_CARDS } from "@/lib/exam-picks";
 import { slugForCode, type InterestCode } from "@/lib/exam-interests";
 import { subsiteHref } from "@/lib/exam-subsite";
 import { KIDS_HOME } from "@/lib/kids";
+import { AP_CATALOG } from "@/lib/ap";
 import { getAuthContext } from "@/server/auth/context";
 import { examLimit, myExamKeys } from "@/server/services/exam-picks.service";
 
@@ -51,6 +52,14 @@ export default async function ExamsIndexPage() {
             </article>
           );
         })}
+        <article className="flex flex-col rounded-3xl border-2 border-[color:var(--border)] bg-[color:var(--surface)] p-6">
+          <span className="flex h-12 w-fit items-center rounded-2xl bg-slate-100 px-4 text-lg font-black text-slate-800">AP</span>
+          <h2 className="mt-4 text-xl font-black text-[color:var(--foreground)]">AP denemeleri</h2>
+          <p className="mt-2 flex-1 text-sm leading-6 text-[color:var(--muted)]">AP dersleri için süreli denemeler; cevaplarını öğretmenin değerlendirir. Netfener planı gerekmez.</p>
+          <div className="mt-5">
+            <Link href={AP_CATALOG} className="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-5 py-2.5 text-sm font-black text-white">Ekle · ders seç <ArrowRight size={16} aria-hidden="true" /></Link>
+          </div>
+        </article>
       </div>
     </main>
   );

@@ -27,7 +27,9 @@ enum ExamCode {
   YOKDIL_SOSYAL
   YOKDIL_SAGLIK
   YOKDIL_FEN
-  /** Cambridge English (Starters, Movers, Flyers, A2 Key, B1 Preliminary); its practice tests live under /esol. */
+  /**
+   * Cambridge English (Starters, Movers, Flyers, A2 Key, B1 Preliminary); its practice tests live under /esol.
+   */
   ESOL
 }
 
@@ -285,7 +287,9 @@ model TopicLesson {
   videoUrl           String?
   durationMinutes    Int?
   contentBody        String?
-  /** English translation of contentBody, generated on first request and cached (see lesson-translation.service). */
+  /**
+   * English translation of contentBody, generated on first request and cached (see lesson-translation.service).
+   */
   contentBodyEn      String?
   diagnosticTopicIds String[] @default([])
   createdAt          DateTime @default(now())
@@ -377,74 +381,79 @@ model User {
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
-  familyOwner   User?  @relation("FamilyMembers", fields: [familyOwnerId], references: [id], onDelete: Cascade)
-  familyMembers User[] @relation("FamilyMembers")
+  familyOwner        User?               @relation("FamilyMembers", fields: [familyOwnerId], references: [id], onDelete: Cascade)
+  familyMembers      User[]              @relation("FamilyMembers")
   speakingClubVisits SpeakingClubVisit[]
   ebookPlanClaims    EbookPlanClaim[]
+  apExams            UserApExam[]
+  apMaterials        ApMaterial[]        @relation("ApMaterialOwner")
+  apMocks            ApMock[]            @relation("ApMockOwner")
+  apAttempts         ApAttempt[]         @relation("ApAttempts")
+  apMarks            ApMark[]            @relation("ApMarker")
 
-  authTokens              AuthToken[]
-  consentLogs             ConsentLog[]
-  certificates            Certificate[]
-  badges                  UserBadge[]
-  pushSubscriptions       PushSubscription[]
-  examInterests           UserExamInterest[]
-  siteReviews             SiteReview[]              @relation("SiteReviewAuthor")
-  ebookPromotionAccess    EbookPromotionAccess?
-  ebookSelections         UserEbookSelection[]
-  moderatedReviews        SiteReview[]              @relation("SiteReviewModerator")
-  seoActivityLogs         SeoActivityLog[]
-  seoAttribution          SeoAttribution?
-  orders                  Order[]
-  cart                    Cart?
-  enrollments             Enrollment[]
-  blogPosts               BlogPost[]
-  topicLessonProgresses   TopicLessonProgress[]
-  topicStudyTimes         TopicStudyTime[]
-  topicNotes              TopicNote[]
-  groupBookings           GroupLessonEnrollment[]
-  instructedSessions      LiveSession[]             @relation("SessionInstructor")
-  examGoals               ExamGoal[]
-  diagnosticAttempts      DiagnosticAttempt[]
-  onlineDenemeAttempts    OnlineDenemeAttempt[]
-  studyRoadmapItems       StudyRoadmapItem[]
-  analyticsEvents         AnalyticsEvent[]
-  notifications           Notification[]
-  reviews                 Review[]
-  planSubscriptions       PlanSubscription[]
-  savedExamTopics         SavedExamTopic[]
-  cambridgeResults        CambridgeResult[]
-  kidAvatar               KidAvatar?
-  savedTests              SavedTest[]
-  couponPassRedemptions   CouponPassRedemption[]
-  visits                  UserVisit[]
-  favorites               FavoriteProduct[]
-  coachingProfile         CoachingProfile?
-  studyPlanWeeks          StudyPlanWeek[]
-  studyTasks              StudyTask[]
-  planProposals           PlanProposal[]
-  vocabCards              VocabCard[]
-  mistakeEntries          MistakeEntry[]
-  coachingCheckIns        CoachingCheckIn[]
-  coachingFeedback        CoachingFeedback[]
-  coachingReports         CoachingReport[]
-  coachingNotifications   CoachingNotificationLog[]
-  lexiconWords            LexiconWordState[]
-  lexiconTests            LexiconSetTest[]
-  writingFeedback         WritingFeedback[]
+  authTokens               AuthToken[]
+  consentLogs              ConsentLog[]
+  certificates             Certificate[]
+  badges                   UserBadge[]
+  pushSubscriptions        PushSubscription[]
+  examInterests            UserExamInterest[]
+  siteReviews              SiteReview[]              @relation("SiteReviewAuthor")
+  ebookPromotionAccess     EbookPromotionAccess?
+  ebookSelections          UserEbookSelection[]
+  moderatedReviews         SiteReview[]              @relation("SiteReviewModerator")
+  seoActivityLogs          SeoActivityLog[]
+  seoAttribution           SeoAttribution?
+  orders                   Order[]
+  cart                     Cart?
+  enrollments              Enrollment[]
+  blogPosts                BlogPost[]
+  topicLessonProgresses    TopicLessonProgress[]
+  topicStudyTimes          TopicStudyTime[]
+  topicNotes               TopicNote[]
+  groupBookings            GroupLessonEnrollment[]
+  instructedSessions       LiveSession[]             @relation("SessionInstructor")
+  examGoals                ExamGoal[]
+  diagnosticAttempts       DiagnosticAttempt[]
+  onlineDenemeAttempts     OnlineDenemeAttempt[]
+  studyRoadmapItems        StudyRoadmapItem[]
+  analyticsEvents          AnalyticsEvent[]
+  notifications            Notification[]
+  reviews                  Review[]
+  planSubscriptions        PlanSubscription[]
+  savedExamTopics          SavedExamTopic[]
+  cambridgeResults         CambridgeResult[]
+  kidAvatar                KidAvatar?
+  savedTests               SavedTest[]
+  couponPassRedemptions    CouponPassRedemption[]
+  visits                   UserVisit[]
+  favorites                FavoriteProduct[]
+  coachingProfile          CoachingProfile?
+  studyPlanWeeks           StudyPlanWeek[]
+  studyTasks               StudyTask[]
+  planProposals            PlanProposal[]
+  vocabCards               VocabCard[]
+  mistakeEntries           MistakeEntry[]
+  coachingCheckIns         CoachingCheckIn[]
+  coachingFeedback         CoachingFeedback[]
+  coachingReports          CoachingReport[]
+  coachingNotifications    CoachingNotificationLog[]
+  lexiconWords             LexiconWordState[]
+  lexiconTests             LexiconSetTest[]
+  writingFeedback          WritingFeedback[]
   ieltsSpeakingSubmissions IeltsSpeakingSubmission[] @relation("SpeakingStudent")
   ieltsSpeakingReviews     IeltsSpeakingSubmission[] @relation("SpeakingReviewer")
-  mistakeExplanationViews MistakeExplanationView[]
-  sentMessages            TeacherMessage[]          @relation("MessageStudent")
-  answeredMessages        TeacherMessage[]          @relation("MessageResponder")
-  studyGoals              StudyGoal[]
-  englishPlacements       EnglishPlacement[]
-  accessGrants            AccessGrant[]
-  subscriptions           MembershipSubscription[]
-  auditEvents             CommercialAudit[]
-  cohortMemberships       CohortEnrollment[]
-  cohortWaitlists         CohortWaitlist[]
-  teachingCohorts         ProgrammeCohort[]         @relation("CohortTeacher")
-  verifiedActivities      ActivityCompletion[]      @relation("ActivityVerifier")
+  mistakeExplanationViews  MistakeExplanationView[]
+  sentMessages             TeacherMessage[]          @relation("MessageStudent")
+  answeredMessages         TeacherMessage[]          @relation("MessageResponder")
+  studyGoals               StudyGoal[]
+  englishPlacements        EnglishPlacement[]
+  accessGrants             AccessGrant[]
+  subscriptions            MembershipSubscription[]
+  auditEvents              CommercialAudit[]
+  cohortMemberships        CohortEnrollment[]
+  cohortWaitlists          CohortWaitlist[]
+  teachingCohorts          ProgrammeCohort[]         @relation("CohortTeacher")
+  verifiedActivities       ActivityCompletion[]      @relation("ActivityVerifier")
 
   @@index([familyOwnerId])
   @@map("users")
@@ -848,7 +857,9 @@ model Coupon {
   @@map("coupons")
 }
 
-/** One account's use of a free-pass coupon; each account can use a given pass once. */
+/**
+ * One account's use of a free-pass coupon; each account can use a given pass once.
+ */
 model CouponPassRedemption {
   id             String   @id @default(cuid())
   couponId       String
@@ -1325,9 +1336,9 @@ model PlanSubscription {
   expiresAt   DateTime
   createdAt   DateTime         @default(now())
 
-  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  orderItem  OrderItem?      @relation(fields: [orderItemId], references: [id])
-  perkClaims PlanPerkClaim[]
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderItem            OrderItem?            @relation(fields: [orderItemId], references: [id])
+  perkClaims           PlanPerkClaim[]
   ebookPromotionAccess EbookPromotionAccess?
   couponPassRedemption CouponPassRedemption?
 
@@ -1391,7 +1402,9 @@ model CambridgeResult {
   @@map("cambridge_results")
 }
 
-/** The picture a child chose for Çocuk Alanı: re-encoded on upload to a 256×256 WebP (no photo metadata kept). */
+/**
+ * The picture a child chose for Çocuk Alanı: re-encoded on upload to a 256×256 WebP (no photo metadata kept).
+ */
 model KidAvatar {
   userId    String   @id
   image     Bytes
@@ -2519,8 +2532,8 @@ model SiteReview {
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 
-  user       User  @relation("SiteReviewAuthor", fields: [userId], references: [id], onDelete: Cascade)
-  reviewedBy User? @relation("SiteReviewModerator", fields: [reviewedById], references: [id], onDelete: SetNull)
+  user                 User                  @relation("SiteReviewAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy           User?                 @relation("SiteReviewModerator", fields: [reviewedById], references: [id], onDelete: SetNull)
   ebookPromotionAccess EbookPromotionAccess?
 
   @@index([status, featured, createdAt])
@@ -2530,12 +2543,12 @@ model SiteReview {
 
 /// One first-book choice and one review reward per account. Paid purchases remain separate.
 model EbookPromotionAccess {
-  userId              String   @id
+  userId              String    @id
   firstBookSlug       String?
   firstDownloadedAt   DateTime?
   unlockedAt          DateTime?
-  reviewId            String?  @unique
-  trialSubscriptionId String?  @unique
+  reviewId            String?   @unique
+  trialSubscriptionId String?   @unique
 
   user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   review            SiteReview?       @relation(fields: [reviewId], references: [id], onDelete: SetNull)
@@ -2545,10 +2558,10 @@ model EbookPromotionAccess {
 }
 
 model UserEbookSelection {
-  userId    String
-  bookSlug  String
+  userId     String
+  bookSlug   String
   selectedAt DateTime @default(now())
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, bookSlug])
   @@map("user_ebook_selections")
@@ -2966,9 +2979,13 @@ model OnlineDenemeAnswer {
 model WheelEntry {
   id              String   @id @default(cuid())
   email           String   @unique
-  /** Gmail dots and +tags removed, so one mailbox can't spin twice. */
+  /**
+   * Gmail dots and +tags removed, so one mailbox can't spin twice.
+   */
   normalizedEmail String?  @unique
-  /** Salted SHA-256 of the request IP; never the raw address. */
+  /**
+   * Salted SHA-256 of the request IP; never the raw address.
+   */
   ipHash          String?
   prize           String
   consentAt       DateTime
@@ -3034,4 +3051,203 @@ model EbookPlanClaim {
   @@unique([userId, bookSlug])
   @@index([userId, claimedAt])
   @@map("ebook_plan_claims")
+}
+
+// ---------------------------------------------------------------------------------------------
+// AP practice mocks. Netfener's own practice material (never official exams). A student adds AP
+// subjects without choosing a Netfener plan and then sees only AP mocks; teachers write mocks and
+// mark the attempts on their own mocks; admins approve mocks and set which materials are free.
+// ---------------------------------------------------------------------------------------------
+
+enum ApMockStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ApQuestionType {
+  MCQ
+  FRQ
+}
+
+enum ApAttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  MARKED
+}
+
+model ApSubject {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  /// Math-type subjects: mocks may turn on the calculator.
+  isMath    Boolean  @default(false)
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  students  UserApExam[]
+  mocks     ApMock[]
+  materials ApMaterial[]
+
+  @@map("ap_subjects")
+}
+
+model UserApExam {
+  userId    String
+  subjectId String
+  createdAt DateTime @default(now())
+
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject ApSubject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([userId, subjectId])
+  @@map("user_ap_exams")
+}
+
+model ApMaterial {
+  id             String   @id @default(cuid())
+  subjectId      String
+  title          String
+  description    String?
+  url            String
+  /// Set by an admin: free-plan students and every teacher may open it.
+  isFree         Boolean  @default(false)
+  ownerTeacherId String?
+  isPublished    Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  subject      ApSubject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  ownerTeacher User?     @relation("ApMaterialOwner", fields: [ownerTeacherId], references: [id], onDelete: SetNull)
+
+  @@index([subjectId])
+  @@map("ap_materials")
+}
+
+model ApMock {
+  id               String       @id @default(cuid())
+  subjectId        String
+  ownerTeacherId   String
+  title            String
+  description      String?
+  status           ApMockStatus @default(DRAFT)
+  /// [{ title, directions, minutes }] in order. The total time is the sum of the sections.
+  sections         Json
+  timeLimitMinutes Int          @default(0)
+  calculator       Boolean      @default(false)
+  scratchNotes     Boolean      @default(false)
+  approvedById     String?
+  publishedAt      DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  subject      ApSubject        @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  ownerTeacher User             @relation("ApMockOwner", fields: [ownerTeacherId], references: [id], onDelete: Restrict)
+  questions    ApMockQuestion[]
+  attempts     ApAttempt[]
+
+  @@index([subjectId, status])
+  @@index([ownerTeacherId])
+  @@map("ap_mocks")
+}
+
+model ApMockQuestion {
+  id        String         @id @default(cuid())
+  mockId    String
+  /// Index into the mock's sections.
+  section   Int            @default(0)
+  type      ApQuestionType
+  prompt    String
+  /// MCQ: the choice texts in order (A, B, C, ...).
+  choices   Json?
+  /// MCQ: the correct letter. Never sent to a student or to another teacher.
+  answerKey String?
+  /// FRQ: what the marker looks for.
+  rubric    String?
+  marks     Int            @default(1)
+  /// FRQ: the most words the answer may have.
+  wordLimit Int?
+  order     Int            @default(0)
+
+  mock       ApMock            @relation(fields: [mockId], references: [id], onDelete: Cascade)
+  answers    ApAttemptAnswer[]
+  marksGiven ApMark[]
+
+  @@index([mockId, section, order])
+  @@map("ap_mock_questions")
+}
+
+model ApAttempt {
+  id            String          @id @default(cuid())
+  mockId        String
+  userId        String
+  status        ApAttemptStatus @default(IN_PROGRESS)
+  startedAt     DateTime        @default(now())
+  /// The section being written, and when its time runs out (server time). Null between sections.
+  sectionIndex  Int             @default(0)
+  sectionEndsAt DateTime?
+  /// The end of the last section if every section ran back to back; kept for reports.
+  deadlineAt    DateTime
+  submittedAt   DateTime?
+  markedAt      DateTime?
+  score         Float?
+  maxScore      Float           @default(0)
+  autosavedAt   DateTime?
+  tabSwitches   Int             @default(0)
+
+  mock    ApMock            @relation(fields: [mockId], references: [id], onDelete: Cascade)
+  user    User              @relation("ApAttempts", fields: [userId], references: [id], onDelete: Cascade)
+  answers ApAttemptAnswer[]
+  marks   ApMark[]
+  events  ApAttemptEvent[]
+
+  @@index([userId, status])
+  @@index([mockId, status, submittedAt])
+  @@map("ap_attempts")
+}
+
+model ApAttemptAnswer {
+  attemptId  String
+  questionId String
+  response   String?
+  flagged    Boolean  @default(false)
+  updatedAt  DateTime @updatedAt
+
+  attempt  ApAttempt      @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question ApMockQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([attemptId, questionId])
+  @@map("ap_attempt_answers")
+}
+
+model ApMark {
+  attemptId       String
+  questionId      String
+  markerTeacherId String
+  score           Float
+  comment         String?
+  markedAt        DateTime @default(now())
+
+  attempt  ApAttempt      @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question ApMockQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  marker   User           @relation("ApMarker", fields: [markerTeacherId], references: [id], onDelete: Restrict)
+
+  @@id([attemptId, questionId])
+  @@map("ap_marks")
+}
+
+/// start, autosave, section, submit, tab (a soft signal only), marked.
+model ApAttemptEvent {
+  id        String   @id @default(cuid())
+  attemptId String
+  kind      String
+  detail    Json?
+  at        DateTime @default(now())
+
+  attempt ApAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId, at])
+  @@map("ap_attempt_events")
 }

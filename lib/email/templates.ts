@@ -245,3 +245,15 @@ export function renderCartReminderEmail(input: { name: string; items: { title: s
     }),
   };
 }
+
+/** An AP practice mock was marked. Only a link: the score is shown after signing in. */
+export function renderApMarkedEmail(input: { name: string; mockTitle: string; resultUrl: string; siteUrl: string }): EmailContent {
+  const { html, text } = frame({
+    heading: "AP denemen değerlendirildi",
+    intro: [`Merhaba ${firstName(input.name)},`, `"${input.mockTitle}" denemen öğretmenin tarafından değerlendirildi. Sonucunu panelinde görebilirsin.`],
+    cta: { label: "Sonucu gör", href: input.resultUrl },
+    siteUrl: input.siteUrl,
+    footer: ACCOUNT_FOOTER,
+  });
+  return { subject: "AP denemen değerlendirildi", html, text };
+}

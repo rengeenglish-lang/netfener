@@ -1,0 +1,255 @@
+import { after, test } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { db } from "../server/db";
+import {
+  addApExam,
+  addQuestion,
+  apStanding,
+  attemptForMarking,
+  createMaterial,
+  createMock,
+  finishSection,
+  importQuestionsCsv,
+  listMocksForStudent,
+  markMultipleChoice,
+  markQuestion,
+  markingQueue,
+  materialsFor,
+  mockForEditing,
+  mockForStudent,
+  myAttempts,
+  openMaterial,
+  resultForStudent,
+  runnerState,
+  saveAnswers,
+  setMockStatus,
+  startAttempt,
+  startNextSection,
+  submitAttempt,
+  updateQuestion,
+} from "../server/services/ap.service";
+import { studentLandingPath } from "../server/services/exam-subsite.service";
+
+const target = new URL(process.env.DATABASE_URL!);
+if (!["localhost", "127.0.0.1"].includes(target.hostname) || !target.pathname.endsWith("_test")) throw new Error("Requires an isolated localhost *_test database");
+
+const users: string[] = [];
+after(async () => {
+  await db.apMock.deleteMany({ where: { ownerTeacherId: { in: users } } });
+  await db.apMaterial.deleteMany({ where: { title: { startsWith: "test-material" } } });
+  await db.user.deleteMany({ where: { id: { in: users } } });
+  await db.$disconnect();
+});
+
+async function account(role: "STUDENT" | "TEACHER" | "ADMIN", extra: { planChosenAt?: Date } = {}) {
+  const user = await db.user.create({ data: { name: role.toLowerCase(), email: `ap-${randomUUID()}@example.test`, role, ...extra } });
+  users.push(user.id);
+  return user;
+}
+const inAMonth = () => new Date(Date.now() + 30 * 86_400_000);
+const BIO = "ap-biology";
+const CALC = "ap-calculus-ab";
+
+/** A published two-section mock: section 1 has two MCQs, section 2 one written question. */
+async function publishedMock(teacher: { id: string; role: string }, admin: { id: string; role: string }, subjectId = BIO) {
+  const mock = await createMock(teacher, {
+    subjectId,
+    title: "Test mock",
+    sections: [
+      { title: "Multiple choice", directions: "Choose one.", minutes: 30 },
+      { title: "Free response", directions: "Write.", minutes: 20 },
+    ],
+  });
+  await addQuestion(teacher, mock.id, { section: 0, type: "MCQ", prompt: "Q1", choices: ["a", "b", "c", "d"], marks: 1 });
+  await addQuestion(teacher, mock.id, { section: 0, type: "MCQ", prompt: "Q2", choices: ["a", "b", "c", "d"], answerKey: "C", marks: 1 });
+  await addQuestion(teacher, mock.id, { section: 1, type: "FRQ", prompt: "Explain.", marks: 6, wordLimit: 5, rubric: "Mentions osmosis" });
+  await setMockStatus(teacher, mock.id, "REVIEW");
+  await setMockStatus(admin, mock.id, "PUBLISHED");
+  return mock;
+}
+
+test("an AP-only student adds subjects without a plan and sees only AP mocks", async () => {
+  const student = await account("STUDENT");
+  assert.equal((await apStanding(student)).apOnly, false, "nothing added yet");
+  await addApExam(student, BIO);
+  const standing = await apStanding(student);
+  assert.equal(standing.apOnly, true);
+  assert.equal(standing.planned, false);
+  assert.equal(await studentLandingPath(student.id), "/dashboard/ap", "lands on AP, not on the plan picker");
+  assert.deepEqual(await materialsFor(student), { items: [], reason: "ap-only" }, "no Netfener materials");
+
+  const teacher = await account("TEACHER");
+  await assert.rejects(addApExam(teacher, BIO), "subjects are for students");
+});
+
+test("students see only published mocks for subjects they added", async () => {
+  const [student, teacher, admin] = await Promise.all([account("STUDENT"), account("TEACHER"), account("ADMIN")]);
+  await addApExam(student, BIO);
+  const draft = await createMock(teacher, { subjectId: BIO, title: "Draft", sections: [{ title: "S", directions: "", minutes: 10 }] });
+  const live = await publishedMock(teacher, admin);
+  const otherSubject = await publishedMock(teacher, admin, CALC);
+
+  const ids = (await listMocksForStudent(student)).map((m) => m.id);
+  assert.ok(ids.includes(live.id));
+  assert.ok(!ids.includes(draft.id), "drafts are hidden");
+  assert.ok(!ids.includes(otherSubject.id), "subjects not added are hidden");
+  assert.equal(await mockForStudent(student, otherSubject.id), null);
+  await assert.rejects(startAttempt(student, otherSubject.id));
+  await assert.rejects(startAttempt(student, draft.id));
+});
+
+test("teachers cannot publish; an admin approves", async () => {
+  const [teacher, admin] = await Promise.all([account("TEACHER"), account("ADMIN")]);
+  const mock = await createMock(teacher, { subjectId: BIO, title: "M", sections: [{ title: "S", directions: "", minutes: 10 }] });
+  await assert.rejects(setMockStatus(teacher, mock.id, "REVIEW"), /en az bir soru/);
+  await addQuestion(teacher, mock.id, { section: 0, type: "FRQ", prompt: "?" });
+  await setMockStatus(teacher, mock.id, "REVIEW");
+  await assert.rejects(setMockStatus(teacher, mock.id, "PUBLISHED"), /yönetici/);
+  await setMockStatus(admin, mock.id, "PUBLISHED");
+  assert.equal((await db.apMock.findUniqueOrThrow({ where: { id: mock.id } })).status, "PUBLISHED");
+});
+
+test("the exam screen never receives answer keys, rubrics or other sections", async () => {
+  const [student, teacher, admin] = await Promise.all([account("STUDENT"), account("TEACHER"), account("ADMIN")]);
+  await addApExam(student, BIO);
+  const mock = await publishedMock(teacher, admin);
+  const attemptId = await startAttempt(student, mock.id);
+  assert.equal(await startAttempt(student, mock.id), attemptId, "starting again resumes");
+
+  const state = await runnerState(student, attemptId);
+  assert.equal(state.questions.length, 2, "only the open section");
+  const json = JSON.stringify(state);
+  assert.ok(!json.includes("answerKey") && !json.includes("Mentions osmosis") && !json.includes("Explain."));
+
+  const stranger = await account("STUDENT");
+  await assert.rejects(runnerState(stranger, attemptId), "another student cannot open it");
+});
+
+test("one attempt at a time; closed sections lock; time runs out on the server", async () => {
+  const [student, teacher, admin] = await Promise.all([account("STUDENT"), account("TEACHER"), account("ADMIN")]);
+  await addApExam(student, BIO);
+  const a = await publishedMock(teacher, admin);
+  const b = await publishedMock(teacher, admin);
+  const attemptId = await startAttempt(student, a.id);
+  await assert.rejects(startAttempt(student, b.id), /devam eden/);
+
+  const [q1] = (await runnerState(student, attemptId)).questions;
+  await saveAnswers(student, attemptId, [{ questionId: q1.id, response: "z" }]);
+  assert.equal((await runnerState(student, attemptId)).answers[q1.id], undefined, "not a choice");
+  await saveAnswers(student, attemptId, [{ questionId: q1.id, response: "b", flagged: true }]);
+  assert.deepEqual((await runnerState(student, attemptId)).answers[q1.id], { response: "B", flagged: true });
+
+  await finishSection(student, attemptId);
+  const onBreak = await runnerState(student, attemptId);
+  assert.equal(onBreak.sectionEndsAt, null, "break screen");
+  assert.equal(onBreak.questions.length, 0);
+  await assert.rejects(saveAnswers(student, attemptId, [{ questionId: q1.id, response: "A" }]), /kapandı/);
+
+  await startNextSection(student, attemptId);
+  const second = await runnerState(student, attemptId);
+  assert.equal(second.sectionIndex, 1);
+  const frq = second.questions[0];
+  await saveAnswers(student, attemptId, [{ questionId: q1.id, response: "A" }]);
+  assert.equal((await db.apAttemptAnswer.findUniqueOrThrow({ where: { attemptId_questionId: { attemptId, questionId: q1.id } } })).response, "B", "section 1 stays locked");
+  await saveAnswers(student, attemptId, [{ questionId: frq.id, response: "one two three four five six seven" }]);
+  assert.equal((await db.apAttemptAnswer.findUniqueOrThrow({ where: { attemptId_questionId: { attemptId, questionId: frq.id } } })).response, "one two three four five", "word limit");
+
+  // The clock ran out long ago: the next request submits it.
+  await db.apAttempt.update({ where: { id: attemptId }, data: { sectionEndsAt: new Date(Date.now() - 120_000) } });
+  assert.equal((await runnerState(student, attemptId)).status, "SUBMITTED");
+  await assert.rejects(saveAnswers(student, attemptId, [{ questionId: frq.id, response: "late" }]));
+  const kinds = (await db.apAttemptEvent.findMany({ where: { attemptId } })).map((e) => e.kind);
+  for (const k of ["start", "autosave", "section", "submit"]) assert.ok(kinds.includes(k), `logs ${k}`);
+});
+
+test("Değerlendir marks every submitted attempt's MCQs; written answers are marked by hand", async () => {
+  const [s1, s2, teacher, otherTeacher, admin] = await Promise.all([account("STUDENT"), account("STUDENT"), account("TEACHER"), account("TEACHER"), account("ADMIN")]);
+  const mock = await publishedMock(teacher, admin);
+  const attempts: string[] = [];
+  for (const [student, choice] of [[s1, "C"], [s2, "A"]] as const) {
+    await addApExam(student, BIO);
+    const id = await startAttempt(student, mock.id);
+    const qs = (await runnerState(student, id)).questions;
+    await saveAnswers(student, id, [{ questionId: qs[1].id, response: choice }]);
+    await submitAttempt(student, id);
+    attempts.push(id);
+  }
+  assert.equal((await myAttempts(s1))[0].score, null, "no score before marking");
+
+  // Other teachers see nothing of it.
+  assert.equal((await markingQueue(otherTeacher)).length, 0);
+  await assert.rejects(attemptForMarking(otherTeacher, attempts[0]));
+  await assert.rejects(markMultipleChoice(otherTeacher, mock.id));
+  await assert.rejects(mockForEditing(otherTeacher, mock.id));
+  assert.equal((await markingQueue(teacher)).length, 2);
+
+  // Q1 has no key yet: the teacher enters it, then marks.
+  await assert.rejects(markMultipleChoice(teacher, mock.id), /doğru cevabı/);
+  const q1 = (await mockForEditing(teacher, mock.id)).questions[0];
+  await updateQuestion(teacher, q1.id, { section: 0, type: "MCQ", prompt: "Q1", choices: ["a", "b", "c", "d"], answerKey: "B", marks: 1 });
+  await assert.rejects(updateQuestion(teacher, q1.id, { section: 0, type: "MCQ", prompt: "Q1", choices: ["a", "b"], answerKey: "B", marks: 1 }), "choices are fixed once started");
+  assert.deepEqual(await markMultipleChoice(teacher, mock.id), { attempts: 2, finished: 0 });
+
+  const forMarking = await attemptForMarking(teacher, attempts[0]);
+  assert.deepEqual(forMarking.items.map((i) => i.score), [0, 1, null]);
+  const frq = forMarking.items[2];
+  await assert.rejects(markQuestion(teacher, attempts[0], frq.id, 7), "above the question's marks");
+  await assert.rejects(markQuestion(teacher, attempts[0], forMarking.items[0].id, 1), /Değerlendir/);
+  assert.equal(await markQuestion(teacher, attempts[0], frq.id, 4, "Good"), true);
+
+  const result = await resultForStudent(s1, attempts[0]);
+  assert.equal(result.status, "MARKED");
+  assert.equal(result.score, 5);
+  assert.equal(result.maxScore, 8);
+  assert.ok(!JSON.stringify(result).includes("answerKey") && !JSON.stringify(result).includes("osmosis"), "no keys or rubric in results");
+  assert.equal((await myAttempts(s1))[0].score, 5);
+  const note = await db.notification.findFirst({ where: { userId: s1.id, dedupeKey: `ap-marked:${attempts[0]}` } });
+  assert.ok(note && !/\d/.test(note.body ?? ""), "notified, without the score");
+  assert.equal((await resultForStudent(s2, attempts[1])).status, "SUBMITTED", "s2's written answer still waits");
+  await assert.rejects(resultForStudent(s2, attempts[0]), "never another student's result");
+});
+
+test("materials: free flag, paid plans, teachers see free ones and their own", async () => {
+  const [admin, teacher, otherTeacher] = await Promise.all([account("ADMIN"), account("TEACHER"), account("TEACHER")]);
+  const free = await createMaterial(admin, { subjectId: BIO, title: "test-material free", url: "https://example.test/free", isFree: true });
+  const paid = await createMaterial(admin, { subjectId: BIO, title: "test-material paid", url: "https://example.test/paid", isFree: false });
+  const mine = await createMaterial(admin, { subjectId: BIO, title: "test-material teacher", url: "https://example.test/own", isFree: false, ownerTeacherId: teacher.id });
+  await assert.rejects(createMaterial(teacher, { subjectId: BIO, title: "x", url: "https://x.test", isFree: true }), "only admins manage materials");
+
+  const teacherIds = (await materialsFor(teacher)).items.map((m) => m.id);
+  assert.ok(teacherIds.includes(free.id) && teacherIds.includes(mine.id) && !teacherIds.includes(paid.id));
+  assert.ok(!(await materialsFor(otherTeacher)).items.some((m) => m.id === mine.id), "not another teacher's");
+  assert.equal(await openMaterial(otherTeacher, paid.id), null);
+
+  const freePlan = await account("STUDENT", { planChosenAt: new Date() });
+  await addApExam(freePlan, BIO);
+  const seen = await materialsFor(freePlan);
+  assert.equal(seen.reason, "upgrade");
+  assert.equal(seen.items.find((m) => m.id === free.id)?.open, true);
+  assert.equal(seen.items.find((m) => m.id === paid.id)?.open, false);
+  assert.equal(await openMaterial(freePlan, paid.id), null);
+  assert.equal(await openMaterial(freePlan, free.id), "https://example.test/free");
+
+  // A paid plan opens everything; when it ends the materials lock again at once.
+  const sub = await db.planSubscription.create({ data: { userId: freePlan.id, tier: "CIRAK", expiresAt: inAMonth() } });
+  assert.equal(await openMaterial(freePlan, paid.id), "https://example.test/paid");
+  await db.planSubscription.update({ where: { id: sub.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
+  assert.equal((await apStanding(freePlan)).paid, false);
+  assert.equal(await openMaterial(freePlan, paid.id), null);
+});
+
+test("CSV import adds all questions or none", async () => {
+  const teacher = await account("TEACHER");
+  const mock = await createMock(teacher, { subjectId: CALC, title: "CSV", sections: [{ title: "A", directions: "", minutes: 10 }], calculator: true });
+  assert.equal(mock.calculator, true, "calculator allowed for math subjects");
+  const bad = await importQuestionsCsv(teacher, mock.id, "section,type,prompt,choiceA,choiceB,answer\n1,MCQ,Q,x,y,A\n2,MCQ,Q,x,y,A\n");
+  assert.equal(bad.added, 0);
+  assert.match(bad.errors[0], /Satır 3/);
+  const good = await importQuestionsCsv(teacher, mock.id, 'section,type,prompt,choiceA,choiceB,answer,marks\n1,MCQ,"What is 2+2, roughly?",4,5,A,2\n1,FRQ,Show your work,,,,3\n');
+  assert.deepEqual(good, { added: 2, errors: [] });
+  const qs = (await mockForEditing(teacher, mock.id)).questions;
+  assert.equal(qs[0].prompt, "What is 2+2, roughly?");
+  assert.equal(qs[0].answerKey, "A");
+  assert.equal(qs[1].marks, 3);
+});
