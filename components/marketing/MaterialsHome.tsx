@@ -1,12 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, FileText, Play, Users } from "lucide-react";
-import type { listHomepageProducts, listHomepageGroups } from "@/server/services/catalog.service";
+import type { listHomepageGroups } from "@/server/services/catalog.service";
 import { formatTRY } from "@/lib/pricing";
 import { isMonthlyBilledCategory } from "@/lib/billing";
 import { PLATFORM_EXAMS } from "@/lib/platform";
-import { findNetfenerEdition } from "@/lib/netfener-ebook-editions";
-import { ebookFreePromoEndLabel, isEbookFreePromoActive } from "@/lib/netfener-ebook-promo";
 import { lessonDate, lessonTime } from "@/lib/availability";
 import { ExamMockShowcase } from "./ExamMockShowcase";
 import { mockCounts } from "@/lib/mock-counts";
@@ -19,7 +17,6 @@ import type { HomeStatsInput } from "@/lib/home-stats";
 import { AvailabilityHome } from "@/components/availability/AvailabilityHome";
 import styles from "./MaterialsHome.module.css";
 
-type HomeProduct = Awaited<ReturnType<typeof listHomepageProducts>>[number];
 type HomeGroup = Awaited<ReturnType<typeof listHomepageGroups>>[number];
 
 /** Return to the intended activity after registration. */
@@ -36,36 +33,6 @@ const PILLARS = [
 
 
 const MEMBER_NOTE = "Ücretsiz üyelikle";
-
-function ResourceCard({ product }: { product: HomeProduct }) {
-  const edition = findNetfenerEdition(product.slug);
-  const book = edition?.book;
-  const href = book ? `/kaynaklar/e-kitaplar/onizleme/${book.slug}` : product.category === "BOOK" ? `/books/${product.slug}` : `/packages/${product.slug}`;
-  const promo = Boolean(book && edition?.edition !== "print" && isEbookFreePromoActive());
-  const cover = book?.cover ?? product.posterImageUrl;
-  return <article className={styles.card}>
-    <Link href={href} className={styles.bookStage} aria-label={`${product.title}: incele`}>
-      {cover ? <Image src={cover} alt={`${product.title} kapağı`} width={220} height={310} sizes="220px" unoptimized className={book ? styles.bookCover : styles.artwork} /> : <div className={styles.resourceMark}><BookOpen size={48} strokeWidth={1.25} aria-hidden="true" /><span>{product.examType?.name ?? "Netfener"} · Çalışma paketi</span></div>}
-    </Link>
-    <div className={styles.cardBody}>
-      <p className={styles.meta}>{product.examType?.name ?? "İngilizce"} · {book ? "Netfener e-kitapları" : "Çalışma kaynakları"}</p>
-      <h3 className={styles.cardTitle}><Link href={href}>{product.title}</Link></h3>
-      <p className={styles.cardCopy}>{product.shortDescription || product.description || "Sınav hazırlığını destekleyen çalışma kaynağı."}</p>
-      {book ? <div className={styles.facts}>
-        <span className={styles.fact}><FileText size={15} aria-hidden="true" />{book.pages} sayfa · {edition?.edition === "print" ? "Basılı kitap" : edition?.edition === "online" ? "Online okuma" : "PDF e-kitap"}</span>
-        <Link href={href} className={styles.previewLink}>10 sayfayı ücretsiz incele <ArrowRight size={14} aria-hidden="true" /></Link>
-      </div> : null}
-      <div className={styles.cardFooter}>
-        <div>
-          <p className={styles.meta}>{promo ? `${ebookFreePromoEndLabel()} tarihine kadar` : "KDV dahil"}</p>
-          <p className={styles.price}>{promo ? "Ücretsiz" : formatTRY(String(product.salePrice))}</p>
-          {promo ? <p className={styles.meta}>Online okuma ve PDF</p> : null}
-        </div>
-        <Link href={href} className="secondary-button">{book ? "Kitabı incele" : "Kaynağı incele"} <ArrowRight size={16} aria-hidden="true" /></Link>
-      </div>
-    </div>
-  </article>;
-}
 
 function GroupCard({ product }: { product: HomeGroup }) {
   const sessions = product.course?.liveSessions ?? [];
@@ -98,7 +65,7 @@ function GroupCard({ product }: { product: HomeGroup }) {
 
 export type HomeFreeList = { slug: string; title: string; exam: string; description: string; words: number };
 
-export function MaterialsHome({ products, groups = [], reviews = [], isSignedIn = false, stats, freeLists = [] }: { products: HomeProduct[]; groups?: HomeGroup[]; reviews?: PublicReview[]; isSignedIn?: boolean; stats?: HomeStatsInput; freeLists?: HomeFreeList[] }) {
+export function MaterialsHome({ groups = [], reviews = [], isSignedIn = false, stats, freeLists = [] }: { groups?: HomeGroup[]; reviews?: PublicReview[]; isSignedIn?: boolean; stats?: HomeStatsInput; freeLists?: HomeFreeList[] }) {
   const levelTestHref = memberHref("/seviye-tespit", isSignedIn);
   return <main id="main-content" className={styles.home}>
 
@@ -191,15 +158,6 @@ export function MaterialsHome({ products, groups = [], reviews = [], isSignedIn 
       <div className={styles.grid}>{groups.map(product => <GroupCard key={product.id} product={product} />)}</div>
     </section> : null}
 
-    {products.length ? <section className={styles.tinted} aria-labelledby="resources-title">
-      <div className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <div><p className={styles.eyebrow}>Netfener kütüphanesi</p><h2 id="resources-title" className={styles.heading}>İçeriğini gör. <span className={styles.accent}>Kaynağını</span> seç.</h2><p className={styles.copy}>Kitap kapaklarının ötesine geç: örnek sayfaları ve açıklamalı uygulamaları incele, ihtiyacına uygun kaynakla devam et.</p></div>
-          <Link href="/kaynaklar/e-kitaplar" className="secondary-button">E-kitaplar <ArrowRight size={16} aria-hidden="true" /></Link>
-        </div>
-        <div className={styles.grid}>{products.map(product => <ResourceCard key={product.id} product={product} />)}</div>
-      </div>
-    </section> : null}
 
     <SiteReviewsSection reviews={reviews} className="py-16" />
 
