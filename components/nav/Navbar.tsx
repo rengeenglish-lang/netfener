@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import { ApNavbar } from "@/components/nav/ApChrome";
+import { AP_PAGE_HEADER } from "@/lib/ap";
 import { after } from "next/server";
 import { auth } from "@/auth";
 import { cartItemCount } from "@/server/services/cart.service";
@@ -27,6 +30,8 @@ const NAV_LINKS = [
 ];
 
 export async function Navbar() {
+  // AP pages are English only (the AP track has its own header).
+  if ((await headers()).get(AP_PAGE_HEADER) === "1") return <ApNavbar />;
   const session = await auth();
   const userId = session?.user?.id;
   const cartCount = await cartItemCount(userId).catch(() => 0);

@@ -88,10 +88,10 @@ export function CookieBanner() {
 }
 
 /** Footer link that reopens the banner with the current choices. */
-export function CookiePreferencesLink({ className }: { className?: string }) {
+export function CookiePreferencesLink({ className, label = "Çerez tercihleri" }: { className?: string; label?: string }) {
   return (
     <button type="button" className={className} onClick={openCookiePreferences}>
-      Çerez tercihleri
+      {label}
     </button>
   );
 }

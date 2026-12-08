@@ -7,6 +7,14 @@ export const AP_PRACTICE_LABEL = "Netfener practice material. This is not an off
 export const AP_HOME = "/dashboard/ap";
 export const AP_CATALOG = "/ap";
 
+/** Set by proxy.ts on AP pages so the shared header and footer switch to English. */
+export const AP_PAGE_HEADER = "x-netfener-ap";
+
+/** The AP track's pages: the catalog, the exam screen, materials, the student and teacher AP areas. */
+export function isApPath(path: string) {
+  return [AP_CATALOG, AP_HOME, "/admin/ap"].some((p) => path === p || path.startsWith(`${p}/`));
+}
+
 /** After the time runs out the server still accepts answers this long (a slow network, a last click). */
 export const AP_GRACE_MS = 30_000;
 /** The exam screen warns at these many minutes left in a section. */

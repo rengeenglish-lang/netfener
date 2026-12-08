@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 import { authConfig } from "@/auth.config";
+import { AP_PAGE_HEADER, isApPath } from "@/lib/ap";
 
 const { auth } = NextAuth(authConfig);
 
@@ -16,8 +17,14 @@ const ACCOUNT_AREAS = ["/dashboard", "/admin", "/seviye-tespit", "/cocuk", "/ap/
  * study service below sends them to sign up (marketing pages, the shop, Planlar and the blog stay open).
  */
 export default auth((req) => {
-  if (req.auth) return;
   const path = req.nextUrl.pathname;
+  if (req.auth) {
+    // AP pages are English only: tell the shared header and footer (never trusted from the client).
+    const headers = new Headers(req.headers);
+    headers.delete(AP_PAGE_HEADER);
+    if (isApPath(path)) headers.set(AP_PAGE_HEADER, "1");
+    return NextResponse.next({ request: { headers } });
+  }
   const next = path + req.nextUrl.search;
   const account = ACCOUNT_AREAS.some((p) => path === p || path.startsWith(`${p}/`));
   const url = new URL(account ? "/sign-in" : "/register", req.url);
