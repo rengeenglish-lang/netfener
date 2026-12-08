@@ -97,6 +97,13 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
   const [busy, setBusy] = useState(false);
   const [textSize, setTextSize] = usePref("ap-text-size", 1);
   const [contrast, setContrast] = usePref("ap-contrast", false);
+  // Answer eliminator: crossed-out choices are kept in this browser for the attempt.
+  const [eliminator, setEliminator] = usePref("ap-eliminator", false);
+  const [crossed, setCrossed] = usePref<Record<string, string[]>>(`ap-crossed:${initial.attemptId}`, {});
+  const toggleCross = (questionId: string, letter: string) => {
+    const list = crossed[questionId] ?? [];
+    setCrossed({ ...crossed, [questionId]: list.includes(letter) ? list.filter((l) => l !== letter) : [...list, letter] });
+  };
   const [panel, setPanel] = useState<"calc" | "notes" | "ref" | null>(null);
   const pendingKey = `ap-pending:${initial.attemptId}`;
   const pending = useRef<Pending>(store.get<Pending>(pendingKey, {}));
@@ -354,19 +361,54 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
                 <p className="mt-4 whitespace-pre-line leading-relaxed">{q.prompt}</p>
                 {q.image ? <ApImage image={q.image} className="mt-4" /> : null}
                 {q.type === "MCQ" ? (
+                  <>
+                  <div className="mt-4 flex justify-end">
+                    <button type="button" onClick={() => setEliminator(!eliminator)} aria-pressed={eliminator} className={`flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold focus-ring ${eliminator ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : ""}`}>
+                      <span className="line-through decoration-2">ABC</span> Answer eliminator
+                    </button>
+                  </div>
                   <fieldset className="mt-5 space-y-2">
                     <legend className="sr-only">Choose one answer</legend>
                     {choiceLetters(q.choices.length).map((letter, i) => {
                       const on = answers[q.id]?.response === letter;
+                      const out = (crossed[q.id] ?? []).includes(letter);
                       return (
-                        <label key={letter} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${on ? (contrast ? "border-yellow-200 bg-yellow-200/20" : "border-[color:var(--brand)] bg-[color:var(--brand-soft)]") : ""}`}>
-                          <input type="radio" name={`q-${q.id}`} value={letter} checked={on} onChange={() => change(q.id, { response: letter })} className="mt-1" />
-                          <span><b>{letter})</b> {q.choices[i]}</span>
-                        </label>
+                        <div key={letter} className="flex items-stretch gap-2">
+                          <label className={`flex flex-1 cursor-pointer items-start gap-3 rounded-xl border p-3 ${on ? (contrast ? "border-yellow-200 bg-yellow-200/20" : "border-[color:var(--brand)] bg-[color:var(--brand-soft)]") : ""} ${out ? "opacity-50" : ""}`}>
+                            <input
+                              type="radio"
+                              name={`q-${q.id}`}
+                              value={letter}
+                              checked={on}
+                              onChange={() => {
+                                // Choosing a crossed-out answer brings it back.
+                                if (out) toggleCross(q.id, letter);
+                                change(q.id, { response: letter });
+                              }}
+                              className="mt-1"
+                            />
+                            <span className={out ? "line-through" : ""}><b>{letter})</b> {q.choices[i]}</span>
+                            {out ? <span className="sr-only"> (crossed out)</span> : null}
+                          </label>
+                          {eliminator ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!out && on) change(q.id, { response: null });
+                                toggleCross(q.id, letter);
+                              }}
+                              aria-label={out ? `Undo cross-out of choice ${letter}` : `Cross out choice ${letter}`}
+                              className={`w-16 shrink-0 rounded-xl border text-xs font-bold focus-ring ${out ? "underline" : ""}`}
+                            >
+                              {out ? "Undo" : <span className="line-through decoration-2">{letter}</span>}
+                            </button>
+                          ) : null}
+                        </div>
                       );
                     })}
                     {answers[q.id]?.response ? <button type="button" onClick={() => change(q.id, { response: null })} className="text-xs font-bold underline">Clear selection</button> : null}
                   </fieldset>
+                  </>
                 ) : (
                   <div className="mt-5">
                     <label htmlFor={`frq-${q.id}`} className="sr-only">Your answer</label>
