@@ -71,3 +71,14 @@
 @media (prefers-reduced-motion:reduce) { .reelShowcase, .reelGhost { transition:none; } .reelShowcase:hover { transform:none; } }
 /* A soft light behind the book so a cover in the card's own colour still stands out. */
 .reelShowcase .stage::before { content:""; position:absolute; left:50%; top:50%; width:78%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle, rgb(255 255 255/.42), transparent 68%); pointer-events:none; }
+/* Touch screens have no hover: the books turn on their own (slower), unless reduced motion is set. */
+@media (hover:none) {
+  .stage .book { animation:turn 8s linear infinite; }
+  .cardShowcase .stage .book { animation:turnSmall 8s linear infinite; }
+  .reelShowcase .stage .book { animation:turnReel 8s linear infinite; }
+}
+/* On coloured cards the back and spine of the 3D book take the book's colour, like the new covers. */
+.cardShowcase .back, .reelShowcase .back { background:linear-gradient(140deg,var(--from),var(--to)); color:#fff; }
+.cardShowcase .back small, .reelShowcase .back small { color:rgb(255 255 255/.85); }
+.cardShowcase .backRule, .reelShowcase .backRule { background:rgb(255 255 255/.7); }
+.cardShowcase .spine, .reelShowcase .spine { background:linear-gradient(90deg,var(--to),var(--from),var(--to)); color:#fff; }
