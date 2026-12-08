@@ -38,7 +38,7 @@ const isAdmin = (u: ApViewer) => u.role === "ADMIN" || u.role === "SUPER_ADMIN";
 const isTeacher = (u: ApViewer) => u.role === "TEACHER";
 const isStudent = (u: ApViewer) => u.role === "STUDENT";
 
-function need(ok: unknown, message = "Bu işlem için yetkin yok."): asserts ok {
+function need(ok: unknown, message = "You do not have permission to do this."): asserts ok {
   if (!ok) throw new ApError(message);
 }
 
@@ -71,9 +71,9 @@ export async function myApSubjectIds(userId: string) {
 
 /** Any signed-in student may add AP subjects; no plan choice is needed for the AP track. */
 export async function addApExam(user: ApViewer, subjectId: string) {
-  need(isStudent(user), "AP dersleri öğrenci hesaplarına eklenir.");
+  need(isStudent(user), "AP subjects can only be added to student accounts.");
   const subject = await db.apSubject.findFirst({ where: { id: subjectId, isActive: true } });
-  need(subject, "Bu ders bulunamadı.");
+  need(subject, "Subject not found.");
   await db.userApExam.upsert({ where: { userId_subjectId: { userId: user.id, subjectId } }, create: { userId: user.id, subjectId }, update: {} });
   return subject;
 }
@@ -136,7 +136,7 @@ async function logEvent(attemptId: string, kind: string, detail?: Prisma.InputJs
 
 async function ownAttempt(user: ApViewer, attemptId: string) {
   const attempt = await db.apAttempt.findFirst({ where: { id: attemptId, userId: user.id }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true } } } });
-  need(attempt, "Bu deneme bulunamadı.");
+  need(attempt, "Mock not found.");
   return settleOverdue(attempt);
 }
 
@@ -146,14 +146,14 @@ async function ownAttempt(user: ApViewer, attemptId: string) {
  */
 export async function startAttempt(user: ApViewer, mockId: string) {
   const mock = await mockForStudent(user, mockId);
-  need(mock, "Bu denemeye erişimin yok.");
-  need(mock.sections.length && mock._count.questions, "Bu deneme henüz hazır değil.");
+  need(mock, "You do not have access to this mock.");
+  need(mock.sections.length && mock._count.questions, "This mock is not ready yet.");
   const running = await db.apAttempt.findMany({ where: { userId: user.id, status: "IN_PROGRESS" }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true } } } });
   for (const r of running) {
     const settled = await settleOverdue(r);
     if (settled.status !== "IN_PROGRESS") continue;
     if (settled.mockId === mockId) return settled.id;
-    throw new ApError(`Önce devam eden denemeni bitir: ${settled.mock.title}.`);
+    throw new ApError(`Finish the mock you have in progress first: ${settled.mock.title}.`);
   }
   const now = Date.now();
   try {
@@ -169,7 +169,7 @@ export async function startAttempt(user: ApViewer, mockId: string) {
     await logEvent(attempt.id, "start");
     return attempt.id;
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) throw new ApError("Deneme başlatılamadı, tekrar dene.");
+    if (error instanceof Prisma.PrismaClientKnownRequestError) throw new ApError("The mock could not be started. Please try again.");
     throw error;
   }
 }
@@ -221,7 +221,7 @@ export type AnswerInput = { questionId: string; response?: string | null; flagge
 /** Autosave: only the open section, only before its time (plus a short grace) runs out. */
 export async function saveAnswers(user: ApViewer, attemptId: string, input: AnswerInput[]) {
   const attempt = await ownAttempt(user, attemptId);
-  need(attempt.status === "IN_PROGRESS" && attempt.sectionEndsAt, "Bu bölüm kapandı; cevaplar artık değiştirilemez.");
+  need(attempt.status === "IN_PROGRESS" && attempt.sectionEndsAt, "This section is closed; answers can no longer be changed.");
   const ids = [...new Set(input.map((a) => a.questionId))].slice(0, 200);
   const questions = await db.apMockQuestion.findMany({ where: { id: { in: ids }, mockId: attempt.mockId, section: attempt.sectionIndex } });
   const byId = new Map(questions.map((q) => [q.id, q]));
@@ -272,7 +272,7 @@ export async function startNextSection(user: ApViewer, attemptId: string) {
   const attempt = await ownAttempt(user, attemptId);
   if (attempt.status !== "IN_PROGRESS" || attempt.sectionEndsAt) return;
   const section = parseSections(attempt.mock.sections)[attempt.sectionIndex];
-  need(section, "Bölüm bulunamadı.");
+  need(section, "Section not found.");
   await db.apAttempt.updateMany({ where: { id: attemptId, status: "IN_PROGRESS", sectionEndsAt: null }, data: { sectionEndsAt: new Date(Date.now() + section.minutes * 60_000) } });
   await logEvent(attemptId, "section", { opened: attempt.sectionIndex });
 }
@@ -290,8 +290,8 @@ async function submitInternal(attemptId: string, reason: "student" | "time") {
   if (!changed.count) return;
   await logEvent(attemptId, "submit", { reason });
   await notify(attempt.mock.ownerTeacherId, {
-    title: "AP denemesi değerlendirme bekliyor",
-    body: `"${attempt.mock.title}" için yeni bir deneme teslim edildi.`,
+    title: "AP mock waiting to be marked",
+    body: `A new attempt was submitted for "${attempt.mock.title}".`,
     href: `/admin/ap/degerlendirme?mock=${attempt.mock.id}`,
     category: "ADMIN",
     key: `ap-queue:${attempt.mock.id}`,
@@ -387,7 +387,7 @@ export async function createMaterial(user: ApViewer, input: { subjectId: string;
   need(isAdmin(user));
   const title = input.title.trim().slice(0, 200);
   const url = input.url.trim();
-  need(title && /^(https:\/\/|\/(?!\/))/.test(url), "Başlık ve https:// ile başlayan bir bağlantı gerekli.");
+  need(title && /^(https:\/\/|\/(?!\/))/.test(url), "A title and a link starting with https:// are required.");
   return db.apMaterial.create({ data: { subjectId: input.subjectId, title, description: input.description?.trim().slice(0, 1000) || null, url, isFree: input.isFree, ownerTeacherId: input.ownerTeacherId || null } });
 }
 
@@ -408,7 +408,7 @@ export async function deleteMaterial(user: ApViewer, materialId: string) {
 async function manageableMock(user: ApViewer, mockId: string) {
   need(isTeacher(user) || isAdmin(user));
   const mock = await db.apMock.findUnique({ where: { id: mockId } });
-  need(mock && (isAdmin(user) || mock.ownerTeacherId === user.id), "Bu deneme bulunamadı.");
+  need(mock && (isAdmin(user) || mock.ownerTeacherId === user.id), "Mock not found.");
   return mock;
 }
 
@@ -445,8 +445,8 @@ export type MockInput = { subjectId: string; title: string; description?: string
 function cleanMockInput(input: MockInput) {
   const title = input.title.trim().slice(0, 200);
   const sections = parseSections(input.sections);
-  need(title, "Deneme adı gerekli.");
-  need(sections.length, "En az bir bölüm (adı ve süresi) gerekli.");
+  need(title, "A mock title is required.");
+  need(sections.length, "At least one section (with a name and time) is required.");
   return { title, sections, description: input.description?.trim().slice(0, 4000) || null };
 }
 
@@ -454,7 +454,7 @@ export async function createMock(user: ApViewer, input: MockInput) {
   need(isTeacher(user) || isAdmin(user));
   const { title, sections, description } = cleanMockInput(input);
   const subject = await db.apSubject.findUnique({ where: { id: input.subjectId } });
-  need(subject, "Ders seçin.");
+  need(subject, "Choose a subject.");
   return db.apMock.create({
     data: {
       subjectId: subject.id,
@@ -479,7 +479,7 @@ export async function updateMock(user: ApViewer, mockId: string, input: MockInpu
   const subject = await db.apSubject.findUniqueOrThrow({ where: { id: mock.subjectId } });
   // Once someone has started, the sections stay as they were (names and directions may still change).
   const old = parseSections(mock.sections);
-  if (await hasAttempts(mockId)) need(old.length === sections.length && old.every((s, i) => s.minutes === sections[i].minutes), "Öğrenciler başladıktan sonra bölüm sayısı ve süreleri değiştirilemez.");
+  if (await hasAttempts(mockId)) need(old.length === sections.length && old.every((s, i) => s.minutes === sections[i].minutes), "Once students have started, the number of sections and their times cannot change.");
   return db.apMock.update({
     where: { id: mockId },
     data: { title, description, sections, timeLimitMinutes: totalMinutes(sections), calculator: Boolean(input.calculator) && subject.isMath, scratchNotes: Boolean(input.scratchNotes) },
@@ -495,9 +495,9 @@ export async function setMockStatus(user: ApViewer, mockId: string, status: ApMo
   if (status === "PUBLISHED" || status === "REVIEW") {
     const sections = parseSections(mock.sections);
     const counts = await db.apMockQuestion.groupBy({ by: ["section"], where: { mockId }, _count: true });
-    need(sections.every((_, i) => counts.some((c) => c.section === i && c._count > 0)), "Her bölümde en az bir soru olmalı.");
+    need(sections.every((_, i) => counts.some((c) => c.section === i && c._count > 0)), "Every section needs at least one question.");
   }
-  if (status === "PUBLISHED") need(isAdmin(user), "Yayınlamak için yönetici onayı gerekir; denemeyi onaya gönder.");
+  if (status === "PUBLISHED") need(isAdmin(user), "Publishing needs admin approval; send the mock for approval.");
   if (!isAdmin(user)) need(status === "REVIEW" || status === "DRAFT" || status === "ARCHIVED");
   await db.apMock.update({
     where: { id: mockId },
@@ -509,23 +509,23 @@ export type QuestionInput = { section: number; type: "MCQ" | "FRQ"; prompt: stri
 
 function cleanQuestion(input: QuestionInput, sectionCount: number) {
   const prompt = input.prompt.trim().slice(0, 8000);
-  need(prompt, "Soru metni gerekli.");
-  need(Number.isInteger(input.section) && input.section >= 0 && input.section < sectionCount, "Geçerli bir bölüm seçin.");
+  need(prompt, "Question text is required.");
+  need(Number.isInteger(input.section) && input.section >= 0 && input.section < sectionCount, "Choose a valid section.");
   need(input.type === "MCQ" || input.type === "FRQ");
   const marks = Math.round(Number(input.marks ?? 1));
-  need(marks >= 1 && marks <= 100, "Puan 1 ile 100 arasında olmalı.");
+  need(marks >= 1 && marks <= 100, "Marks must be from 1 to 100.");
   const choices = input.type === "MCQ" ? (input.choices ?? []).map((c) => c.trim()).filter(Boolean).slice(0, 6) : [];
-  if (input.type === "MCQ") need(choices.length >= 2, "Çoktan seçmeli soruda en az iki seçenek olmalı.");
+  if (input.type === "MCQ") need(choices.length >= 2, "A multiple-choice question needs at least two choices.");
   const key = input.type === "MCQ" && input.answerKey ? input.answerKey.trim().toUpperCase() : null;
-  if (key) need(choiceLetters(choices.length).includes(key as never), "Doğru cevap seçeneklerden biri olmalı.");
+  if (key) need(choiceLetters(choices.length).includes(key as never), "The correct answer must be one of the choices.");
   const wordLimit = input.type === "FRQ" && input.wordLimit ? Math.round(Number(input.wordLimit)) : null;
-  if (wordLimit !== null) need(wordLimit > 0, "Kelime sınırı pozitif olmalı.");
+  if (wordLimit !== null) need(wordLimit > 0, "The word limit must be positive.");
   return { section: input.section, type: input.type, prompt, choices: input.type === "MCQ" ? choices : Prisma.DbNull, answerKey: key, rubric: input.rubric?.trim().slice(0, 4000) || null, marks, wordLimit };
 }
 
 export async function addQuestion(user: ApViewer, mockId: string, input: QuestionInput) {
   const mock = await manageableMock(user, mockId);
-  need(!(await hasAttempts(mockId)), "Öğrenciler başladıktan sonra soru eklenemez.");
+  need(!(await hasAttempts(mockId)), "Questions cannot be added once students have started.");
   const data = cleanQuestion(input, parseSections(mock.sections).length);
   const order = await db.apMockQuestion.count({ where: { mockId, section: data.section } });
   return db.apMockQuestion.create({ data: { ...data, mockId, order } });
@@ -538,31 +538,31 @@ export async function addQuestion(user: ApViewer, mockId: string, input: Questio
  */
 export async function updateQuestion(user: ApViewer, questionId: string, input: QuestionInput) {
   const question = await db.apMockQuestion.findUnique({ where: { id: questionId } });
-  need(question, "Soru bulunamadı.");
+  need(question, "Question not found.");
   const mock = await manageableMock(user, question.mockId);
   const data = cleanQuestion(input, parseSections(mock.sections).length);
   if (await hasAttempts(mock.id)) {
     const same = data.type === question.type && data.marks === question.marks && data.section === question.section && JSON.stringify(data.type === "MCQ" ? data.choices : []) === JSON.stringify(question.type === "MCQ" ? parseChoices(question.choices) : []);
-    need(same, "Öğrenciler başladıktan sonra yalnızca soru metni, doğru cevap ve değerlendirme ölçütü değiştirilebilir.");
+    need(same, "Once students have started, only the question text, the correct answer and the rubric can change.");
   }
   return db.apMockQuestion.update({ where: { id: questionId }, data });
 }
 
 export async function deleteQuestion(user: ApViewer, questionId: string) {
   const question = await db.apMockQuestion.findUnique({ where: { id: questionId } });
-  need(question, "Soru bulunamadı.");
+  need(question, "Question not found.");
   await manageableMock(user, question.mockId);
-  need(!(await hasAttempts(question.mockId)), "Öğrenciler başladıktan sonra soru silinemez.");
+  need(!(await hasAttempts(question.mockId)), "Questions cannot be deleted once students have started.");
   await db.apMockQuestion.delete({ where: { id: questionId } });
 }
 
 /** Adds every question in the CSV, or none if any line has a problem. */
 export async function importQuestionsCsv(user: ApViewer, mockId: string, csv: string) {
   const mock = await manageableMock(user, mockId);
-  need(!(await hasAttempts(mockId)), "Öğrenciler başladıktan sonra soru eklenemez.");
+  need(!(await hasAttempts(mockId)), "Questions cannot be added once students have started.");
   const { questions, errors } = questionsFromCsv(csv, parseSections(mock.sections).length);
   if (errors.length) return { added: 0, errors };
-  if (!questions.length) return { added: 0, errors: ["Dosyada soru yok."] };
+  if (!questions.length) return { added: 0, errors: ["The file has no questions."] };
   await db.$transaction(async (tx) => {
     const next = new Map<number, number>();
     for (const q of questions) {
@@ -583,7 +583,7 @@ export async function importQuestionsCsv(user: ApViewer, mockId: string, csv: st
 async function markableMock(user: ApViewer, mockId: string) {
   need(isTeacher(user) || isAdmin(user));
   const mock = await db.apMock.findUnique({ where: { id: mockId }, select: { id: true, title: true, ownerTeacherId: true } });
-  need(mock && (isAdmin(user) || mock.ownerTeacherId === user.id), "Bu deneme bulunamadı.");
+  need(mock && (isAdmin(user) || mock.ownerTeacherId === user.id), "Mock not found.");
   return mock;
 }
 
@@ -596,7 +596,7 @@ export async function markMultipleChoice(user: ApViewer, mockId: string) {
   await markableMock(user, mockId);
   const mcqs = await db.apMockQuestion.findMany({ where: { mockId, type: "MCQ" }, select: { id: true, answerKey: true, marks: true } });
   const missing = mcqs.filter((q) => !q.answerKey).length;
-  need(!missing, `${missing} çoktan seçmeli sorunun doğru cevabı girilmemiş.`);
+  need(!missing, `${missing} multiple-choice question(s) have no correct answer yet.`);
   const attempts = await db.apAttempt.findMany({ where: { mockId, status: "SUBMITTED" }, select: { id: true, answers: { select: { questionId: true, response: true } } } });
   let finished = 0;
   for (const attempt of attempts) {
@@ -634,7 +634,7 @@ export async function markingQueue(user: ApViewer, filter: { mockId?: string; fr
 /** One attempt beside the questions, keys and rubrics; only for the mock's owner (or an admin). */
 export async function attemptForMarking(user: ApViewer, attemptId: string) {
   const attempt = await db.apAttempt.findUnique({ where: { id: attemptId }, include: { user: { select: { name: true } } } });
-  need(attempt && attempt.status !== "IN_PROGRESS", "Bu deneme bulunamadı.");
+  need(attempt && attempt.status !== "IN_PROGRESS", "Mock not found.");
   const mock = await markableMock(user, attempt.mockId);
   const [questions, answers, marks, full] = await Promise.all([
     db.apMockQuestion.findMany({ where: { mockId: mock.id }, orderBy: [{ section: "asc" }, { order: "asc" }] }),
@@ -674,12 +674,12 @@ export async function attemptForMarking(user: ApViewer, attemptId: string) {
 /** A score (0 … the question's marks) and comment for one written answer. */
 export async function markQuestion(user: ApViewer, attemptId: string, questionId: string, score: number, comment?: string | null) {
   const attempt = await db.apAttempt.findUnique({ where: { id: attemptId } });
-  need(attempt && attempt.status === "SUBMITTED", "Bu deneme değerlendirmeye açık değil.");
+  need(attempt && attempt.status === "SUBMITTED", "This attempt is not open for marking.");
   await markableMock(user, attempt.mockId);
   const question = await db.apMockQuestion.findFirst({ where: { id: questionId, mockId: attempt.mockId } });
-  need(question, "Soru bulunamadı.");
-  need(question.type === "FRQ", "Çoktan seçmeli sorular \"Değerlendir\" düğmesiyle cevap anahtarına göre puanlanır.");
-  need(Number.isFinite(score) && score >= 0 && score <= question.marks, `Puan 0 ile ${question.marks} arasında olmalı.`);
+  need(question, "Question not found.");
+  need(question.type === "FRQ", "Multiple-choice questions are marked against the answer key with the \"Mark\" button.");
+  need(Number.isFinite(score) && score >= 0 && score <= question.marks, `The score must be from 0 to ${question.marks}.`);
   const data = { markerTeacherId: user.id, score: Math.round(score * 2) / 2, comment: comment?.trim().slice(0, 4000) || null };
   await db.apMark.upsert({ where: { attemptId_questionId: { attemptId, questionId } }, create: { attemptId, questionId, ...data }, update: { ...data, markedAt: new Date() } });
   return finishIfComplete(attemptId);
@@ -696,7 +696,7 @@ async function finishIfComplete(attemptId: string) {
   if (!changed.count) return false;
   await logEvent(attemptId, "marked");
   const href = `${AP_HOME}/sonuc/${attemptId}`;
-  await notify(attempt.user.id, { title: "AP denemen değerlendirildi", body: `"${attempt.mock.title}" sonucun hazır.`, href, category: "RESULT", key: `ap-marked:${attemptId}` }).catch(() => undefined);
+  await notify(attempt.user.id, { title: "Your AP mock has been marked", body: `Your result for "${attempt.mock.title}" is ready.`, href, category: "RESULT", key: `ap-marked:${attemptId}` }).catch(() => undefined);
   const site = getSiteUrl().replace(/\/$/, "");
   await sendOnce(`ap-marked:${attemptId}`, "AP_MARKED", attempt.user.email, renderApMarkedEmail({ name: attempt.user.name, mockTitle: attempt.mock.title, resultUrl: `${site}${href}`, siteUrl: site }));
   return true;

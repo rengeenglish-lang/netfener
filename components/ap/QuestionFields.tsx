@@ -12,51 +12,51 @@ export function QuestionFields({ sections, q, locked = false }: { sections: ApSe
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="block text-xs font-bold">
-          Bölüm
+          Section
           <select name="section" defaultValue={q?.section ?? 0} disabled={locked} className="mt-1 w-full rounded-lg border px-2 py-2 font-normal">
             {sections.map((s, i) => <option key={i} value={i}>{i + 1}. {s.title}</option>)}
           </select>
           {locked ? <input type="hidden" name="section" value={q?.section ?? 0} /> : null}
         </label>
         <label className="block text-xs font-bold">
-          Tür
+          Type
           <select name="type" defaultValue={q?.type ?? "MCQ"} disabled={locked} className="mt-1 w-full rounded-lg border px-2 py-2 font-normal">
-            <option value="MCQ">Çoktan seçmeli</option>
-            <option value="FRQ">Yazılı cevap</option>
+            <option value="MCQ">Multiple choice</option>
+            <option value="FRQ">Free response</option>
           </select>
           {locked ? <input type="hidden" name="type" value={q?.type} /> : null}
         </label>
         <label className="block text-xs font-bold">
-          Puan
+          Marks
           <input name="marks" type="number" min={1} max={100} defaultValue={q?.marks ?? 1} readOnly={locked} className="mt-1 w-full rounded-lg border px-2 py-2 font-normal" />
         </label>
       </div>
       <label className="block text-xs font-bold">
-        Soru
+        Question
         <textarea name="prompt" required rows={3} defaultValue={q?.prompt} className="mt-1 w-full rounded-lg border px-3 py-2 font-normal" />
       </label>
       <fieldset className="rounded-xl border p-3">
-        <legend className="px-1 text-xs font-bold">Çoktan seçmeli: seçenekler ve doğru cevap</legend>
+        <legend className="px-1 text-xs font-bold">Multiple choice: choices and correct answer</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {choices.map((letter, i) => (
             <label key={letter} className="flex items-center gap-2 text-sm">
               <b className="w-4">{letter}</b>
-              <input name="choice" defaultValue={q?.choices[i] ?? ""} readOnly={locked} aria-label={`Seçenek ${letter}`} className="w-full rounded-lg border px-2 py-1.5" />
+              <input name="choice" defaultValue={q?.choices[i] ?? ""} readOnly={locked} aria-label={`Choice ${letter}`} className="w-full rounded-lg border px-2 py-1.5" />
             </label>
           ))}
           <label className="flex items-center gap-2 text-sm font-bold">
-            Doğru cevap
+            Correct answer
             <select name="answerKey" defaultValue={q?.answerKey ?? ""} className="rounded-lg border px-2 py-1.5 font-normal">
-              <option value="">Sonra gireceğim</option>
+              <option value="">Enter later</option>
               {choices.map((l) => <option key={l} value={l}>{l}</option>)}
             </select>
           </label>
         </div>
       </fieldset>
       <fieldset className="grid gap-2 rounded-xl border p-3 sm:grid-cols-[140px_1fr]">
-        <legend className="px-1 text-xs font-bold">Yazılı cevap: kelime sınırı ve değerlendirme ölçütü</legend>
-        <input name="wordLimit" type="number" min={1} defaultValue={q?.wordLimit ?? ""} placeholder="Kelime sınırı" aria-label="Kelime sınırı" className="rounded-lg border px-2 py-1.5 text-sm" />
-        <textarea name="rubric" rows={2} defaultValue={q?.rubric ?? ""} placeholder="Değerlendirme ölçütü (yalnızca sen görürsün)" aria-label="Değerlendirme ölçütü" className="rounded-lg border px-2 py-1.5 text-sm" />
+        <legend className="px-1 text-xs font-bold">Free response: word limit and rubric</legend>
+        <input name="wordLimit" type="number" min={1} defaultValue={q?.wordLimit ?? ""} placeholder="Word limit" aria-label="Word limit" className="rounded-lg border px-2 py-1.5 text-sm" />
+        <textarea name="rubric" rows={2} defaultValue={q?.rubric ?? ""} placeholder="Rubric (only you can see it)" aria-label="Rubric" className="rounded-lg border px-2 py-1.5 text-sm" />
       </fieldset>
     </div>
   );

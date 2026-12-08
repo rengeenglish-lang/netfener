@@ -249,11 +249,11 @@ export function renderCartReminderEmail(input: { name: string; items: { title: s
 /** An AP practice mock was marked. Only a link: the score is shown after signing in. */
 export function renderApMarkedEmail(input: { name: string; mockTitle: string; resultUrl: string; siteUrl: string }): EmailContent {
   const { html, text } = frame({
-    heading: "AP denemen değerlendirildi",
-    intro: [`Merhaba ${firstName(input.name)},`, `"${input.mockTitle}" denemen öğretmenin tarafından değerlendirildi. Sonucunu panelinde görebilirsin.`],
-    cta: { label: "Sonucu gör", href: input.resultUrl },
+    heading: "Your AP mock has been marked",
+    intro: [`Hello ${firstName(input.name)},`, `Your teacher has marked "${input.mockTitle}". Sign in to see your result.`],
+    cta: { label: "View your result", href: input.resultUrl },
     siteUrl: input.siteUrl,
-    footer: ACCOUNT_FOOTER,
+    footer: "You received this email because you took an AP practice mock on Netfener.",
   });
-  return { subject: "AP denemen değerlendirildi", html, text };
+  return { subject: "Your AP mock has been marked", html, text };
 }
