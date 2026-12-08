@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/nav/Navbar";
 import { Footer } from "@/components/nav/Footer";
+import { ApFooter, ApNavbar } from "@/components/nav/ApChrome";
+import { ChromeSwitch } from "@/components/nav/ChromeSwitch";
 import { LiveChatWidget } from "@/components/support/LiveChatWidget";
 import { WhatsAppButton } from "@/components/support/WhatsAppButton";
 import { CookieBanner } from "@/components/consent/CookieBanner";
@@ -40,9 +42,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
-        <Navbar />
+        <ChromeSwitch site={<Navbar />} ap={<ApNavbar />} />
         {children}
-        <Footer />
+        <ChromeSwitch site={<Footer />} ap={<ApFooter />} />
         <LiveChatWidget />
         <WhatsAppButton />
         <CookieBanner />

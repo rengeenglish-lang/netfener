@@ -1,0 +1,42 @@
+-- Every AP exam, grouped as on the catalog page. Existing subjects keep their ids; names, groups
+-- and calculator flags are brought up to date (AP Macro/Microeconomics do not allow calculators).
+ALTER TABLE "ap_subjects" ADD COLUMN "category" TEXT NOT NULL DEFAULT '';
+
+INSERT INTO "ap_subjects" ("id", "slug", "name", "isMath", "category", "sortOrder") VALUES
+  ('ap-calculus-ab', 'calculus-ab', 'AP Calculus AB', true, 'Math & Computer Science', 10),
+  ('ap-calculus-bc', 'calculus-bc', 'AP Calculus BC', true, 'Math & Computer Science', 20),
+  ('ap-precalculus', 'precalculus', 'AP Precalculus', true, 'Math & Computer Science', 30),
+  ('ap-statistics', 'statistics', 'AP Statistics', true, 'Math & Computer Science', 40),
+  ('ap-computer-science-a', 'computer-science-a', 'AP Computer Science A', false, 'Math & Computer Science', 50),
+  ('ap-computer-science-principles', 'computer-science-principles', 'AP Computer Science Principles', false, 'Math & Computer Science', 60),
+  ('ap-biology', 'biology', 'AP Biology', true, 'Sciences', 70),
+  ('ap-chemistry', 'chemistry', 'AP Chemistry', true, 'Sciences', 80),
+  ('ap-environmental-science', 'environmental-science', 'AP Environmental Science', true, 'Sciences', 90),
+  ('ap-physics-1', 'physics-1', 'AP Physics 1: Algebra-Based', true, 'Sciences', 100),
+  ('ap-physics-2', 'physics-2', 'AP Physics 2: Algebra-Based', true, 'Sciences', 110),
+  ('ap-physics-c-mechanics', 'physics-c-mechanics', 'AP Physics C: Mechanics', true, 'Sciences', 120),
+  ('ap-physics-c-em', 'physics-c-em', 'AP Physics C: Electricity and Magnetism', true, 'Sciences', 130),
+  ('ap-english-language', 'english-language', 'AP English Language and Composition', false, 'English', 140),
+  ('ap-english-literature', 'english-literature', 'AP English Literature and Composition', false, 'English', 150),
+  ('ap-african-american-studies', 'african-american-studies', 'AP African American Studies', false, 'History & Social Sciences', 160),
+  ('ap-comparative-government', 'comparative-government', 'AP Comparative Government and Politics', false, 'History & Social Sciences', 170),
+  ('ap-european-history', 'european-history', 'AP European History', false, 'History & Social Sciences', 180),
+  ('ap-human-geography', 'human-geography', 'AP Human Geography', false, 'History & Social Sciences', 190),
+  ('ap-macroeconomics', 'macroeconomics', 'AP Macroeconomics', false, 'History & Social Sciences', 200),
+  ('ap-microeconomics', 'microeconomics', 'AP Microeconomics', false, 'History & Social Sciences', 210),
+  ('ap-psychology', 'psychology', 'AP Psychology', false, 'History & Social Sciences', 220),
+  ('ap-us-government', 'us-government', 'AP United States Government and Politics', false, 'History & Social Sciences', 230),
+  ('ap-us-history', 'us-history', 'AP United States History', false, 'History & Social Sciences', 240),
+  ('ap-world-history', 'world-history', 'AP World History: Modern', false, 'History & Social Sciences', 250),
+  ('ap-art-history', 'art-history', 'AP Art History', false, 'Arts', 260),
+  ('ap-music-theory', 'music-theory', 'AP Music Theory', false, 'Arts', 270),
+  ('ap-chinese', 'chinese', 'AP Chinese Language and Culture', false, 'World Languages & Cultures', 280),
+  ('ap-french', 'french', 'AP French Language and Culture', false, 'World Languages & Cultures', 290),
+  ('ap-german', 'german', 'AP German Language and Culture', false, 'World Languages & Cultures', 300),
+  ('ap-italian', 'italian', 'AP Italian Language and Culture', false, 'World Languages & Cultures', 310),
+  ('ap-japanese', 'japanese', 'AP Japanese Language and Culture', false, 'World Languages & Cultures', 320),
+  ('ap-latin', 'latin', 'AP Latin', false, 'World Languages & Cultures', 330),
+  ('ap-spanish-language', 'spanish-language', 'AP Spanish Language and Culture', false, 'World Languages & Cultures', 340),
+  ('ap-spanish-literature', 'spanish-literature', 'AP Spanish Literature and Culture', false, 'World Languages & Cultures', 350),
+  ('ap-seminar', 'seminar', 'AP Seminar', false, 'Capstone', 360)
+ON CONFLICT ("slug") DO UPDATE SET "name" = EXCLUDED."name", "isMath" = EXCLUDED."isMath", "category" = EXCLUDED."category", "sortOrder" = EXCLUDED."sortOrder";

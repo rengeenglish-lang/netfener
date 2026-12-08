@@ -7,6 +7,7 @@ import { getAccommodation, mockForStudent } from "@/server/services/ap.service";
 import { startAttemptAction } from "@/app/actions/ap";
 import { ApPracticeNotice, FlashMessage } from "@/components/ap/ApNotice";
 import { AP_HOME } from "@/lib/ap";
+import { DeviceCheck } from "@/components/ap/DeviceCheck";
 
 export const metadata: Metadata = { title: "AP Mock" };
 
@@ -56,6 +57,7 @@ export default async function ApMockIntroPage({ params, searchParams }: { params
         <div className="mt-5"><FlashMessage error={hata} /></div>
         <form action={startAttemptAction.bind(null, mock.id)} className="mt-5 flex flex-wrap items-center gap-4">
           <button type="submit" className="primary-button">Start</button>
+          <DeviceCheck />
           <Link href="/ap/preview" className="text-sm font-bold underline">Try the test preview first</Link>
         </form>
       </section>

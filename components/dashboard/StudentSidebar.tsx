@@ -2,7 +2,7 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Check, ChevronRight, ClipboardCheck, HelpCircle, Plus, Sparkles, X } from "lucide-react";
+import { Bell, Check, ChevronRight, ClipboardCheck, HelpCircle, LineChart, MonitorPlay, Plus, Sparkles, X } from "lucide-react";
 import { AP_CATALOG, AP_HOME } from "@/lib/ap";
 import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, STUDENT_HELP, STUDENT_HOME, studentSections, type StudentSection } from "@/lib/student-nav";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
@@ -15,6 +15,8 @@ export type StudentSidebarInfo = {
   steps: { label: string; href: string; done: boolean }[];
   /** Added AP subjects but no Netfener plan yet: the menu shows AP only. */
   apOnly?: boolean;
+  /** Has added AP exams: the AP items are listed in the menu. */
+  hasAp?: boolean;
 };
 
 const GUIDE_KEY = "netfener-first-visit-guide-dismissed";
@@ -126,6 +128,7 @@ export function StudentSidebar({
           );
         })}
       </nav>
+      <ApMenu pathname={pathname} hasAp={Boolean(info.hasAp)} onNavigate={onNavigate} />
       <div className="my-3 border-t border-white/15" />
       <div className="space-y-0.5">
         {secondary.map((s) => {
@@ -158,7 +161,9 @@ export function StudentSidebar({
 function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate }: { pathname: string; firstName: string | null; unreadCount: number; onNavigate?: () => void }) {
   const items = [
     { href: AP_HOME, label: "My AP mocks", icon: ClipboardCheck },
-    { href: AP_CATALOG, label: "Add an AP subject", icon: Plus },
+    { href: `${AP_HOME}#ap-report`, label: "My AP report", icon: LineChart },
+    { href: "/ap/preview", label: "AP exam tool preview", icon: MonitorPlay },
+    { href: AP_CATALOG, label: "Add AP exams", icon: Plus },
     { href: NOTIFICATIONS_HREF, label: "Notifications", icon: Bell },
     { href: "/planlar?sec=1", label: "Choose a Netfener plan", icon: Sparkles },
   ];
@@ -182,5 +187,33 @@ function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate }: { pathname
         })}
       </nav>
     </>
+  );
+}
+
+/** AP items in the student menu: the AP dashboard, the report, the exam tool preview, adding exams. */
+function ApMenu({ pathname, hasAp, onNavigate }: { pathname: string; hasAp: boolean; onNavigate?: () => void }) {
+  const items = hasAp
+    ? [
+        { href: AP_HOME, label: "My AP mocks", icon: ClipboardCheck },
+        { href: `${AP_HOME}#ap-report`, label: "My AP report", icon: LineChart },
+        { href: "/ap/preview", label: "AP exam tool preview", icon: MonitorPlay },
+        { href: AP_CATALOG, label: "Add AP exams", icon: Plus },
+      ]
+    : [{ href: AP_CATALOG, label: "College Board AP Exams", icon: Plus }];
+  return (
+    <div lang="en" className="mt-3">
+      <p className="mb-1 px-3 text-[10px] font-bold tracking-widest text-white/60">AP EXAMS</p>
+      <div className="space-y-0.5">
+        {items.map(({ href, label, icon: Icon }) => {
+          const on = href === AP_HOME ? pathname === AP_HOME || pathname.startsWith(`${AP_HOME}/`) : pathname === href;
+          return (
+            <Link key={href} href={href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={"glass-item glass-item-small " + (on ? "glass-item-active" : "")}>
+              <Icon size={18} aria-hidden="true" />
+              <span className="text-[13px] font-semibold">{label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
   );
 }

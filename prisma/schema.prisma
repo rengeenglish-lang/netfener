@@ -3085,6 +3085,8 @@ model ApSubject {
   name      String
   /// Math-type subjects: mocks may turn on the calculator.
   isMath    Boolean  @default(false)
+  /// Group on the catalog page (Sciences, English, ...).
+  category  String   @default("")
   sortOrder Int      @default(0)
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())

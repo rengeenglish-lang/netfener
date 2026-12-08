@@ -13,3 +13,8 @@ export function FlashMessage({ ok, error }: { ok?: string; error?: string }) {
     </p>
   );
 }
+
+/** Shown wherever the College Board name is used. */
+export function ApTrademarkNotice({ className = "" }: { className?: string }) {
+  return <p className={`text-xs text-[color:var(--muted)] ${className}`}>AP® and College Board® are registered trademarks of the College Board, which is not affiliated with, and does not endorse, Netfener.</p>;
+}

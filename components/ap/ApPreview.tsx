@@ -37,27 +37,43 @@ const QUESTIONS: RunnerState["questions"][] = [
  * every tool (timer, highlights and notes, answer eliminator, line reader, calculator, reference
  * sheet, break, review page) before a real mock. Nothing is sent to the server or marked.
  */
-export function ApPreview() {
+export type PreviewExam = {
+  title: string;
+  sections: ApSection[];
+  questions: RunnerState["questions"][];
+  reference: RunnerState["reference"];
+  calculator: boolean;
+  scratchNotes: boolean;
+  breakMinutes: number;
+};
+
+const SAMPLE: PreviewExam = {
+  title: "Test preview",
+  sections: SECTIONS,
+  questions: QUESTIONS,
+  reference: { text: "Area of a circle: A = πr²\nPythagoras: a² + b² = c²\nGrowth: N = N₀ · eʳᵗ", image: null },
+  calculator: true,
+  scratchNotes: true,
+  breakMinutes: 1,
+};
+
+/** The sample preview for students, or (with `exam`) a teacher trying their own mock. */
+export function ApPreview({ exam = SAMPLE, doneHref = `${AP_HOME}?preview=done`, label = "Test preview: try the tools. Nothing here is saved or marked." }: { exam?: PreviewExam; doneHref?: string; label?: string }) {
   // Created once, when the preview opens (the clock starts then).
-  const [{ initial, api }] = useState(createPreview);
-  return (
-    <ExamRunner
-      initial={initial}
-      api={api}
-      doneHref={`${AP_HOME}?preview=done`}
-      banner={<p className="bg-sky-100 px-4 py-1.5 text-center text-xs font-bold text-sky-900">Test preview: try the tools. Nothing here is saved or marked.</p>}
-    />
-  );
+  const [{ initial, api }] = useState(() => createPreview(exam));
+  return <ExamRunner initial={initial} api={api} doneHref={doneHref} banner={<p className="bg-sky-100 px-4 py-1.5 text-center text-xs font-bold text-sky-900">{label}</p>} />;
 }
 
 /** A small in-browser exam: the same state machine as the server, without saving anything. */
-function createPreview() {
+function createPreview(exam: PreviewExam) {
+    const SECTIONS = exam.sections;
+    const QUESTIONS = exam.questions;
     const attemptId = "preview";
     const st = { section: 0, endsAt: Date.now() + SECTIONS[0].minutes * 60_000 as number | null, breakEndsAt: null as number | null, done: false };
     const answers: Record<string, { response: string | null; flagged: boolean }> = {};
     const snapshot = (): RunnerState => ({
       attemptId,
-      mockTitle: "Test preview",
+      mockTitle: exam.title,
       subjectName: "Preview",
       status: st.done ? "SUBMITTED" : "IN_PROGRESS",
       sections: SECTIONS,
@@ -65,12 +81,12 @@ function createPreview() {
       sectionEndsAt: st.endsAt ? new Date(st.endsAt).toISOString() : null,
       breakEndsAt: st.breakEndsAt ? new Date(st.breakEndsAt).toISOString() : null,
       serverNow: new Date().toISOString(),
-      calculator: true,
-      scratchNotes: true,
+      calculator: exam.calculator,
+      scratchNotes: exam.scratchNotes,
       // The preview shows the read-aloud tool so everyone can try it.
       textToSpeech: true,
       extraTimePercent: 0,
-      reference: { text: "Area of a circle: A = πr²\nPythagoras: a² + b² = c²\nGrowth: N = N₀ · eʳᵗ", image: null },
+      reference: exam.reference,
       questions: st.endsAt ? QUESTIONS[st.section] : [],
       answers: st.endsAt ? Object.fromEntries(QUESTIONS[st.section].filter((q) => answers[q.id]).map((q) => [q.id, answers[q.id]])) : {},
     });
@@ -89,7 +105,7 @@ function createPreview() {
         else {
           st.section += 1;
           st.endsAt = null;
-          st.breakEndsAt = Date.now() + 60_000;
+          st.breakEndsAt = exam.breakMinutes > 0 ? Date.now() + exam.breakMinutes * 60_000 : null;
         }
         return ok();
       },

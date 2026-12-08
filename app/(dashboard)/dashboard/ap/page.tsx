@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, BookOpen, Clock, Plus, X } from "lucide-react";
 import { getAuthContext } from "@/server/auth/context";
-import { apStanding, listMocksForStudent, listSubjects, myApSubjectIds, myAttempts } from "@/server/services/ap.service";
+import { apStanding, listMocksForStudent, listSubjects, myApSubjectIds, myAttempts, studentReport } from "@/server/services/ap.service";
 import { removeApExamAction } from "@/app/actions/ap";
 import { ApPracticeNotice } from "@/components/ap/ApNotice";
 import { AP_CATALOG, AP_HOME, parseSections } from "@/lib/ap";
 import { CHOOSE_PLAN_HREF } from "@/server/services/plan-choice.service";
 import { NOTIFICATIONS_HREF } from "@/lib/student-nav";
+import { DeviceCheck } from "@/components/ap/DeviceCheck";
 
 export const metadata: Metadata = { title: "My AP Mocks" };
 
@@ -18,7 +19,7 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
   const { preview } = await searchParams;
   const user = await getAuthContext();
   if (!user) return null;
-  const [subjects, mine, mocks, attempts, standing] = await Promise.all([listSubjects(), myApSubjectIds(user.id), listMocksForStudent(user), myAttempts(user), apStanding(user)]);
+  const [subjects, mine, mocks, attempts, standing, report] = await Promise.all([listSubjects(), myApSubjectIds(user.id), listMocksForStudent(user), myAttempts(user), apStanding(user), studentReport(user)]);
   const added = subjects.filter((s) => mine.includes(s.id));
   return (
     <main lang="en" className="space-y-6">
@@ -28,7 +29,10 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
         <p className="page-copy mt-2">Mocks for your subjects are here. Your teacher marks each mock you submit; you get a notification and an email when your result is ready.</p>
         <ApPracticeNotice className="mt-3" />
         {preview === "done" ? <p role="status" className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-900">You finished the test preview. Nothing was saved; start a real mock below when you are ready.</p> : null}
-        <p className="mt-4 text-sm">New to the exam screen? <Link href="/ap/preview" className="font-bold underline">Try the test preview</Link>: a short sample mock to practise with every tool. Nothing is saved.</p>
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+          <DeviceCheck />
+          <span>New to the exam screen? <Link href="/ap/preview" className="font-bold underline">Try the test preview</Link>: a short sample mock to practise with every tool. Nothing is saved.</span>
+        </div>
         {standing.apOnly ? (
           <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
             You are seeing AP mocks only. To use the rest of Netfener, <Link href={CHOOSE_PLAN_HREF} className="font-bold underline">choose a plan</Link> (the free plan works too).
@@ -38,8 +42,8 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
 
       <section className="dashboard-panel" aria-labelledby="ap-subjects">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="ap-subjects" className="text-lg font-black">My AP subjects</h2>
-          <Link href={AP_CATALOG} className="ghost-button inline-flex items-center gap-1.5"><Plus size={16} aria-hidden="true" /> Add subject</Link>
+          <h2 id="ap-subjects" className="text-lg font-black">My AP exams</h2>
+          <Link href={AP_CATALOG} className="ghost-button inline-flex items-center gap-1.5"><Plus size={16} aria-hidden="true" /> Add AP exams</Link>
         </div>
         {added.length ? (
           <ul className="mt-4 flex flex-wrap gap-2">
@@ -53,7 +57,7 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-sm text-[color:var(--muted)]">You have not added a subject yet. <Link href={AP_CATALOG} className="font-bold underline">Browse AP subjects</Link>.</p>
+          <p className="mt-3 text-sm text-[color:var(--muted)]">You have not added an AP exam yet. <Link href={AP_CATALOG} className="font-bold underline">Browse College Board AP Exams</Link>.</p>
         )}
       </section>
 
@@ -74,6 +78,40 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
           <p className="mt-3 text-sm text-[color:var(--muted)]">{added.length ? "No mocks are published for your subjects yet; check back soon." : "Add a subject to see its mocks here."}</p>
         )}
       </section>
+
+      {report.length ? (
+        <section className="dashboard-panel" aria-labelledby="ap-report">
+          <h2 id="ap-report" className="text-lg font-black">My report</h2>
+          <p className="mt-1 text-sm text-[color:var(--muted)]">Scores are percentages of the marks available, from mocks your teacher has marked.</p>
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            {report.map((r) => (
+              <article key={r.subjectId} className="rounded-2xl border border-[color:var(--border)] p-4">
+                <h3 className="font-black">{r.name}</h3>
+                {r.taken ? (
+                  <>
+                    <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+                      <div><dt className="text-xs text-[color:var(--muted)]">Average</dt><dd className="text-2xl font-black tabular-nums">{r.average ?? "—"}{r.average !== null ? "%" : ""}</dd></div>
+                      <div><dt className="text-xs text-[color:var(--muted)]">Best</dt><dd className="text-2xl font-black tabular-nums">{r.best ?? "—"}{r.best !== null ? "%" : ""}</dd></div>
+                      <div><dt className="text-xs text-[color:var(--muted)]">Mocks taken</dt><dd className="text-2xl font-black tabular-nums">{r.taken}</dd></div>
+                    </dl>
+                    {r.trend.length > 1 ? (
+                      <div className="mt-3 flex h-14 items-end gap-1" role="img" aria-label={`Scores in order: ${r.trend.join("%, ")}%`}>
+                        {r.trend.map((v, i) => <span key={i} className="flex-1 rounded-t bg-[color:var(--brand)]" style={{ height: `${Math.max(v, 4)}%` }} />)}
+                      </div>
+                    ) : null}
+                    <p className="mt-2 text-xs text-[color:var(--muted)]">
+                      {r.latest ? `Latest: ${r.latest.pct}% on ${r.latest.title}. ` : ""}
+                      {r.waiting ? `${r.waiting} waiting to be marked.` : ""}
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-2 text-sm text-[color:var(--muted)]">No mocks taken yet.</p>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="dashboard-panel" aria-labelledby="ap-results">
         <div className="flex flex-wrap items-center justify-between gap-3">

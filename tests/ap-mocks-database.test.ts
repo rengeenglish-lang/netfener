@@ -29,6 +29,9 @@ import {
   submitAttempt,
   updateMock,
   setAccommodation,
+  studentReport,
+  teacherReport,
+  mockForTeacherPreview,
   updateQuestion,
   uploadImage,
   imageForViewer,
@@ -86,7 +89,8 @@ test("an AP-only student adds subjects without a plan and sees only AP mocks", a
   assert.deepEqual(await materialsFor(student), { items: [], reason: "ap-only" }, "no Netfener materials");
 
   const teacher = await account("TEACHER");
-  await assert.rejects(addApExam(teacher, BIO), "subjects are for students");
+  await addApExam(teacher, BIO);
+  assert.equal((await apStanding(teacher)).apOnly, false, "teachers are never AP-only students");
 });
 
 test("students see only published mocks for subjects they added", async () => {
@@ -341,4 +345,36 @@ test("accommodations: admins set extra time and read-aloud; section clocks inclu
 
   await setAccommodation(admin, { email: student.email, extraTimePercent: 0, textToSpeech: false });
   assert.equal(await db.apAccommodation.count({ where: { userId: student.id } }), 0, "cleared");
+});
+
+test("reports: students per AP exam, teachers over their own mocks; teachers try their own mock", async () => {
+  const [teacher, otherTeacher, admin, student] = await Promise.all([account("TEACHER"), account("TEACHER"), account("ADMIN"), account("STUDENT")]);
+  const mock = await publishedMock(teacher, admin);
+  await Promise.all([addApExam(student, BIO), addApExam(teacher, BIO), addApExam(otherTeacher, BIO)]);
+  const id = await startAttempt(student, mock.id);
+  const [, q2] = (await runnerState(student, id)).questions;
+  await saveAnswers(student, id, [{ questionId: q2.id, response: "C" }]);
+  await submitAttempt(student, id);
+
+  let [row] = await studentReport(student);
+  assert.deepEqual({ taken: row.taken, waiting: row.waiting, average: row.average }, { taken: 1, waiting: 1, average: null });
+  let [t] = await teacherReport(teacher);
+  assert.deepEqual({ mocks: t.mocks, published: t.published, students: t.students, waiting: t.waiting }, { mocks: 1, published: 1, students: 1, waiting: 1 });
+  assert.equal((await teacherReport(otherTeacher))[0].students, 0, "only their own mocks count");
+
+  const q1 = (await mockForEditing(teacher, mock.id)).questions[0];
+  await updateQuestion(teacher, q1.id, { section: 0, type: "MCQ", prompt: "Q1", choices: ["a", "b", "c", "d"], answerKey: "A", marks: 1 });
+  await markMultipleChoice(teacher, mock.id);
+  const frq = (await attemptForMarking(teacher, id)).items[2];
+  await markQuestion(teacher, id, frq.id, 3);
+  [row] = await studentReport(student);
+  assert.equal(row.average, 50, "4 of 8 marks");
+  [t] = await teacherReport(teacher);
+  assert.equal(t.average, 50);
+
+  const preview = await mockForTeacherPreview(teacher, mock.id);
+  assert.equal(preview.questions.length, 2);
+  assert.ok(!JSON.stringify(preview).includes("answerKey") && !JSON.stringify(preview).includes("osmosis"), "no keys or rubric");
+  await assert.rejects(mockForTeacherPreview(otherTeacher, mock.id));
+  await assert.rejects(mockForTeacherPreview(student, mock.id));
 });

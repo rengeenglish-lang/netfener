@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireStaff } from "@/server/auth/context";
-import { listSubjects } from "@/server/services/ap.service";
+import { listSubjects, myApSubjectIds } from "@/server/services/ap.service";
 import { createMockAction } from "@/app/actions/ap";
 import { MockForm } from "@/components/ap/MockForm";
 import { FlashMessage } from "@/components/ap/ApNotice";
@@ -9,8 +9,10 @@ import { FlashMessage } from "@/components/ap/ApNotice";
 export const metadata: Metadata = { title: "New AP mock" };
 
 export default async function NewApMockPage({ searchParams }: { searchParams: Promise<{ hata?: string }> }) {
-  await requireStaff();
-  const [{ hata }, subjects] = await Promise.all([searchParams, listSubjects()]);
+  const user = await requireStaff();
+  const [{ hata }, all, mine] = await Promise.all([searchParams, listSubjects(), myApSubjectIds(user.id)]);
+  // The teacher's own AP exams come first.
+  const subjects = [...all.filter((s) => mine.includes(s.id)), ...all.filter((s) => !mine.includes(s.id))];
   return (
     <main lang="en" className="space-y-6">
       <Link href="/admin/ap" className="text-sm font-bold underline">← AP mocks</Link>
