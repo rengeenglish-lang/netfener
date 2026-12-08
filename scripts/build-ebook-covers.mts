@@ -1,6 +1,6 @@
 /**
  * Puts the series covers (scripts/ebook-covers/designs.ts) on the Netfener books:
- *   public/ebooks/covers/<slug>.jpg     the cover the shop shows
+ *   public/ebooks/covers/v2/<slug>.jpg  the cover the shop shows (v2: new path so cached old covers are not served)
  *   public/ebooks/previews/<slug>-1.jpg preview page 1
  *   page 1 of content/ebooks/<book>.pdf and of public/ebooks/previews/<slug>.pdf (vector), and the
  *   last page too for books whose last page is a back cover.
@@ -25,7 +25,7 @@ function replacePage(doc: mupdf.PDFDocument, index: number, source: mupdf.PDFDoc
 }
 
 async function main() {
-  await mkdir("public/ebooks/covers", { recursive: true });
+  await mkdir("public/ebooks/covers/v2", { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const ctx = await browser.newContext({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 1.25 });
   const tab = await ctx.newPage();
@@ -42,7 +42,7 @@ async function main() {
     if (!book) throw new Error(`No catalogue entry for ${design.slug}`);
     const front = await render(coverHtml(design));
     const back = design.back ? await render(backCoverHtml(design)) : null;
-    await writeFile(`public/ebooks/covers/${design.slug}.jpg`, front.jpeg);
+    await writeFile(`public/ebooks/covers/v2/${design.slug}.jpg`, front.jpeg);
     await writeFile(`public/ebooks/previews/${design.slug}-1.jpg`, front.jpeg);
 
     for (const target of [`content/ebooks/${book.filename}`, `public/ebooks/previews/${book.slug}.pdf`]) {

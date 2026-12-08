@@ -49,3 +49,25 @@
 @keyframes turnSmall { from { transform:rotateX(5deg) rotateY(-22deg) scale(.86); } to { transform:rotateX(5deg) rotateY(338deg) scale(.86); } }
 @media (hover:hover) { .cardShowcase .stage:hover .book { animation:turnSmall 4s linear infinite; } }
 .cardShowcase .stage:focus-visible .book { animation:turnSmall 4s linear infinite; }
+
+/* Reel variant: a 9:16 card in the book's colour. The book sits in the upper part, the faded word runs
+   down the right edge, and the caption (title, preview) sits at the bottom like a reel's. */
+.reelShowcase { --bs:.68; position:relative; aspect-ratio:9/16; display:flex; flex-direction:column; overflow:hidden; border-radius:26px; color:#fff;
+  background:radial-gradient(80% 45% at 30% 18%, rgb(255 255 255/.28), transparent 70%), linear-gradient(165deg,var(--from,#1f8a4c),var(--to,#0c5a30));
+  box-shadow:0 18px 40px rgb(15 23 42/.16), inset 0 1px 0 rgb(255 255 255/.35); transition:transform .3s ease, box-shadow .3s ease; }
+.reelShowcase:hover { transform:translateY(-6px); box-shadow:0 28px 60px rgb(15 23 42/.24), inset 0 1px 0 rgb(255 255 255/.35); }
+.reelShowcase .stage { position:relative; flex:1; min-height:0; height:auto; }
+.reelShowcase .book { transform:rotateX(5deg) rotateY(-22deg) scale(var(--bs)); }
+.reelShowcase .front, .reelShowcase .back { box-shadow:0 26px 40px rgb(0 0 0/.35); }
+.reelGhost { position:absolute; top:0; bottom:0; right:-.06em; display:flex; align-items:center; writing-mode:vertical-rl; font-size:clamp(92px,9vw,128px); line-height:1; text-transform:uppercase; white-space:nowrap; opacity:.14; pointer-events:none; transition:transform .5s ease, opacity .5s ease; }
+.reelShowcase:hover .reelGhost { transform:translateY(-12px); opacity:.22; }
+.reelBadge { position:absolute; z-index:1; left:14px; top:14px; border-radius:999px; padding:5px 11px; font-size:11px; font-weight:800; letter-spacing:.04em; background:rgb(255 255 255/.2); box-shadow:inset 0 0 0 1px rgb(255 255 255/.32); backdrop-filter:blur(6px); }
+.reelCaption { position:relative; padding:56px 18px 18px; background:linear-gradient(180deg, transparent, rgb(0 0 0/.32)); }
+.reelButton { margin-top:12px; width:100%; border-radius:999px; padding:9px 14px; font-size:13px; font-weight:800; color:#fff; background:rgb(255 255 255/.2); box-shadow:inset 0 0 0 1px rgb(255 255 255/.35); backdrop-filter:blur(6px); cursor:pointer; transition:background .2s; }
+.reelButton:hover { background:rgb(255 255 255/.32); }
+@keyframes turnReel { from { transform:rotateX(5deg) rotateY(-22deg) scale(var(--bs)); } to { transform:rotateX(5deg) rotateY(338deg) scale(var(--bs)); } }
+@media (hover:hover) { .reelShowcase .stage:hover .book { animation:turnReel 4s linear infinite; } }
+.reelShowcase .stage:focus-visible .book { animation:turnReel 4s linear infinite; }
+@media (prefers-reduced-motion:reduce) { .reelShowcase, .reelGhost { transition:none; } .reelShowcase:hover { transform:none; } }
+/* A soft light behind the book so a cover in the card's own colour still stands out. */
+.reelShowcase .stage::before { content:""; position:absolute; left:50%; top:50%; width:78%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle, rgb(255 255 255/.42), transparent 68%); pointer-events:none; }

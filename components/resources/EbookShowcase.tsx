@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useId, useRef, useState } from "react";
 import type { NetfenerEbook } from "@/lib/netfener-ebooks";
 import { displayFont } from "@/lib/display-font";
@@ -12,12 +12,15 @@ import styles from "./EbookShowcase.module.css";
  * stage; "card" puts it on a coloured stage, standing out of the top, with a faded word behind it,
  * to match the exam cards elsewhere on the site.
  */
-export function EbookShowcase({ book, variant = "panel", from, to, ghost }: {
+export function EbookShowcase({ book, variant = "panel", from, to, ghost, badge, children }: {
   book: NetfenerEbook;
-  variant?: "panel" | "card";
+  /** "reel": a 9:16 card in the book's colour; the word runs down the side, `children` is the caption. */
+  variant?: "panel" | "card" | "reel";
   from?: string;
   to?: string;
   ghost?: string;
+  badge?: string;
+  children?: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -29,8 +32,11 @@ export function EbookShowcase({ book, variant = "panel", from, to, ghost }: {
     dialog.current?.showModal();
   }
   const card = variant === "card";
-  return <div className={card ? styles.cardShowcase : styles.showcase} style={card ? { "--from": from, "--to": to } as CSSProperties : undefined}>
+  const reel = variant === "reel";
+  return <div className={reel ? styles.reelShowcase : card ? styles.cardShowcase : styles.showcase} style={card || reel ? { "--from": from, "--to": to } as CSSProperties : undefined}>
     {card ? <span className={styles.ghost} aria-hidden="true"><span className={displayFont.className}>{ghost}</span></span> : null}
+    {reel ? <span className={`${styles.reelGhost} ${displayFont.className}`} aria-hidden="true">{ghost}</span> : null}
+    {reel && badge ? <span className={styles.reelBadge}>{badge}</span> : null}
     <button type="button" className={styles.stage} onClick={preview} aria-label={book.title + ": 10 sayfalık önizlemeyi aç"}>
       <span className={styles.book}>
         <span className={styles.front}><Image src={book.cover} alt={book.title + " kitap kapağı"} fill sizes="240px" /></span>
@@ -41,7 +47,12 @@ export function EbookShowcase({ book, variant = "panel", from, to, ghost }: {
         <span className={styles.bottom} aria-hidden="true" />
       </span>
     </button>
-    {card ? (
+    {reel ? (
+      <div className={styles.reelCaption}>
+        {children}
+        <button type="button" className={styles.reelButton} onClick={preview}>▶ 10 sayfalık önizleme</button>
+      </div>
+    ) : card ? (
       <button type="button" className={styles.glassButton} onClick={preview}>10 sayfalık önizleme</button>
     ) : (
       <>

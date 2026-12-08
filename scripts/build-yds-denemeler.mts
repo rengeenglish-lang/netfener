@@ -1,7 +1,7 @@
 /**
  * Builds the two "Özgün YDS Denemeleri" books from content/yds-denemeler:
  *   content/ebooks/netfener-yds-denemeleri-set-{1,2}.pdf          (the books, private)
- *   public/ebooks/covers/yds-denemeleri-set-{1,2}.jpg             (covers)
+ *   public/ebooks/covers/v2/yds-denemeleri-set-{1,2}.jpg             (covers)
  *   public/ebooks/previews/yds-denemeleri-set-{1,2}-{1..10}.jpg   (preview pages) and .pdf
  *
  * Each book: cover, how-to + contents, then per test an opener page, two-column question pages
@@ -369,10 +369,10 @@ async function buildSet(browser: import("playwright").Browser, set: (typeof SETS
   const sheetAt = await all.evaluateAll((els) => els.findIndex((e) => e.querySelector(".as")));
   const preview = [0, 1, firstFlow - 1, firstFlow, firstFlow + 1, firstFlow + 2, firstFlow + 3, sheetAt, keysAt, solAt];
   await mkdir(out("public/ebooks/previews"), { recursive: true });
-  await mkdir(out("public/ebooks/covers"), { recursive: true });
+  await mkdir(out("public/ebooks/covers/v2"), { recursive: true });
   for (const [i, at] of preview.entries()) {
     const jpeg = await all.nth(at).screenshot({ type: "jpeg", quality: 84, scale: "device" });
-    if (i === 0) await writeFile(out(`public/ebooks/covers/${set.slug}.jpg`), jpeg);
+    if (i === 0) await writeFile(out(`public/ebooks/covers/v2/${set.slug}.jpg`), jpeg);
     await writeFile(out(`public/ebooks/previews/${set.slug}-${i + 1}.jpg`), jpeg);
   }
   const full = mupdf.Document.openDocument(pdf, "application/pdf") as mupdf.PDFDocument;
