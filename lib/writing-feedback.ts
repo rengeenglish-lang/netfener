@@ -4,7 +4,6 @@
  * network) so the rules are unit-tested; server/services/writing-feedback.service.ts does the I/O.
  */
 import { z } from "zod";
-import type { PlanTierCode } from "@/lib/plans";
 import { HAIKU_MODEL, HAIKU_PRICING, haikuCostUsd, haikuReserveUsd, monthlyCapFromEnv } from "@/lib/ai-haiku";
 
 export const WRITING_FEEDBACK_MODEL = HAIKU_MODEL;
@@ -110,13 +109,6 @@ export const WRITING_FEEDBACK_KINDS = {
 export type WritingKindKey = keyof typeof WRITING_FEEDBACK_KINDS;
 export const WRITING_KIND_KEYS = Object.keys(WRITING_FEEDBACK_KINDS) as WritingKindKey[];
 export const isWritingKind = (v: unknown): v is WritingKindKey => typeof v === "string" && v in WRITING_FEEDBACK_KINDS;
-
-/** Gradings per calendar month (UTC). Staff are unlimited so they can check the feature. */
-export const MONTHLY_ALLOWANCE: Record<PlanTierCode | "NONE", number> = { NONE: 3, BASLANGIC: 10, CIRAK: 30, UZMAN: 60 };
-export function monthlyAllowance(tier: PlanTierCode | null | undefined, isStaff: boolean): number {
-  if (isStaff) return Number.POSITIVE_INFINITY;
-  return MONTHLY_ALLOWANCE[tier ?? "NONE"];
-}
 
 export const monthStart = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 

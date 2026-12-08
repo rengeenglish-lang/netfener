@@ -49,7 +49,7 @@ export default async function WritingFeedbackPage() {
 
       {!allowance.unlimited ? (
         <p className="mt-3 text-sm text-[color:var(--muted)]">
-          Aylık hakkın: {allowance.limit} değerlendirme. Daha fazlası için{" "}
+          {allowance.limit > 0 ? `Aylık hakkın: ${allowance.limit} değerlendirme (bu ay ${allowance.used} kullandın).` : "Yazma kontrolü planına dahil değil: Çırak planında ayda 2, Uzman planında sınırsız."} Daha fazlası için{" "}
           <Link href="/planlar" className="font-bold text-[color:var(--accent-strong)] underline">planlara göz at</Link>.
         </p>
       ) : null}

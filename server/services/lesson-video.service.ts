@@ -1,4 +1,5 @@
 import "server-only";
+import { canPreviewFirstTopic } from "@/server/services/exam-access";
 import { db } from "@/server/db";
 import { getPlanAccess } from "@/server/services/plans.service";
 import { enrollmentGrantsAccess } from "@/lib/diagnostics/access";
@@ -93,12 +94,13 @@ export async function removeLessonVideo(kind: LessonVideoKind, id: string) {
 export async function lessonVideoPlaybackUrl(kind: LessonVideoKind, id: string, viewer: { id: string; role: string } | null) {
   const staff = viewer?.role === "ADMIN" || viewer?.role === "TEACHER";
   if (kind === "konu") {
-    const lesson = await db.topicLesson.findUnique({ where: { id }, select: { videoUrl: true, topicId: true, topic: { select: { examTypeId: true } } } });
+    const lesson = await db.topicLesson.findUnique({ where: { id }, select: { videoUrl: true, topicId: true, topic: { select: { examTypeId: true, examType: { select: { slug: true } } } } } });
     if (!lesson || !isStoredVideo(lesson.videoUrl)) return null;
     let allowed = staff;
     if (!allowed) {
       const first = await db.examTopic.findFirst({ where: { examTypeId: lesson.topic.examTypeId }, orderBy: { displayOrder: "asc" }, select: { id: true } });
-      allowed = first?.id === lesson.topicId || (await getPlanAccess(viewer)).can("KONU_ANLATIMI");
+      // Ücretsiz plan: the first topic, only for an exam the learner chose.
+      allowed = (first?.id === lesson.topicId && (await canPreviewFirstTopic(viewer?.id, lesson.topic.examType.slug))) || (await getPlanAccess(viewer)).can("KONU_ANLATIMI");
     }
     return allowed ? presignDownload("lessons", storedVideoKey(lesson.videoUrl), 4 * 60 * 60) : null;
   }

@@ -1,4 +1,5 @@
 import "server-only";
+import { quota, quotaProblem } from "@/server/services/plan-quotas.service";
 import { randomBytes } from "node:crypto";
 import { db } from "@/server/db";
 import { deleteObject, headObject, presignDownload, presignUpload, r2Configured } from "@/server/storage/r2";
@@ -45,6 +46,7 @@ const extension = (type: string) => (type === "audio/mp4" ? "m4a" : type === "au
 /** Step 1: one signed upload URL per recording. */
 export async function createSpeakingUploads(userId: string, testId: string, files: { contentType: string; size: number }[]) {
   if (!speakingReviewAvailable()) throw new SpeakingReviewError("Öğretmen değerlendirmesi şu anda kapalı.");
+  await assertSpeakingAllowance(userId);
   const { module: speaking } = speakingModule(testId);
   if (files.length !== promptCount(speaking)) throw new SpeakingReviewError("Kayıt sayısı testle eşleşmiyor.");
   const pending = await db.ieltsSpeakingSubmission.count({ where: { userId, status: "PENDING" } });
@@ -61,6 +63,14 @@ export async function createSpeakingUploads(userId: string, testId: string, file
   );
 }
 
+/** Konuşma kontrol ve puanlama is a plan allowance: Çırak 2 a month, Uzman unlimited, none otherwise. */
+async function assertSpeakingAllowance(userId: string) {
+  const viewer = await db.user.findUnique({ where: { id: userId }, select: { id: true, role: true } });
+  if (!viewer) throw new SpeakingReviewError("Hesap bulunamadı.");
+  const problem = quotaProblem(await quota(viewer, "speakingChecks"), "speakingChecks");
+  if (problem) throw new SpeakingReviewError(problem);
+}
+
 /** Step 2: checks every uploaded file and saves the submission for review. */
 export async function submitSpeaking(
   user: { id: string; name: string },
@@ -68,6 +78,7 @@ export async function submitSpeaking(
   input: { consent: boolean; recordings: { key: string; seconds: number }[] },
 ) {
   if (!input.consent) throw new SpeakingReviewError("Kayıtlarının öğretmenle paylaşılmasını onaylamalısın.");
+  await assertSpeakingAllowance(user.id);
   const { title, module: speaking } = speakingModule(testId);
   const questions = speaking.parts.flatMap((part, p) => part.prompts.map((q, i) => ({ part: p + 1, prompt: i + 1, question: q.text })));
   if (input.recordings.length !== questions.length) throw new SpeakingReviewError("Kayıt sayısı testle eşleşmiyor.");

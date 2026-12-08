@@ -76,7 +76,7 @@ export default async function DenemeStartPage({ params }: { params: Promise<{ no
         {blocked ? (
           <div className="dashboard-panel flex flex-wrap items-center justify-between gap-4">
             <p className="page-copy">
-              {access.can("MOCK_EXAMS") ? "Bu plan dönemindeki deneme hakkının tamamını kullandın." : "İlk 5 YDS denemesi ücretsiz; diğer denemeler Deneme Sınavı planlarına dahildir."}
+              {access.can("MOCK_EXAMS") ? "Bu plan dönemindeki deneme hakkının tamamını kullandın." : "İlk deneme ücretsiz; diğer denemeler Deneme Sınavı planlarına dahildir."}
             </p>
             <Link href="/dashboard/mock-exam#planlar" className="primary-button">Planları gör</Link>
           </div>

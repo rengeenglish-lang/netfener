@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addMonths, planAllows, minimumTierFor, perkCandidatesForCourse } from "../lib/plans";
+import { addMonths, limitFor, planAllows, minimumTierFor, perkCandidatesForCourse } from "../lib/plans";
 import { billingState, nextPaidThrough, RENEWAL_GRACE_MS } from "../lib/billing";
 import { cefrFromPercentage } from "../lib/diagnostics/cefr";
 import { practiceSectionForTopic } from "../lib/practice-sections";
@@ -35,14 +35,31 @@ test("renewal continues from paidThrough unless already locked", () => {
 test("plan features match the plan cards", () => {
   assert.equal(planAllows(null, "KONU_ANLATIMI"), false);
   assert.equal(planAllows("BASLANGIC", "MOCK_EXAMS"), true);
-  assert.equal(planAllows("BASLANGIC", "UNLIMITED_MOCK_EXAMS"), false);
-  assert.equal(planAllows("BASLANGIC", "PRACTICE_QUESTIONS"), false);
-  assert.equal(planAllows("BASLANGIC", "FREE_MATERIALS"), false);
+  assert.equal(planAllows("BASLANGIC", "UNLIMITED_MOCK_EXAMS"), false, "Başlangıç keeps its 10 denemeler");
+  assert.equal(planAllows("BASLANGIC", "PRACTICE_QUESTIONS"), true, "Başlangıç includes pratik");
   assert.equal(planAllows("CIRAK", "PRACTICE_QUESTIONS"), true);
-  assert.equal(planAllows("CIRAK", "FREE_MATERIALS"), true);
-  assert.equal(planAllows("CIRAK", "LIVE_LESSON_PERKS"), false);
-  assert.equal(planAllows("UZMAN", "LIVE_LESSON_PERKS"), true);
-  assert.equal(minimumTierFor("PRACTICE_QUESTIONS"), "CIRAK");
+  for (const tier of ["BASLANGIC", "CIRAK", "UZMAN"] as const) {
+    assert.equal(planAllows(tier, "FREE_MATERIALS"), false, "PDFs and print books are always bought separately");
+    assert.equal(planAllows(tier, "LIVE_LESSON_PERKS"), false, "live lessons are a monthly allowance now");
+  }
+  assert.equal(minimumTierFor("PRACTICE_QUESTIONS"), "BASLANGIC");
+});
+
+test("monthly allowances follow the plan cards", () => {
+  const all = (tier: "BASLANGIC" | "CIRAK" | "UZMAN" | null) => ({
+    live: limitFor(tier, false, "liveLessons"),
+    club: limitFor(tier, false, "speakingClub"),
+    writing: limitFor(tier, false, "writingChecks"),
+    speaking: limitFor(tier, false, "speakingChecks"),
+    ebooks: limitFor(tier, false, "ebooks"),
+  });
+  assert.deepEqual(all(null), { live: 0, club: 0, writing: 0, speaking: 0, ebooks: 0 });
+  assert.deepEqual(all("BASLANGIC"), { live: 0, club: 0, writing: 0, speaking: 0, ebooks: 0 });
+  assert.deepEqual(all("CIRAK"), { live: 2, club: 2, writing: 2, speaking: 2, ebooks: 0 });
+  assert.deepEqual(all("UZMAN"), { live: 4, club: 4, writing: Infinity, speaking: Infinity, ebooks: 2 });
+  assert.equal(limitFor(null, true, "speakingClub"), 4, "the Aile planı includes Speaking Club");
+  assert.equal(limitFor(null, true, "liveLessons"), 0, "but not live lessons");
+  assert.equal(limitFor(null, true, "ebooks"), 0, "or e-books");
 });
 
 test("Uzman perk candidates prefer the most specific perk", () => {

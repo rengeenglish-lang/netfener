@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { limitFor } from "../lib/plans";
 import {
   FEEDBACK_TOOL,
   WRITING_FEEDBACK_KINDS,
@@ -8,7 +9,6 @@ import {
   buildFeedbackUserMessage,
   countWords,
   monthStart,
-  monthlyAllowance,
   monthlyCapUsd,
   parseFeedbackResult,
   reserveUsd,
@@ -33,12 +33,11 @@ test("validateWritingInput trims, normalises line endings and rejects bad input"
   }
 });
 
-test("monthly allowance grows with the plan; staff are unlimited", () => {
-  assert.equal(monthlyAllowance(null, false), 3);
-  assert.equal(monthlyAllowance("BASLANGIC", false), 10);
-  assert.equal(monthlyAllowance("CIRAK", false), 30);
-  assert.equal(monthlyAllowance("UZMAN", false), 60);
-  assert.equal(monthlyAllowance(null, true), Number.POSITIVE_INFINITY);
+test("writing checks: none without a plan or on Başlangıç, 2 a month on Çırak, unlimited on Uzman", () => {
+  assert.equal(limitFor(null, false, "writingChecks"), 0);
+  assert.equal(limitFor("BASLANGIC", false, "writingChecks"), 0);
+  assert.equal(limitFor("CIRAK", false, "writingChecks"), 2);
+  assert.equal(limitFor("UZMAN", false, "writingChecks"), Number.POSITIVE_INFINITY);
   assert.equal(monthStart(new Date("2026-10-31T23:59:00Z")).toISOString(), "2026-10-01T00:00:00.000Z");
 });
 

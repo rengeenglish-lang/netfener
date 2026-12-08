@@ -8,7 +8,7 @@ import { savedTestRefs } from "@/server/services/saved-tests.service";
 import { savedTestRef } from "@/lib/saved-tests";
 import { AddTestButton } from "@/components/saved-tests/AddTestButton";
 import { releasedNumbers } from "@/lib/online-denemeler/catalog";
-import { denemeNo, denemeTitle, FREE_YDS_DENEME_COUNT, isFreeDeneme, listHref, startHref, trackBySlug, TRACKS } from "@/lib/online-denemeler/tracks";
+import { denemeNo, denemeTitle, isFreeDeneme, listHref, startHref, trackBySlug, TRACKS } from "@/lib/online-denemeler/tracks";
 
 export const metadata: Metadata = { title: "Online Denemeler" };
 
@@ -56,7 +56,7 @@ export default async function OnlineDenemelerPage({ searchParams }: { searchPara
 
       {!access.can("MOCK_EXAMS") ? (
         <div className="dashboard-panel flex flex-wrap items-center justify-between gap-4">
-          <p className="page-copy">{track.slug === "yds" ? `İlk ${FREE_YDS_DENEME_COUNT} YDS denemesi ücretsiz. Diğer denemeler Deneme Sınavı planlarına dahildir.` : "Online denemeler tüm Deneme Sınavı planlarına dahildir. Başlamak için bir plan seç."}</p>
+          <p className="page-copy">İlk deneme ücretsiz. Diğer denemeler Deneme Sınavı planlarına dahildir.</p>
           <Link href="/dashboard/mock-exam#planlar" className="primary-button">Planları gör</Link>
         </div>
       ) : null}

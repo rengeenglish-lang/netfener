@@ -376,6 +376,8 @@ model User {
 
   familyOwner   User?  @relation("FamilyMembers", fields: [familyOwnerId], references: [id], onDelete: Cascade)
   familyMembers User[] @relation("FamilyMembers")
+  speakingClubVisits SpeakingClubVisit[]
+  ebookPlanClaims    EbookPlanClaim[]
 
   authTokens              AuthToken[]
   consentLogs             ConsentLog[]
@@ -1070,6 +1072,8 @@ model GroupLessonEnrollment {
   status      GroupBookingStatus @default(ACTIVE)
   enrolledAt  DateTime           @default(now())
   cancelledAt DateTime?
+  /// Booked with the plan's monthly live-lesson allowance (Çırak 2, Uzman 4) instead of a paid course.
+  viaPlan     Boolean            @default(false)
   slot        LiveSession        @relation(fields: [slotId], references: [id], onDelete: Restrict)
   student     User               @relation(fields: [studentId], references: [id], onDelete: Restrict)
 
@@ -2998,4 +3002,31 @@ model IeltsSpeakingSubmission {
   @@index([status, submittedAt])
   @@index([userId, submittedAt])
   @@map("ielts_speaking_submissions")
+}
+
+/// A day on which the learner opened their Speaking Club room; plans allow a number of these per month.
+model SpeakingClubVisit {
+  id        String   @id @default(cuid())
+  userId    String
+  day       DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, day])
+  @@map("speaking_club_visits")
+}
+
+/// Uzman planı: an e-book chosen for free online reading (two a month). Reading stays open while the plan runs.
+model EbookPlanClaim {
+  id        String   @id @default(cuid())
+  userId    String
+  bookSlug  String
+  claimedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookSlug])
+  @@index([userId, claimedAt])
+  @@map("ebook_plan_claims")
 }
