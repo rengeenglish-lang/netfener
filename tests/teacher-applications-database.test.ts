@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db } from "../server/db";
 import { applyAsTeacher, decideTeacherApplication, listTeacherApplications, teacherApplicationInput } from "../server/services/teacher-applications.service";
-import { studentLandingPath } from "../server/services/exam-subsite.service";
+import { staffLandingPath, studentLandingPath } from "../server/services/exam-subsite.service";
 
 const target = new URL(process.env.DATABASE_URL!);
 if (!["localhost", "127.0.0.1"].includes(target.hostname) || !target.pathname.endsWith("_test")) throw new Error("Requires an isolated localhost *_test database");
@@ -41,6 +41,8 @@ test("a teacher sign-up waits for an admin; approval makes the account a teacher
   assert.equal((await db.user.findUniqueOrThrow({ where: { id: applicant.id } })).role, "TEACHER");
   const added = (await db.userApExam.findMany({ where: { userId: applicant.id } })).map((r) => r.subjectId).sort();
   assert.deepEqual(added, ["ap-biology", "ap-computer-science-principles"], "the AP exams they picked are added");
+  assert.equal(await staffLandingPath({ id: applicant.id, role: "TEACHER" }), "/admin/ap", "an AP teacher lands in the AP area");
+  assert.equal(await staffLandingPath({ id: teacher.id, role: "TEACHER" }), "/admin", "other teachers keep the admin panel");
   assert.equal(await decideTeacherApplication(admin, applicant.id, false), false, "decided once");
   assert.ok(await db.notification.findFirst({ where: { userId: applicant.id, dedupeKey: "teacher-application" } }));
 });
