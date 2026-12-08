@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Calculator, ChevronLeft, ChevronRight, Contrast, Flag, NotebookPen, Type, WifiOff, X } from "lucide-react";
+import { BookOpen, Calculator, Clock, ChevronLeft, ChevronRight, Contrast, Flag, NotebookPen, Type, WifiOff, X } from "lucide-react";
 import {
   apFinishSectionAction,
   apSaveAction,
@@ -100,6 +100,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
   const [contrast, setContrast] = usePref("ap-contrast", false);
   // Highlights & Notes on the passage and question text, kept in this browser for the attempt.
   const [highlights, setHighlights] = usePref<Record<string, Highlight[]>>(`ap-highlights:${initial.attemptId}`, {});
+  const [timerHidden, setTimerHidden] = usePref("ap-timer-hidden", false);
   // Answer eliminator: crossed-out choices are kept in this browser for the attempt.
   const [eliminator, setEliminator] = usePref("ap-eliminator", false);
   const [crossed, setCrossed] = usePref<Record<string, string[]>>(`ap-crossed:${initial.attemptId}`, {});
@@ -282,9 +283,19 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
           {saveState === "offline" ? <><WifiOff size={14} aria-hidden="true" /> Offline: will save when reconnected</> : saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved"}
         </span>
         {left !== null ? (
-          <span role="timer" aria-label={`Time remaining ${formatClock(left)}`} className={`rounded-lg px-3 py-1 font-mono text-lg font-black tabular-nums ${left < 60_000 ? "bg-red-600 text-white" : left < 300_000 ? "bg-amber-300 text-black" : contrast ? "border border-yellow-200" : "bg-slate-100 text-slate-900"}`}>
-            {formatClock(left)}
-          </span>
+          <div className="flex items-center gap-1.5">
+            {/* The timer can be hidden; it comes back by itself for the last 5 minutes. */}
+            {timerHidden && left >= 300_000 ? (
+              <span className="flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-bold opacity-70"><Clock size={16} aria-hidden="true" /> Timer hidden</span>
+            ) : (
+              <span role="timer" aria-label={`Time remaining ${formatClock(left)}`} className={`rounded-lg px-3 py-1 font-mono text-lg font-black tabular-nums ${left < 60_000 ? "bg-red-600 text-white" : left < 300_000 ? "bg-amber-300 text-black" : contrast ? "border border-yellow-200" : "bg-slate-100 text-slate-900"}`}>
+                {formatClock(left)}
+              </span>
+            )}
+            {left >= 300_000 ? (
+              <button type="button" onClick={() => setTimerHidden(!timerHidden)} aria-pressed={timerHidden} className="rounded-lg border px-2 py-1 text-xs font-bold focus-ring">{timerHidden ? "Show" : "Hide"}</button>
+            ) : null}
+          </div>
         ) : null}
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => { const v = textSize >= 1.5 ? 1 : +(textSize + 0.25).toFixed(2); setTextSize(v); }} aria-label={`Text size (${Math.round(textSize * 100)}%)`} className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Type size={18} aria-hidden="true" /></button>
