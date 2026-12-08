@@ -392,6 +392,7 @@ model User {
   apMarks            ApMark[]            @relation("ApMarker")
   apAccommodation    ApAccommodation?    @relation("ApAccommodationStudent")
   apImages           ApImage[]
+  teacherApplication TeacherApplication? @relation("TeacherApplicant")
 
   authTokens               AuthToken[]
   consentLogs              ConsentLog[]
@@ -3301,4 +3302,28 @@ model ApAccommodation {
   user User @relation("ApAccommodationStudent", fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("ap_accommodations")
+}
+
+enum TeacherApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// A sign-up as a teacher. The account starts as a normal (student) account; an admin approves the
+/// application, which turns it into a TEACHER account. Teachers see student data, so it is never automatic.
+model TeacherApplication {
+  userId      String                   @id
+  institution String
+  subjects    String
+  note        String?
+  status      TeacherApplicationStatus @default(PENDING)
+  decidedById String?
+  decidedAt   DateTime?
+  createdAt   DateTime                 @default(now())
+
+  user User @relation("TeacherApplicant", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("teacher_applications")
 }
