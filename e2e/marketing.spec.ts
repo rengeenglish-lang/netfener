@@ -64,7 +64,7 @@ test("mobile preview fits horizontally and respects vertical gestures", async ({
 
 test("homepage preserves the hero; the e-book library and group-programme sections are gone", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sınavına hazırlan.Hedefine ulaş.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sınava hazırlıkhiç bu kadarkolay olmadı");
   await expect(page.getByText("İlk yorumu sen yaz", { exact: true })).toHaveCount(0);
   await expect(page.getByText("İlk katılan sen ol", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "İçeriğini gör. Kaynağını seç." })).toHaveCount(0);
