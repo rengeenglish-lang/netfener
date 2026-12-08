@@ -1,0 +1,35 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { calculate, clipToWords, formatClock, parseCsv, parseSections, questionsFromCsv, scoreChoice, wordCount } from "@/lib/ap";
+
+test("the calculator reads arithmetic and functions, never code", () => {
+  assert.equal(calculate("2+3*4"), 14);
+  assert.equal(calculate("(2+3)*4"), 20);
+  assert.equal(calculate("2^3^2"), 512);
+  assert.equal(calculate("-2^2"), -4);
+  assert.equal(calculate("sqrt(16)+abs(-3)"), 7);
+  assert.equal(calculate("10 ÷ 4 × 2"), 5);
+  assert.equal(calculate("log(1000)"), 3);
+  assert.equal(calculate("1/0"), null);
+  assert.equal(calculate("alert(1)"), null);
+  assert.equal(calculate("2+"), null);
+});
+
+test("word limits and MCQ scoring", () => {
+  assert.equal(wordCount("  one two\nthree "), 3);
+  assert.equal(clipToWords("one  two three", 2), "one  two");
+  assert.equal(clipToWords("one two", null), "one two");
+  assert.equal(scoreChoice("c", "C", 2), 2);
+  assert.equal(scoreChoice("B", "C", 2), 0);
+  assert.equal(scoreChoice(null, "C", 2), 0);
+});
+
+test("sections and CSV parsing", () => {
+  assert.deepEqual(parseSections([{ title: " A ", minutes: "15" }, { title: "", minutes: 5 }, null]), [{ title: "A", directions: "", minutes: 15 }]);
+  assert.deepEqual(parseCsv('a,"b,c","d ""e"""\r\n\n1,2,3'), [["a", "b,c", 'd "e"'], ["1", "2", "3"]]);
+  const { questions, errors } = questionsFromCsv("section,type,prompt,choiceA,choiceB,answer\n1,MCQ,Q,x,y,C\n1,FRQ,W,,,\n", 1);
+  assert.match(errors[0], /Satır 2/);
+  assert.equal(questions.length, 1);
+  assert.equal(formatClock(65_000), "1:05");
+  assert.equal(formatClock(3_725_000), "1:02:05");
+});

@@ -5,7 +5,7 @@ import { authConfig } from "@/auth.config";
 const { auth } = NextAuth(authConfig);
 
 /** Account areas: signing in brings the member back here. */
-const ACCOUNT_AREAS = ["/dashboard", "/admin", "/seviye-tespit", "/cocuk"];
+const ACCOUNT_AREAS = ["/dashboard", "/admin", "/seviye-tespit", "/cocuk", "/ap/sinav"];
 
 /**
  * Defense-in-depth session gate, running before any page/layout code (renamed from middleware.ts — the
@@ -46,5 +46,7 @@ export const config = {
     "/tools/guidance/:path*",
     "/tools/exam-calendar/:path*",
     "/tools/free-resources/:path*",
+    // AP practice mocks (the catalog, the exam screen, materials).
+    "/ap/:path*",
   ],
 };

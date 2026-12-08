@@ -2,7 +2,8 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Check, ChevronRight, HelpCircle, X } from "lucide-react";
+import { Bell, Check, ChevronRight, ClipboardCheck, HelpCircle, Plus, Sparkles, X } from "lucide-react";
+import { AP_CATALOG, AP_HOME } from "@/lib/ap";
 import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, STUDENT_HELP, STUDENT_HOME, studentSections, type StudentSection } from "@/lib/student-nav";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
 
@@ -12,6 +13,8 @@ export type StudentSidebarInfo = {
   today: { eyebrow: string; label: string; href: string };
   /** First-visit steps; the guide hides itself once all are done or the student dismisses it. */
   steps: { label: string; href: string; done: boolean }[];
+  /** Added AP subjects but no Netfener plan yet: the menu shows AP only. */
+  apOnly?: boolean;
 };
 
 const GUIDE_KEY = "netfener-first-visit-guide-dismissed";
@@ -87,6 +90,7 @@ export function StudentSidebar({
   const inSection = (s: StudentSection) =>
     pathname === s.href || pathname.startsWith(s.href + "/") || s.items.some((i) => pathname === i.href || pathname.startsWith(i.href + "/"));
   const homeActive = pathname === STUDENT_HOME.href;
+  if (info.apOnly) return <ApOnlyMenu pathname={pathname} firstName={info.firstName} unreadCount={unreadCount} onNavigate={onNavigate} />;
   const HomeIcon = STUDENT_HOME.icon;
   return (
     <>
@@ -146,6 +150,37 @@ export function StudentSidebar({
         </Link>
       </div>
       <Guide steps={info.steps} onNavigate={onNavigate} />
+    </>
+  );
+}
+
+/** The whole menu for a student on the AP track only (no Netfener plan chosen): AP and nothing else. */
+function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate }: { pathname: string; firstName: string | null; unreadCount: number; onNavigate?: () => void }) {
+  const items = [
+    { href: AP_HOME, label: "AP denemelerim", icon: ClipboardCheck },
+    { href: AP_CATALOG, label: "AP dersi ekle", icon: Plus },
+    { href: NOTIFICATIONS_HREF, label: "Bildirimlerim", icon: Bell },
+    { href: "/planlar?sec=1", label: "Netfener planı seç", icon: Sparkles },
+  ];
+  return (
+    <>
+      <p className="mb-2.5 px-1 text-[13px] text-white/70">
+        Merhaba{firstName ? <> <b className="font-bold text-white">{firstName}</b></> : null}
+      </p>
+      <nav aria-label="Öğrenci menüsü" className="space-y-1">
+        {items.map(({ href, label, icon: Icon }) => {
+          const on = pathname === href || (href === AP_HOME && pathname.startsWith(`${AP_HOME}/`));
+          return (
+            <Link key={href} href={href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={"glass-item " + (on ? "glass-item-active" : "")}>
+              <Icon size={20} aria-hidden="true" />
+              <span className="text-sm font-bold">{label}</span>
+              {href === NOTIFICATIONS_HREF && unreadCount > 0 ? (
+                <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-slate-900" aria-label={`${unreadCount} yeni bildirim`}>{unreadCount > 99 ? "99+" : unreadCount}</span>
+              ) : null}
+            </Link>
+          );
+        })}
+      </nav>
     </>
   );
 }
