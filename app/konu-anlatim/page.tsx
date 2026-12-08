@@ -80,7 +80,7 @@ export default async function TopicsIndexPage({ searchParams }: Props) {
         </div>
         {!hasAccess ? (
           <p className="mt-8 text-center text-sm text-slate-600">
-            Tüm konu anlatımlarına erişim Başlangıç, Çırak ve Uzman planlarına dahildir.{" "}
+            Tüm konu anlatımlarına erişim Pro ve Premium planlarına dahildir.{" "}
             <Link href="/planlar" className="font-bold text-[color:var(--accent-strong)] underline">Planları incele</Link>
           </p>
         ) : null}

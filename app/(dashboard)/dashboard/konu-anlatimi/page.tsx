@@ -47,7 +47,7 @@ export default async function TopicSelectionPage({ searchParams }: { searchParam
 
       {!access.can("KONU_ANLATIMI") ? (
         <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
-          Konuları derslerine ekleyebilirsin; her sınavın ilk konusu ücretsiz önizlemedir. Tüm konu anlatımlarına erişim Başlangıç, Çırak ve Uzman planlarına dahildir.{" "}
+          Konuları derslerine ekleyebilirsin; her sınavın ilk konusu ücretsiz önizlemedir. Tüm konu anlatımlarına erişim Pro ve Premium planlarına dahildir.{" "}
           <Link href="/dashboard/mock-exam#planlar" className="font-bold underline">Planları incele</Link>
         </p>
       ) : null}

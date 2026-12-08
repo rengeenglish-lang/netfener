@@ -6,7 +6,7 @@ import { hasSpeakingClubConsent } from "@/server/services/consent.service";
 import { quota } from "@/server/services/plan-quotas.service";
 
 /**
- * "Odaya katıl": counts the day against the plan's Speaking Club allowance (Çırak 2, Uzman and Aile 4
+ * "Odaya katıl": counts the day against the plan's Speaking Club allowance (Pro 2, Premium and Aile 4
  * a month; reopening the room the same day is free) and then opens the learner's level room.
  */
 export async function GET(request: NextRequest) {

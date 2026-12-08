@@ -1,6 +1,6 @@
 import type { PlanTierCode } from "@/lib/plans";
 
-/** Tier a free-pass coupon grants when the admin leaves it unset: Çırak opens every deneme and practice test. */
+/** Tier a free-pass coupon grants when the admin leaves it unset: Pro opens every deneme and practice test. */
 export const DEFAULT_PASS_TIER: PlanTierCode = "CIRAK";
 
 export type PassCoupon = {

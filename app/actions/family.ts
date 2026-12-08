@@ -10,7 +10,7 @@ import { FAMILY_HOME } from "@/lib/family";
 
 export type FamilyFormState = { status: "idle" } | { status: "error"; message: string };
 
-/** "Aile üyesi ekle" (owner only, Aile planı, at most three). */
+/** "Aile üyesi ekle" (owner only, Family Gold, at most three). */
 export async function addFamilyMemberAction(_: FamilyFormState, formData: FormData): Promise<FamilyFormState> {
   const user = await getAuthContext();
   if (!user) redirect(`/sign-in?next=${encodeURIComponent(FAMILY_HOME)}`);

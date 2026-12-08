@@ -113,7 +113,7 @@ export async function getBundleOffers(): Promise<Record<string, BundleOffer>> {
   }));
 }
 
-// ---------- Uzman planı: two e-books a month to read online ----------
+// ---------- Premium planı: two e-books a month to read online ----------
 
 /** E-books this profile opened with the plan; they stay readable online while a plan with e-books runs. */
 export async function planEbookClaims(userId: string) {

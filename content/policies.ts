@@ -18,15 +18,15 @@ export const REFUND_POLICY: LegalDoc = {
       heading: "1. İade süresi",
       paragraphs: [
         "Plan kapsamında erişilen kaynaklar, kitaplar, konu anlatımları ve canlı grup dersleri yalnızca satın alınan planın iade koşullarına tabidir. Bu içeriklerin ayrı satışlarına ilişkin iade süreleri ve iade yapılmaması kuralı, plan kapsamında sağlanan erişime uygulanmaz. Plandan bağımsız olarak ayrıca satın alınan ürün ve hizmetlerde ise ilgili ürün veya hizmetin kendi iade koşulları geçerlidir.",
-        "Netfener’in isteğe bağlı iade politikası kapsamında Başlangıç planı ve ayrı satın alınan konu anlatımları için 7 takvim günü; Çırak ve Uzman planları için 14 takvim günü içinde iade talep edilebilir. Ayrı satın alınan kaynaklar ve kitaplar için isteğe bağlı iade yapılmaz. Ayrı satın alınan canlı grup derslerinin koşulları aşağıda ayrıca açıklanmıştır.",
+        "Netfener’in isteğe bağlı iade politikası kapsamında Başlangıç planı ve ayrı satın alınan konu anlatımları için 7 takvim günü; Pro ve Premium planları için 14 takvim günü içinde iade talep edilebilir. Ayrı satın alınan kaynaklar ve kitaplar için isteğe bağlı iade yapılmaz. Ayrı satın alınan canlı grup derslerinin koşulları aşağıda ayrıca açıklanmıştır.",
         "Ayrı satın alınan canlı grup derslerindeki ilk 7 günlük deneme süresi, öğrencinin kayıtlı olduğu ilk planlanan ders tarihinde başlar. Diğer başvuru süreleri ödemenin onaylandığı tarihten itibaren hesaplanır. PayPal için ödemenin tamamlandığı, havale için ödemenin onaylandığı tarih esas alınır. İlgili süre geçtikten sonra genel isteğe bağlı iade talebi kabul edilmez; aşağıdaki hizmetin sunulamaması ve duruma özel iade koşulları saklıdır. Yasal cayma hakkının bulunduğu durumlarda kanuni süre ve başlangıç tarihi uygulanır; bu politika yasal hakları kısaltmaz.",
       ],
     },
     {
       id: "plan-iadeleri",
-      heading: "2. Deneme sınavı planları (Başlangıç, Çırak, Uzman)",
+      heading: "2. Deneme sınavı planları (Başlangıç, Pro, Uzman)",
       paragraphs: [
-        "Başlangıç planı için ödemenin onayından itibaren 7 gün; Çırak ve Uzman planları için 14 gün içinde, planı kullanmaya başlamış olsanız da başlamamış olsanız da iade talep edebilirsiniz.",
+        "Başlangıç planı için ödemenin onayından itibaren 7 gün; Pro ve Premium planları için 14 gün içinde, planı kullanmaya başlamış olsanız da başlamamış olsanız da iade talep edebilirsiniz.",
         "Planın hiç kullanılmadığı durumlarda (hiç deneme başlatılmamış, konu anlatımı dersi tamamlanmamış, pratik seti çözülmemiş ve plana dahil e-kitap indirilmemişse) ödediğiniz tutarın tamamı iade edilir.",
         "Plan kullanılmaya başlandıysa, planın toplam süresine oranla kullandığınız günlerin bedeli düşülerek kalan tutar iade edilir. Plan kapsamındaki kitap, kaynak, konu anlatımı ve canlı grup dersi kullanımı için ayrıca ürün veya ders bedeli kesintisi yapılmaz.",
         "Planlar otomatik yenilenmez; bu nedenle iptal etmeniz gereken bir abonelik veya ileride yapılacak bir çekim bulunmaz.",
@@ -120,8 +120,8 @@ export const TERMS_OF_USE: LegalDoc = {
     {
       heading: "3. Planlar ve erişim",
       paragraphs: [
-        "Deneme sınavı planları (Başlangıç, Çırak, Uzman) ödemenin onaylanmasıyla başlar ve plan açıklamasında belirtilen takvim süresi boyunca geçerlidir. Her planın hangi özellikleri içerdiği plan kartlarında açıkça belirtilir; plana dahil olmayan özellikler ayrıca satın alınabilir.",
-        "Başlangıç planında deneme sınavı hakkı 10 ile sınırlıdır; her yeni deneme başlatma bir hak kullanır. Uzman planın ücretsiz canlı ders hakları plan süresi içinde birer kez ve bir aylık dönem için kullanılabilir.",
+        "Deneme sınavı planları (Başlangıç, Pro, Uzman) ödemenin onaylanmasıyla başlar ve plan açıklamasında belirtilen takvim süresi boyunca geçerlidir. Her planın hangi özellikleri içerdiği plan kartlarında açıkça belirtilir; plana dahil olmayan özellikler ayrıca satın alınabilir.",
+        "Başlangıç planında deneme sınavı hakkı 10 ile sınırlıdır; her yeni deneme başlatma bir hak kullanır. Premium planın ücretsiz canlı ders hakları plan süresi içinde birer kez ve bir aylık dönem için kullanılabilir.",
         "Planlar otomatik yenilenmez. Süre sona erdiğinde plana bağlı içeriklere erişim kapanır; ilerleme kayıtlarınız, sonuçlarınız ve notlarınız hesabınızda saklanmaya devam eder.",
       ],
     },

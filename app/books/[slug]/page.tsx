@@ -36,7 +36,7 @@ export default async function BookDetailPage({ params }: Props) {
   if (ebook) redirect(`/kaynaklar/e-kitaplar/onizleme/${ebook.book.slug}`);
   const product = await getProductBySlug(slug);
   if (!product || !product.book) notFound();
-  // Çırak/Uzman plans include digital extra materials — no separate purchase needed.
+  // Pro/Premium plans include digital extra materials — no separate purchase needed.
   const viewer = await getAuthContext();
   const access = await getPlanAccess(viewer);
   const isFavorite = (await favoriteProductIds(viewer?.id)).has(product.id);

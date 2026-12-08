@@ -34,7 +34,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
       <main className="mx-auto w-full max-w-2xl px-4 py-14 text-center sm:px-6">
         <Lock size={32} className="mx-auto text-[color:var(--accent)]" aria-hidden="true" />
         <p className="eyebrow mt-4">Pratik Bankası</p>
-        <h1 className="page-title">Pratik sorular {PLAN_NAMES[minimumTierFor("PRACTICE_QUESTIONS")]} ve Uzman planlarına dahildir.</h1>
+        <h1 className="page-title">Pratik sorular {PLAN_NAMES[minimumTierFor("PRACTICE_QUESTIONS")]} ve Premium planlarına dahildir.</h1>
         <p className="page-copy mt-4">
           Grammar, Reading, Listening, Speaking ve Writing başlıklarında konu konu pratik yapmak için planını yükselt.
         </p>

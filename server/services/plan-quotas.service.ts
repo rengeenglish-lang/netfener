@@ -62,8 +62,8 @@ export async function quota(user: Viewer, key: LimitKey, at = new Date()): Promi
 
 /** A user-facing reason the allowance blocks this use, or null when it is fine. */
 export function quotaProblem(q: Quota, key: LimitKey) {
-  if (!q.included) return `Planında ${LIMIT_LABELS[key]} yok. Çırak veya Uzman planıyla açılır.`;
-  if (q.remaining <= 0 && q.lifetime) return `Ücretsiz plandaki ${q.limit} ${LIMIT_LABELS[key]} hakkını kullandın. Çırak veya Uzman planıyla her ay yenilenir.`;
-  if (q.remaining <= 0) return `Bu ayki ${LIMIT_LABELS[key]} hakkını kullandın (${q.used}/${q.limit}). Yeni ay başında yenilenir; Uzman planında daha fazlası var.`;
+  if (!q.included) return `Planında ${LIMIT_LABELS[key]} yok. Pro veya Premium planıyla açılır.`;
+  if (q.remaining <= 0 && q.lifetime) return `Ücretsiz plandaki ${q.limit} ${LIMIT_LABELS[key]} hakkını kullandın. Pro veya Premium planıyla her ay yenilenir.`;
+  if (q.remaining <= 0) return `Bu ayki ${LIMIT_LABELS[key]} hakkını kullandın (${q.used}/${q.limit}). Yeni ay başında yenilenir; Premium planında daha fazlası var.`;
   return null;
 }

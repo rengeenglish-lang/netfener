@@ -5,6 +5,7 @@ import { db, type TransactionClient } from "@/server/db";
 import {
   BASLANGIC_MOCK_EXAM_LIMIT,
   DEFAULT_ACCESS_MONTHS,
+  FAMILY_MIN_PEOPLE,
   FAMILY_TIER,
   PLAN_RANK,
   PLAN_TIERS,
@@ -32,7 +33,7 @@ export const planHolderId = cache(async (userId: string) => {
 export const getActivePlan = cache(async (profileId: string): Promise<ActivePlan | null> => {
   const userId = await planHolderId(profileId);
   const now = new Date();
-  // Only the exam plans compete here; the Aile planı is an add-on read by getFamilyPlan.
+  // Only the exam plans compete here; the Family Gold is an add-on read by getFamilyPlan.
   const subs = await db.planSubscription.findMany({
     where: { userId, status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now }, tier: { in: [...PLAN_TIERS] } },
   });
@@ -42,7 +43,7 @@ export const getActivePlan = cache(async (profileId: string): Promise<ActivePlan
   return best ? { subscriptionId: best.id, tier: best.tier, startsAt: best.startsAt, expiresAt: best.expiresAt } : null;
 });
 
-/** The running Aile planı, if any (latest expiry). */
+/** The running Family Gold, if any (latest expiry). */
 export const getFamilyPlan = cache(async (profileId: string) => {
   const userId = await planHolderId(profileId);
   const now = new Date();
@@ -52,6 +53,14 @@ export const getFamilyPlan = cache(async (profileId: string) => {
     select: { id: true, expiresAt: true },
   });
 });
+
+/** People covered by the running Family Gold plans (owner included); 0 without one. */
+export async function familySeats(profileId: string) {
+  const userId = await planHolderId(profileId);
+  const now = new Date();
+  const rows = await db.planSubscription.findMany({ where: { userId, tier: FAMILY_TIER, status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now } }, select: { seats: true } });
+  return rows.reduce((n, r) => n + r.seats, 0);
+}
 
 export type PlanAccess = {
   plan: ActivePlan | null;
@@ -108,6 +117,12 @@ export async function grantPlanForOrderItem(
   if (existing) return existing;
 
   const now = new Date();
+  // Family Gold: the quantity is the number of people covered, not extra months; it starts today.
+  if (product.planTier === FAMILY_TIER) {
+    const seats = Math.max(FAMILY_MIN_PEOPLE, orderItem.quantity);
+    const months = product.accessMonths ?? DEFAULT_ACCESS_MONTHS.AILE;
+    return tx.planSubscription.create({ data: { userId, tier: FAMILY_TIER, seats, orderItemId: orderItem.id, startsAt: now, expiresAt: addMonths(now, months) } });
+  }
   const sameTier = await tx.planSubscription.findFirst({
     where: { userId, tier: product.planTier, status: "ACTIVE", expiresAt: { gt: now } },
     orderBy: { expiresAt: "desc" },
@@ -119,7 +134,7 @@ export async function grantPlanForOrderItem(
   });
 }
 
-/** Uzman perks still unclaimed on the active plan that this course qualifies for. */
+/** Premium perks still unclaimed on the active plan that this course qualifies for. */
 export async function availablePerkForCourse(userId: string, courseId: string): Promise<PlanPerkCode | null> {
   const plan = await getActivePlan(userId);
   if (!planAllows(plan?.tier, "LIVE_LESSON_PERKS") || !plan) return null;
@@ -130,11 +145,11 @@ export async function availablePerkForCourse(userId: string, courseId: string): 
   return perkCandidatesForCourse({ isSpeakingClub: course.isSpeakingClub, category: course.product.category }).find((perk) => !used.has(perk)) ?? null;
 }
 
-/** Uses one Uzman perk to grant a free, one-billing-month enrollment on a live course. */
+/** Uses one Premium perk to grant a free, one-billing-month enrollment on a live course. */
 export async function claimPerkForCourse(userId: string, courseId: string) {
   const perk = await availablePerkForCourse(userId, courseId);
   const plan = await getActivePlan(userId);
-  if (!perk || !plan) throw new Error("Bu ders için kullanılabilir bir Uzman plan hakkınız bulunmuyor.");
+  if (!perk || !plan) throw new Error("Bu ders için kullanılabilir bir Premium plan hakkınız bulunmuyor.");
 
   await db.$transaction(async (tx) => {
     await tx.planPerkClaim.create({ data: { subscriptionId: plan.subscriptionId, perk, courseId } });
@@ -149,7 +164,7 @@ export async function claimPerkForCourse(userId: string, courseId: string) {
   await notify(userId, {
     category: "PURCHASE",
     key: `plan-perk:${courseId}`,
-    title: "Uzman plan hakkın kullanıldı",
+    title: "Premium plan hakkın kullanıldı",
     body: "Canlı dersin 1 ay boyunca ücretsiz olarak Canlı Derslerim bölümünde.",
     href: "/dashboard/live-sessions",
   });

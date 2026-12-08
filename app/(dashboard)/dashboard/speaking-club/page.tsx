@@ -50,7 +50,7 @@ export default async function SpeakingClubPage({ searchParams }: { searchParams:
           {!allowance.included ? (
             <div className="space-y-3 rounded-2xl border border-[color:var(--border)] p-4">
               <p className="text-sm font-bold">Speaking Club planına dahil değil</p>
-              <p className="text-sm leading-6 text-[color:var(--muted)]">Çırak planında ayda 2, Uzman ve Aile planlarında ayda 4 Speaking Club oturumu var.</p>
+              <p className="text-sm leading-6 text-[color:var(--muted)]">Pro planında ayda 2, Premium ve Family Gold planlarında ayda 4 Speaking Club oturumu var.</p>
               <Link href="/planlar" className="primary-button">Planları incele</Link>
             </div>
           ) : !consented ? (
@@ -71,10 +71,10 @@ export default async function SpeakingClubPage({ searchParams }: { searchParams:
             <>
             <p className="text-sm font-semibold text-[color:var(--muted)]">
               {allowance.lifetime
-                ? `Ücretsiz planda ${allowance.limit} Speaking Club oturumu hakkın var (${allowance.used} kullandın). Çırak planında ayda 2, Uzman planında ayda 4.`
+                ? `Ücretsiz planda ${allowance.limit} Speaking Club oturumu hakkın var (${allowance.used} kullandın). Pro planında ayda 2, Premium planında ayda 4.`
                 : `Bu ay ${allowance.used}/${allowance.unlimited ? "∞" : allowance.limit} oturum kullandın`} · aynı gün odaya tekrar girmek hakkından düşmez.
             </p>
-            {durum === "hak" ? <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">{allowance.lifetime ? "Ücretsiz plandaki Speaking Club hakkını kullandın. Çırak planında ayda 2, Uzman planında ayda 4 oturum var." : "Bu ayki Speaking Club hakkını kullandın. Yeni ay başında yenilenir; Uzman planında ayda 4 oturum var."}</p> : null}
+            {durum === "hak" ? <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">{allowance.lifetime ? "Ücretsiz plandaki Speaking Club hakkını kullandın. Pro planında ayda 2, Premium planında ayda 4 oturum var." : "Bu ayki Speaking Club hakkını kullandın. Yeni ay başında yenilenir; Premium planında ayda 4 oturum var."}</p> : null}
             {allowance.remaining > 0 || durum !== "hak" ? <a href="/dashboard/speaking-club/katil" target="_blank" rel="noopener noreferrer" className="primary-button"><Video size={18} aria-hidden="true" /> {clubGroupName(level.group)} odasına katıl</a> : null}
             </>
           ) : (

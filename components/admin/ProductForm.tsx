@@ -122,14 +122,14 @@ export function ProductForm({
             <label className="label" htmlFor="planTier">Plan seviyesi</label>
             <select id="planTier" name="planTier" required defaultValue={product?.planTier ?? "BASLANGIC"} className="auth-input">
               <option value="BASLANGIC">Başlangıç</option>
-              <option value="CIRAK">Çırak</option>
-              <option value="UZMAN">Uzman</option>
+              <option value="CIRAK">Pro</option>
+              <option value="UZMAN">Premium</option>
               <option value="AILE">Aile (birden fazla ESOL seviyesi)</option>
             </select>
           </div>
           <div>
             <label className="label" htmlFor="accessMonths">Erişim süresi (ay)</label>
-            <input id="accessMonths" name="accessMonths" type="number" min={1} max={36} defaultValue={product?.accessMonths ?? ""} placeholder="Başlangıç 1 · Çırak 4 · Uzman 4 · Aile 12" className="auth-input" />
+            <input id="accessMonths" name="accessMonths" type="number" min={1} max={36} defaultValue={product?.accessMonths ?? ""} placeholder="Başlangıç 1 · Pro 4 · Premium 4 · Aile 12" className="auth-input" />
           </div>
           <p className="col-span-full text-xs text-[color:var(--muted)]">Planın hangi özellikleri açtığı sabittir (lib/plans.ts); burada yalnızca fiyat ve süre değiştirilir.</p>
         </div>
@@ -173,7 +173,7 @@ export function ProductForm({
             <input id="syllabusSummary" name="syllabusSummary" defaultValue={product?.course?.syllabusSummary ?? ""} className="auth-input" />
           </div>
           <label className="col-span-full flex items-center gap-2 text-sm font-semibold text-[color:var(--foreground)]">
-            <input type="checkbox" name="isSpeakingClub" defaultChecked={product?.course?.isSpeakingClub ?? false} className="size-4" /> Konuşma kulübü (Uzman planının ücretsiz konuşma kulübü hakkı bu gruplarda kullanılır)
+            <input type="checkbox" name="isSpeakingClub" defaultChecked={product?.course?.isSpeakingClub ?? false} className="size-4" /> Konuşma kulübü (Premium planının ücretsiz konuşma kulübü hakkı bu gruplarda kullanılır)
           </label>
         </div>
       )}

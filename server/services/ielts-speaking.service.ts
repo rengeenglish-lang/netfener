@@ -63,7 +63,7 @@ export async function createSpeakingUploads(userId: string, testId: string, file
   );
 }
 
-/** Konuşma kontrol ve puanlama is a plan allowance: Çırak 2 a month, Uzman unlimited, none otherwise. */
+/** Konuşma kontrol ve puanlama is a plan allowance: Pro 2 a month, Premium unlimited, none otherwise. */
 async function assertSpeakingAllowance(userId: string) {
   const viewer = await db.user.findUnique({ where: { id: userId }, select: { id: true, role: true } });
   if (!viewer) throw new SpeakingReviewError("Hesap bulunamadı.");

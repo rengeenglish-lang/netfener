@@ -24,27 +24,29 @@ async function account() {
 }
 const inAYear = () => new Date(Date.now() + 365 * 86_400_000);
 
-test("members need the Aile planı and stop at three", async () => {
+test("members need Family Gold and fill the seats paid for (owner included)", async () => {
   const owner = await account();
-  assert.deepEqual(await addFamilyMember(owner.id, "Ali"), { ok: false, message: "Aile üyesi eklemek için Aile planı gerekir." });
-  await db.planSubscription.create({ data: { userId: owner.id, tier: "AILE", expiresAt: inAYear() } });
+  assert.deepEqual(await addFamilyMember(owner.id, "Ali"), { ok: false, message: "Aile üyesi eklemek için Family Gold gerekir." });
+  // Four people paid for: the owner and three members.
+  await db.planSubscription.create({ data: { userId: owner.id, tier: "AILE", seats: 4, expiresAt: inAYear() } });
   for (const name of ["Ali", "Ayşe", "Can"]) assert.equal((await addFamilyMember(owner.id, name)).ok, true);
   const fourth = await addFamilyMember(owner.id, "Deniz");
   assert.equal(fourth.ok, false);
   const family = await familyOf(owner.id);
   assert.deepEqual(family?.members.map((m) => m.name), ["Ali", "Ayşe", "Can"]);
   assert.equal(family?.canAdd, false);
+  // Buying two more people opens two more places.
+  await db.planSubscription.create({ data: { userId: owner.id, tier: "AILE", seats: 2, expiresAt: inAYear() } });
+  assert.equal((await familyOf(owner.id))?.slots, 5);
 
   // A member's own placeholder address is never emailed, and a member cannot add members.
   const member = await db.user.findUniqueOrThrow({ where: { id: family!.members[0].id } });
   assert.ok(isPlaceholderAddress(member.email));
   assert.equal((await addFamilyMember(member.id, "Ece")).ok, false);
 
-  // Members use the owner's plans: exam practice yes, e-books and live lessons no.
+  // Members use the owner's Family Gold: everything Premium has.
   const access = await getPlanAccess({ id: member.id, role: "STUDENT" });
-  assert.ok(access.can("UNLIMITED_MOCK_EXAMS"));
-  assert.ok(!access.can("FREE_MATERIALS"));
-  assert.ok(!access.can("LIVE_LESSON_PERKS"));
+  assert.ok(access.can("UNLIMITED_MOCK_EXAMS") && access.can("PRACTICE_QUESTIONS"));
 
   assert.ok(await removeFamilyMember(owner.id, member.id));
   assert.equal((await familyOf(owner.id))?.members.length, 2);
@@ -53,7 +55,7 @@ test("members need the Aile planı and stop at three", async () => {
 test("switching profiles uses a one-time token, and only inside the family", async () => {
   const owner = await account();
   const other = await account();
-  await db.planSubscription.create({ data: { userId: owner.id, tier: "AILE", expiresAt: inAYear() } });
+  await db.planSubscription.create({ data: { userId: owner.id, tier: "AILE", seats: 2, expiresAt: inAYear() } });
   const added = await addFamilyMember(owner.id, "Ali");
   assert.ok(added.ok);
   const memberId = added.ok ? added.memberId : "";
