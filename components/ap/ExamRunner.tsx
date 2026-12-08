@@ -781,7 +781,7 @@ function QuestionGrid({ title, questions, current, answered, flagged, onPick, co
 function ReferencePanel({ reference }: { reference: NonNullable<RunnerState["reference"]> }) {
   return (
     <div className="max-h-[70dvh] overflow-auto">
-      {reference.text ? <pre className="whitespace-pre-wrap font-mono text-sm leading-relaxed">{reference.text}</pre> : null}
+      {reference.text ? <pre className="whitespace-pre-wrap font-mono text-[13px] leading-relaxed">{reference.text}</pre> : null}
       {reference.image ? <ApImage image={reference.image} className={reference.text ? "mt-3" : ""} /> : null}
     </div>
   );

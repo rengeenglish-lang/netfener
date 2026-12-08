@@ -391,12 +391,12 @@ export function deviceVerdict(checks: DeviceCheck[]) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Rich text in questions: `code`, **bold**, *italic*, x^{2}, H_{2}O
+// Rich text in questions: ```code block```, `code`, **bold**, *italic*, x^{2}, H_{2}O
 // ---------------------------------------------------------------------------------------------
 
-export type RichSeg = { text: string; code?: boolean; bold?: boolean; italic?: boolean; sup?: boolean; sub?: boolean };
+export type RichSeg = { text: string; block?: boolean; code?: boolean; bold?: boolean; italic?: boolean; sup?: boolean; sub?: boolean };
 
-const RICH = /`([^`\n]+)`|\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*?)\*|\^\{([^}\n]+)\}|_\{([^}\n]+)\}/g;
+const RICH = /```\n?([\s\S]*?)\n?```|`([^`\n]+)`|\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*?)\*|\^\{([^}\n]+)\}|_\{([^}\n]+)\}/g;
 
 /** Splits question text into styled pieces; the markers themselves are not shown. */
 export function parseRich(src: string): RichSeg[] {
@@ -404,11 +404,12 @@ export function parseRich(src: string): RichSeg[] {
   let at = 0;
   for (const m of src.matchAll(RICH)) {
     if (m.index > at) out.push({ text: src.slice(at, m.index) });
-    if (m[1] !== undefined) out.push({ text: m[1], code: true });
-    else if (m[2] !== undefined) out.push({ text: m[2], bold: true });
-    else if (m[3] !== undefined) out.push({ text: m[3], italic: true });
-    else if (m[4] !== undefined) out.push({ text: m[4], sup: true });
-    else out.push({ text: m[5], sub: true });
+    if (m[1] !== undefined) out.push({ text: m[1], block: true });
+    else if (m[2] !== undefined) out.push({ text: m[2], code: true });
+    else if (m[3] !== undefined) out.push({ text: m[3], bold: true });
+    else if (m[4] !== undefined) out.push({ text: m[4], italic: true });
+    else if (m[5] !== undefined) out.push({ text: m[5], sup: true });
+    else out.push({ text: m[6], sub: true });
     at = m.index + m[0].length;
   }
   if (at < src.length) out.push({ text: src.slice(at) });
