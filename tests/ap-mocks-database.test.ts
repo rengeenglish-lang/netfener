@@ -28,6 +28,7 @@ import {
   startNextSection,
   submitAttempt,
   updateMock,
+  setAccommodation,
   updateQuestion,
   uploadImage,
   imageForViewer,
@@ -320,4 +321,24 @@ test("timed break: the next section starts by itself when the break ends", async
   assert.equal(resumed.breakEndsAt, null);
   assert.equal(new Date(resumed.sectionEndsAt!).getTime(), ended.getTime() + 20 * 60_000, "the section clock runs from the end of the break");
   assert.equal(resumed.questions.length, 1);
+});
+
+test("accommodations: admins set extra time and read-aloud; section clocks include the extra time", async () => {
+  const [teacher, admin, student] = await Promise.all([account("TEACHER"), account("ADMIN"), account("STUDENT")]);
+  await assert.rejects(setAccommodation(teacher, { email: student.email, extraTimePercent: 50, textToSpeech: true }), "teachers cannot");
+  await assert.rejects(setAccommodation(admin, { email: student.email, extraTimePercent: 30, textToSpeech: false }), /0%, 50% or 100%/);
+  await assert.rejects(setAccommodation(admin, { email: teacher.email, extraTimePercent: 50, textToSpeech: false }), /No student/);
+  await setAccommodation(admin, { email: student.email.toUpperCase(), extraTimePercent: 50, textToSpeech: true });
+
+  const mock = await publishedMock(teacher, admin);
+  await addApExam(student, BIO);
+  const before = Date.now();
+  const state = await runnerState(student, await startAttempt(student, mock.id));
+  assert.equal(state.textToSpeech, true);
+  assert.equal(state.sections[0].minutes, 45, "30 minutes + 50%");
+  const ends = new Date(state.sectionEndsAt!).getTime() - before;
+  assert.ok(Math.abs(ends - 45 * 60_000) < 5_000, "the server clock has the extra time");
+
+  await setAccommodation(admin, { email: student.email, extraTimePercent: 0, textToSpeech: false });
+  assert.equal(await db.apAccommodation.count({ where: { userId: student.id } }), 0, "cleared");
 });

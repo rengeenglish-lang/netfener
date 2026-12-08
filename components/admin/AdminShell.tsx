@@ -93,6 +93,7 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
       { href: "/admin/ap", label: "AP mocks", icon: ClipboardCheck },
       { href: "/admin/ap/degerlendirme", label: "AP marking queue", icon: FileCheck2 },
       { href: "/admin/ap/materyaller", label: "AP materials", icon: BookOpen },
+      { href: "/admin/ap/accommodations", label: "AP accommodations", icon: Users, adminOnly: true },
     ],
   },
   {

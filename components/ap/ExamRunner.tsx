@@ -17,6 +17,7 @@ import { ApImage } from "@/components/ap/ApMedia";
 import { Highlightable } from "@/components/ap/Highlightable";
 import { CalculatorWindow } from "@/components/ap/CalculatorWindow";
 import { LineReader } from "@/components/ap/LineReader";
+import { ReadAloud } from "@/components/ap/ReadAloud";
 
 type Answer = { response: string | null; flagged: boolean };
 type Pending = Record<string, { response?: string | null; flagged?: boolean }>;
@@ -410,9 +411,12 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
               <article aria-labelledby={`q-${q.id}`} className={`${hasStimulus ? "" : "mx-auto max-w-3xl "}rounded-2xl border p-5 ${card}`}>
                 <div className="flex items-center justify-between gap-3">
                   <h1 id={`q-${q.id}`} className="text-sm font-black">Question {current + 1} of {questions.length} <span className="font-semibold opacity-70">· {q.marks} {q.marks === 1 ? "mark" : "marks"}</span></h1>
+                  <div className="flex flex-wrap items-center gap-2">
+                  {state.textToSpeech ? <ReadAloud contrast={contrast} text={[q.stimulus, q.prompt, ...q.choices.map((c, i) => `${"ABCDEF"[i]}. ${c}`)].filter(Boolean).join(". ")} /> : null}
                   <button type="button" onClick={() => change(q.id, { flagged: !answers[q.id]?.flagged })} aria-pressed={Boolean(answers[q.id]?.flagged)} className="flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold focus-ring">
                     <Flag size={14} aria-hidden="true" className={answers[q.id]?.flagged ? "fill-amber-400 text-amber-500" : ""} /> {answers[q.id]?.flagged ? "Flagged" : "Flag for review"}
                   </button>
+                  </div>
                 </div>
                 <Highlightable className="mt-4" label="Question text" text={q.prompt} highlights={highlights[`${q.id}:prompt`] ?? []} onChange={(list) => setHighlights({ ...highlights, [`${q.id}:prompt`]: list })} />
                 {q.image ? <ApImage image={q.image} className="mt-4" /> : null}

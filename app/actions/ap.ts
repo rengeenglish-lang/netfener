@@ -19,6 +19,7 @@ import {
   markMultipleChoice,
   markQuestion,
   removeApExam,
+  setAccommodation,
   runnerState,
   saveAnswers,
   setMaterialFree,
@@ -288,4 +289,18 @@ export async function deleteMaterialAction(materialId: string) {
   const user = await signedIn(MATERIALS);
   await deleteMaterial(user, materialId).catch(() => undefined);
   revalidatePath(MATERIALS);
+}
+
+const ACCOMMODATIONS = "/admin/ap/accommodations";
+
+export async function setAccommodationAction(formData: FormData) {
+  const user = await signedIn(ACCOMMODATIONS);
+  let error: string | null = null;
+  try {
+    await setAccommodation(user, { email: str(formData, "email"), extraTimePercent: Number(formData.get("extraTimePercent") ?? 0), textToSpeech: formData.get("textToSpeech") === "on" });
+  } catch (e) {
+    error = message(e);
+  }
+  revalidatePath(ACCOMMODATIONS);
+  redirect(back(ACCOMMODATIONS, error ? "hata" : "ok", error ?? "Saved."));
 }

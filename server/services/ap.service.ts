@@ -156,9 +156,10 @@ async function openSection(attempt: AttemptRow, from: Date, reason: string) {
   if (changed.count) await logEvent(attempt.id, "section", { opened: attempt.sectionIndex, reason });
 }
 
-/** A section's minutes for this student (accommodations may add extra time). */
-async function sectionMinutes(_userId: string, minutes: number) {
-  return minutes;
+/** A section's minutes for this student: approved extra time (50% or 100%) is added. */
+async function sectionMinutes(userId: string, minutes: number) {
+  const extra = (await db.apAccommodation.findUnique({ where: { userId }, select: { extraTimePercent: true } }))?.extraTimePercent ?? 0;
+  return Math.round(minutes * (1 + extra / 100));
 }
 
 async function logEvent(attemptId: string, kind: string, detail?: Prisma.InputJsonValue) {
@@ -187,14 +188,15 @@ export async function startAttempt(user: ApViewer, mockId: string) {
     throw new ApError(`Finish the mock you have in progress first: ${settled.mock.title}.`);
   }
   const now = Date.now();
+  const [first, total] = await Promise.all([sectionMinutes(user.id, mock.sections[0].minutes), sectionMinutes(user.id, totalMinutes(mock.sections))]);
   try {
     const attempt = await db.apAttempt.create({
       data: {
         mockId,
         userId: user.id,
         sectionIndex: 0,
-        sectionEndsAt: new Date(now + mock.sections[0].minutes * 60_000),
-        deadlineAt: new Date(now + totalMinutes(mock.sections) * 60_000),
+        sectionEndsAt: new Date(now + first * 60_000),
+        deadlineAt: new Date(now + total * 60_000),
       },
     });
     await logEvent(attempt.id, "start");
@@ -219,6 +221,10 @@ export type RunnerState = {
   serverNow: string;
   calculator: boolean;
   scratchNotes: boolean;
+  /** Accommodation: the read-aloud button is shown. */
+  textToSpeech: boolean;
+  /** Accommodation: extra time on every section (0, 50 or 100 percent). */
+  extraTimePercent: number;
   /** The formula sheet / reference table, if the mock has one. */
   reference: { text: string | null; image: ApImageRef | null } | null;
   /** Only the open section's questions; closed and later sections are never sent. No answer keys. */
@@ -229,7 +235,9 @@ export type RunnerState = {
 export async function runnerState(user: ApViewer, attemptId: string): Promise<RunnerState> {
   const attempt = await ownAttempt(user, attemptId);
   const mock = await db.apMock.findUniqueOrThrow({ where: { id: attempt.mockId }, select: { title: true, calculator: true, scratchNotes: true, reference: true, referenceImageId: true, subject: { select: { name: true } } } });
-  const sections = parseSections(attempt.mock.sections);
+  const accommodation = await db.apAccommodation.findUnique({ where: { userId: user.id } });
+  // Section times shown on screen include the student's extra time.
+  const sections = parseSections(attempt.mock.sections).map((s) => ({ ...s, minutes: Math.round(s.minutes * (1 + (accommodation?.extraTimePercent ?? 0) / 100)) }));
   const open = attempt.status === "IN_PROGRESS" && attempt.sectionEndsAt;
   const questions = open
     ? await db.apMockQuestion.findMany({ where: { mockId: attempt.mockId, section: attempt.sectionIndex }, orderBy: { order: "asc" }, select: { id: true, type: true, prompt: true, choices: true, marks: true, wordLimit: true, stimulus: true, stimulusImageId: true, imageId: true } })
@@ -248,6 +256,8 @@ export async function runnerState(user: ApViewer, attemptId: string): Promise<Ru
     serverNow: new Date().toISOString(),
     calculator: mock.calculator,
     scratchNotes: mock.scratchNotes,
+    textToSpeech: accommodation?.textToSpeech ?? false,
+    extraTimePercent: accommodation?.extraTimePercent ?? 0,
     reference: mock.reference || mock.referenceImageId ? { text: mock.reference, image: (mock.referenceImageId && images.get(mock.referenceImageId)) || null } : null,
     questions: questions.map((q) => ({
       id: q.id,
@@ -864,4 +874,33 @@ export async function imageForViewer(user: ApViewer, imageId: string) {
     (isTeacher(user) && image.mock.ownerTeacherId === user.id) ||
     (isStudent(user) && (await db.apAttempt.count({ where: { mockId: image.mockId, userId: user.id } })) > 0);
   return allowed ? { bytes: image.bytes, mime: image.mime } : null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Accommodations (admins approve them per student)
+// ---------------------------------------------------------------------------------------------
+
+export const EXTRA_TIME_OPTIONS = [0, 50, 100] as const;
+
+export async function getAccommodation(userId: string) {
+  return db.apAccommodation.findUnique({ where: { userId } });
+}
+
+export async function listAccommodations(user: ApViewer) {
+  need(isAdmin(user));
+  return db.apAccommodation.findMany({ include: { user: { select: { name: true, email: true } } }, orderBy: { updatedAt: "desc" } });
+}
+
+/** Sets a student's accommodations by email; with no extra time and no read-aloud the record is removed. */
+export async function setAccommodation(user: ApViewer, input: { email: string; extraTimePercent: number; textToSpeech: boolean }) {
+  need(isAdmin(user));
+  const student = await db.user.findUnique({ where: { email: input.email.trim().toLowerCase() }, select: { id: true, role: true } });
+  need(student && student.role === "STUDENT", "No student account with that email.");
+  need((EXTRA_TIME_OPTIONS as readonly number[]).includes(input.extraTimePercent), "Extra time must be 0%, 50% or 100%.");
+  if (!input.extraTimePercent && !input.textToSpeech) {
+    await db.apAccommodation.deleteMany({ where: { userId: student.id } });
+    return null;
+  }
+  const data = { extraTimePercent: input.extraTimePercent, textToSpeech: input.textToSpeech, updatedById: user.id };
+  return db.apAccommodation.upsert({ where: { userId: student.id }, create: { userId: student.id, ...data }, update: data });
 }

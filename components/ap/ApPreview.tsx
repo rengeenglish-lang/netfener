@@ -67,6 +67,9 @@ function createPreview() {
       serverNow: new Date().toISOString(),
       calculator: true,
       scratchNotes: true,
+      // The preview shows the read-aloud tool so everyone can try it.
+      textToSpeech: true,
+      extraTimePercent: 0,
       reference: { text: "Area of a circle: A = πr²\nPythagoras: a² + b² = c²\nGrowth: N = N₀ · eʳᵗ", image: null },
       questions: st.endsAt ? QUESTIONS[st.section] : [],
       answers: st.endsAt ? Object.fromEntries(QUESTIONS[st.section].filter((q) => answers[q.id]).map((q) => [q.id, answers[q.id]])) : {},
