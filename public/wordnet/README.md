@@ -5,10 +5,15 @@ This directory contains a browser-searchable derivative of Princeton WordNet
 into two-letter JSON shards so Netfener can load only the part needed for a
 query.
 
+Built by `scripts/build-wordnet.mts` from the WordNet 3.1 database files
+(npm package `wordnet-db`).
+
 Modifications:
 
 - WordNet lemmas are displayed with spaces instead of underscores or hyphens.
-- Synsets are indexed by headword.
+- Synsets are indexed by headword, in WordNet's sense order (most frequent
+  first); parts of speech are ordered by the word's corpus tag counts.
+- Adjective synonyms include the "similar to" and "see also" words.
 - Definitions, examples, synonyms, antonyms, and selected semantic pointers are
   retained.
 - Data is serialized as compact JSON and split by the first two letters.

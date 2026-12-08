@@ -122,3 +122,25 @@ export function netfenerEbooksForExam(exam: string) {
   return NETFENER_EBOOKS.filter((book) => (book.exams as readonly string[]).includes(exam));
 }
 
+
+/**
+ * Each book's look, shared by its card on the site and its printed cover: the colour (an exam's
+ * colours from EXAM_META; a book for one exam takes that exam's) and the faded word behind it.
+ */
+export const EBOOK_LOOK: Record<string, { colour: "IELTS" | "TOEFL" | "PTE" | "YDS" | "YOKDIL_SOSYAL" | "YOKDIL_SAGLIK" | "YOKDIL_FEN" | "ESOL"; ghost: string }> = {
+  "cumlenin-icini-gor": { colour: "TOEFL", ghost: "Gramer" },
+  "kelimenin-izini-sur": { colour: "IELTS", ghost: "Kelime" },
+  "phrasal-verbs": { colour: "PTE", ghost: "Phrasal" },
+  "paragrafin-isigini-yak": { colour: "ESOL", ghost: "Paragraf" },
+  "paragrafin-isigini-yak-cilt-2": { colour: "YOKDIL_SOSYAL", ghost: "Paragraf" },
+  "yokdil-saglik": { colour: "YOKDIL_SAGLIK", ghost: "Sağlık" },
+  "yokdil-fen": { colour: "YOKDIL_FEN", ghost: "Fen" },
+  "yokdil-sosyal": { colour: "YOKDIL_SOSYAL", ghost: "Sosyal" },
+  "prepositions-master-class": { colour: "TOEFL", ghost: "Edatlar" },
+  "yds-denemeleri-set-1": { colour: "YDS", ghost: "Deneme" },
+  "yds-denemeleri-set-2": { colour: "YDS", ghost: "Deneme" },
+};
+
+export function ebookLook(slug: string) {
+  return EBOOK_LOOK[slug] ?? { colour: "IELTS" as const, ghost: "Netfener" };
+}

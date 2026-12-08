@@ -20,3 +20,25 @@ test("WordNet index contains broad synonym, antonym, and definition data", () =>
   assert.ok(happy.some((sense: { s: string[] }) => sense.s.length > 0));
   assert.ok(happy.some((sense: { a?: string[] }) => sense.a?.length));
 });
+
+const entry = (word: string) =>
+  JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", "wordnet", `${wordNetShard(word)}.json`), "utf8"))[word] as { p: string; d: string; s: string[]; a?: string[] }[];
+
+test("senses come most common first, with the word's usual part of speech first", () => {
+  assert.match(entry("happy")[0].d, /joy or pleasure/);
+  assert.equal(entry("go")[0].p, "verb");
+  assert.equal(entry("better")[0].p, "adjective");
+  assert.match(entry("improve")[0].d, /make better/);
+});
+
+test("adjective synonyms include WordNet's similar words, and satellites get their head's antonym", () => {
+  const happy = entry("happy")[0];
+  for (const word of ["glad", "cheerful", "content"]) assert.ok(happy.s.includes(word), `happy: ${happy.s.join(", ")}`);
+  assert.deepEqual(happy.a, ["unhappy"]);
+  const important = entry("important")[0];
+  for (const word of ["significant", "essential"]) assert.ok(important.s.includes(word), `important: ${important.s.join(", ")}`);
+  const difficult = entry("difficult")[0];
+  assert.ok(difficult.s.includes("challenging") && difficult.a?.includes("easy"));
+  assert.ok(entry("crucial").some((sense) => sense.s.includes("important")));
+  for (const word of ["happy", "important", "big"]) assert.ok(entry(word).every((sense) => !sense.s.includes(word)), `${word} lists itself`);
+});

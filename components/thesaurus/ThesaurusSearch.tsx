@@ -80,6 +80,14 @@ export function ThesaurusSearch({ initialQuery = "" }: { initialQuery?: string }
     return [...grouped.entries()];
   }, [result]);
 
+  /** The first synonyms of the most common senses, for a quick answer above the full list. */
+  const topSynonyms = useMemo(() => {
+    if (!result) return [];
+    const seen = new Set<string>();
+    for (const sense of result.senses.slice(0, 4)) for (const word of sense.s) if (seen.size < 12) seen.add(word);
+    return [...seen];
+  }, [result]);
+
   return (
     <>
       <form
@@ -135,6 +143,17 @@ export function ThesaurusSearch({ initialQuery = "" }: { initialQuery?: string }
               </Link>
             </div>
           </header>
+
+          {topSynonyms.length ? (
+            <div className="mt-6 rounded-2xl bg-[color:var(--brand-soft)] p-5">
+              <p className="text-xs font-black uppercase tracking-[.12em] text-[color:var(--brand)] dark:text-[color:var(--brand-ink)]">En yaygın eş anlamlılar</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {topSynonyms.map((word) => (
+                  <li key={word}><Link href={hrefFor(word)} className="inline-flex rounded-full bg-[color:var(--surface)] px-3.5 py-1.5 text-sm font-bold text-[color:var(--foreground)] shadow-sm transition hover:text-[color:var(--brand)]">{word}</Link></li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           <div className="mt-7 space-y-8">
             {groups.map(([partOfSpeech, senses]) => (

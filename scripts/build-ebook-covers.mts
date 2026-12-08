@@ -4,11 +4,12 @@
  *   public/ebooks/previews/<slug>-1.jpg preview page 1
  *   page 1 of content/ebooks/<book>.pdf and of public/ebooks/previews/<slug>.pdf (vector), and the
  *   last page too for books whose last page is a back cover.
- * The phrasal verbs guide, the prepositions book and the YDS deneme sets are skipped: their own generators render the same design.
+ * Every book is covered, including those with their own generators (they render the same design),
+ * so the whole series can be restyled in one run. A book file that is not in the repo is skipped.
  *
  *   npx tsx scripts/build-ebook-covers.mts
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import * as mupdf from "mupdf";
 import { chromium } from "playwright";
 import { NETFENER_EBOOKS } from "../lib/netfener-ebooks";
@@ -30,13 +31,13 @@ async function main() {
   const tab = await ctx.newPage();
   const render = async (html: string) => {
     await tab.setContent(page(html), { waitUntil: "load" });
+    await tab.evaluate(() => document.fonts.ready);
     const jpeg = await tab.screenshot({ type: "jpeg", quality: 88, scale: "device" });
     const pdf = mupdf.Document.openDocument(await tab.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true }), "application/pdf") as mupdf.PDFDocument;
     return { jpeg, pdf };
   };
 
   for (const design of COVERS) {
-    if (design.slug === "phrasal-verbs" || design.slug === "prepositions-master-class" || design.slug.startsWith("yds-denemeleri")) continue;
     const book = NETFENER_EBOOKS.find((b) => b.slug === design.slug);
     if (!book) throw new Error(`No catalogue entry for ${design.slug}`);
     const front = await render(coverHtml(design));
@@ -45,6 +46,7 @@ async function main() {
     await writeFile(`public/ebooks/previews/${design.slug}-1.jpg`, front.jpeg);
 
     for (const target of [`content/ebooks/${book.filename}`, `public/ebooks/previews/${book.slug}.pdf`]) {
+      if (!(await access(target).then(() => true, () => false))) { console.log(`  skip missing ${target}`); continue; }
       const doc = mupdf.Document.openDocument(await readFile(target), "application/pdf") as mupdf.PDFDocument;
       const count = doc.countPages();
       replacePage(doc, 0, front.pdf);
