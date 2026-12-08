@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Highlighter, StickyNote, Trash2 } from "lucide-react";
-import { addHighlight, highlightRuns, type Highlight } from "@/lib/ap";
+import { addHighlight, parseRich, richRuns, type Highlight } from "@/lib/ap";
+import { RichSpan } from "@/components/ap/RichText";
 
 /**
  * Highlights & Notes: select text to highlight it; select a highlight to add a note or remove it.
@@ -54,13 +55,16 @@ export function Highlightable({
     return next.findIndex((h) => h.start <= pending.start && h.end >= pending.end);
   };
 
-  const runs = highlightRuns(text, highlights);
+  // Offsets count the text as shown (formatting markers are not part of it).
+  const segs = parseRich(text);
+  const shown = segs.map((s) => s.text).join("");
+  const runs = richRuns(segs, highlights);
   return (
     <div className="relative">
       <div ref={box} aria-label={label} className={`whitespace-pre-line leading-relaxed ${className}`}>
         {runs.map((r, i) =>
           r.highlight === null ? (
-            <span key={i}>{r.text}</span>
+            <RichSpan key={i} seg={r} />
           ) : (
             <mark
               key={i}
@@ -72,7 +76,7 @@ export function Highlightable({
               onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setOpen(r.highlight))}
               className={`cursor-pointer rounded-sm bg-yellow-200 text-inherit ${highlights[r.highlight].note ? "underline decoration-amber-600 decoration-dotted underline-offset-4" : ""}`}
             >
-              {r.text}
+              <RichSpan seg={r} />
             </mark>
           ),
         )}
@@ -98,7 +102,7 @@ export function Highlightable({
       {open !== null && highlights[open] ? (
         <NoteEditor
           key={open}
-          quote={text.slice(highlights[open].start, highlights[open].end)}
+          quote={shown.slice(highlights[open].start, highlights[open].end)}
           note={highlights[open].note ?? ""}
           onSave={(note) => {
             onChange(highlights.map((h, i) => (i === open ? { start: h.start, end: h.end, ...(note.trim() ? { note: note.trim() } : {}) } : h)));

@@ -15,6 +15,7 @@ import {
   deleteQuestion,
   finishSection,
   importQuestionsCsv,
+  logRunnerEvent,
   logTabSwitch,
   markMultipleChoice,
   markQuestion,
@@ -130,6 +131,11 @@ export async function apSubmitAction(attemptId: string, answers: AnswerInput[]) 
     await submitAttempt(user, attemptId);
     revalidatePath(AP_HOME);
   });
+}
+
+export async function apLogAction(attemptId: string, kind: "unscheduled-break" | "resume" | "exit") {
+  const user = await getAuthContext();
+  if (user && ["unscheduled-break", "resume", "exit"].includes(kind)) await logRunnerEvent(user, attemptId, kind).catch(() => undefined);
 }
 
 export async function apTabAction(attemptId: string) {

@@ -27,7 +27,8 @@ const QUESTIONS: RunnerState["questions"][] = [
       stimulusImage: { id: "preview-graph", alt: "Graph of population against time, rising steeply and then levelling off", width: 560, height: 280, src: GRAPH },
       image: null,
     },
-    { id: "p2", type: "MCQ", prompt: "What is the value of 3² + 4²?", choices: ["7", "12", "25", "49"], marks: 1, wordLimit: null, stimulus: null, stimulusImage: null, image: null },
+    { id: "p2", type: "MCQ", prompt: "Student ID numbers are stored in binary and go up by 1 for each new student. The last ID given out was `1001 0011`. What is the next ID?", choices: ["`1001 0100`", "`1001 0111`", "`1101 0100`", "`1101 0111`"], marks: 1, wordLimit: null, stimulus: null, stimulusImage: null, image: null },
+    { id: "p2b", type: "MCQ", prompt: "What is the value of 3^{2} + 4^{2}?", choices: ["7", "12", "25", "49"], marks: 1, wordLimit: null, stimulus: null, stimulusImage: null, image: null },
   ],
   [{ id: "p3", type: "FRQ", prompt: "Explain why the population in the graph stops growing. Use the idea of limited resources.", choices: [], marks: 3, wordLimit: 80, stimulus: null, stimulusImage: null, image: null }],
 ];
@@ -45,6 +46,7 @@ export type PreviewExam = {
   calculator: boolean;
   scratchNotes: boolean;
   breakMinutes: number;
+  studentName?: string;
 };
 
 const SAMPLE: PreviewExam = {
@@ -74,6 +76,7 @@ function createPreview(exam: PreviewExam) {
     const snapshot = (): RunnerState => ({
       attemptId,
       mockTitle: exam.title,
+      studentName: exam.studentName ?? "Test preview",
       subjectName: "Preview",
       status: st.done ? "SUBMITTED" : "IN_PROGRESS",
       sections: SECTIONS,
@@ -127,6 +130,7 @@ function createPreview(exam: PreviewExam) {
         return ok();
       },
       tab: async () => undefined,
+      log: async () => undefined,
     };
     return { initial: snapshot(), api: preview };
 }

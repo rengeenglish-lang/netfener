@@ -2,7 +2,7 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Check, ChevronRight, ClipboardCheck, HelpCircle, LineChart, MonitorPlay, Plus, Sparkles, X } from "lucide-react";
+import { Bell, Check, ChevronRight, ClipboardCheck, Home, HelpCircle, LineChart, MonitorPlay, Plus, Sparkles, X } from "lucide-react";
 import { AP_CATALOG, AP_HOME } from "@/lib/ap";
 import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, STUDENT_HELP, STUDENT_HOME, studentSections, type StudentSection } from "@/lib/student-nav";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
@@ -92,7 +92,8 @@ export function StudentSidebar({
   const inSection = (s: StudentSection) =>
     pathname === s.href || pathname.startsWith(s.href + "/") || s.items.some((i) => pathname === i.href || pathname.startsWith(i.href + "/"));
   const homeActive = pathname === STUDENT_HOME.href;
-  if (info.apOnly) return <ApOnlyMenu pathname={pathname} firstName={info.firstName} unreadCount={unreadCount} onNavigate={onNavigate} />;
+  // AP-only students, and every student on an AP page, see the AP menu and nothing else.
+  if (info.apOnly || pathname === AP_HOME || pathname.startsWith(`${AP_HOME}/`)) return <ApOnlyMenu pathname={pathname} firstName={info.firstName} unreadCount={unreadCount} onNavigate={onNavigate} hasPlan={!info.apOnly} />;
   const HomeIcon = STUDENT_HOME.icon;
   return (
     <>
@@ -158,14 +159,14 @@ export function StudentSidebar({
 }
 
 /** The whole menu for a student on the AP track only (no Netfener plan chosen): AP and nothing else. */
-function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate }: { pathname: string; firstName: string | null; unreadCount: number; onNavigate?: () => void }) {
+function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate, hasPlan }: { pathname: string; firstName: string | null; unreadCount: number; onNavigate?: () => void; hasPlan: boolean }) {
   const items = [
     { href: AP_HOME, label: "My AP mocks", icon: ClipboardCheck },
     { href: `${AP_HOME}#ap-report`, label: "My AP report", icon: LineChart },
     { href: "/ap/preview", label: "AP exam tool preview", icon: MonitorPlay },
     { href: AP_CATALOG, label: "Add AP exams", icon: Plus },
     { href: NOTIFICATIONS_HREF, label: "Notifications", icon: Bell },
-    { href: "/planlar?sec=1", label: "Choose a Netfener plan", icon: Sparkles },
+    hasPlan ? { href: "/dashboard", label: "Back to Netfener", icon: Home } : { href: "/planlar?sec=1", label: "Choose a Netfener plan", icon: Sparkles },
   ];
   return (
     <>
