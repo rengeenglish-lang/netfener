@@ -135,6 +135,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
   };
   const [panel, setPanel] = useState<"notes" | "ref" | null>(null);
   const [calcOpen, setCalcOpen] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const pendingKey = `ap-pending:${initial.attemptId}`;
   const pending = useRef<Pending>(store.get<Pending>(pendingKey, {}));
   const warned = useRef(new Set<number>());
@@ -239,6 +240,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
       if (r.ok) {
         apply(r.state);
         setCurrent(0);
+        setReviewing(false);
         setConfirm(null);
       } else setError(r.message);
     } catch {
@@ -383,8 +385,11 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                   <li key={x.id}>
                     <button
                       type="button"
-                      onClick={() => setCurrent(i)}
-                      aria-current={i === current ? "step" : undefined}
+                      onClick={() => {
+                        setCurrent(i);
+                        setReviewing(false);
+                      }}
+                      aria-current={i === current && !reviewing ? "step" : undefined}
                       aria-label={`Question ${i + 1}: ${a ? "answered" : "unanswered"}${f ? ", flagged" : ""}`}
                       className={`relative h-9 w-full rounded-md border text-sm font-bold focus-ring ${i === current ? "ring-2 ring-[color:var(--brand)]" : ""} ${a ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : ""}`}
                     >
@@ -395,11 +400,50 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                 );
               })}
             </ol>
-            <button type="button" disabled={busy} onClick={() => setConfirm("section")} className="mt-4 w-full rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-60">{isLast ? "Finish last section and submit" : "Finish this section"}</button>
+            <button type="button" disabled={busy} onClick={() => setReviewing(true)} className="mt-4 w-full rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-60">Review section</button>
           </nav>
 
           <main className="min-h-0 flex-1 overflow-auto p-4 sm:p-6" style={font}>
-            {q ? (
+            {reviewing ? (
+              // Check your work: every question of the section, with its state; pick one to go back.
+              <section aria-labelledby="review-title" className={`mx-auto max-w-3xl rounded-2xl border p-6 ${card}`}>
+                <h1 id="review-title" className="text-xl font-black">Check your work</h1>
+                <p className="mt-1 text-sm opacity-80">
+                  Section {state.sectionIndex + 1}: {section?.title}. Select a question to go back to it. When you finish the section, its answers lock.
+                </p>
+                <p className="mt-3 flex flex-wrap gap-4 text-xs font-semibold">
+                  <span className="flex items-center gap-1.5"><span className={`inline-block size-3.5 rounded ${contrast ? "bg-yellow-200" : "bg-[color:var(--brand)]"}`} /> Answered ({questions.length - unanswered})</span>
+                  <span className="flex items-center gap-1.5"><span className="inline-block size-3.5 rounded border-2 border-dashed" /> Unanswered ({unanswered})</span>
+                  <span className="flex items-center gap-1.5"><Flag size={13} aria-hidden="true" className="fill-amber-400 text-amber-500" /> For review ({questions.filter((x) => answers[x.id]?.flagged).length})</span>
+                </p>
+                <ol className="mt-5 grid grid-cols-5 gap-2 sm:grid-cols-8">
+                  {questions.map((x, i) => {
+                    const a = answered(x.id);
+                    const f = answers[x.id]?.flagged;
+                    return (
+                      <li key={x.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCurrent(i);
+                            setReviewing(false);
+                          }}
+                          aria-label={`Question ${i + 1}: ${a ? "answered" : "unanswered"}${f ? ", flagged for review" : ""}`}
+                          className={`relative h-11 w-full rounded-lg text-sm font-black focus-ring ${a ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : "border-2 border-dashed"}`}
+                        >
+                          {i + 1}
+                          {f ? <Flag size={12} aria-hidden="true" className="absolute right-1 top-1 fill-amber-400 text-amber-500" /> : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+                <div className="mt-6 flex flex-wrap justify-between gap-3">
+                  <button type="button" onClick={() => setReviewing(false)} className="flex items-center gap-1 rounded-lg border px-4 py-2 text-sm font-bold"><ChevronLeft size={16} aria-hidden="true" /> Back to questions</button>
+                  <button type="button" disabled={busy} onClick={() => setConfirm("section")} className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-black text-white disabled:opacity-60">{isLast ? "Finish and submit" : "Finish this section"}</button>
+                </div>
+              </section>
+            ) : q ? (
               <div className={hasStimulus ? "mx-auto grid max-w-[1400px] gap-4 lg:grid-cols-2" : ""}>
               {hasStimulus ? (
                 // Split screen: the passage or source on the left, the question on the right.
@@ -490,7 +534,11 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                 )}
                 <div className="mt-6 flex justify-between gap-3">
                   <button type="button" disabled={current === 0} onClick={() => setCurrent(current - 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40"><ChevronLeft size={16} aria-hidden="true" /> Back</button>
-                  <button type="button" disabled={current >= questions.length - 1} onClick={() => setCurrent(current + 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40">Next <ChevronRight size={16} aria-hidden="true" /></button>
+                  {current >= questions.length - 1 ? (
+                    <button type="button" onClick={() => setReviewing(true)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold">Review section <ChevronRight size={16} aria-hidden="true" /></button>
+                  ) : (
+                    <button type="button" onClick={() => setCurrent(current + 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold">Next <ChevronRight size={16} aria-hidden="true" /></button>
+                  )}
                 </div>
               </article>
               </div>
