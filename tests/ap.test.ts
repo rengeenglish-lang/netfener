@@ -78,3 +78,9 @@ test("rich text: code, bold, italic, super/subscript; highlights count shown tex
   const runs = richRuns(parseRich("ab `cd` ef"), [{ start: 1, end: 4 }]);
   assert.deepEqual(runs.map((r) => [r.text, r.highlight, Boolean(r.code)]), [["a", null, false], ["b ", 0, false], ["c", 0, true], ["d", null, true], [" ef", null, false]]);
 });
+
+test("rich text: code blocks keep their lines", async () => {
+  const { parseRich, plainText } = await import("@/lib/ap");
+  assert.deepEqual(parseRich("Run this:\n```\nx ← 5\n    DISPLAY(x)\n```\nWhat shows?"), [{ text: "Run this:\n" }, { text: "x ← 5\n    DISPLAY(x)", block: true }, { text: "\nWhat shows?" }]);
+  assert.equal(plainText("a ```b``` c"), "a b c");
+});

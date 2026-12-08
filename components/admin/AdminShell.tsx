@@ -188,7 +188,7 @@ function SidebarContent({
   return (
     <>
       <Link
-        href={isAdmin ? "/admin" : "/dashboard"}
+        href={isAdmin ? "/admin" : apOnly ? "/dashboard/ap" : "/dashboard"}
         onClick={onNavigate}
         className="mb-7 flex items-center gap-3 px-3 py-2 text-white"
       >
