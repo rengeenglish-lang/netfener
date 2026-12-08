@@ -13,10 +13,13 @@ export function MockForm({
   initial,
   locked = false,
   submitLabel,
+  images = [],
 }: {
   action: (formData: FormData) => void | Promise<void>;
   subjects: Subject[];
-  initial?: { subjectId: string; title: string; description: string | null; sections: ApSection[]; calculator: boolean; scratchNotes: boolean };
+  initial?: { subjectId: string; title: string; description: string | null; sections: ApSection[]; calculator: boolean; scratchNotes: boolean; reference: string | null; referenceImageId: string | null };
+  /** Images uploaded to this mock (for the reference sheet); none on a new mock. */
+  images?: { id: string; label: string }[];
   /** Students have started: the subject, section count and times stay as they are. */
   locked?: boolean;
   submitLabel: string;
@@ -55,6 +58,24 @@ export function MockForm({
           </div>
         ))}
         {!locked ? <button type="button" onClick={() => setSections((all) => [...all, { title: "", directions: "", minutes: 30 }])} className="ghost-button inline-flex items-center gap-1.5 text-xs"><Plus size={14} aria-hidden="true" /> Add section</button> : <p className="text-xs text-[color:var(--muted)]">Students have started, so the number of sections and their times are fixed.</p>}
+      </fieldset>
+      <fieldset className="rounded-xl border p-3">
+        <legend className="px-1 text-sm font-bold">Reference sheet (formulas, constants, tables) shown on screen during the mock</legend>
+        <textarea name="reference" rows={4} defaultValue={initial?.reference ?? ""} aria-label="Reference sheet text" placeholder="e.g. v = v₀ + at" className="w-full rounded-lg border px-3 py-2 font-mono text-sm" />
+        {images.length ? (
+          <label className="mt-2 flex items-center gap-2 text-sm font-bold">
+            Reference image
+            <select name="referenceImageId" defaultValue={initial?.referenceImageId ?? ""} className="min-w-0 flex-1 rounded-lg border px-2 py-1.5 font-normal">
+              <option value="">None</option>
+              {images.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}
+            </select>
+          </label>
+        ) : (
+          <>
+            <input type="hidden" name="referenceImageId" value={initial?.referenceImageId ?? ""} />
+            {initial ? <p className="mt-1 text-xs text-[color:var(--muted)]">Upload an image in the Images section to use a picture of a formula sheet.</p> : null}
+          </>
+        )}
       </fieldset>
       <div className="flex flex-wrap gap-5 text-sm font-semibold">
         <label className={`flex items-center gap-2 ${isMath ? "" : "opacity-50"}`}><input type="checkbox" name="calculator" defaultChecked={initial?.calculator} disabled={!isMath} /> Calculator (math subjects)</label>

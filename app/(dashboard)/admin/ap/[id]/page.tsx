@@ -70,7 +70,7 @@ export default async function EditApMockPage({ params, searchParams }: { params:
       <details className="dashboard-panel">
         <summary className="cursor-pointer text-lg font-black">Mock details and sections</summary>
         <div className="mt-4">
-          <MockForm action={updateMockAction.bind(null, mock.id)} subjects={subjects} initial={mock} locked={started} submitLabel="Save" />
+          <MockForm action={updateMockAction.bind(null, mock.id)} subjects={subjects} initial={mock} images={images} locked={started} submitLabel="Save" />
         </div>
       </details>
 

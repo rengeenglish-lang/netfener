@@ -148,6 +148,8 @@ function mockInput(f: FormData) {
     sections: titles.map((title, i) => ({ title, directions: directions[i] ?? "", minutes: Number(minutes[i]) })),
     calculator: f.get("calculator") === "on",
     scratchNotes: f.get("scratchNotes") === "on",
+    reference: str(f, "reference") || null,
+    referenceImageId: str(f, "referenceImageId") || null,
   };
 }
 

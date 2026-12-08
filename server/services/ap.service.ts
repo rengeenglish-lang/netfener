@@ -186,6 +186,8 @@ export type RunnerState = {
   serverNow: string;
   calculator: boolean;
   scratchNotes: boolean;
+  /** The formula sheet / reference table, if the mock has one. */
+  reference: { text: string | null; image: ApImageRef | null } | null;
   /** Only the open section's questions; closed and later sections are never sent. No answer keys. */
   questions: { id: string; type: "MCQ" | "FRQ"; prompt: string; choices: string[]; marks: number; wordLimit: number | null; stimulus: string | null; stimulusImage: ApImageRef | null; image: ApImageRef | null }[];
   answers: Record<string, { response: string | null; flagged: boolean }>;
@@ -193,13 +195,13 @@ export type RunnerState = {
 
 export async function runnerState(user: ApViewer, attemptId: string): Promise<RunnerState> {
   const attempt = await ownAttempt(user, attemptId);
-  const mock = await db.apMock.findUniqueOrThrow({ where: { id: attempt.mockId }, select: { title: true, calculator: true, scratchNotes: true, subject: { select: { name: true } } } });
+  const mock = await db.apMock.findUniqueOrThrow({ where: { id: attempt.mockId }, select: { title: true, calculator: true, scratchNotes: true, reference: true, referenceImageId: true, subject: { select: { name: true } } } });
   const sections = parseSections(attempt.mock.sections);
   const open = attempt.status === "IN_PROGRESS" && attempt.sectionEndsAt;
   const questions = open
     ? await db.apMockQuestion.findMany({ where: { mockId: attempt.mockId, section: attempt.sectionIndex }, orderBy: { order: "asc" }, select: { id: true, type: true, prompt: true, choices: true, marks: true, wordLimit: true, stimulus: true, stimulusImageId: true, imageId: true } })
     : [];
-  const images = await imageRefs(questions.flatMap((q) => [q.imageId, q.stimulusImageId]));
+  const images = await imageRefs([...questions.flatMap((q) => [q.imageId, q.stimulusImageId]), mock.referenceImageId]);
   const answers = open ? await db.apAttemptAnswer.findMany({ where: { attemptId, questionId: { in: questions.map((q) => q.id) } } }) : [];
   return {
     attemptId,
@@ -212,6 +214,7 @@ export async function runnerState(user: ApViewer, attemptId: string): Promise<Ru
     serverNow: new Date().toISOString(),
     calculator: mock.calculator,
     scratchNotes: mock.scratchNotes,
+    reference: mock.reference || mock.referenceImageId ? { text: mock.reference, image: (mock.referenceImageId && images.get(mock.referenceImageId)) || null } : null,
     questions: questions.map((q) => ({
       id: q.id,
       type: q.type,
@@ -454,7 +457,7 @@ export async function mockForEditing(user: ApViewer, mockId: string) {
   };
 }
 
-export type MockInput = { subjectId: string; title: string; description?: string | null; sections: unknown; calculator?: boolean; scratchNotes?: boolean };
+export type MockInput = { subjectId: string; title: string; description?: string | null; sections: unknown; calculator?: boolean; scratchNotes?: boolean; reference?: string | null; referenceImageId?: string | null };
 
 function cleanMockInput(input: MockInput) {
   const title = input.title.trim().slice(0, 200);
@@ -479,6 +482,7 @@ export async function createMock(user: ApViewer, input: MockInput) {
       timeLimitMinutes: totalMinutes(sections),
       calculator: Boolean(input.calculator) && subject.isMath,
       scratchNotes: Boolean(input.scratchNotes),
+      reference: input.reference?.trim().slice(0, 20_000) || null,
     },
   });
 }
@@ -494,9 +498,20 @@ export async function updateMock(user: ApViewer, mockId: string, input: MockInpu
   // Once someone has started, the sections stay as they were (names and directions may still change).
   const old = parseSections(mock.sections);
   if (await hasAttempts(mockId)) need(old.length === sections.length && old.every((s, i) => s.minutes === sections[i].minutes), "Once students have started, the number of sections and their times cannot change.");
+  const referenceImageId = input.referenceImageId || null;
+  await checkImages(mockId, [referenceImageId]);
   return db.apMock.update({
     where: { id: mockId },
-    data: { title, description, sections, timeLimitMinutes: totalMinutes(sections), calculator: Boolean(input.calculator) && subject.isMath, scratchNotes: Boolean(input.scratchNotes) },
+    data: {
+      title,
+      description,
+      sections,
+      timeLimitMinutes: totalMinutes(sections),
+      calculator: Boolean(input.calculator) && subject.isMath,
+      scratchNotes: Boolean(input.scratchNotes),
+      reference: input.reference?.trim().slice(0, 20_000) || null,
+      referenceImageId,
+    },
   });
 }
 

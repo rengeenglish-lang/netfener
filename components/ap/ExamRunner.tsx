@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { Calculator, ChevronLeft, ChevronRight, Contrast, Flag, NotebookPen, Type, WifiOff, X } from "lucide-react";
+import { BookOpen, Calculator, ChevronLeft, ChevronRight, Contrast, Flag, NotebookPen, Type, WifiOff, X } from "lucide-react";
 import {
   apFinishSectionAction,
   apSaveAction,
@@ -34,6 +34,7 @@ const store = {
 };
 
 const PREF_EVENT = "ap-pref";
+const PANEL_NAME = { calc: "Calculator", notes: "Scratch notes", ref: "Reference sheet" } as const;
 
 /**
  * The exam screen's own calm testing palette (white workspace, dark text, blue for actions and
@@ -96,7 +97,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
   const [busy, setBusy] = useState(false);
   const [textSize, setTextSize] = usePref("ap-text-size", 1);
   const [contrast, setContrast] = usePref("ap-contrast", false);
-  const [panel, setPanel] = useState<"calc" | "notes" | null>(null);
+  const [panel, setPanel] = useState<"calc" | "notes" | "ref" | null>(null);
   const pendingKey = `ap-pending:${initial.attemptId}`;
   const pending = useRef<Pending>(store.get<Pending>(pendingKey, {}));
   const warned = useRef(new Set<number>());
@@ -278,6 +279,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => { const v = textSize >= 1.5 ? 1 : +(textSize + 0.25).toFixed(2); setTextSize(v); }} aria-label={`Text size (${Math.round(textSize * 100)}%)`} className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Type size={18} aria-hidden="true" /></button>
           <button type="button" onClick={() => { setContrast(!contrast); }} aria-pressed={contrast} aria-label="High contrast" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Contrast size={18} aria-hidden="true" /></button>
+          {state.reference ? <button type="button" onClick={() => setPanel(panel === "ref" ? null : "ref")} aria-pressed={panel === "ref"} aria-label="Reference sheet" title="Reference" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><BookOpen size={18} aria-hidden="true" /></button> : null}
           {state.calculator ? <button type="button" onClick={() => setPanel(panel === "calc" ? null : "calc")} aria-pressed={panel === "calc"} aria-label="Calculator" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Calculator size={18} aria-hidden="true" /></button> : null}
           {state.scratchNotes ? <button type="button" onClick={() => setPanel(panel === "notes" ? null : "notes")} aria-pressed={panel === "notes"} aria-label="Scratch notes" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><NotebookPen size={18} aria-hidden="true" /></button> : null}
         </div>
@@ -395,9 +397,9 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
           </main>
 
           {panel ? (
-            <aside aria-label={panel === "calc" ? "Calculator" : "Scratch notes"} className={`w-full shrink-0 border-t p-3 md:w-72 md:border-l md:border-t-0 ${card}`}>
-              <div className="mb-2 flex items-center justify-between"><p className="text-sm font-black">{panel === "calc" ? "Calculator" : "Scratch notes"}</p><button type="button" onClick={() => setPanel(null)} aria-label="Close" className="rounded p-1 focus-ring"><X size={16} aria-hidden="true" /></button></div>
-              {panel === "calc" ? <CalculatorPanel contrast={contrast} /> : <NotesPanel attemptId={state.attemptId} contrast={contrast} />}
+            <aside aria-label={PANEL_NAME[panel]} className={`w-full shrink-0 border-t p-3 md:border-l md:border-t-0 ${panel === "ref" ? "md:w-[420px]" : "md:w-72"} ${card}`}>
+              <div className="mb-2 flex items-center justify-between"><p className="text-sm font-black">{PANEL_NAME[panel]}</p><button type="button" onClick={() => setPanel(null)} aria-label="Close" className="rounded p-1 focus-ring"><X size={16} aria-hidden="true" /></button></div>
+              {panel === "calc" ? <CalculatorPanel contrast={contrast} /> : panel === "ref" && state.reference ? <ReferencePanel reference={state.reference} /> : <NotesPanel attemptId={state.attemptId} contrast={contrast} />}
             </aside>
           ) : null}
         </div>
@@ -452,6 +454,15 @@ function CalculatorPanel({ contrast }: { contrast: boolean }) {
       </div>
       <p className="mt-2 text-[11px] opacity-70">You can also type sin, cos, tan (radians), log, ln, abs and sqrt.</p>
       {history.length ? <ul className="mt-2 space-y-0.5 font-mono text-xs opacity-80">{history.map((h, i) => <li key={i}>{h}</li>)}</ul> : null}
+    </div>
+  );
+}
+
+function ReferencePanel({ reference }: { reference: NonNullable<RunnerState["reference"]> }) {
+  return (
+    <div className="max-h-[70dvh] overflow-auto">
+      {reference.text ? <pre className="whitespace-pre-wrap font-mono text-sm leading-relaxed">{reference.text}</pre> : null}
+      {reference.image ? <ApImage image={reference.image} className={reference.text ? "mt-3" : ""} /> : null}
     </div>
   );
 }

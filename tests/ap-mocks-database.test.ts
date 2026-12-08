@@ -27,6 +27,7 @@ import {
   startAttempt,
   startNextSection,
   submitAttempt,
+  updateMock,
   updateQuestion,
   uploadImage,
   imageForViewer,
@@ -290,4 +291,14 @@ test("images: uploaded to a mock, shown only to its owner, admins and students w
   assert.equal(state.questions[0].stimulus, "Read this passage.");
   assert.equal(state.questions[0].image?.alt, "Blue rectangle");
   await assert.rejects(deleteImage(teacher, id), /used in the mock/);
+});
+
+test("reference sheet reaches the exam screen", async () => {
+  const [teacher, admin, student] = await Promise.all([account("TEACHER"), account("ADMIN"), account("STUDENT")]);
+  const mock = await publishedMock(teacher, admin, CALC);
+  const sections = [{ title: "Multiple choice", directions: "Choose one.", minutes: 30 }, { title: "Free response", directions: "Write.", minutes: 20 }];
+  await updateMock(teacher, mock.id, { subjectId: CALC, title: "Test mock", sections, reference: "d/dx sin x = cos x" });
+  await addApExam(student, CALC);
+  const state = await runnerState(student, await startAttempt(student, mock.id));
+  assert.deepEqual(state.reference, { text: "d/dx sin x = cos x", image: null });
 });
