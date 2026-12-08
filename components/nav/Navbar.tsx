@@ -6,8 +6,7 @@ import { favoriteProductIds } from "@/server/services/favorites.service";
 import { recordVisit } from "@/server/services/visits.service";
 import { MobileNavToggle } from "@/components/nav/MobileNavToggle";
 import { signOutAction } from "@/app/actions/sign-out";
-import { ChevronDown, Heart, LogIn, LogOut, Search, ShoppingCart, UserRound } from "lucide-react";
-import { PLATFORM_EXAMS } from "@/lib/platform";
+import { Heart, LogIn, LogOut, Search, ShoppingCart, UserRound } from "lucide-react";
 import { FamilyProfileBar } from "@/components/family/FamilyProfileBar";
 import { db } from "@/server/db";
 import { Logo } from "@/components/brand/Logo";
@@ -17,23 +16,15 @@ import { getAuthContext } from "@/server/auth/context";
 import { examCountdownBar } from "@/server/services/exam-interests.service";
 import { ExamCountdownBar } from "@/components/exam-interests/ExamCountdownBar";
 
-/** Cambridge English (ESOL) hub: level cards that lead to each exam. */
-const ESOL_HREF = "/esol";
 
+// Sınavlar opens the exam cards (/exams), each with an Ekle button; no dropdown.
 const NAV_LINKS = [
   { href: "/exams", label: "Sınavlar" },
-  { href: "/denemeler", label: "Denemeler" },
   { href: "/kaynaklar/e-kitaplar", label: "E-kitaplar" },
   { href: "/group-lessons", label: "Grup Dersleri" },
   { href: "/planlar", label: "Planlar" },
   { href: "/kocluk", label: "Koçluk" },
 ];
-
-const YOKDIL_LINKS = [
-  { href: "/exams/yokdil-sosyal-bilimler", label: "Sosyal Bilimler" },
-  { href: "/exams/yokdil-saglik-bilimleri", label: "Sağlık Bilimleri" },
-  { href: "/exams/yokdil-fen-bilimleri", label: "Fen Bilimleri" },
-] as const;
 
 export async function Navbar() {
   const session = await auth();
@@ -54,16 +45,7 @@ export async function Navbar() {
           <Logo size={40} />
         </Link>
         <nav className="hidden items-center gap-4 xl:flex xl:gap-[18px] 2xl:gap-6">
-          <div className="group relative">
-            <Link href="/exams" className="flex items-center gap-1 whitespace-nowrap py-6 text-sm font-medium text-[color:var(--muted)] transition hover:text-[color:var(--brand)]">Sınavlar <ChevronDown size={15} /></Link>
-            <div className="invisible absolute -left-4 top-full w-[720px] translate-y-2 rounded-2xl border border-[color:var(--border)] bg-white p-2 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-              <div className="grid grid-cols-6 gap-2 p-2">
-                {PLATFORM_EXAMS.map((exam) => <Link key={exam.slug} href={`/exams/${exam.slug}`} className="rounded-2xl p-3 text-base font-semibold transition hover:brightness-95" style={{ background: exam.soft, color: exam.color }}>{exam.name}</Link>)}
-                <Link href={ESOL_HREF} className="rounded-2xl bg-amber-50 p-3 text-base font-semibold text-amber-700 transition hover:brightness-95">ESOL</Link>
-              </div>
-            </div>
-          </div>
-          {NAV_LINKS.filter((link) => link.href !== "/exams").map((link) => (
+          {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -135,8 +117,6 @@ export async function Navbar() {
             isSignedIn={Boolean(session?.user)}
             cartCount={cartCount}
             favoriteCount={favoriteCount}
-            examLinks={[...PLATFORM_EXAMS.map((exam) => ({ href: `/exams/${exam.slug}`, label: exam.name })), { href: ESOL_HREF, label: "ESOL" }]}
-            yokdilLinks={YOKDIL_LINKS}
           />
         </div>
       </div>

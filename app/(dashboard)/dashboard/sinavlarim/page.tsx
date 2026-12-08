@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getAuthContext } from "@/server/auth/context";
 import { getExamInterests, suggestedInterest } from "@/server/services/exam-interests.service";
 import { ExamInterestsForm } from "@/components/exam-interests/ExamInterestsForm";
+import { examLimit } from "@/server/services/exam-picks.service";
 import { dayKey } from "@/lib/engagement";
 
 export const metadata: Metadata = { title: "Sınavlarım" };
@@ -25,7 +26,7 @@ export default async function MyExamsPage() {
           IELTS, TOEFL ve PTE için randevu aldığın tarihi ekle.
         </p>
       </div>
-      <ExamInterestsForm values={values} today={dayKey(new Date())} />
+      <ExamInterestsForm values={values} today={dayKey(new Date())} max={await examLimit(user)} />
       {user.role !== "STUDENT" ? (
         <p className="text-sm text-[color:var(--muted)]">Not: Personel hesaplarında içerik kısıtlaması ve geri sayım uygulanmaz.</p>
       ) : null}

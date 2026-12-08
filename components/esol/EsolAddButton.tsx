@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowRight, Check, Plus, Users } from "lucide-react";
-import { addEsolLevelAction, moveToNextEsolLevelAction, type EsolAddResult } from "@/app/actions/esol";
+import { addEsolLevelAction, moveToNextEsolLevelAction, switchToEsolLevelAction, type EsolAddResult } from "@/app/actions/esol";
 import { LEVELS } from "@/content/cambridge-tests/registry";
 import { KIDS_HOME } from "@/lib/kids";
 import type { CambridgeLevel } from "@/content/cambridge-tests/types";
@@ -19,6 +19,7 @@ export function EsolAddButton({ level, name, colour, added }: { level: Cambridge
   const router = useRouter();
   const [pending, start] = useTransition();
   const [choice, setChoice] = useState<Extract<EsolAddResult, { status: "one-level" }> | null>(null);
+  const [swap, setSwap] = useState<Extract<EsolAddResult, { status: "other-exam" }> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const yesRef = useRef<HTMLButtonElement>(null);
 
@@ -33,6 +34,7 @@ export function EsolAddButton({ level, name, colour, added }: { level: Cambridge
   const handle = (r: EsolAddResult) => {
     if (r.status === "signIn") router.push(r.href);
     else if (r.status === "one-level") setChoice(r);
+    else if (r.status === "other-exam") setSwap(r);
     else setError(r.message);
   };
 
@@ -58,6 +60,25 @@ export function EsolAddButton({ level, name, colour, added }: { level: Cambridge
       </button>
       {error ? <span role="alert" className="mt-1 block text-xs font-semibold text-[color:var(--danger)]">{error}</span> : null}
 
+      {swap ? (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4" onClick={() => setSwap(null)}>
+          <section role="dialog" aria-modal="true" aria-labelledby="esol-swap-title" className="w-full max-w-md rounded-3xl bg-[color:var(--surface)] p-6 text-left shadow-[0_24px_60px_rgba(15,23,42,.35)] sm:p-8" onClick={(e) => e.stopPropagation()}>
+            <h2 id="esol-swap-title" className="text-xl font-black text-[color:var(--foreground)]">Sınavını ESOL ile değiştirmek ister misin?</h2>
+            <p className="mt-3 text-sm leading-6 text-[color:var(--muted)]">
+              Aile planı olmadan bir sınav takip edebilirsin. Şu an <b>{swap.current}</b> sınavındasın. <b>{name}</b> eklersen sınavın ESOL olur; önceki sonuçların raporlarında kalır.
+            </p>
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+              <button type="button" disabled={pending} onClick={() => start(async () => handle(await switchToEsolLevelAction(swap.level)))} className="primary-button flex-1 justify-center">
+                {pending ? "Değiştiriliyor…" : "Evet, değiştir"}
+              </button>
+              <button type="button" onClick={() => setSwap(null)} className="secondary-button flex-1 justify-center">Hayır</button>
+            </div>
+            <Link href="/planlar#aile" className="mt-4 flex items-center justify-center gap-2 text-sm font-bold text-[color:var(--brand)] underline">
+              <Users size={16} aria-hidden="true" /> Aile planı ile birden fazla sınav ekle
+            </Link>
+          </section>
+        </div>
+      ) : null}
       {choice ? (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4" onClick={() => setChoice(null)}>
           <section role="dialog" aria-modal="true" aria-labelledby="esol-next-title" className="w-full max-w-md rounded-3xl bg-[color:var(--surface)] p-6 text-left shadow-[0_24px_60px_rgba(15,23,42,.35)] sm:p-8" onClick={(e) => e.stopPropagation()}>

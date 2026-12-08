@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/server/db";
 import { decideEsolAdd, esolLevelOfRef, esolLevelRef, esolLevelsIn, nextEsolLevel, type EsolAddDecision } from "@/lib/esol";
 import { getFamilyPlan } from "@/server/services/plans.service";
+import { examCardName } from "@/lib/exam-picks";
 import type { CambridgeLevel } from "@/content/cambridge-tests/types";
 
 type Student = { id: string; role: string };
@@ -23,7 +24,11 @@ export async function esolLevelsOf(userId: string) {
 
 /** "Ekle" on an ESOL card: adds the whole level when the account may hold it; otherwise says why not. */
 export async function addEsolLevel(user: Student, level: CambridgeLevel): Promise<EsolAddDecision> {
-  const decision = decideEsolAdd(await esolLevelsOf(user.id), level, await canHoldSeveralEsolLevels(user));
+  const family = await canHoldSeveralEsolLevels(user);
+  // One exam without an Aile planı: a learner following another exam is offered a switch instead.
+  const other = family ? null : await db.userExamInterest.findFirst({ where: { userId: user.id }, orderBy: { position: "asc" }, select: { examCode: true } });
+  if (other) return { kind: "other-exam", current: examCardName(other.examCode) };
+  const decision = decideEsolAdd(await esolLevelsOf(user.id), level, family);
   if (decision.kind === "add") {
     const ref = esolLevelRef(level);
     await db.savedTest.upsert({ where: { userId_ref: { userId: user.id, ref } }, update: {}, create: { userId: user.id, ref } });
@@ -48,4 +53,13 @@ export async function moveToNextEsolLevel(userId: string): Promise<CambridgeLeve
     db.savedTest.create({ data: { userId, ref: nextRef } }),
   ]);
   return next;
+}
+
+/** "Evet, ESOL'e geç": the learner's one exam becomes this ESOL level (other exams and levels are cleared). */
+export async function switchToEsolLevel(userId: string, level: CambridgeLevel) {
+  await db.$transaction([
+    db.userExamInterest.deleteMany({ where: { userId } }),
+    db.savedTest.deleteMany({ where: { userId, ref: { startsWith: "cambridge:" } } }),
+    db.savedTest.create({ data: { userId, ref: esolLevelRef(level) } }),
+  ]);
 }

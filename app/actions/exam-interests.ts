@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
 import { setExamInterests } from "@/server/services/exam-interests.service";
 import { INTEREST_EXAMS } from "@/lib/exam-interests";
+import { examLimit } from "@/server/services/exam-picks.service";
 
 export type ExamInterestsState = { status: "idle" | "success" | "error"; message?: string };
 
@@ -16,7 +17,7 @@ export async function saveExamInterestsAction(_prev: ExamInterestsState, formDat
   }));
   if (!picked.length) return { status: "error", message: "En az bir sınav seç." };
   try {
-    await setExamInterests(user.id, picked);
+    await setExamInterests(user.id, picked, await examLimit(user));
   } catch (e) {
     return { status: "error", message: e instanceof Error ? e.message : "Kaydedilemedi." };
   }
