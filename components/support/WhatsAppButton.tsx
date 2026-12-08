@@ -1,11 +1,12 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { isApPath } from "@/lib/ap";
 import { WHATSAPP_NUMBER, whatsappLink } from "@/lib/social";
 
 /** Logged-in areas and exam screens have their own support; the button is for visitors deciding to buy. */
 function hiddenOn(pathname: string) {
-  return pathname.startsWith("/dashboard") || pathname.startsWith("/cocuk") || pathname.startsWith("/admin") || pathname.startsWith("/seviye-tespit") || pathname.startsWith("/checkout") || pathname.startsWith("/ap/sinav");
+  return pathname.startsWith("/dashboard") || pathname.startsWith("/cocuk") || pathname.startsWith("/admin") || pathname.startsWith("/seviye-tespit") || pathname.startsWith("/checkout") || isApPath(pathname);
 }
 
 /**
