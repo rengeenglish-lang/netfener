@@ -56,7 +56,7 @@ export default async function SavedTestsPage({ searchParams }: { searchParams: P
           <p className="flex items-center gap-2 text-sm font-semibold text-[color:var(--success)]"><CheckCircle2 size={18} aria-hidden="true" /> Hesabın tüm testleri açıyor.</p>
         ) : (
           <>
-            <p className="text-sm text-[color:var(--muted)]">Ücretsiz testler (ilk 5 YDS denemesi, her IELTS ve TOEFL rafının ilk testi ve tüm Cambridge testleri) her zaman açık. Diğerleri için bir plan seç ya da ücretsiz geçiş kodunu kullan.</p>
+            <p className="text-sm text-[color:var(--muted)]">Ücretsiz testler (her sınavın ilk denemesi, her IELTS ve TOEFL rafının ilk testi ve tüm Cambridge testleri) her zaman açık. Diğerleri için bir plan seç ya da ücretsiz geçiş kodunu kullan.</p>
             <div className="flex flex-wrap gap-3">
               <Link href={PRACTICE_PLANS_HREF} className="secondary-button">Planları gör</Link>
             </div>

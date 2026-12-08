@@ -6,7 +6,7 @@ import { hasEbookAccess } from "@/server/services/ebooks.service";
 import { NETFENER_EBOOKS } from "@/lib/netfener-ebooks";
 import { isEbookFreePromoActive } from "@/lib/netfener-ebook-promo";
 import { FREE_WORD_LIST_SLUGS, getFreeWordList } from "@/lib/free-word-lists";
-import { FREE_YDS_DENEME_COUNT, TRACKS, listHref } from "@/lib/online-denemeler/tracks";
+import { TRACKS, listHref } from "@/lib/online-denemeler/tracks";
 import { releasedCount } from "@/lib/online-denemeler/catalog";
 import { SITE_PAGES } from "@/lib/site-search-pages";
 import { termSlug } from "@/lib/dictionary/text";
@@ -109,7 +109,7 @@ export async function searchSite(rawQuery: string, viewer: Viewer): Promise<Sear
     results.push({
       kind: "Deneme",
       title: `${t.name} online denemeleri`,
-      snippet: `${releasedCount(t)} tam deneme · 80 soru · 180 dakika${t.slug === "yds" ? ` · ilk ${FREE_YDS_DENEME_COUNT} deneme ücretsiz` : ""}`,
+      snippet: `${releasedCount(t)} tam deneme · 80 soru · 180 dakika · ilk deneme ücretsiz`,
       href: freeYds && !signedIn ? signIn(href) : href,
       ...(freeYds ? { access: "free" as const } : gate),
     });

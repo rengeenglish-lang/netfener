@@ -1,4 +1,5 @@
 import "server-only";
+import { planLimit, quota, quotaProblem } from "@/server/services/plan-quotas.service";
 import { db } from "@/server/db";
 import { NETFENER_EBOOKS, findNetfenerEbook } from "@/lib/netfener-ebooks";
 import { NETFENER_BUNDLES, bundlesContainingEbook } from "@/lib/netfener-bundles";
@@ -33,7 +34,7 @@ export async function canReadEbookOnline(userId: string | undefined, slug: strin
   if (!userId || !findNetfenerEbook(slug)) return false;
   const paid = await hasEbookAccess(userId, slug, "online");
   const promotional = isEbookFreePromoActive() && await hasVerifiedEbookAccount(userId);
-  return paid || promotional;
+  return paid || promotional || (await readsWithPlan(userId, slug));
 }
 
 /** Reading this decision never reserves a first book. Only the explicit download POST does. */
@@ -110,4 +111,29 @@ export async function getBundleOffers(): Promise<Record<string, BundleOffer>> {
       discountPercent: list > sale ? Math.round(((list - sale) / list) * 100) : 0,
     }]];
   }));
+}
+
+// ---------- Uzman planı: two e-books a month to read online ----------
+
+/** E-books this profile opened with the plan; they stay readable online while a plan with e-books runs. */
+export async function planEbookClaims(userId: string) {
+  const rows = await db.ebookPlanClaim.findMany({ where: { userId }, select: { bookSlug: true } });
+  return new Set(rows.map((r) => r.bookSlug));
+}
+
+async function readsWithPlan(userId: string, slug: string) {
+  const claim = await db.ebookPlanClaim.findUnique({ where: { userId_bookSlug: { userId, bookSlug: slug } }, select: { id: true } });
+  if (!claim) return false;
+  const viewer = await db.user.findUnique({ where: { id: userId }, select: { id: true, role: true } });
+  return Boolean(viewer && (await planLimit(viewer, "ebooks")) > 0);
+}
+
+/** "Planınla ücretsiz oku": opens one e-book online, using one of this month's e-book allowance. */
+export async function claimEbookWithPlan(user: { id: string; role: string }, slug: string) {
+  if (!findNetfenerEbook(slug)) return { ok: false as const, message: "Kitap bulunamadı." };
+  if (await db.ebookPlanClaim.findUnique({ where: { userId_bookSlug: { userId: user.id, bookSlug: slug } } })) return { ok: true as const };
+  const problem = quotaProblem(await quota(user, "ebooks"), "ebooks");
+  if (problem) return { ok: false as const, message: problem };
+  await db.ebookPlanClaim.create({ data: { userId: user.id, bookSlug: slug } });
+  return { ok: true as const };
 }

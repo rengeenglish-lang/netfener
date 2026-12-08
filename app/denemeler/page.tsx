@@ -5,7 +5,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { getAuthContext } from "@/server/auth/context";
 import { getPlanAccess } from "@/server/services/plans.service";
 import { releasedCount, releasedNumbers } from "@/lib/online-denemeler/catalog";
-import { denemeNo, denemeTitle, FREE_YDS_DENEME_COUNT, isFreeDeneme, startHref, trackBySlug, TRACKS } from "@/lib/online-denemeler/tracks";
+import { denemeNo, denemeTitle, FREE_DENEME_COPY, isFreeDeneme, startHref, trackBySlug, TRACKS } from "@/lib/online-denemeler/tracks";
 import { PublicDenemeGrid, type PublicBatch, type TileState } from "@/components/online-deneme/PublicDenemeGrid";
 import { savedTestRefs } from "@/server/services/saved-tests.service";
 import { savedTestRef } from "@/lib/saved-tests";
@@ -43,7 +43,7 @@ const HUB_CARDS = [
     badge: t.family === "yds" ? "Y" : "Ö",
     title: t.name,
     meta: `${releasedCount(t)} deneme · 80 soru · 180 dk`,
-    copy: t.family === "yds" ? `Kelime, dil bilgisi, cloze, çeviri ve paragraf. İlk ${FREE_YDS_DENEME_COUNT} deneme ücretsiz.` : YOKDIL_FIELD_COPY[t.slug],
+    copy: `${t.family === "yds" ? "Kelime, dil bilgisi, cloze, çeviri ve paragraf." : YOKDIL_FIELD_COPY[t.slug]} İlk deneme ücretsiz.`,
     cta: "Denemeleri gör",
   })),
   { key: "ielts", href: "/ielts/testler", colour: colour("ielts"), badge: "I", title: "IELTS", meta: `${IELTS_TESTS.length} test · Academic ve General`, copy: "Bilgisayarda yapılan IELTS ekranının düzeninde Listening, Reading, Writing ve Speaking.", cta: "Testleri gör" },
@@ -99,7 +99,7 @@ export default async function DenemelerHubPage({ searchParams }: { searchParams:
         <div className="mt-5 flex flex-wrap gap-3 text-sm font-bold">
           <span className="inline-flex items-center gap-2 rounded-2xl border border-[color:var(--border)] px-4 py-2"><ListChecks size={16} aria-hidden="true" /> 80 soru · A–E</span>
           <span className="inline-flex items-center gap-2 rounded-2xl border border-[color:var(--border)] px-4 py-2"><Clock size={16} aria-hidden="true" /> 180 dakika</span>
-          <span className="inline-flex items-center gap-2 rounded-2xl border border-[color:var(--border)] px-4 py-2">İlk {FREE_YDS_DENEME_COUNT} YDS denemesi ücretsiz</span>
+          <span className="inline-flex items-center gap-2 rounded-2xl border border-[color:var(--border)] px-4 py-2">{FREE_DENEME_COPY}</span>
         </div>
       </PageHero>
 
@@ -129,7 +129,7 @@ export default async function DenemelerHubPage({ searchParams }: { searchParams:
         {!user
           ? "Tüm denemeleri inceleyebilirsin; çözmeye başlamak için üye olman yeterli."
           : track.slug === "yds" && !access.can("MOCK_EXAMS")
-            ? `İlk ${FREE_YDS_DENEME_COUNT} deneme ücretsiz; diğerleri Deneme Sınavı planıyla açılır.`
+            ? "İlk deneme ücretsiz; diğerleri Deneme Sınavı planıyla açılır."
             : !access.can("MOCK_EXAMS")
               ? "Bu denemeler Deneme Sınavı planlarına dahildir."
               : null}{" "}

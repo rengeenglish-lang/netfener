@@ -9,6 +9,8 @@ export type SpeakingClubInfo = {
   level: { cefr: string; groupName: string; url: string; schedule: string } | null;
   /** Accepted the Speaking Club conditions (recording and social-media sharing), which joining requires. */
   consented: boolean;
+  /** The plan includes Speaking Club (Çırak 2, Uzman and Aile 4 sessions a month). */
+  included: boolean;
 };
 
 /**
@@ -44,12 +46,16 @@ export function SpeakingClubButton({ club }: { club: SpeakingClubInfo }) {
               </div>
               {level.schedule ? <p className="flex items-center gap-2 text-sm font-bold"><CalendarClock size={16} aria-hidden="true" /> {level.schedule}</p> : null}
               {club.note ? <p className="whitespace-pre-wrap text-sm leading-6">{club.note}</p> : null}
-              {!club.consented ? (
+              {!club.included ? (
+                <Link href="/planlar" className="primary-button w-full justify-center" onClick={() => dialog.current?.close()}>
+                  Speaking Club planına dahil değil · Planlar
+                </Link>
+              ) : !club.consented ? (
                 <Link href="/dashboard/speaking-club" className="primary-button w-full justify-center" onClick={() => dialog.current?.close()}>
                   Katılım koşullarını onayla
                 </Link>
               ) : level.url ? (
-                <a href={level.url} target="_blank" rel="noopener noreferrer" className="primary-button w-full justify-center" onClick={() => dialog.current?.close()}>
+                <a href="/dashboard/speaking-club/katil" target="_blank" rel="noopener noreferrer" className="primary-button w-full justify-center" onClick={() => dialog.current?.close()}>
                   <Video size={18} aria-hidden="true" /> {level.groupName} odasına katıl
                 </a>
               ) : (

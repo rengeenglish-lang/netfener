@@ -1,6 +1,6 @@
 import "server-only";
+import { planLimit } from "@/server/services/plan-quotas.service";
 import { db } from "@/server/db";
-import { getPlanAccess } from "@/server/services/plans.service";
 import { callClaudeTool, ClaudeApiError, ClaudeRefusalError } from "@/server/seo/claude";
 import {
   FEEDBACK_TOOL,
@@ -11,7 +11,6 @@ import {
   buildFeedbackUserMessage,
   costUsd,
   monthStart,
-  monthlyAllowance,
   monthlyCapUsd,
   parseFeedbackResult,
   reserveUsd,
@@ -27,8 +26,8 @@ export const writingFeedbackConfigured = () => Boolean(process.env.ANTHROPIC_API
 
 /** This month's allowance for the student; FAILED gradings don't count. */
 export async function getWritingAllowance(user: User, now = new Date()) {
-  const access = await getPlanAccess(user);
-  const limit = monthlyAllowance(access.plan?.tier, access.isStaff);
+  // Plan allowance: Çırak 2, Uzman unlimited, Başlangıç and free accounts none (lib/plans PLAN_LIMITS).
+  const limit = await planLimit(user, "writingChecks");
   const used = await db.writingFeedback.count({ where: { userId: user.id, createdAt: { gte: monthStart(now) }, status: { not: "FAILED" } } });
   return { limit, used, remaining: Math.max(0, limit - used), unlimited: !Number.isFinite(limit) };
 }
@@ -65,7 +64,8 @@ export async function gradeWriting(user: User, input: WritingInput, call: typeof
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(782943, 2)`;
     const since = monthStart(now);
     const used = await tx.writingFeedback.count({ where: { userId: user.id, createdAt: { gte: since }, status: { not: "FAILED" } } });
-    if (used >= allowance.limit) throw new WritingFeedbackError("Bu ayki geri bildirim hakkın doldu. Yeni ay başında yenilenir ya da planını yükseltebilirsin.");
+    if (allowance.limit <= 0) throw new WritingFeedbackError("Yazma kontrolü planına dahil değil. Çırak planında ayda 2, Uzman planında sınırsız.");
+    if (used >= allowance.limit) throw new WritingFeedbackError("Bu ayki yazma kontrolü hakkın doldu. Yeni ay başında yenilenir ya da planını yükseltebilirsin.");
     const sums = await tx.writingFeedback.groupBy({ by: ["status"], where: { createdAt: { gte: since }, status: { in: ["PENDING", "DONE"] } }, _sum: { estimatedUsd: true, actualUsd: true } });
     const spent = sums.reduce((t, s) => t + Number(s.status === "DONE" ? (s._sum.actualUsd ?? s._sum.estimatedUsd ?? 0) : (s._sum.estimatedUsd ?? 0)), 0);
     if (spent + estimatedUsd > cap) throw new WritingFeedbackError("Yazma geri bildirimi bu ay için yoğunluk nedeniyle geçici olarak durduruldu. Lütfen daha sonra tekrar dene.");

@@ -5,15 +5,16 @@ import { getAuthContext } from "@/server/auth/context";
 import { getSpeakingClubRooms, speakingLevel } from "@/server/services/speaking-club.service";
 import { CLUB_GROUPS, clubGroupName } from "@/lib/speaking-club";
 import { hasSpeakingClubConsent } from "@/server/services/consent.service";
+import { quota } from "@/server/services/plan-quotas.service";
 import { SPEAKING_CLUB_CONSENT_TEXT, SPEAKING_CLUB_TERMS_HREF } from "@/lib/consent";
 import { giveSpeakingClubConsentAction, withdrawSpeakingClubConsentAction } from "@/app/actions/speaking-club";
 
 export const metadata: Metadata = { title: "Speaking Club" };
 
-export default async function SpeakingClubPage({ searchParams }: { searchParams: Promise<{ sonuc?: string; onay?: string }> }) {
+export default async function SpeakingClubPage({ searchParams }: { searchParams: Promise<{ sonuc?: string; onay?: string; durum?: string }> }) {
   const user = await getAuthContext();
   if (!user) return null;
-  const [{ sonuc, onay }, level, { rooms, note }, consented] = await Promise.all([searchParams, speakingLevel(user.id), getSpeakingClubRooms(), hasSpeakingClubConsent(user.id)]);
+  const [{ sonuc, onay, durum }, level, { rooms, note }, consented, allowance] = await Promise.all([searchParams, speakingLevel(user.id), getSpeakingClubRooms(), hasSpeakingClubConsent(user.id), quota(user, "speakingClub")]);
   const room = level ? rooms.find((r) => r.key === level.group)! : null;
 
   return (
@@ -46,7 +47,13 @@ export default async function SpeakingClubPage({ searchParams }: { searchParams:
           </div>
           {room?.schedule ? <p className="flex items-center gap-2 rounded-xl bg-[color:var(--brand-soft)] p-3 text-sm font-bold"><CalendarClock size={16} aria-hidden="true" /> {room.schedule}</p> : null}
           {note ? <p className="whitespace-pre-wrap text-sm leading-6">{note}</p> : null}
-          {!consented ? (
+          {!allowance.included ? (
+            <div className="space-y-3 rounded-2xl border border-[color:var(--border)] p-4">
+              <p className="text-sm font-bold">Speaking Club planına dahil değil</p>
+              <p className="text-sm leading-6 text-[color:var(--muted)]">Çırak planında ayda 2, Uzman ve Aile planlarında ayda 4 Speaking Club oturumu var.</p>
+              <Link href="/planlar" className="primary-button">Planları incele</Link>
+            </div>
+          ) : !consented ? (
             <form action={giveSpeakingClubConsentAction} className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
               <p className="text-sm font-bold text-amber-900">Katılmadan önce koşulları onayla</p>
               <p className="text-sm leading-6 text-amber-900">
@@ -61,7 +68,15 @@ export default async function SpeakingClubPage({ searchParams }: { searchParams:
               <button type="submit" className="primary-button">Onaylıyorum</button>
             </form>
           ) : room?.url ? (
-            <a href={room.url} target="_blank" rel="noopener noreferrer" className="primary-button"><Video size={18} aria-hidden="true" /> {clubGroupName(level.group)} odasına katıl</a>
+            <>
+            <p className="text-sm font-semibold text-[color:var(--muted)]">
+              {allowance.lifetime
+                ? `Ücretsiz planda ${allowance.limit} Speaking Club oturumu hakkın var (${allowance.used} kullandın). Çırak planında ayda 2, Uzman planında ayda 4.`
+                : `Bu ay ${allowance.used}/${allowance.unlimited ? "∞" : allowance.limit} oturum kullandın`} · aynı gün odaya tekrar girmek hakkından düşmez.
+            </p>
+            {durum === "hak" ? <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">{allowance.lifetime ? "Ücretsiz plandaki Speaking Club hakkını kullandın. Çırak planında ayda 2, Uzman planında ayda 4 oturum var." : "Bu ayki Speaking Club hakkını kullandın. Yeni ay başında yenilenir; Uzman planında ayda 4 oturum var."}</p> : null}
+            {allowance.remaining > 0 || durum !== "hak" ? <a href="/dashboard/speaking-club/katil" target="_blank" rel="noopener noreferrer" className="primary-button"><Video size={18} aria-hidden="true" /> {clubGroupName(level.group)} odasına katıl</a> : null}
+            </>
           ) : (
             <p className="rounded-xl border border-[color:var(--border)] p-3 text-sm text-[color:var(--muted)]">Grubunun oturum bağlantısı yakında burada olacak.</p>
           )}

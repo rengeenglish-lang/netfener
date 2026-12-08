@@ -3,6 +3,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getAuthContext } from "@/server/auth/context";
 import { listSelectedEbooks, rememberEbook } from "@/server/services/ebook-library.service";
+import { planEbookClaims } from "@/server/services/ebooks.service";
+import { quota } from "@/server/services/plan-quotas.service";
+import { claimEbookWithPlanAction } from "@/app/actions/ebook-plan";
 import { getEbookOffers } from "@/server/services/ebooks.service";
 import { NETFENER_EBOOKS, findNetfenerEbook } from "@/lib/netfener-ebooks";
 import { EBOOK_REVIEW_UNLOCK_MESSAGE, needsEbookReview } from "@/lib/ebook-review-reward";
@@ -12,12 +15,13 @@ import { PrintBookDialog } from "@/components/resources/PrintBookDialog";
 import { ResendBookEmailForm } from "@/components/auth/BookEmailConfirmation";
 
 export const metadata: Metadata = { title: "Kitaplarım", robots: { index: false, follow: false } };
-export default async function MyBooksPage({ searchParams }: { searchParams: Promise<{ book?: string }> }) {
+export default async function MyBooksPage({ searchParams }: { searchParams: Promise<{ book?: string; hata?: string }> }) {
   const user = await getAuthContext();
   if (!user) return null;
-  const requested = findNetfenerEbook((await searchParams).book ?? "");
+  const { book: requestedSlug, hata } = await searchParams;
+  const requested = findNetfenerEbook(requestedSlug ?? "");
   if (requested) await rememberEbook(user.id, requested.slug);
-  const [selected, offers] = await Promise.all([listSelectedEbooks(user.id), getEbookOffers(user.id)]);
+  const [selected, offers, claims, ebookQuota] = await Promise.all([listSelectedEbooks(user.id), getEbookOffers(user.id), planEbookClaims(user.id), quota(user, "ebooks")]);
   const promotion = Object.values(offers).find(offer => offer.promotion)?.promotion;
   const free = isEbookFreePromoActive();
   const slugs = new Set(selected.map(book => book.bookSlug));
@@ -35,12 +39,15 @@ export default async function MyBooksPage({ searchParams }: { searchParams: Prom
     </section> : null}
     {books.length ? <div className="grid gap-6 xl:grid-cols-2">{books.map(book => {
       const offer = offers[book.slug];
-      const canRead = Boolean(offer?.ownsOnline || (free && user.emailVerifiedAt));
+      const readsWithPlan = claims.has(book.slug) && ebookQuota.included;
+      const canRead = Boolean(offer?.ownsOnline || (free && user.emailVerifiedAt) || readsWithPlan);
       const canDownload = Boolean(offer?.ownsPdf || (free && user.emailVerifiedAt));
       return <article key={book.slug} aria-label={book.title} className="dashboard-panel flex flex-col gap-5 sm:flex-row">
         <Image src={book.cover} width={145} height={205} alt={`${book.title} kapağı`} className="h-48 w-auto shrink-0 self-center object-contain sm:self-start" unoptimized />
         <div className="min-w-0 flex-1 space-y-4"><div><h2 className="text-xl font-semibold">{book.title}</h2><p className="mt-1 text-sm text-[color:var(--muted)]">{book.subtitle} · {book.pages} sayfa</p></div>
           {canRead ? <a href={`/kaynaklar/e-kitaplar/oku/${book.slug}`} target="_blank" rel="noopener noreferrer" className="primary-button">Online oku</a> : <Link className="secondary-button" href={`/kaynaklar/e-kitaplar/onizleme/${book.slug}`}>Kitabı incele</Link>}
+          {!canRead && ebookQuota.included ? (ebookQuota.remaining > 0 ? <form action={claimEbookWithPlanAction.bind(null, book.slug)}><button className="primary-button">Uzman planınla ücretsiz online oku</button><p className="mt-1 text-xs text-[color:var(--muted)]">Bu ay {ebookQuota.used}/{ebookQuota.limit} e-kitap hakkını kullandın. PDF ve basılı kitap ayrıca satın alınır.</p></form> : <p className="text-xs font-semibold text-[color:var(--muted)]">Bu ayki {ebookQuota.limit} ücretsiz e-kitap hakkını kullandın; yeni ay başında yenilenir.</p>) : null}
+          {hata && requested?.slug === book.slug ? <p role="alert" className="text-sm font-semibold text-[color:var(--danger)]">{hata}</p> : null}
           <EbookDownloadButton key={`${book.slug}:${promotion?.reviewUnlocked}`} slug={book.slug} filename={book.filename} reviewRequired={!offer?.ownsPdf && free && needsEbookReview(promotion, book.slug)} disabled={!canDownload} />
           {!free && !offer?.ownsPdf ? <Link className="ghost-button" href={`/kaynaklar/e-kitaplar/onizleme/${book.slug}`}>PDF satın alma seçenekleri</Link> : null}
           <PrintBookDialog title={book.title} signedIn product={offer?.editions.print} />

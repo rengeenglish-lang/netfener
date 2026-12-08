@@ -29,10 +29,60 @@ export type PlanFeature =
   /** Uzman's free konuşma kulübü, sistematik canlı ders and seçmeli canlı ders. */
   | "LIVE_LESSON_PERKS";
 
+// Sözlük, Thesaurus, Kelime Motoru and İlerleme are open to every member, so they need no feature here.
+// E-books are no longer free with a plan: Uzman reads two a month online (PLAN_LIMITS.ebooks); PDFs and
+// print copies are always bought separately. Live lessons are a monthly allowance (PLAN_LIMITS.liveLessons).
 const FEATURES: Record<PlanTierCode, PlanFeature[]> = {
-  BASLANGIC: ["MOCK_EXAMS", "KONU_ANLATIMI"],
-  CIRAK: ["MOCK_EXAMS", "UNLIMITED_MOCK_EXAMS", "KONU_ANLATIMI", "PRACTICE_QUESTIONS", "FREE_MATERIALS"],
-  UZMAN: ["MOCK_EXAMS", "UNLIMITED_MOCK_EXAMS", "KONU_ANLATIMI", "PRACTICE_QUESTIONS", "FREE_MATERIALS", "LIVE_LESSON_PERKS"],
+  BASLANGIC: ["MOCK_EXAMS", "KONU_ANLATIMI", "PRACTICE_QUESTIONS"],
+  CIRAK: ["MOCK_EXAMS", "UNLIMITED_MOCK_EXAMS", "KONU_ANLATIMI", "PRACTICE_QUESTIONS"],
+  UZMAN: ["MOCK_EXAMS", "UNLIMITED_MOCK_EXAMS", "KONU_ANLATIMI", "PRACTICE_QUESTIONS"],
+};
+
+/** Monthly allowances (calendar month, Istanbul-agnostic UTC). Infinity = unlimited, 0 = not included. */
+export type PlanLimits = {
+  /** Single group-lesson sessions booked with the plan instead of a paid course. */
+  liveLessons: number;
+  /** Days in the Speaking Club room. */
+  speakingClub: number;
+  /** Writing checks (yazma kontrol). */
+  writingChecks: number;
+  /** Speaking tests checked and scored by a teacher (konuşma kontrol ve puanlama). */
+  speakingChecks: number;
+  /** E-books opened for free online reading. */
+  ebooks: number;
+};
+export type LimitKey = keyof PlanLimits;
+
+const NONE_LIMITS: PlanLimits = { liveLessons: 0, speakingClub: 0, writingChecks: 0, speakingChecks: 0, ebooks: 0 };
+
+export const PLAN_LIMITS: Record<PlanTierCode | "NONE", PlanLimits> = {
+  NONE: NONE_LIMITS,
+  BASLANGIC: NONE_LIMITS,
+  CIRAK: { liveLessons: 2, speakingClub: 2, writingChecks: 2, speakingChecks: 2, ebooks: 0 },
+  UZMAN: { liveLessons: 4, speakingClub: 4, writingChecks: Infinity, speakingChecks: Infinity, ebooks: 2 },
+};
+
+/** The Aile planı adds Speaking Club for every profile; no live lessons, e-books or checks. */
+export const FAMILY_LIMITS: PlanLimits = { ...NONE_LIMITS, speakingClub: 4 };
+
+/** A profile's allowance: the best of its exam plan and, when it runs, the Aile planı. */
+export function limitFor(tier: PlanTierCode | null | undefined, family: boolean, key: LimitKey): number {
+  return Math.max(PLAN_LIMITS[tier ?? "NONE"][key], family ? FAMILY_LIMITS[key] : 0);
+}
+
+/**
+ * Ücretsiz plan, for life: one Speaking Club session and one live lesson (held once five learners have
+ * joined). These apply whenever the profile's plan has no monthly allowance for them (no plan, Başlangıç).
+ */
+export const FREE_LIFETIME: Partial<Record<LimitKey, number>> = { liveLessons: 1, speakingClub: 1 };
+export const FREE_LIVE_LESSON_MIN_LEARNERS = 5;
+
+export const LIMIT_LABELS: Record<LimitKey, string> = {
+  liveLessons: "canlı ders",
+  speakingClub: "Speaking Club oturumu",
+  writingChecks: "yazma kontrolü",
+  speakingChecks: "konuşma sınavı kontrolü",
+  ebooks: "e-kitap",
 };
 
 export const BASLANGIC_MOCK_EXAM_LIMIT = 10;
@@ -66,29 +116,64 @@ export const FAMILY_CARD_COPY = {
     "En fazla 3 aile üyesi, her birinin kendi paneli ve gelişim raporu",
     "Birden fazla ESOL seviyesi (ör. Starters ve Movers birlikte)",
     "Tüm denemeler, konu anlatımı ve pratik sorular",
-    "Speaking Club katılımı dahil",
+    "Ayda 4 Speaking Club oturumu",
     "E-kitaplar ve canlı dersler dahil değildir",
+  ],
+};
+
+/** Ücretsiz plan: every account, for life. */
+export const FREE_CARD_COPY = {
+  tagline: "Her üyeye ömür boyu",
+  bullets: [
+    "Konu anlatımı: seçtiğin sınavın ilk konusu",
+    "Her sınavın ilk denemesi",
+    "1 canlı ders (5 kişilik katılım sayısına ulaşınca yapılır)",
+    "1 Speaking Club oturumu",
+    "Sözlük, Thesaurus ve Kelime Motoru",
+    "Ücretsiz kaynaklar",
+    "Ömür boyu bu şekilde erişim",
   ],
 };
 
 export const PLAN_CARD_COPY: Record<PlanTierCode, { tagline: string; bullets: string[] }> = {
   BASLANGIC: {
-    tagline: "Denemelerle tanışmak isteyenler için",
-    bullets: ["10 deneme", "Ek materyal ve kitaplar ayrı satın alınır", "Konu anlatımı erişimi", "1 aylık erişim"],
+    tagline: "Konu, pratik ve denemelerle başlamak için",
+    bullets: [
+      "Konu anlatımı",
+      "Pratik sorular",
+      "10 deneme",
+      "Sözlük, Thesaurus ve Kelime Motoru",
+      "İlerleme raporu",
+      "Ücretsiz plandaki 1 canlı ders ve 1 Speaking Club hakkı korunur",
+      "Yazma ve konuşma kontrolü dahil değildir",
+      "1 aylık erişim",
+    ],
   },
   CIRAK: {
     tagline: "Düzenli çalışan öğrenciler için",
-    bullets: ["Tüm deneme sınavlarına erişim", "Ek materyal ücretsiz", "Konu anlatımı erişimi", "Pratik sorulara erişim", "4 aylık erişim"],
+    bullets: [
+      "Konu anlatımı, pratik sorular ve tüm denemeler",
+      "Sözlük, Thesaurus ve Kelime Motoru",
+      "Ayda 2 canlı ders",
+      "Ayda 2 Speaking Club oturumu",
+      "Ayda 2 yazma kontrolü",
+      "Ayda 2 konuşma sınavı kontrolü ve puanlama",
+      "İlerleme raporu",
+      "4 aylık erişim",
+    ],
   },
   UZMAN: {
     tagline: "Hedefine canlı derslerle ulaşmak isteyenler için",
     bullets: [
-      "Çırak paketindeki her şey dahil",
-      "Tüm denemelere erişim",
-      "Ücretsiz konuşma kulübü katılımı (1 ay)",
-      "Ücretsiz sistematik canlı ders",
-      "İstediğin canlı derse ücretsiz katılım",
-      "Pratik sorulara erişim",
+      "Konu anlatımı, pratik sorular ve tüm denemeler",
+      "Sözlük, Thesaurus ve Kelime Motoru",
+      "Ayda 4 canlı ders",
+      "Ayda 4 Speaking Club oturumu",
+      "Sınırsız yazma kontrolü",
+      "Sınırsız konuşma sınavı kontrolü ve puanlama",
+      "Ayda 2 e-kitap ücretsiz online okuma (PDF ve basılı kitap ayrıca satın alınır)",
+      "İlerleme raporu",
+      "4 aylık erişim",
     ],
   },
 };

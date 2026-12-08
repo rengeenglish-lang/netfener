@@ -6,7 +6,7 @@ import { getAuthContext } from "@/server/auth/context";
 import { db } from "@/server/db";
 import { addToCart } from "@/server/services/cart.service";
 import { claimPerkForCourse } from "@/server/services/plans.service";
-import { enrollGroupSlotAndSeries } from "@/server/services/group-availability.service";
+import { enrollGroupSlotAndSeries, enrollSlotWithPlan } from "@/server/services/group-availability.service";
 
 /** Plan card "Satın Al" button: puts the plan in the cart and goes straight to payment. */
 export async function buyPlanAction(productId: string) {
@@ -25,6 +25,19 @@ export async function claimPerkAction(courseId: string, slotId: string | null) {
   if (!user) redirect(`/sign-in?next=${encodeURIComponent(slotId ? `/group-lessons/${slotId}` : "/dashboard/live-sessions")}`);
   await claimPerkForCourse(user.id, courseId);
   if (slotId) await enrollGroupSlotAndSeries(slotId, user.id).catch(() => undefined);
+  revalidatePath("/dashboard/live-sessions");
+  redirect("/dashboard/live-sessions");
+}
+
+/** Çırak / Uzman: book this one session with the plan's monthly live-lesson allowance. */
+export async function bookWithPlanAction(slotId: string) {
+  const user = await getAuthContext();
+  if (!user) redirect(`/sign-in?next=${encodeURIComponent(`/group-lessons/${slotId}`)}`);
+  try {
+    await enrollSlotWithPlan(slotId, user);
+  } catch (e) {
+    redirect(`/group-lessons/${slotId}?hata=${encodeURIComponent(e instanceof Error ? e.message : "Kayıt yapılamadı.")}`);
+  }
   revalidatePath("/dashboard/live-sessions");
   redirect("/dashboard/live-sessions");
 }

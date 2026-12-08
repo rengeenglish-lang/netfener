@@ -51,8 +51,14 @@ export async function addFamilyMember(ownerId: string, rawName: unknown): Promis
 
 /** Removes a member profile and everything recorded for it. Only the owner can do this. */
 export async function removeFamilyMember(ownerId: string, memberId: string) {
-  const { count } = await db.user.deleteMany({ where: { id: memberId, familyOwnerId: ownerId } });
-  return count === 1;
+  const member = await db.user.findFirst({ where: { id: memberId, familyOwnerId: ownerId }, select: { id: true } });
+  if (!member) return false;
+  // Group-lesson bookings (plan allowance) keep their user by design, so they go first.
+  await db.$transaction([
+    db.groupLessonEnrollment.deleteMany({ where: { studentId: member.id } }),
+    db.user.delete({ where: { id: member.id } }),
+  ]);
+  return true;
 }
 
 /** Issues a one-time, one-minute token to switch from `fromId` into `toId`, or null if they are not one family. */

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check, Crown, Users } from "lucide-react";
 import { formatTRY } from "@/lib/pricing";
-import { FAMILY_CARD_COPY, FAMILY_TIER, PLAN_CARD_COPY, PLAN_NAMES, PLAN_RANK, type AnyPlanTier, type PlanTierCode } from "@/lib/plans";
+import { FAMILY_CARD_COPY, FAMILY_TIER, FREE_CARD_COPY, PLAN_CARD_COPY, PLAN_NAMES, PLAN_RANK, type AnyPlanTier, type PlanTierCode } from "@/lib/plans";
 import { buyPlanAction } from "@/app/actions/plans";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 
@@ -30,7 +30,23 @@ export function PlanCards({
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
+    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <article className="relative flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_12px_35px_rgb(var(--shadow-rgb)/.07)]">
+        <h3 className="text-2xl font-black">Ücretsiz</h3>
+        <p className="mt-1 text-sm text-[color:var(--muted)]">{FREE_CARD_COPY.tagline}</p>
+        <div className="mt-5">
+          <p className="text-3xl font-black text-[color:var(--brand)]">0 ₺</p>
+          <p className="text-xs text-[color:var(--muted)]">Üyelikle ömür boyu</p>
+        </div>
+        <ul className="mt-6 space-y-3 text-sm">
+          {FREE_CARD_COPY.bullets.map((bullet) => (
+            <li key={bullet} className="flex gap-2">
+              <Check size={18} className="mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />
+              <span>{bullet}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
       {tiers.map((tier) => {
         const product = byTier.get(tier)!;
         const copy = PLAN_CARD_COPY[tier];

@@ -46,6 +46,8 @@ after(async () => {
 
 async function account(role: "STUDENT" | "TEACHER" = "STUDENT") {
   const user = await db.user.create({ data: { name: role === "TEACHER" ? "Öğretmen Testi" : "Speaking Testi", email: `speaking-${randomUUID()}@example.test`, role } });
+  // Konuşma kontrolü is a plan allowance; Uzman's is unlimited.
+  if (role !== "TEACHER") await db.planSubscription.create({ data: { userId: user.id, tier: "UZMAN", expiresAt: new Date(Date.now() + 86_400_000) } });
   users.push(user.id);
   return user;
 }
@@ -138,4 +140,10 @@ test("recordings play only for their learner and teachers; deleting removes the 
   await deleteMySpeaking(student.id, submission.id);
   assert.equal(r2Calls.filter((c) => c.method === "DELETE").length, PROMPTS);
   assert.equal(await db.ieltsSpeakingSubmission.findUnique({ where: { id: submission.id } }), null);
+});
+
+test("konuşma kontrolü needs a plan that includes it", async () => {
+  const user = await db.user.create({ data: { name: "Planı yok", email: `speaking-${randomUUID()}@example.test`, role: "STUDENT" } });
+  users.push(user.id);
+  await assert.rejects(() => createSpeakingUploads(user.id, TEST_ID, files()), /Planında/);
 });

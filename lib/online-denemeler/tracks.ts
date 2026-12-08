@@ -31,12 +31,13 @@ export const TRACKS: Track[] = [
 
 export const DENEME_BASE_PATH = "/dashboard/yds-denemeleri";
 
-/** YDS Deneme 1–5 are open to every signed-in member; the rest need a paid plan. */
-export const FREE_YDS_DENEME_COUNT = 5;
+/** Ücretsiz plan: the first deneme of every track (YDS and each YÖKDİL field) is open to every member. */
+export const FREE_YDS_DENEME_COUNT = 1;
+export const FREE_DENEME_COPY = "İlk deneme ücretsiz";
 
 export function isFreeDeneme(no: number): boolean {
   const s = splitDenemeNo(no);
-  return Boolean(s && s.track.slug === "yds" && s.local <= FREE_YDS_DENEME_COUNT);
+  return Boolean(s && s.local <= FREE_YDS_DENEME_COUNT);
 }
 
 export function trackBySlug(slug: string | null | undefined): Track | undefined {

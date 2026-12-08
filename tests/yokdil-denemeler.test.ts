@@ -65,7 +65,8 @@ test("YÖKDİL papers load through the shared runner path", async () => {
 
 test("only YDS Deneme 1–5 are free", async () => {
   const { isFreeDeneme } = await import("@/lib/online-denemeler/tracks");
-  assert.ok(isFreeDeneme(1) && isFreeDeneme(5));
-  assert.ok(!isFreeDeneme(6));
-  assert.ok(!isFreeDeneme(1001) && !isFreeDeneme(2001) && !isFreeDeneme(3001));
+  // Ücretsiz plan: the first deneme of every track.
+  assert.ok(isFreeDeneme(1) && !isFreeDeneme(2) && !isFreeDeneme(5));
+  assert.ok(isFreeDeneme(1001) && isFreeDeneme(2001) && isFreeDeneme(3001));
+  assert.ok(!isFreeDeneme(1002) && !isFreeDeneme(3002));
 });

@@ -4,10 +4,12 @@ import { isSavedTestRef, resolveSavedTest, savedTestRef, savedTestState } from "
 import { freePassProblem, type PassCoupon } from "@/lib/free-pass";
 
 test("refs name one test in each library and resolve to its title, links and price", () => {
-  const free = resolveSavedTest(savedTestRef("deneme", 3))!;
-  assert.equal(free.title, "YDS Denemesi 3");
+  const free = resolveSavedTest(savedTestRef("deneme", 1))!;
+  assert.equal(free.title, "YDS Denemesi 1");
   assert.equal(free.premium, false);
-  assert.deepEqual(free.parts, [{ label: "Başla", href: "/dashboard/yds-denemeleri/3" }]);
+  assert.deepEqual(free.parts, [{ label: "Başla", href: "/dashboard/yds-denemeleri/1" }]);
+  assert.equal(resolveSavedTest("deneme:3")!.premium, true, "only the first deneme of each exam is free");
+  assert.equal(resolveSavedTest("deneme:1001")!.premium, false);
   assert.equal(resolveSavedTest("deneme:42")!.premium, true);
   assert.equal(resolveSavedTest("deneme:1001")!.shelf, "YÖKDİL Sosyal Bilimler");
 
@@ -44,7 +46,7 @@ test("unknown, unreleased or malformed refs are rejected", () => {
 
 test("premium tests open only with a plan (or a free pass); free tests always open", () => {
   const premium = resolveSavedTest("deneme:42")!;
-  const free = resolveSavedTest("deneme:2")!;
+  const free = resolveSavedTest("deneme:1")!;
   assert.equal(savedTestState(premium, false), "plan");
   assert.equal(savedTestState(premium, true), "open");
   assert.equal(savedTestState(free, false), "open");
