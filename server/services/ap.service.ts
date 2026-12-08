@@ -807,7 +807,8 @@ async function finishIfComplete(attemptId: string) {
 // Images (questions, passages, reference sheets)
 // ---------------------------------------------------------------------------------------------
 
-export type ApImageRef = { id: string; alt: string; width: number; height: number };
+/** `src` is set only by the browser-only test preview (sample images); real images use /ap/image/{id}. */
+export type ApImageRef = { id: string; alt: string; width: number; height: number; src?: string };
 
 const IMAGE_MAX_BYTES = 3_500_000;
 

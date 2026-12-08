@@ -1,8 +1,8 @@
 /** An AP mock image (private, access-checked); sized from its stored width and height. */
-export function ApImage({ image, className = "" }: { image: { id: string; alt: string; width: number; height: number }; className?: string }) {
+export function ApImage({ image, className = "" }: { image: { id: string; alt: string; width: number; height: number; src?: string }; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image route
-    <img src={`/ap/image/${image.id}`} alt={image.alt} width={image.width} height={image.height} className={`h-auto max-w-full rounded-lg border bg-white ${className}`} />
+    <img src={image.src ?? `/ap/image/${image.id}`} alt={image.alt} width={image.width} height={image.height} className={`h-auto max-w-full rounded-lg border bg-white ${className}`} />
   );
 }
 

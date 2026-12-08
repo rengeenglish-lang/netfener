@@ -14,7 +14,8 @@ export const metadata: Metadata = { title: "My AP Mocks" };
 const STATUS = { IN_PROGRESS: "In progress", SUBMITTED: "Awaiting marking", MARKED: "Marked" } as const;
 const date = (d: Date | null) => (d ? d.toLocaleDateString("en-GB", { timeZone: "Europe/Istanbul", day: "numeric", month: "short", year: "numeric" }) : "");
 
-export default async function ApHomePage() {
+export default async function ApHomePage({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
+  const { preview } = await searchParams;
   const user = await getAuthContext();
   if (!user) return null;
   const [subjects, mine, mocks, attempts, standing] = await Promise.all([listSubjects(), myApSubjectIds(user.id), listMocksForStudent(user), myAttempts(user), apStanding(user)]);
@@ -26,6 +27,8 @@ export default async function ApHomePage() {
         <h1 className="page-title mt-2">My AP mocks</h1>
         <p className="page-copy mt-2">Mocks for your subjects are here. Your teacher marks each mock you submit; you get a notification and an email when your result is ready.</p>
         <ApPracticeNotice className="mt-3" />
+        {preview === "done" ? <p role="status" className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-900">You finished the test preview. Nothing was saved; start a real mock below when you are ready.</p> : null}
+        <p className="mt-4 text-sm">New to the exam screen? <Link href="/ap/preview" className="font-bold underline">Try the test preview</Link>: a short sample mock to practise with every tool. Nothing is saved.</p>
         {standing.apOnly ? (
           <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
             You are seeing AP mocks only. To use the rest of Netfener, <Link href={CHOOSE_PLAN_HREF} className="font-bold underline">choose a plan</Link> (the free plan works too).

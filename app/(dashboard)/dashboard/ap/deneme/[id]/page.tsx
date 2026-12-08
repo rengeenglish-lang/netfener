@@ -47,8 +47,9 @@ export default async function ApMockIntroPage({ params, searchParams }: { params
           </p>
         ) : null}
         <div className="mt-5"><FlashMessage error={hata} /></div>
-        <form action={startAttemptAction.bind(null, mock.id)} className="mt-5">
+        <form action={startAttemptAction.bind(null, mock.id)} className="mt-5 flex flex-wrap items-center gap-4">
           <button type="submit" className="primary-button">Start</button>
+          <Link href="/ap/preview" className="text-sm font-bold underline">Try the test preview first</Link>
         </form>
       </section>
     </main>

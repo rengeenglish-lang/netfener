@@ -12,7 +12,7 @@ import {
   apTabAction,
 } from "@/app/actions/ap";
 import { type Highlight, AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, choiceLetters, formatClock, wordCount } from "@/lib/ap";
-import type { RunnerState } from "@/server/services/ap.service";
+import type { AnswerInput, RunnerState } from "@/server/services/ap.service";
 import { ApImage } from "@/components/ap/ApMedia";
 import { Highlightable } from "@/components/ap/Highlightable";
 import { CalculatorWindow } from "@/components/ap/CalculatorWindow";
@@ -87,7 +87,27 @@ function usePref<T>(key: string, fallback: T): [T, (value: T) => void] {
  * the browser and sent again when the connection comes back, so a refresh or a dropped connection
  * loses nothing.
  */
-export function ExamRunner({ initial }: { initial: RunnerState }) {
+export type RunnerResult = { ok: true; state: RunnerState } | { ok: false; message: string };
+export type RunnerApi = {
+  save: (attemptId: string, answers: AnswerInput[]) => Promise<{ ok: boolean; message?: string }>;
+  finishSection: (attemptId: string, answers: AnswerInput[]) => Promise<RunnerResult>;
+  startNextSection: (attemptId: string) => Promise<RunnerResult>;
+  submit: (attemptId: string, answers: AnswerInput[]) => Promise<RunnerResult>;
+  refresh: (attemptId: string) => Promise<RunnerResult>;
+  tab: (attemptId: string) => Promise<void>;
+};
+
+const SERVER_API: RunnerApi = {
+  save: apSaveAction,
+  finishSection: apFinishSectionAction,
+  startNextSection: apStartNextSectionAction,
+  submit: apSubmitAction,
+  refresh: apRunnerStateAction,
+  tab: apTabAction,
+};
+
+/** `api` and `doneHref` are replaced by the test preview, which runs entirely in the browser. */
+export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { initial: RunnerState; api?: RunnerApi; doneHref?: string; banner?: React.ReactNode }) {
   const router = useRouter();
   const [state, setState] = useState(initial);
   const [answers, setAnswers] = useState<Record<string, Answer>>(initial.answers);
@@ -132,9 +152,9 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
     warned.current = new Set();
     if (next.status !== "IN_PROGRESS") {
       store.set(pendingKey, {});
-      router.replace(`${AP_HOME}/sonuc/${next.attemptId}`);
+      router.replace(doneHref ?? `${AP_HOME}/sonuc/${next.attemptId}`);
     }
-  }, [pendingKey, router]);
+  }, [doneHref, pendingKey, router]);
 
   // Questions of a closed section are no longer accepted; drop their unsent changes.
   const pendingList = useCallback(() => Object.entries(pending.current).filter(([id]) => state.questions.some((q) => q.id === id)).map(([questionId, p]) => ({ questionId, ...p })), [state.questions]);
@@ -149,7 +169,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
     setSaveState("saving");
     const sent = { ...pending.current };
     try {
-      const r = await apSaveAction(state.attemptId, list);
+      const r = await api.save(state.attemptId, list);
       if (!r.ok) {
         setSaveState("error");
         setError(r.message ?? "Kaydedilemedi.");
@@ -163,7 +183,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
       setSaveState("offline");
       return false;
     }
-  }, [pendingKey, pendingList, state.attemptId]);
+  }, [api, pendingKey, pendingList, state.attemptId]);
 
   const change = (questionId: string, patch: { response?: string | null; flagged?: boolean }) => {
     setAnswers((a) => ({ ...a, [questionId]: { response: patch.response !== undefined ? patch.response : a[questionId]?.response ?? null, flagged: patch.flagged ?? a[questionId]?.flagged ?? false } }));
@@ -198,19 +218,19 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
     const hidden = () => {
       if (document.visibilityState === "hidden") {
         void flush();
-        void apTabAction(state.attemptId);
+        void api.tab(state.attemptId);
       }
     };
     document.addEventListener("visibilitychange", hidden);
     return () => document.removeEventListener("visibilitychange", hidden);
-  }, [flush, state.attemptId]);
+  }, [api, flush, state.attemptId]);
 
   const endsAt = state.sectionEndsAt ? new Date(state.sectionEndsAt).getTime() : null;
   const left = endsAt ? endsAt - (now + offset) : null;
   const breakEnds = !state.sectionEndsAt && state.breakEndsAt ? new Date(state.breakEndsAt).getTime() : null;
   const breakLeft = breakEnds ? Math.max(0, breakEnds - (now + offset)) : null;
 
-  const run = useCallback(async (step: () => Promise<{ ok: true; state: RunnerState } | { ok: false; message: string }>) => {
+  const run = useCallback(async (step: () => Promise<RunnerResult>) => {
     setBusy(true);
     setError(null);
     try {
@@ -243,16 +263,16 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
     }
     if (left <= 0 && !closing.current && !busy) {
       closing.current = true;
-      void run(() => apFinishSectionAction(state.attemptId, pendingList()));
+      void run(() => api.finishSection(state.attemptId, pendingList()));
     }
-  }, [busy, left, pendingList, run, state.attemptId]);
+  }, [api, busy, left, pendingList, run, state.attemptId]);
 
   // When a timed break ends, the server has started the next section: load it.
   useEffect(() => {
     if (breakLeft !== 0 || closing.current || busy) return;
     closing.current = true;
-    void run(() => apRunnerStateAction(state.attemptId));
-  }, [breakLeft, busy, run, state.attemptId]);
+    void run(() => api.refresh(state.attemptId));
+  }, [api, breakLeft, busy, run, state.attemptId]);
 
   useEffect(() => {
     if (!notice) return;
@@ -324,6 +344,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
         ) : null}
       </header>
 
+      {banner}
       {notice ? <p role="alert" className="bg-amber-300 px-4 py-2 text-center text-sm font-black text-black">{notice}</p> : null}
       {error ? <p role="alert" className="bg-red-600 px-4 py-2 text-center text-sm font-bold text-white">{error}</p> : null}
 
@@ -345,7 +366,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
                 {section.directions ? <p className="mt-1 whitespace-pre-line text-sm opacity-80">{section.directions}</p> : null}
               </div>
             ) : null}
-            <button type="button" disabled={busy} onClick={() => void run(() => apStartNextSectionAction(state.attemptId))} className="mt-5 rounded-lg bg-[color:var(--brand)] px-5 py-2.5 font-black text-white disabled:opacity-60">{breakLeft !== null ? "Resume testing" : "Start next section"}</button>
+            <button type="button" disabled={busy} onClick={() => void run(() => api.startNextSection(state.attemptId))} className="mt-5 rounded-lg bg-[color:var(--brand)] px-5 py-2.5 font-black text-white disabled:opacity-60">{breakLeft !== null ? "Resume testing" : "Start next section"}</button>
           </div>
         </main>
       ) : (
@@ -497,7 +518,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void run(() => (confirm === "submit" ? apSubmitAction(state.attemptId, pendingList()) : apFinishSectionAction(state.attemptId, pendingList())))}
+                onClick={() => void run(() => (confirm === "submit" ? api.submit(state.attemptId, pendingList()) : api.finishSection(state.attemptId, pendingList())))}
                 className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-black text-white disabled:opacity-60"
               >
                 {confirm === "submit" || isLast ? "Yes, submit" : "Yes, finish"}
