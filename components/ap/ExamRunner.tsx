@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { BookOpen, Calculator, Clock, ScanLine, ChevronLeft, ChevronRight, Contrast, Flag, NotebookPen, Type, WifiOff, X } from "lucide-react";
 import {
   apFinishSectionAction,
+  apRunnerStateAction,
   apSaveAction,
   apStartNextSectionAction,
   apSubmitAction,
@@ -206,6 +207,8 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
 
   const endsAt = state.sectionEndsAt ? new Date(state.sectionEndsAt).getTime() : null;
   const left = endsAt ? endsAt - (now + offset) : null;
+  const breakEnds = !state.sectionEndsAt && state.breakEndsAt ? new Date(state.breakEndsAt).getTime() : null;
+  const breakLeft = breakEnds ? Math.max(0, breakEnds - (now + offset)) : null;
 
   const run = useCallback(async (step: () => Promise<{ ok: true; state: RunnerState } | { ok: false; message: string }>) => {
     setBusy(true);
@@ -243,6 +246,13 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
       void run(() => apFinishSectionAction(state.attemptId, pendingList()));
     }
   }, [busy, left, pendingList, run, state.attemptId]);
+
+  // When a timed break ends, the server has started the next section: load it.
+  useEffect(() => {
+    if (breakLeft !== 0 || closing.current || busy) return;
+    closing.current = true;
+    void run(() => apRunnerStateAction(state.attemptId));
+  }, [breakLeft, busy, run, state.attemptId]);
 
   useEffect(() => {
     if (!notice) return;
@@ -322,14 +332,20 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
         <main className="flex flex-1 items-center justify-center overflow-auto p-6" style={font}>
           <div className={`max-w-xl rounded-2xl border p-6 ${card}`}>
             <h1 className="text-xl font-black">Break</h1>
-            <p className="mt-2 opacity-80">Section {state.sectionIndex} is closed; its answers can no longer be changed. Start the next section when you are ready. The timer starts when you begin.</p>
+            {breakLeft !== null ? (
+              <p role="timer" aria-label={`Break time remaining ${formatClock(breakLeft)}`} className="mt-3 font-mono text-4xl font-black tabular-nums">{formatClock(breakLeft)}</p>
+            ) : null}
+            <p className="mt-2 opacity-80">
+              Section {state.sectionIndex} is closed; its answers can no longer be changed.{" "}
+              {breakLeft !== null ? "The next section starts by itself when the break ends, or you can resume now." : "Start the next section when you are ready. The timer starts when you begin."}
+            </p>
             {section ? (
               <div className="mt-4">
                 <p className="font-bold">Section {state.sectionIndex + 1}: {section.title} · {section.minutes} min</p>
                 {section.directions ? <p className="mt-1 whitespace-pre-line text-sm opacity-80">{section.directions}</p> : null}
               </div>
             ) : null}
-            <button type="button" disabled={busy} onClick={() => void run(() => apStartNextSectionAction(state.attemptId))} className="mt-5 rounded-lg bg-[color:var(--brand)] px-5 py-2.5 font-black text-white disabled:opacity-60">Start next section</button>
+            <button type="button" disabled={busy} onClick={() => void run(() => apStartNextSectionAction(state.attemptId))} className="mt-5 rounded-lg bg-[color:var(--brand)] px-5 py-2.5 font-black text-white disabled:opacity-60">{breakLeft !== null ? "Resume testing" : "Start next section"}</button>
           </div>
         </main>
       ) : (

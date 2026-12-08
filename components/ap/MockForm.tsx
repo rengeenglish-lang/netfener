@@ -17,7 +17,7 @@ export function MockForm({
 }: {
   action: (formData: FormData) => void | Promise<void>;
   subjects: Subject[];
-  initial?: { subjectId: string; title: string; description: string | null; sections: ApSection[]; calculator: boolean; scratchNotes: boolean; reference: string | null; referenceImageId: string | null };
+  initial?: { subjectId: string; title: string; description: string | null; sections: ApSection[]; calculator: boolean; scratchNotes: boolean; reference: string | null; referenceImageId: string | null; breakMinutes: number };
   /** Images uploaded to this mock (for the reference sheet); none on a new mock. */
   images?: { id: string; label: string }[];
   /** Students have started: the subject, section count and times stay as they are. */
@@ -77,6 +77,11 @@ export function MockForm({
           </>
         )}
       </fieldset>
+      <label className="flex flex-wrap items-center gap-2 text-sm font-bold">
+        Break between sections
+        <input name="breakMinutes" type="number" min={0} max={60} defaultValue={initial?.breakMinutes ?? 10} className="w-20 rounded-lg border px-2 py-1.5 font-normal" />
+        <span className="font-normal text-[color:var(--muted)]">minutes (0 = no time limit; the next section starts by itself when a timed break ends)</span>
+      </label>
       <div className="flex flex-wrap gap-5 text-sm font-semibold">
         <label className={`flex items-center gap-2 ${isMath ? "" : "opacity-50"}`}><input type="checkbox" name="calculator" defaultChecked={initial?.calculator} disabled={!isMath} /> Calculator (math subjects)</label>
         <label className="flex items-center gap-2"><input type="checkbox" name="scratchNotes" defaultChecked={initial?.scratchNotes} /> Scratch notes</label>

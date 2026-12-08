@@ -302,3 +302,22 @@ test("reference sheet reaches the exam screen", async () => {
   const state = await runnerState(student, await startAttempt(student, mock.id));
   assert.deepEqual(state.reference, { text: "d/dx sin x = cos x", image: null });
 });
+
+test("timed break: the next section starts by itself when the break ends", async () => {
+  const [teacher, admin, student] = await Promise.all([account("TEACHER"), account("ADMIN"), account("STUDENT")]);
+  const mock = await publishedMock(teacher, admin);
+  await addApExam(student, BIO);
+  const attemptId = await startAttempt(student, mock.id);
+  await finishSection(student, attemptId);
+  const onBreak = await runnerState(student, attemptId);
+  assert.equal(onBreak.sectionEndsAt, null);
+  assert.ok(onBreak.breakEndsAt && Math.abs(new Date(onBreak.breakEndsAt).getTime() - Date.now() - 10 * 60_000) < 5_000, "10-minute break by default");
+
+  const ended = new Date(Date.now() - 60_000);
+  await db.apAttempt.update({ where: { id: attemptId }, data: { breakEndsAt: ended } });
+  const resumed = await runnerState(student, attemptId);
+  assert.equal(resumed.sectionIndex, 1);
+  assert.equal(resumed.breakEndsAt, null);
+  assert.equal(new Date(resumed.sectionEndsAt!).getTime(), ended.getTime() + 20 * 60_000, "the section clock runs from the end of the break");
+  assert.equal(resumed.questions.length, 1);
+});

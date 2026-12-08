@@ -114,20 +114,51 @@ export async function mockForStudent(user: ApViewer, mockId: string) {
   return mock ? { ...mock, sections: parseSections(mock.sections) } : null;
 }
 
-type AttemptRow = Prisma.ApAttemptGetPayload<{ include: { mock: { select: { sections: true; ownerTeacherId: true; title: true } } } }>;
+type AttemptRow = Prisma.ApAttemptGetPayload<{ include: { mock: { select: { sections: true; ownerTeacherId: true; title: true; breakMinutes: true } } } }>;
 
 /** Moves an attempt on when its section time ran out: to the break screen, or submitted after the last one. */
+/**
+ * Moves an attempt on when time ran out while nobody was looking: a section closes (to the break,
+ * or submitted after the last one) and a timed break ends (the next section starts from that
+ * moment). Repeats until the attempt is current, so a student who comes back much later finds it
+ * where the clock says it should be.
+ */
 async function settleOverdue<T extends AttemptRow>(attempt: T): Promise<T> {
-  if (attempt.status !== "IN_PROGRESS" || !attempt.sectionEndsAt) return attempt;
-  if (Date.now() <= attempt.sectionEndsAt.getTime() + AP_GRACE_MS) return attempt;
-  const sections = parseSections(attempt.mock.sections);
-  if (attempt.sectionIndex >= sections.length - 1) {
-    await submitInternal(attempt.id, "time");
-  } else {
-    await db.apAttempt.updateMany({ where: { id: attempt.id, status: "IN_PROGRESS", sectionIndex: attempt.sectionIndex }, data: { sectionIndex: attempt.sectionIndex + 1, sectionEndsAt: null } });
-    await logEvent(attempt.id, "section", { closed: attempt.sectionIndex, reason: "time" });
+  let current = attempt;
+  for (let step = 0; step < 50 && current.status === "IN_PROGRESS"; step++) {
+    const now = Date.now();
+    const sections = parseSections(current.mock.sections);
+    if (current.sectionEndsAt) {
+      if (now <= current.sectionEndsAt.getTime() + AP_GRACE_MS) break;
+      if (current.sectionIndex >= sections.length - 1) await submitInternal(current.id, "time");
+      else await closeSection(current, current.sectionEndsAt, "time");
+    } else if (current.breakEndsAt && now > current.breakEndsAt.getTime()) {
+      await openSection(current, current.breakEndsAt, "break over");
+    } else break;
+    current = (await db.apAttempt.findUniqueOrThrow({ where: { id: current.id }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true, breakMinutes: true } } } })) as T;
   }
-  return (await db.apAttempt.findUniqueOrThrow({ where: { id: attempt.id }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true } } } })) as T;
+  return current;
+}
+
+/** Locks the open section and starts the break (timed when the mock sets a break length). */
+async function closeSection(attempt: AttemptRow, at: Date, reason: string) {
+  const breakEndsAt = attempt.mock.breakMinutes > 0 ? new Date(at.getTime() + attempt.mock.breakMinutes * 60_000) : null;
+  const changed = await db.apAttempt.updateMany({ where: { id: attempt.id, status: "IN_PROGRESS", sectionIndex: attempt.sectionIndex, sectionEndsAt: { not: null } }, data: { sectionIndex: attempt.sectionIndex + 1, sectionEndsAt: null, breakEndsAt } });
+  if (changed.count) await logEvent(attempt.id, "section", { closed: attempt.sectionIndex, reason });
+}
+
+/** Starts the next section's clock from `from` (now, or the moment a timed break ended). */
+async function openSection(attempt: AttemptRow, from: Date, reason: string) {
+  const section = parseSections(attempt.mock.sections)[attempt.sectionIndex];
+  need(section, "Section not found.");
+  const minutes = await sectionMinutes(attempt.userId, section.minutes);
+  const changed = await db.apAttempt.updateMany({ where: { id: attempt.id, status: "IN_PROGRESS", sectionEndsAt: null, sectionIndex: attempt.sectionIndex }, data: { sectionEndsAt: new Date(from.getTime() + minutes * 60_000), breakEndsAt: null } });
+  if (changed.count) await logEvent(attempt.id, "section", { opened: attempt.sectionIndex, reason });
+}
+
+/** A section's minutes for this student (accommodations may add extra time). */
+async function sectionMinutes(_userId: string, minutes: number) {
+  return minutes;
 }
 
 async function logEvent(attemptId: string, kind: string, detail?: Prisma.InputJsonValue) {
@@ -135,7 +166,7 @@ async function logEvent(attemptId: string, kind: string, detail?: Prisma.InputJs
 }
 
 async function ownAttempt(user: ApViewer, attemptId: string) {
-  const attempt = await db.apAttempt.findFirst({ where: { id: attemptId, userId: user.id }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true } } } });
+  const attempt = await db.apAttempt.findFirst({ where: { id: attemptId, userId: user.id }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true, breakMinutes: true } } } });
   need(attempt, "Mock not found.");
   return settleOverdue(attempt);
 }
@@ -148,7 +179,7 @@ export async function startAttempt(user: ApViewer, mockId: string) {
   const mock = await mockForStudent(user, mockId);
   need(mock, "You do not have access to this mock.");
   need(mock.sections.length && mock._count.questions, "This mock is not ready yet.");
-  const running = await db.apAttempt.findMany({ where: { userId: user.id, status: "IN_PROGRESS" }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true } } } });
+  const running = await db.apAttempt.findMany({ where: { userId: user.id, status: "IN_PROGRESS" }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true, breakMinutes: true } } } });
   for (const r of running) {
     const settled = await settleOverdue(r);
     if (settled.status !== "IN_PROGRESS") continue;
@@ -183,6 +214,8 @@ export type RunnerState = {
   sectionIndex: number;
   /** Null on the break screen between sections. */
   sectionEndsAt: string | null;
+  /** On a timed break: when the next section starts by itself. */
+  breakEndsAt: string | null;
   serverNow: string;
   calculator: boolean;
   scratchNotes: boolean;
@@ -211,6 +244,7 @@ export async function runnerState(user: ApViewer, attemptId: string): Promise<Ru
     sections,
     sectionIndex: attempt.sectionIndex,
     sectionEndsAt: attempt.sectionEndsAt?.toISOString() ?? null,
+    breakEndsAt: attempt.breakEndsAt?.toISOString() ?? null,
     serverNow: new Date().toISOString(),
     calculator: mock.calculator,
     scratchNotes: mock.scratchNotes,
@@ -277,18 +311,14 @@ export async function finishSection(user: ApViewer, attemptId: string) {
   if (attempt.status !== "IN_PROGRESS" || !attempt.sectionEndsAt) return;
   const sections = parseSections(attempt.mock.sections);
   if (attempt.sectionIndex >= sections.length - 1) return submitInternal(attemptId, "student");
-  await db.apAttempt.updateMany({ where: { id: attemptId, status: "IN_PROGRESS", sectionIndex: attempt.sectionIndex }, data: { sectionIndex: attempt.sectionIndex + 1, sectionEndsAt: null } });
-  await logEvent(attemptId, "section", { closed: attempt.sectionIndex, reason: "student" });
+  await closeSection(attempt, new Date(), "student");
 }
 
 /** Leaves the break screen: the next section's clock starts now. */
 export async function startNextSection(user: ApViewer, attemptId: string) {
   const attempt = await ownAttempt(user, attemptId);
   if (attempt.status !== "IN_PROGRESS" || attempt.sectionEndsAt) return;
-  const section = parseSections(attempt.mock.sections)[attempt.sectionIndex];
-  need(section, "Section not found.");
-  await db.apAttempt.updateMany({ where: { id: attemptId, status: "IN_PROGRESS", sectionEndsAt: null }, data: { sectionEndsAt: new Date(Date.now() + section.minutes * 60_000) } });
-  await logEvent(attemptId, "section", { opened: attempt.sectionIndex });
+  await openSection(attempt, new Date(), "student");
 }
 
 /** "Sınavı bitir": locks the whole attempt and sends it to the teacher's marking queue. */
@@ -457,7 +487,7 @@ export async function mockForEditing(user: ApViewer, mockId: string) {
   };
 }
 
-export type MockInput = { subjectId: string; title: string; description?: string | null; sections: unknown; calculator?: boolean; scratchNotes?: boolean; reference?: string | null; referenceImageId?: string | null };
+export type MockInput = { subjectId: string; title: string; description?: string | null; sections: unknown; calculator?: boolean; scratchNotes?: boolean; reference?: string | null; referenceImageId?: string | null; breakMinutes?: number };
 
 function cleanMockInput(input: MockInput) {
   const title = input.title.trim().slice(0, 200);
@@ -483,9 +513,13 @@ export async function createMock(user: ApViewer, input: MockInput) {
       calculator: Boolean(input.calculator) && subject.isMath,
       scratchNotes: Boolean(input.scratchNotes),
       reference: input.reference?.trim().slice(0, 20_000) || null,
+      breakMinutes: cleanBreak(input.breakMinutes),
     },
   });
 }
+
+/** Break length in minutes: 0 (untimed) to 60; 10 when not given. */
+const cleanBreak = (m: number | undefined) => (m === undefined || !Number.isFinite(m) ? 10 : Math.min(Math.max(Math.round(m), 0), 60));
 
 async function hasAttempts(mockId: string) {
   return (await db.apAttempt.count({ where: { mockId } })) > 0;
@@ -511,6 +545,7 @@ export async function updateMock(user: ApViewer, mockId: string, input: MockInpu
       scratchNotes: Boolean(input.scratchNotes),
       reference: input.reference?.trim().slice(0, 20_000) || null,
       referenceImageId,
+      breakMinutes: cleanBreak(input.breakMinutes),
     },
   });
 }

@@ -149,6 +149,7 @@ function mockInput(f: FormData) {
     calculator: f.get("calculator") === "on",
     scratchNotes: f.get("scratchNotes") === "on",
     reference: str(f, "reference") || null,
+    breakMinutes: f.get("breakMinutes") === null ? undefined : Number(f.get("breakMinutes")),
     referenceImageId: str(f, "referenceImageId") || null,
   };
 }
