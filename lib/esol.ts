@@ -3,7 +3,7 @@ import type { CambridgeLevel } from "@/content/cambridge-tests/types";
 
 /**
  * ESOL (Cambridge English) levels on a student's account. "Ekle" on an ESOL card adds a whole level
- * (saved-test ref cambridge:<level>). Without an Family Gold an account follows one level at a time;
+ * (saved-test ref cambridge:<level>). Without an Family / Friends an account follows one level at a time;
  * adding another offers to move on to the next level instead.
  */
 export const ESOL_LEVELS: CambridgeLevel[] = LEVELS.map((l) => l.id);
@@ -35,9 +35,9 @@ export function nextEsolLevel(level: CambridgeLevel): CambridgeLevel | null {
 export type EsolAddDecision =
   | { kind: "add" }
   | { kind: "already" }
-  /** No Family Gold and another level is already on the account: offer the next level instead. */
+  /** No Family / Friends and another level is already on the account: offer the next level instead. */
   | { kind: "one-level"; current: CambridgeLevel; next: CambridgeLevel | null }
-  /** No Family Gold and the learner already follows another exam (e.g. IELTS): offer to switch to ESOL. */
+  /** No Family / Friends and the learner already follows another exam (e.g. IELTS): offer to switch to ESOL. */
   | { kind: "other-exam"; current: string };
 
 export function decideEsolAdd(current: CambridgeLevel[], target: CambridgeLevel, family: boolean): EsolAddDecision {

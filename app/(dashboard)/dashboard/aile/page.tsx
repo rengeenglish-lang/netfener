@@ -18,15 +18,15 @@ export default async function FamilyPage() {
   return (
     <main className="space-y-6">
       <section className="dashboard-panel">
-        <p className="eyebrow flex items-center gap-2"><Users size={15} aria-hidden="true" /> Family Gold</p>
+        <p className="eyebrow flex items-center gap-2"><Users size={15} aria-hidden="true" /> Family / Friends</p>
         <h1 className="page-title mt-2">Aile üyeleri</h1>
         <p className="page-copy mt-2">
           Her aile üyesinin kendi paneli olur: kendi testleri, sonuçları, kalkanları ve gelişim raporu. ESOL, IELTS, TOEFL, YDS ve YÖKDİL dahil
-          tüm sınavlarda çalışır. Family Gold kişi başına ücretlendirilir; her aile üyesi Premium planın tüm özelliklerini kullanır.
+          tüm sınavlarda çalışır. Family / Friends kişi başına ücretlendirilir; her aile üyesi Premium planın tüm özelliklerini kullanır.
         </p>
         {plan ? (
           <p className="mt-3 text-sm font-semibold text-emerald-700">
-            Family Gold planın {plan.expiresAt.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })} tarihine kadar aktif · {members.length}/{slots} aile üyesi
+            Family / Friends planın {plan.expiresAt.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })} tarihine kadar aktif · {members.length}/{slots} aile üyesi
           </p>
         ) : null}
       </section>
@@ -43,11 +43,11 @@ export default async function FamilyPage() {
           {canAdd ? (
             <AddFamilyMemberForm remaining={slots - members.length} />
           ) : plan ? (
-            <p className="text-sm font-semibold text-[color:var(--muted)]">Planındaki {slots} aile üyesi yerinin hepsi dolu. Yeni biri için Family Gold’a kişi ekle ya da bir üyeyi kaldır.</p>
+            <p className="text-sm font-semibold text-[color:var(--muted)]">Planındaki {slots} aile üyesi yerinin hepsi dolu. Yeni biri için Family / Friends planına kişi ekle ya da bir üyeyi kaldır.</p>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-[color:var(--muted)]">Aile üyesi eklemek için Family Gold gerekir. Planı aldığında <b>Aile üyesi ekle</b> düğmesi burada görünür.</p>
-              <Link href="/planlar#aile" className="primary-button">Family Gold’u incele</Link>
+              <p className="text-sm text-[color:var(--muted)]">Aile üyesi eklemek için Family / Friends gerekir. Planı aldığında <b>Aile üyesi ekle</b> düğmesi burada görünür.</p>
+              <Link href="/planlar#aile" className="primary-button">Family / Friends planını incele</Link>
             </div>
           )}
         </section>

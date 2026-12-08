@@ -5,7 +5,7 @@ import { Minus, Plus } from "lucide-react";
 import { formatTRY } from "@/lib/pricing";
 import { FAMILY_MAX_PEOPLE, FAMILY_MIN_PEOPLE } from "@/lib/plans";
 
-/** Family Gold: pick how many people the plan covers (you included); the price follows. */
+/** Family / Friends: pick how many people the plan covers (you included); the price follows. */
 export function FamilyGoldPicker({ pricePerPerson, listPerPerson, buy, label }: { pricePerPerson: number; listPerPerson: number; buy: (formData: FormData) => void; label: string }) {
   const [people, setPeople] = useState(FAMILY_MIN_PEOPLE);
   const set = (n: number) => setPeople(Math.min(FAMILY_MAX_PEOPLE, Math.max(FAMILY_MIN_PEOPLE, n)));

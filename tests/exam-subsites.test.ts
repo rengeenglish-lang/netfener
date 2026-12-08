@@ -64,7 +64,7 @@ test("exams with topic categories keep category skills (IELTS, TOEFL, PTE)", () 
 
 test("switching exam reuses the student's own earlier goal and never invents one", async () => {
   const stamp = randomUUID();
-  const user = await db.user.create({ data: { name: "Switch student", email: `switch-${stamp}@example.test` } });
+  const user = await db.user.create({ data: { name: "Switch student", email: `switch-${stamp}@example.test`, planChosenAt: new Date() } });
   // CI starts from an empty database: use the seeded IELTS/TOEFL rows when present, else create them for this test.
   const created: string[] = [];
   const ensure = async (code: "IELTS" | "TOEFL") => {

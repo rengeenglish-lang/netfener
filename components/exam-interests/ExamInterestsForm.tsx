@@ -6,7 +6,7 @@ import { INTEREST_EXAMS, MAX_EXAM_INTERESTS, type InterestCode } from "@/lib/exa
 
 type Value = { code: InterestCode; examDate: string | null };
 
-export function ExamInterestsForm({ values, today, max = MAX_EXAM_INTERESTS }: { values: Value[]; today: string; /** One without an Family Gold, all with it. */ max?: number }) {
+export function ExamInterestsForm({ values, today, max = MAX_EXAM_INTERESTS }: { values: Value[]; today: string; /** One without an Family / Friends, all with it. */ max?: number }) {
   const [state, action, pending] = useActionState(saveExamInterestsAction, { status: "idle" } as ExamInterestsState);
   const [picked, setPicked] = useState<InterestCode[]>(values.map((v) => v.code));
   const dates = Object.fromEntries(values.map((v) => [v.code, v.examDate ?? ""]));
@@ -18,7 +18,7 @@ export function ExamInterestsForm({ values, today, max = MAX_EXAM_INTERESTS }: {
       <div>
         <h2 className="text-lg font-extrabold">Hazırlandığım sınavlar</h2>
         <p className="mt-1 text-sm text-[color:var(--muted)]">
-          {max === 1 ? "Bir sınav seç (Family Gold ile birden fazla)." : `En fazla ${max} sınav seç.`} Sitede bu sınavların geri sayımını görürsün ve konu anlatımları, kaynaklar ve pratikler bu sınavlara göre listelenir.
+          {max === 1 ? "Bir sınav seç (Family / Friends ile birden fazla)." : `En fazla ${max} sınav seç.`} Sitede bu sınavların geri sayımını görürsün ve konu anlatımları, kaynaklar ve pratikler bu sınavlara göre listelenir.
         </p>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">

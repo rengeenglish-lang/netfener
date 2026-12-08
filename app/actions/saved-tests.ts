@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { KIDS_HOME, isCambridgeRef } from "@/lib/kids";
 import { getAuthContext } from "@/server/auth/context";
+import { CHOOSE_PLAN_HREF, hasChosenPlan } from "@/server/services/plan-choice.service";
 import { removeSavedTest, saveTest } from "@/server/services/saved-tests.service";
 import { redeemFreePass } from "@/server/services/coupons.service";
 import { isSavedTestRef } from "@/lib/saved-tests";
@@ -11,18 +12,19 @@ import { PLAN_NAMES, type PlanTierCode } from "@/lib/plans";
 import { decideEsolAdd, esolLevelOfRef } from "@/lib/esol";
 import { canHoldSeveralEsolLevels, esolLevelsOf } from "@/server/services/esol.service";
 
-export type SaveTestResult = { ok: true; saved: boolean } | { ok: false; signIn?: true; message: string };
+export type SaveTestResult = { ok: true; saved: boolean } | { ok: false; signIn?: true; choosePlan?: string; message: string };
 
 /** "Ekle" / "Eklendi": adds a test to Testlerim or takes it off again. */
 export async function setSavedTestAction(ref: string, saved: boolean): Promise<SaveTestResult> {
   const user = await getAuthContext();
   if (!user) return { ok: false, signIn: true, message: "Test eklemek için giriş yap." };
   if (!isSavedTestRef(ref)) return { ok: false, message: "Test bulunamadı." };
+  if (saved && !(await hasChosenPlan(user))) return { ok: false, choosePlan: CHOOSE_PLAN_HREF, message: "Test eklemek için önce bir plan seç." };
   const level = esolLevelOfRef(ref);
   if (saved && level) {
-    // Without an Family Gold an account follows one ESOL level (the ESOL page offers the next level instead).
+    // Without an Family / Friends an account follows one ESOL level (the ESOL page offers the next level instead).
     const decision = decideEsolAdd(await esolLevelsOf(user.id), level, await canHoldSeveralEsolLevels(user));
-    if (decision.kind === "one-level") return { ok: false, message: "Family Gold olmadan hesabında tek bir ESOL seviyesi olabilir. Seviye değiştirmek için ESOL sayfasını kullan." };
+    if (decision.kind === "one-level") return { ok: false, message: "Family / Friends olmadan hesabında tek bir ESOL seviyesi olabilir. Seviye değiştirmek için ESOL sayfasını kullan." };
   }
   try {
     if (saved) await saveTest(user.id, ref);
@@ -41,6 +43,7 @@ export async function addSavedTestFormAction(formData: FormData) {
   const r = await setSavedTestAction(ref, true);
   // Cambridge tests are free, so once added they go straight to Çocuk Alanı.
   if (r.ok && isCambridgeRef(ref)) redirect(KIDS_HOME);
+  if (!r.ok && r.choosePlan) redirect(r.choosePlan);
 }
 
 export async function removeSavedTestFormAction(formData: FormData) {

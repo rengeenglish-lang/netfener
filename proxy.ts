@@ -4,21 +4,47 @@ import { authConfig } from "@/auth.config";
 
 const { auth } = NextAuth(authConfig);
 
+/** Account areas: signing in brings the member back here. */
+const ACCOUNT_AREAS = ["/dashboard", "/admin", "/seviye-tespit", "/cocuk"];
+
 /**
- * Defense-in-depth session gate for protected route trees, running before any page/layout code
- * (renamed from middleware.ts — the file convention Next.js 16 deprecated in favor of proxy.ts).
- * Role gating (TEACHER/ADMIN) stays in app/(dashboard)/admin/layout.tsx rather than moving here.
- * This is what makes login redirect-back work everywhere, not just the one group-lessons flow that
- * had it before.
+ * Defense-in-depth session gate, running before any page/layout code (renamed from middleware.ts — the
+ * file convention Next.js 16 deprecated in favor of proxy.ts). Role gating (TEACHER/ADMIN) stays in
+ * app/(dashboard)/admin/layout.tsx.
+ *
+ * Visitors who are not signed in may use only Sözlük and Thesaurus among the tools and services; every
+ * study service below sends them to sign up (marketing pages, the shop, Planlar and the blog stay open).
  */
 export default auth((req) => {
-  if (!req.auth) {
-    const signInUrl = new URL("/sign-in", req.url);
-    signInUrl.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);
-    return NextResponse.redirect(signInUrl);
-  }
+  if (req.auth) return;
+  const path = req.nextUrl.pathname;
+  const next = path + req.nextUrl.search;
+  const account = ACCOUNT_AREAS.some((p) => path === p || path.startsWith(`${p}/`));
+  const url = new URL(account ? "/sign-in" : "/register", req.url);
+  url.searchParams.set("next", next);
+  return NextResponse.redirect(url);
 });
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin/:path*", "/seviye-tespit/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/admin/:path*",
+    "/seviye-tespit/:path*",
+    "/cocuk/:path*",
+    // Study services: members only.
+    "/konu-anlatim/:path*",
+    "/denemeler/:path*",
+    "/exams/:path*",
+    "/esol/:path*",
+    "/cambridge/:path*",
+    "/ielts/:path*",
+    "/toefl/:path*",
+    "/grammar/:path*",
+    "/kaynaklar/ucretsiz/:path*",
+    "/tools",
+    "/tools/score-calculator/:path*",
+    "/tools/guidance/:path*",
+    "/tools/exam-calendar/:path*",
+    "/tools/free-resources/:path*",
+  ],
 };

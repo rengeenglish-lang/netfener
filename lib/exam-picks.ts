@@ -2,7 +2,7 @@ import type { InterestCode } from "@/lib/exam-interests";
 
 /**
  * The exam cards behind "Sınavlar": "Ekle" makes the exam the learner's own (Sınavlarım) and opens its
- * dashboard. Without an Family Gold a learner follows one exam, ESOL included; adding another offers
+ * dashboard. Without an Family / Friends a learner follows one exam, ESOL included; adding another offers
  * to swap. ESOL is added level by level on /esol.
  */
 export type ExamCard = { key: InterestCode | "ESOL"; name: string; colour: string; soft: string; copy: string };

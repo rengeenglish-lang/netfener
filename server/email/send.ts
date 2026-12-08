@@ -19,7 +19,7 @@ export class EmailSendError extends Error {
 
 export type OutgoingEmail = { to: string; subject: string; html: string; text: string; unsubscribeUrl?: string; tag?: string };
 
-/** Family member profiles (Family Gold) carry a placeholder address under the reserved .invalid TLD. */
+/** Family member profiles (Family / Friends) carry a placeholder address under the reserved .invalid TLD. */
 export const isPlaceholderAddress = (to: string) => /\.invalid$/i.test(to.trim());
 
 export async function sendEmail(email: OutgoingEmail): Promise<{ id: string | null }> {

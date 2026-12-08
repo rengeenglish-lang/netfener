@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { db } from "@/server/db";
 import { KIDS_HOME } from "@/lib/kids";
+import { CHOOSE_PLAN_HREF, hasChosenPlan } from "@/server/services/plan-choice.service";
 import { EXAM_META } from "@/lib/exam-types";
 import { EXAM_LANDING_CONTENT } from "@/lib/exam-landing";
 import { examFamilyForCode } from "@/lib/diagnostics/exam-family";
@@ -64,6 +65,9 @@ export async function countExamPractice(exam: SubsiteExam) {
 
 /** Where a student lands after signing in: their active exam's subsite, or the dashboard to pick one. */
 export async function studentLandingPath(userId: string) {
+  // A new member picks a plan first (the Ücretsiz plan, or a paid one).
+  const viewer = await db.user.findUnique({ where: { id: userId }, select: { id: true, role: true, familyOwnerId: true, planChosenAt: true } });
+  if (viewer && !(await hasChosenPlan(viewer))) return CHOOSE_PLAN_HREF;
   // Students following an ESOL (Cambridge English) level go straight to Çocuk Alanı.
   if (await db.savedTest.findFirst({ where: { userId, ref: { startsWith: "cambridge:" } }, select: { id: true } })) return KIDS_HOME;
   const goal = await db.examGoal.findFirst({ where: { userId, isActive: true }, orderBy: { createdAt: "desc" }, select: { examType: { select: { slug: true, active: true } } } });

@@ -22,7 +22,7 @@ export default async function EsolPage() {
         <p className="eyebrow">ESOL · Cambridge English</p>
         <h1 className="page-title">Seviyeni seç</h1>
         <p className="page-copy">
-          Young Learners (Starters, Movers, Flyers) ile A2 Key ve B1 Preliminary için gerçek sınav bölümlerini izleyen pratik testler. Bir seviyenin bütün testlerini <strong>Ekle</strong> ile Çocuk Alanı’na ekle. Family Gold ile birden fazla seviye (ör. Starters ve Movers) aynı hesapta takip edilebilir.
+          Young Learners (Starters, Movers, Flyers) ile A2 Key ve B1 Preliminary için gerçek sınav bölümlerini izleyen pratik testler. Bir seviyenin bütün testlerini <strong>Ekle</strong> ile Çocuk Alanı’na ekle. Family / Friends ile birden fazla seviye (ör. Starters ve Movers) aynı hesapta takip edilebilir.
         </p>
         <div className="mt-5 flex flex-wrap gap-3 text-sm font-bold">
           <span className="inline-flex items-center gap-2 rounded-2xl border border-[color:var(--border)] px-4 py-2"><Sparkles size={16} aria-hidden="true" /> Resimli görevler</span>

@@ -17,6 +17,7 @@ import { getExamInterests } from "@/server/services/exam-interests.service";
 import { ChooseExamsBanner } from "@/components/exam-interests/ChooseExamsBanner";
 import type { StudentSidebarInfo } from "@/components/dashboard/StudentSidebar";
 import { ActiveExamBar } from "@/components/exams/subsite/ActiveExamBar";
+import { UpgradeButton } from "@/components/plans/UpgradeButton";
 
 /** Name, the one "next step", and the three first-visit steps shown in the student sidebar. */
 async function buildStudentInfo(user: { id: string; name: string | null }, hasGoal: boolean): Promise<StudentSidebarInfo> {
@@ -62,6 +63,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <DashboardShell role={user.role} examFamily={examFamily} unreadCount={unreadCount} studentInfo={studentInfo}>
       {user.role === "STUDENT" && goal ? <ActiveExamBar examTypeId={goal.examTypeId} wrapperClassName="-mx-4 -mt-4 mb-6 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8" /> : null}
+      {user.role === "STUDENT" ? <div className="mb-4 flex justify-end"><UpgradeButton user={user} /></div> : null}
       {showVerify ? <VerifyEmailBanner email={user.email} /> : null}
       {needsExams ? <ChooseExamsBanner /> : null}
       {children}

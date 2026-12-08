@@ -5,7 +5,7 @@
  */
 import { EXAM_CALENDAR, type CalendarExam } from "@/content/exam-calendar";
 
-/** Without an Family Gold a learner follows one exam (ESOL included); the Family Gold allows them all. */
+/** Without an Family / Friends a learner follows one exam (ESOL included); the Family / Friends allows them all. */
 export const MAX_EXAM_INTERESTS = 1;
 
 export type InterestCode = "YDS" | "YOKDIL_SOSYAL" | "YOKDIL_SAGLIK" | "YOKDIL_FEN" | "IELTS" | "TOEFL" | "PTE";
@@ -82,6 +82,6 @@ export function parseInterests(raw: { code: string; examDate?: string | null }[]
     const date = r.examDate && /^\d{4}-\d{2}-\d{2}$/.test(r.examDate) ? r.examDate : null;
     out.push({ code: r.code, examDate: date });
   }
-  if (out.length > max) throw new Error(max === 1 ? "Family Gold olmadan bir sınav seçebilirsin." : `En fazla ${max} sınav seçebilirsin.`);
+  if (out.length > max) throw new Error(max === 1 ? "Family / Friends olmadan bir sınav seçebilirsin." : `En fazla ${max} sınav seçebilirsin.`);
   return out;
 }

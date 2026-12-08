@@ -50,7 +50,7 @@ export default async function SpeakingClubPage({ searchParams }: { searchParams:
           {!allowance.included ? (
             <div className="space-y-3 rounded-2xl border border-[color:var(--border)] p-4">
               <p className="text-sm font-bold">Speaking Club planına dahil değil</p>
-              <p className="text-sm leading-6 text-[color:var(--muted)]">Pro planında ayda 2, Premium ve Family Gold planlarında ayda 4 Speaking Club oturumu var.</p>
+              <p className="text-sm leading-6 text-[color:var(--muted)]">Pro planında ayda 2, Premium ve Family / Friends planlarında ayda 4 Speaking Club oturumu var.</p>
               <Link href="/planlar" className="primary-button">Planları incele</Link>
             </div>
           ) : !consented ? (

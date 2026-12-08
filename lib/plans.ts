@@ -10,7 +10,7 @@ export type PlanTierCode = (typeof PLAN_TIERS)[number];
 export const PLAN_RANK: Record<PlanTierCode, number> = { BASLANGIC: 1, CIRAK: 2, UZMAN: 3 };
 
 /**
- * Family Gold: an add-on next to the exam plans above, not a step on their ladder. It lets one account
+ * Family / Friends: an add-on next to the exam plans above, not a step on their ladder. It lets one account
  * follow several ESOL (Cambridge English) levels at once; without it an account has one ESOL level.
  */
 export const FAMILY_TIER = "AILE" as const;
@@ -62,10 +62,10 @@ export const PLAN_LIMITS: Record<PlanTierCode | "NONE", PlanLimits> = {
   UZMAN: { liveLessons: 4, speakingClub: 4, writingChecks: Infinity, speakingChecks: Infinity, ebooks: 2 },
 };
 
-/** Family Gold: every profile in the family gets the Premium allowances. */
+/** Family / Friends: every profile in the family gets the Premium allowances. */
 export const FAMILY_LIMITS: PlanLimits = PLAN_LIMITS.UZMAN;
 
-/** A profile's allowance: the best of its exam plan and, when it runs, the Family Gold. */
+/** A profile's allowance: the best of its exam plan and, when it runs, the Family / Friends. */
 export function limitFor(tier: PlanTierCode | null | undefined, family: boolean, key: LimitKey): number {
   return Math.max(PLAN_LIMITS[tier ?? "NONE"][key], family ? FAMILY_LIMITS[key] : 0);
 }
@@ -100,12 +100,12 @@ export function minimumTierFor(feature: PlanFeature): PlanTierCode {
 }
 
 export const PLAN_NAMES: Record<PlanTierCode, string> = { BASLANGIC: "Başlangıç", CIRAK: "Pro", UZMAN: "Premium" };
-export const ANY_PLAN_NAMES: Record<AnyPlanTier, string> = { ...PLAN_NAMES, AILE: "Family Gold" };
+export const ANY_PLAN_NAMES: Record<AnyPlanTier, string> = { ...PLAN_NAMES, AILE: "Family / Friends" };
 
-/** What Family Gold unlocks for the owner and every member profile: everything Premium does. */
+/** What Family / Friends unlocks for the owner and every member profile: everything Premium does. */
 export const FAMILY_FEATURES: PlanFeature[] = FEATURES.UZMAN;
 
-/** Family Gold is priced per person (the account owner counts as one) and covers as many people as paid for. */
+/** Family / Friends is priced per person (the account owner counts as one) and covers as many people as paid for. */
 export const FAMILY_MIN_PEOPLE = 2;
 export const FAMILY_MAX_PEOPLE = 12;
 

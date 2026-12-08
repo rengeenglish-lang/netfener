@@ -8,7 +8,7 @@ import { subsiteHref } from "@/lib/exam-subsite";
 
 type Viewer = { id: string; role: string };
 
-/** How many exams the learner may follow: one, or all of them with the Family Gold (or as staff). */
+/** How many exams the learner may follow: one, or all of them with the Family / Friends (or as staff). */
 export async function examLimit(user: Viewer) {
   return (await canHoldSeveralEsolLevels(user)) ? INTEREST_EXAMS.length : MAX_EXAM_INTERESTS;
 }

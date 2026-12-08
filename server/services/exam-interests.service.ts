@@ -10,7 +10,7 @@ export async function getExamInterests(userId: string) {
   return rows.map((r) => ({ code: r.examCode as InterestCode, examDate: toKey(r.examDate) }));
 }
 
-/** Replaces the learner's exams (one, or more with the Family Gold). Throws with a Turkish message on invalid input. */
+/** Replaces the learner's exams (one, or more with the Family / Friends). Throws with a Turkish message on invalid input. */
 export async function setExamInterests(userId: string, raw: { code: string; examDate?: string | null }[], max?: number) {
   const interests = parseInterests(raw, max);
   await db.$transaction([
