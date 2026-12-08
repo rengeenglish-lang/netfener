@@ -88,9 +88,10 @@ export type CsvQuestion = {
   marks: number;
   wordLimit: number | null;
   rubric: string | null;
+  stimulus: string | null;
 };
 
-export const CSV_HEADER = ["section", "type", "prompt", "choiceA", "choiceB", "choiceC", "choiceD", "choiceE", "answer", "marks", "wordLimit", "rubric"] as const;
+export const CSV_HEADER = ["section", "type", "prompt", "choiceA", "choiceB", "choiceC", "choiceD", "choiceE", "answer", "marks", "wordLimit", "rubric", "stimulus"] as const;
 
 /** RFC 4180-style CSV: quoted fields, doubled quotes, commas and newlines inside quotes. */
 export function parseCsv(text: string): string[][] {
@@ -172,6 +173,7 @@ export function questionsFromCsv(text: string, sectionCount: number): { question
       marks,
       wordLimit: type === "FRQ" ? wordLimit : null,
       rubric: get(r, "rubric") || null,
+      stimulus: get(r, "stimulus").slice(0, 20_000) || null,
     });
   });
   return { questions, errors };

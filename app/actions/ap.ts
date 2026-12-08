@@ -11,6 +11,7 @@ import {
   createMaterial,
   createMock,
   deleteMaterial,
+  deleteImage,
   deleteQuestion,
   finishSection,
   importQuestionsCsv,
@@ -27,6 +28,7 @@ import {
   submitAttempt,
   updateMock,
   updateQuestion,
+  uploadImage,
   type AnswerInput,
   type QuestionInput,
   type RunnerState,
@@ -196,6 +198,9 @@ function questionInput(f: FormData): QuestionInput {
     rubric: str(f, "rubric") || null,
     marks: Number(f.get("marks") || 1),
     wordLimit: f.get("wordLimit") ? Number(f.get("wordLimit")) : null,
+    stimulus: str(f, "stimulus") || null,
+    stimulusImageId: str(f, "stimulusImageId") || null,
+    imageId: str(f, "imageId") || null,
   };
 }
 
@@ -219,6 +224,16 @@ export async function importCsvAction(mockId: string, formData: FormData) {
     if (errors.length) throw new ApError(errors.slice(0, 5).join(" "));
     return `${added} question(s) added.`;
   });
+}
+
+export async function uploadImageAction(mockId: string, formData: FormData) {
+  const file = formData.get("image");
+  const bytes = file instanceof File ? new Uint8Array(await file.arrayBuffer()) : new Uint8Array();
+  await onMock(mockId, "Image uploaded.", (user) => uploadImage(user, mockId, { bytes, alt: str(formData, "alt") }));
+}
+
+export async function deleteImageAction(mockId: string, imageId: string) {
+  await onMock(mockId, "Image deleted.", (user) => deleteImage(user, imageId));
 }
 
 /** "Değerlendir": marks the multiple-choice answers of all submitted attempts on this mock. */

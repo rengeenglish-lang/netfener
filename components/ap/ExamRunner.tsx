@@ -12,6 +12,7 @@ import {
 } from "@/app/actions/ap";
 import { AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, calculate, choiceLetters, formatClock, wordCount } from "@/lib/ap";
 import type { RunnerState } from "@/server/services/ap.service";
+import { ApImage } from "@/components/ap/ApMedia";
 
 type Answer = { response: string | null; flagged: boolean };
 type Pending = Record<string, { response?: string | null; flagged?: boolean }>;
@@ -235,6 +236,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
 
   const questions = state.questions;
   const q = questions[current];
+  const hasStimulus = Boolean(q?.stimulus || q?.stimulusImage);
   const section = state.sections[state.sectionIndex];
   const isLast = state.sectionIndex >= state.sections.length - 1;
   const answered = (id: string) => Boolean(answers[id]?.response?.trim());
@@ -332,7 +334,15 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
 
           <main className="min-h-0 flex-1 overflow-auto p-4 sm:p-6" style={font}>
             {q ? (
-              <article aria-labelledby={`q-${q.id}`} className={`mx-auto max-w-3xl rounded-2xl border p-5 ${card}`}>
+              <div className={hasStimulus ? "mx-auto grid max-w-[1400px] gap-4 lg:grid-cols-2" : ""}>
+              {hasStimulus ? (
+                // Split screen: the passage or source on the left, the question on the right.
+                <section aria-label="Passage" className={`rounded-2xl border p-5 lg:max-h-[calc(100dvh-170px)] lg:overflow-auto ${card}`}>
+                  {q.stimulus ? <p className="whitespace-pre-line leading-relaxed">{q.stimulus}</p> : null}
+                  {q.stimulusImage ? <ApImage image={q.stimulusImage} className={q.stimulus ? "mt-4" : ""} /> : null}
+                </section>
+              ) : null}
+              <article aria-labelledby={`q-${q.id}`} className={`${hasStimulus ? "" : "mx-auto max-w-3xl "}rounded-2xl border p-5 ${card}`}>
                 <div className="flex items-center justify-between gap-3">
                   <h1 id={`q-${q.id}`} className="text-sm font-black">Question {current + 1} of {questions.length} <span className="font-semibold opacity-70">· {q.marks} {q.marks === 1 ? "mark" : "marks"}</span></h1>
                   <button type="button" onClick={() => change(q.id, { flagged: !answers[q.id]?.flagged })} aria-pressed={Boolean(answers[q.id]?.flagged)} className="flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold focus-ring">
@@ -340,6 +350,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
                   </button>
                 </div>
                 <p className="mt-4 whitespace-pre-line leading-relaxed">{q.prompt}</p>
+                {q.image ? <ApImage image={q.image} className="mt-4" /> : null}
                 {q.type === "MCQ" ? (
                   <fieldset className="mt-5 space-y-2">
                     <legend className="sr-only">Choose one answer</legend>
@@ -378,6 +389,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
                   <button type="button" disabled={current >= questions.length - 1} onClick={() => setCurrent(current + 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40">Next <ChevronRight size={16} aria-hidden="true" /></button>
                 </div>
               </article>
+              </div>
             ) : null}
             <p className="mx-auto mt-4 max-w-3xl text-center text-[11px] opacity-60">{AP_PRACTICE_LABEL} Shortcuts: Alt+← / Alt+→ move between questions, Alt+F flags.</p>
           </main>

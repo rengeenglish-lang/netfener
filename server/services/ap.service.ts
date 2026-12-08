@@ -187,7 +187,7 @@ export type RunnerState = {
   calculator: boolean;
   scratchNotes: boolean;
   /** Only the open section's questions; closed and later sections are never sent. No answer keys. */
-  questions: { id: string; type: "MCQ" | "FRQ"; prompt: string; choices: string[]; marks: number; wordLimit: number | null }[];
+  questions: { id: string; type: "MCQ" | "FRQ"; prompt: string; choices: string[]; marks: number; wordLimit: number | null; stimulus: string | null; stimulusImage: ApImageRef | null; image: ApImageRef | null }[];
   answers: Record<string, { response: string | null; flagged: boolean }>;
 };
 
@@ -197,8 +197,9 @@ export async function runnerState(user: ApViewer, attemptId: string): Promise<Ru
   const sections = parseSections(attempt.mock.sections);
   const open = attempt.status === "IN_PROGRESS" && attempt.sectionEndsAt;
   const questions = open
-    ? await db.apMockQuestion.findMany({ where: { mockId: attempt.mockId, section: attempt.sectionIndex }, orderBy: { order: "asc" }, select: { id: true, type: true, prompt: true, choices: true, marks: true, wordLimit: true } })
+    ? await db.apMockQuestion.findMany({ where: { mockId: attempt.mockId, section: attempt.sectionIndex }, orderBy: { order: "asc" }, select: { id: true, type: true, prompt: true, choices: true, marks: true, wordLimit: true, stimulus: true, stimulusImageId: true, imageId: true } })
     : [];
+  const images = await imageRefs(questions.flatMap((q) => [q.imageId, q.stimulusImageId]));
   const answers = open ? await db.apAttemptAnswer.findMany({ where: { attemptId, questionId: { in: questions.map((q) => q.id) } } }) : [];
   return {
     attemptId,
@@ -211,7 +212,17 @@ export async function runnerState(user: ApViewer, attemptId: string): Promise<Ru
     serverNow: new Date().toISOString(),
     calculator: mock.calculator,
     scratchNotes: mock.scratchNotes,
-    questions: questions.map((q) => ({ id: q.id, type: q.type, prompt: q.prompt, choices: parseChoices(q.choices), marks: q.marks, wordLimit: q.wordLimit })),
+    questions: questions.map((q) => ({
+      id: q.id,
+      type: q.type,
+      prompt: q.prompt,
+      choices: parseChoices(q.choices),
+      marks: q.marks,
+      wordLimit: q.wordLimit,
+      stimulus: q.stimulus,
+      stimulusImage: (q.stimulusImageId && images.get(q.stimulusImageId)) || null,
+      image: (q.imageId && images.get(q.imageId)) || null,
+    })),
     answers: Object.fromEntries(answers.map((a) => [a.questionId, { response: a.response, flagged: a.flagged }])),
   };
 }
@@ -322,7 +333,7 @@ export async function resultForStudent(user: ApViewer, attemptId: string) {
   const base = { id: attempt.id, status: attempt.status, mockTitle: attempt.mock.title, submittedAt: attempt.submittedAt, markedAt: attempt.markedAt };
   if (attempt.status !== "MARKED") return { ...base, score: null, maxScore: attempt.maxScore, items: [] };
   const [questions, answers, marks] = await Promise.all([
-    db.apMockQuestion.findMany({ where: { mockId: attempt.mockId }, orderBy: [{ section: "asc" }, { order: "asc" }], select: { id: true, section: true, type: true, prompt: true, choices: true, marks: true } }),
+    db.apMockQuestion.findMany({ where: { mockId: attempt.mockId }, orderBy: [{ section: "asc" }, { order: "asc" }], select: { id: true, section: true, type: true, prompt: true, choices: true, marks: true, stimulus: true, stimulusImageId: true, imageId: true } }),
     db.apAttemptAnswer.findMany({ where: { attemptId } }),
     db.apMark.findMany({ where: { attemptId }, select: { questionId: true, score: true, comment: true } }),
   ]);
@@ -337,6 +348,9 @@ export async function resultForStudent(user: ApViewer, attemptId: string) {
       section: q.section,
       type: q.type,
       prompt: q.prompt,
+      stimulus: q.stimulus,
+      stimulusImageId: q.stimulusImageId,
+      imageId: q.imageId,
       choices: parseChoices(q.choices),
       marks: q.marks,
       response: answerOf.get(q.id) ?? null,
@@ -505,7 +519,19 @@ export async function setMockStatus(user: ApViewer, mockId: string, status: ApMo
   });
 }
 
-export type QuestionInput = { section: number; type: "MCQ" | "FRQ"; prompt: string; choices?: string[]; answerKey?: string | null; rubric?: string | null; marks?: number; wordLimit?: number | null };
+export type QuestionInput = {
+  section: number;
+  type: "MCQ" | "FRQ";
+  prompt: string;
+  choices?: string[];
+  answerKey?: string | null;
+  rubric?: string | null;
+  marks?: number;
+  wordLimit?: number | null;
+  stimulus?: string | null;
+  stimulusImageId?: string | null;
+  imageId?: string | null;
+};
 
 function cleanQuestion(input: QuestionInput, sectionCount: number) {
   const prompt = input.prompt.trim().slice(0, 8000);
@@ -520,13 +546,34 @@ function cleanQuestion(input: QuestionInput, sectionCount: number) {
   if (key) need(choiceLetters(choices.length).includes(key as never), "The correct answer must be one of the choices.");
   const wordLimit = input.type === "FRQ" && input.wordLimit ? Math.round(Number(input.wordLimit)) : null;
   if (wordLimit !== null) need(wordLimit > 0, "The word limit must be positive.");
-  return { section: input.section, type: input.type, prompt, choices: input.type === "MCQ" ? choices : Prisma.DbNull, answerKey: key, rubric: input.rubric?.trim().slice(0, 4000) || null, marks, wordLimit };
+  return {
+    section: input.section,
+    type: input.type,
+    prompt,
+    choices: input.type === "MCQ" ? choices : Prisma.DbNull,
+    answerKey: key,
+    rubric: input.rubric?.trim().slice(0, 4000) || null,
+    marks,
+    wordLimit,
+    stimulus: input.stimulus?.trim().slice(0, 20_000) || null,
+    stimulusImageId: input.stimulusImageId || null,
+    imageId: input.imageId || null,
+  };
+}
+
+/** Images on a question must be ones uploaded to the same mock. */
+async function checkImages(mockId: string, ids: (string | null)[]) {
+  const wanted = [...new Set(ids.filter((i): i is string => Boolean(i)))];
+  if (!wanted.length) return;
+  const found = await db.apImage.count({ where: { id: { in: wanted }, mockId } });
+  need(found === wanted.length, "Choose images uploaded to this mock.");
 }
 
 export async function addQuestion(user: ApViewer, mockId: string, input: QuestionInput) {
   const mock = await manageableMock(user, mockId);
   need(!(await hasAttempts(mockId)), "Questions cannot be added once students have started.");
   const data = cleanQuestion(input, parseSections(mock.sections).length);
+  await checkImages(mockId, [data.imageId, data.stimulusImageId]);
   const order = await db.apMockQuestion.count({ where: { mockId, section: data.section } });
   return db.apMockQuestion.create({ data: { ...data, mockId, order } });
 }
@@ -541,6 +588,7 @@ export async function updateQuestion(user: ApViewer, questionId: string, input: 
   need(question, "Question not found.");
   const mock = await manageableMock(user, question.mockId);
   const data = cleanQuestion(input, parseSections(mock.sections).length);
+  await checkImages(mock.id, [data.imageId, data.stimulusImageId]);
   if (await hasAttempts(mock.id)) {
     const same = data.type === question.type && data.marks === question.marks && data.section === question.section && JSON.stringify(data.type === "MCQ" ? data.choices : []) === JSON.stringify(question.type === "MCQ" ? parseChoices(question.choices) : []);
     need(same, "Once students have started, only the question text, the correct answer and the rubric can change.");
@@ -569,7 +617,7 @@ export async function importQuestionsCsv(user: ApViewer, mockId: string, csv: st
       if (!next.has(q.section)) next.set(q.section, await tx.apMockQuestion.count({ where: { mockId, section: q.section } }));
       const order = next.get(q.section)!;
       next.set(q.section, order + 1);
-      await tx.apMockQuestion.create({ data: { mockId, section: q.section, type: q.type, prompt: q.prompt, choices: q.type === "MCQ" ? q.choices : Prisma.DbNull, answerKey: q.answerKey, rubric: q.rubric, marks: q.marks, wordLimit: q.wordLimit, order } });
+      await tx.apMockQuestion.create({ data: { mockId, section: q.section, type: q.type, prompt: q.prompt, stimulus: q.stimulus, choices: q.type === "MCQ" ? q.choices : Prisma.DbNull, answerKey: q.answerKey, rubric: q.rubric, marks: q.marks, wordLimit: q.wordLimit, order } });
     }
   });
   return { added: questions.length, errors: [] as string[] };
@@ -658,6 +706,9 @@ export async function attemptForMarking(user: ApViewer, attemptId: string) {
       section: q.section,
       type: q.type,
       prompt: q.prompt,
+      stimulus: q.stimulus,
+      stimulusImageId: q.stimulusImageId,
+      imageId: q.imageId,
       choices: parseChoices(q.choices),
       answerKey: q.answerKey,
       rubric: q.rubric,
@@ -700,4 +751,66 @@ async function finishIfComplete(attemptId: string) {
   const site = getSiteUrl().replace(/\/$/, "");
   await sendOnce(`ap-marked:${attemptId}`, "AP_MARKED", attempt.user.email, renderApMarkedEmail({ name: attempt.user.name, mockTitle: attempt.mock.title, resultUrl: `${site}${href}`, siteUrl: site }));
   return true;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Images (questions, passages, reference sheets)
+// ---------------------------------------------------------------------------------------------
+
+export type ApImageRef = { id: string; alt: string; width: number; height: number };
+
+const IMAGE_MAX_BYTES = 3_500_000;
+
+async function imageRefs(ids: (string | null)[]) {
+  const wanted = [...new Set(ids.filter((i): i is string => Boolean(i)))];
+  if (!wanted.length) return new Map<string, ApImageRef>();
+  const rows = await db.apImage.findMany({ where: { id: { in: wanted } }, select: { id: true, alt: true, width: true, height: true } });
+  return new Map(rows.map((r) => [r.id, r]));
+}
+
+/** Uploads an image to a mock: resized to at most 1600 px wide and stored as WebP. */
+export async function uploadImage(user: ApViewer, mockId: string, file: { bytes: Uint8Array; alt: string }) {
+  await manageableMock(user, mockId);
+  need(file.bytes.byteLength > 0 && file.bytes.byteLength <= IMAGE_MAX_BYTES, "Choose an image up to 3.5 MB.");
+  const sharp = (await import("sharp")).default;
+  let out: { data: Buffer; info: { width: number; height: number } };
+  try {
+    out = await sharp(file.bytes, { limitInputPixels: 40_000_000 }).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 85 }).toBuffer({ resolveWithObject: true });
+  } catch {
+    throw new ApError("That file is not an image we can read (use PNG, JPG, GIF or WebP).");
+  }
+  return db.apImage.create({
+    data: { mockId, uploaderId: user.id, mime: "image/webp", alt: file.alt.trim().slice(0, 300), bytes: new Uint8Array(out.data), width: out.info.width, height: out.info.height },
+    select: { id: true },
+  });
+}
+
+export async function listImages(user: ApViewer, mockId: string) {
+  await manageableMock(user, mockId);
+  return db.apImage.findMany({ where: { mockId }, select: { id: true, alt: true, width: true, height: true, createdAt: true }, orderBy: { createdAt: "asc" } });
+}
+
+/** Removes an image that no question or reference sheet uses. */
+export async function deleteImage(user: ApViewer, imageId: string) {
+  const image = await db.apImage.findUnique({ where: { id: imageId }, select: { mockId: true } });
+  need(image, "Image not found.");
+  await manageableMock(user, image.mockId);
+  const used = await db.apMockQuestion.count({ where: { OR: [{ imageId }, { stimulusImageId: imageId }] } });
+  const reference = await db.apMock.count({ where: { referenceImageId: imageId } });
+  need(!used && !reference, "This image is used in the mock; remove it from the questions first.");
+  await db.apImage.delete({ where: { id: imageId } });
+}
+
+/**
+ * The image bytes, only for those who may see the mock: its owner and admins, and students who
+ * have an attempt on it (the exam screen and results).
+ */
+export async function imageForViewer(user: ApViewer, imageId: string) {
+  const image = await db.apImage.findUnique({ where: { id: imageId }, include: { mock: { select: { ownerTeacherId: true } } } });
+  if (!image) return null;
+  const allowed =
+    isAdmin(user) ||
+    (isTeacher(user) && image.mock.ownerTeacherId === user.id) ||
+    (isStudent(user) && (await db.apAttempt.count({ where: { mockId: image.mockId, userId: user.id } })) > 0);
+  return allowed ? { bytes: image.bytes, mime: image.mime } : null;
 }

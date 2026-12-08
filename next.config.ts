@@ -31,7 +31,8 @@ const nextConfig: NextConfig = {
     formats: ["image/webp"],
   },
   poweredByHeader: false,
-  experimental: { authInterrupts: true },
+  // AP mock images are uploaded through a Server Action (up to 3.5 MB; Vercel caps bodies at 4.5 MB).
+  experimental: { authInterrupts: true, serverActions: { bodySizeLimit: "4mb" } },
   async headers() {
     return [
       {
