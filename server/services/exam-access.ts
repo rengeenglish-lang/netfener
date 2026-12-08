@@ -16,11 +16,11 @@ export const viewerExamAccess = cache(async () => {
 });
 
 /**
- * Ücretsiz plan: the first topic of an exam is a free preview only for a signed-in learner who chose
- * that exam in Sınavlarım. (Plan holders and staff see every topic through KONU_ANLATIMI.)
+ * The first topic of an exam is a free preview for signed-in learners: for the exam they added, or for any
+ * exam while they have not added one yet. (Plan holders and staff see every topic through KONU_ANLATIMI.)
  */
 export async function canPreviewFirstTopic(userId: string | null | undefined, examSlug: string) {
   if (!userId) return false;
   const allowed = allowedExamSlugs((await getExamInterests(userId)).map((i) => i.code));
-  return Boolean(allowed?.has(examSlug));
+  return !allowed || allowed.has(examSlug);
 }

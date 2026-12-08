@@ -8,6 +8,7 @@ import { LEVELS } from "@/content/cambridge-tests/registry";
 import { KIDS_ART, levelArt } from "@/lib/kids";
 import { kidAvatarDataUrl } from "@/server/services/kid-avatar.service";
 import { KidAvatarPicker } from "@/components/kids/KidAvatarPicker";
+import { UpgradeButton } from "@/components/plans/UpgradeButton";
 import { DashboardSwitcher } from "@/components/kids/DashboardSwitcher";
 
 export const metadata: Metadata = { title: "Çocuk Alanı" };
@@ -73,6 +74,7 @@ export default async function KidsHomePage() {
           </nav>
           <div className="flex items-center gap-3">
             <DashboardSwitcher current="/cocuk" />
+            <UpgradeButton user={user} className="!px-3 !py-1.5 !text-xs" />
             <span className="text-right">
               <span className="block text-[0.7rem] font-bold text-[color:var(--k-muted)]">{kid.totalShields} kalkan</span>
               <span className="block text-sm font-black uppercase">{first}</span>

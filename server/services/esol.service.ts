@@ -7,7 +7,7 @@ import type { CambridgeLevel } from "@/content/cambridge-tests/types";
 
 type Student = { id: string; role: string };
 
-/** Staff and Family Gold holders may follow several ESOL levels at once. */
+/** Staff and Gold holders may follow several ESOL levels at once. */
 export async function canHoldSeveralEsolLevels(user: Student) {
   if (user.role === "ADMIN" || user.role === "TEACHER") return true;
   return Boolean(await getFamilyPlan(user.id));
@@ -25,7 +25,7 @@ export async function esolLevelsOf(userId: string) {
 /** "Ekle" on an ESOL card: adds the whole level when the account may hold it; otherwise says why not. */
 export async function addEsolLevel(user: Student, level: CambridgeLevel): Promise<EsolAddDecision> {
   const family = await canHoldSeveralEsolLevels(user);
-  // One exam without an Family Gold: a learner following another exam is offered a switch instead.
+  // One exam without an Gold: a learner following another exam is offered a switch instead.
   const other = family ? null : await db.userExamInterest.findFirst({ where: { userId: user.id }, orderBy: { position: "asc" }, select: { examCode: true } });
   if (other) return { kind: "other-exam", current: examCardName(other.examCode) };
   const decision = decideEsolAdd(await esolLevelsOf(user.id), level, family);

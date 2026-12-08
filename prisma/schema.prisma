@@ -371,6 +371,9 @@ model User {
   /// Set on a family member profile (Aile planı): the account that pays and manages it. Members have no
   /// login of their own; the owner switches into their dashboard. Deleting the owner deletes the members.
   familyOwnerId      String?
+  /// When the learner picked a plan (the Ücretsiz plan, or a paid one). Until then they only look at the
+  /// first of each service and cannot add exams or tests to their dashboard.
+  planChosenAt       DateTime?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 

@@ -5,10 +5,13 @@ import { redirect } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
 import { isInterestCode } from "@/lib/exam-interests";
 import { safeNextPath } from "@/lib/availability";
+import { CHOOSE_PLAN_HREF, hasChosenPlan } from "@/server/services/plan-choice.service";
 import { addExam, examDashboardHref, replaceExam } from "@/server/services/exam-picks.service";
 
 export type ExamAddResult =
   | { status: "signIn"; href: string }
+  /** Registered but no plan picked yet: send them to choose one. */
+  | { status: "choosePlan"; href: string }
   | { status: "one-exam"; current: string }
   | { status: "error"; message: string };
 
@@ -18,6 +21,7 @@ export async function addExamAction(code: string, open?: string): Promise<ExamAd
   const user = await getAuthContext();
   if (!user) return { status: "signIn", href: `/register?next=${encodeURIComponent("/exams")}` };
   if (!isInterestCode(code)) return { status: "error", message: "Sınav bulunamadı." };
+  if (!(await hasChosenPlan(user))) return { status: "choosePlan", href: CHOOSE_PLAN_HREF };
   const decision = await addExam(user, code);
   if (decision.kind === "one-exam") return { status: "one-exam", current: decision.current };
   revalidatePath("/", "layout");
@@ -29,6 +33,7 @@ export async function replaceExamAction(code: string, open?: string): Promise<Ex
   const user = await getAuthContext();
   if (!user) return { status: "signIn", href: `/sign-in?next=${encodeURIComponent("/exams")}` };
   if (!isInterestCode(code)) return { status: "error", message: "Sınav bulunamadı." };
+  if (!(await hasChosenPlan(user))) return { status: "choosePlan", href: CHOOSE_PLAN_HREF };
   await replaceExam(user.id, code);
   revalidatePath("/", "layout");
   redirect(safeNextPath(open) ?? examDashboardHref(code));

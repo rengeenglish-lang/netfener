@@ -5,6 +5,7 @@ import { getAuthContext } from "@/server/auth/context";
 import { setExamInterests } from "@/server/services/exam-interests.service";
 import { INTEREST_EXAMS } from "@/lib/exam-interests";
 import { examLimit } from "@/server/services/exam-picks.service";
+import { hasChosenPlan } from "@/server/services/plan-choice.service";
 
 export type ExamInterestsState = { status: "idle" | "success" | "error"; message?: string };
 
@@ -16,6 +17,7 @@ export async function saveExamInterestsAction(_prev: ExamInterestsState, formDat
     examDate: String(formData.get(`date-${e.code}`) ?? "") || null,
   }));
   if (!picked.length) return { status: "error", message: "En az bir sınav seç." };
+  if (!(await hasChosenPlan(user))) return { status: "error", message: "Sınav eklemek için önce Planlar sayfasından bir plan seç (Ücretsiz plan da olur)." };
   try {
     await setExamInterests(user.id, picked, await examLimit(user));
   } catch (e) {

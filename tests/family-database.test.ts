@@ -24,9 +24,9 @@ async function account() {
 }
 const inAYear = () => new Date(Date.now() + 365 * 86_400_000);
 
-test("members need Family Gold and fill the seats paid for (owner included)", async () => {
+test("members need Gold and fill the seats paid for (owner included)", async () => {
   const owner = await account();
-  assert.deepEqual(await addFamilyMember(owner.id, "Ali"), { ok: false, message: "Aile üyesi eklemek için Family Gold gerekir." });
+  assert.deepEqual(await addFamilyMember(owner.id, "Ali"), { ok: false, message: "Aile üyesi eklemek için Gold gerekir." });
   // Four people paid for: the owner and three members.
   await db.planSubscription.create({ data: { userId: owner.id, tier: "AILE", seats: 4, expiresAt: inAYear() } });
   for (const name of ["Ali", "Ayşe", "Can"]) assert.equal((await addFamilyMember(owner.id, name)).ok, true);
@@ -44,7 +44,7 @@ test("members need Family Gold and fill the seats paid for (owner included)", as
   assert.ok(isPlaceholderAddress(member.email));
   assert.equal((await addFamilyMember(member.id, "Ece")).ok, false);
 
-  // Members use the owner's Family Gold: everything Premium has.
+  // Members use the owner's Gold: everything Premium has.
   const access = await getPlanAccess({ id: member.id, role: "STUDENT" });
   assert.ok(access.can("UNLIMITED_MOCK_EXAMS") && access.can("PRACTICE_QUESTIONS"));
 

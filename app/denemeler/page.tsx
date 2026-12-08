@@ -58,7 +58,7 @@ const HUB_CARDS: { key: string; exam?: InterestCode | "ESOL"; href: string; colo
   { key: "pte", href: "/exams/pte/denemeler", colour: colour("pte"), badge: "P", title: "PTE Academic", meta: "Yakında", copy: "PTE Academic denemeleri hazırlanıyor.", cta: "Sınav sayfası", muted: true },
 ];
 
-/** Ekle on each card adds the exam (one without an Family Gold) and opens its denemeler; what opens follows the plan. */
+/** Ekle on each card adds the exam (one without an Gold) and opens its denemeler; what opens follows the plan. */
 async function DenemeHub() {
   const user = await getAuthContext();
   const mine = user ? await myExamKeys(user.id) : [];

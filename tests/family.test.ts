@@ -25,7 +25,7 @@ test("member names are tidied and capped", () => {
   assert.equal(cleanMemberName("x".repeat(80)).length, 60);
 });
 
-test("Family Gold covers what Premium covers", () => {
+test("Gold covers what Premium covers", () => {
   assert.ok(FAMILY_FEATURES.includes("MOCK_EXAMS") && FAMILY_FEATURES.includes("PRACTICE_QUESTIONS"));
   assert.ok(!FAMILY_FEATURES.includes("FREE_MATERIALS"), "e-kitaplar are not included");
   assert.ok(!FAMILY_FEATURES.includes("LIVE_LESSON_PERKS"), "canlı dersler are not included");

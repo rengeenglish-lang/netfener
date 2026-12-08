@@ -38,7 +38,7 @@ export const HELP_FAQ: FaqCategory[] = [
     items: [
       {
         q: "Hangi planlar var, aralarındaki fark nedir?",
-        a: "Ücretsiz plan (ömür boyu): seçtiğin sınavın ilk konusu, her sınavın ilk denemesi, 1 canlı ders ve 1 Speaking Club oturumu, Sözlük, Thesaurus ve Kelime Motoru. Pro (aylık): tüm konu anlatımları, pratik sorular ve denemeler; ayda 2 canlı ders, 2 Speaking Club oturumu, 2 yazma ve 2 konuşma kontrolü. Premium (aylık): ayda 4 canlı ders ve 4 Speaking Club oturumu, sınırsız yazma ve konuşma kontrolü, ayda 2 e-kitap online. Family Gold (aylık, kişi başı): Premium'un tüm özellikleri, ailedeki her kişi için.",
+        a: "Ücretsiz plan (ömür boyu): seçtiğin sınavın ilk konusu, her sınavın ilk denemesi, 1 canlı ders ve 1 Speaking Club oturumu, Sözlük, Thesaurus ve Kelime Motoru. Pro (aylık): tüm konu anlatımları, pratik sorular ve denemeler; ayda 2 canlı ders, 2 Speaking Club oturumu, 2 yazma ve 2 konuşma kontrolü. Premium (aylık): ayda 4 canlı ders ve 4 Speaking Club oturumu, sınırsız yazma ve konuşma kontrolü, ayda 2 e-kitap online. Gold (aylık, kişi başı): Premium'un tüm özellikleri, ailedeki her kişi için.",
       },
       {
         q: "Planım ne zaman başlar ve ne zaman biter?",

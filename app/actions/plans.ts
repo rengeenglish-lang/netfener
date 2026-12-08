@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
+import { chooseFreePlan } from "@/server/services/plan-choice.service";
 import { db } from "@/server/db";
 import { addToCart } from "@/server/services/cart.service";
 import { claimPerkForCourse } from "@/server/services/plans.service";
@@ -14,7 +15,7 @@ export async function buyPlanAction(productId: string, formData?: FormData) {
   if (!user) redirect(`/sign-in?next=${encodeURIComponent("/planlar")}`);
   const product = await db.product.findFirst({ where: { id: productId, category: "PLAN", isPublished: true } });
   if (!product) redirect("/planlar");
-  // Family Gold: the people picker on the card sets how many people the plan covers.
+  // Gold: the people picker on the card sets how many people the plan covers.
   const people = Number(formData?.get("people") ?? 0) || undefined;
   await addToCart(product.id, user.id, { people });
   revalidatePath("/cart");
@@ -42,4 +43,13 @@ export async function bookWithPlanAction(slotId: string) {
   }
   revalidatePath("/dashboard/live-sessions");
   redirect("/dashboard/live-sessions");
+}
+
+/** "Ücretsiz planı seç": the learner can now add their exam; the exam cards open next. */
+export async function chooseFreePlanAction() {
+  const user = await getAuthContext();
+  if (!user) redirect(`/register?next=${encodeURIComponent("/planlar")}`);
+  await chooseFreePlan(user.id);
+  revalidatePath("/", "layout");
+  redirect("/exams");
 }

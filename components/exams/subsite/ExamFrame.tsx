@@ -1,3 +1,5 @@
+import { UpgradeButton } from "@/components/plans/UpgradeButton";
+import { getAuthContext } from "@/server/auth/context";
 import { db } from "@/server/db";
 import { EXAM_META } from "@/lib/exam-types";
 import { PLATFORM_EXAMS } from "@/lib/platform";
@@ -32,7 +34,7 @@ const EXAMS = PLATFORM_EXAMS.map((e) => ({ slug: e.slug, name: e.name, color: e.
  * page in the remaining column. Renders the page alone when the exam is unknown.
  */
 export async function ExamFrame({ slug, children, contentClassName = "mx-auto w-full max-w-[1100px] px-4 pb-20 pt-8 lg:px-8" }: { slug: string; children: React.ReactNode; contentClassName?: string }) {
-  const nav = await loadSubsiteNav({ slug });
+  const [nav, viewer] = await Promise.all([loadSubsiteNav({ slug }), getAuthContext()]);
   if (!nav) return <>{children}</>;
   return (
     <div className="exam-subsite min-h-[70vh] bg-[color:var(--canvas)] lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
@@ -43,7 +45,10 @@ export async function ExamFrame({ slug, children, contentClassName = "mx-auto w-
         <div className="lg:hidden">
           <ExamSubsiteBar exam={nav.exam} exams={EXAMS} tracks={nav.tracks} hideSections={nav.hub} />
         </div>
-        <div className={contentClassName}>{children}</div>
+        <div className={contentClassName}>
+          {viewer ? <div className="mb-4 flex justify-end"><UpgradeButton user={viewer} /></div> : null}
+          {children}
+        </div>
       </div>
     </div>
   );

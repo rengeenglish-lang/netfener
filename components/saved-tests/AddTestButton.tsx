@@ -43,6 +43,7 @@ export function AddTestButton({ testRef, title, saved: initial, signedIn, goTo }
               setSaved(r.saved);
               if (r.saved && goTo) router.push(goTo);
             }
+            else if (r.choosePlan) router.push(r.choosePlan);
             else setError(r.message);
           })
         }

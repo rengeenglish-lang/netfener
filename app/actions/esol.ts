@@ -5,11 +5,13 @@ import { redirect } from "next/navigation";
 import { KIDS_HOME } from "@/lib/kids";
 import { isEsolLevel } from "@/lib/esol";
 import { getAuthContext } from "@/server/auth/context";
+import { CHOOSE_PLAN_HREF, hasChosenPlan } from "@/server/services/plan-choice.service";
 import { addEsolLevel, moveToNextEsolLevel, switchToEsolLevel } from "@/server/services/esol.service";
 import type { CambridgeLevel } from "@/content/cambridge-tests/types";
 
 export type EsolAddResult =
   | { status: "signIn"; href: string }
+  | { status: "choosePlan"; href: string }
   | { status: "one-level"; current: CambridgeLevel; next: CambridgeLevel | null }
   | { status: "other-exam"; current: string; level: CambridgeLevel }
   | { status: "error"; message: string };
@@ -25,6 +27,7 @@ export async function addEsolLevelAction(level: string): Promise<EsolAddResult> 
   const user = await getAuthContext();
   if (!user) return { status: "signIn", href: `/register?next=${encodeURIComponent("/esol")}` };
   if (!isEsolLevel(level)) return { status: "error", message: "Seviye bulunamadı." };
+  if (!(await hasChosenPlan(user))) return { status: "choosePlan", href: CHOOSE_PLAN_HREF };
   const decision = await addEsolLevel(user, level);
   if (decision.kind === "one-level") return { status: "one-level", current: decision.current, next: decision.next };
   if (decision.kind === "other-exam") return { status: "other-exam", current: decision.current, level };
@@ -36,17 +39,19 @@ export async function addEsolLevelAction(level: string): Promise<EsolAddResult> 
 export async function moveToNextEsolLevelAction(): Promise<EsolAddResult> {
   const user = await getAuthContext();
   if (!user) return { status: "signIn", href: `/sign-in?next=${encodeURIComponent("/esol")}` };
+  if (!(await hasChosenPlan(user))) return { status: "choosePlan", href: CHOOSE_PLAN_HREF };
   const next = await moveToNextEsolLevel(user.id);
   if (!next) return { status: "error", message: "Bir sonraki seviye bulunamadı." };
   refresh();
   redirect(KIDS_HOME);
 }
 
-/** "Evet, ESOL'e geç" when the learner follows another exam without an Family Gold. */
+/** "Evet, ESOL'e geç" when the learner follows another exam without an Gold. */
 export async function switchToEsolLevelAction(level: string): Promise<EsolAddResult> {
   const user = await getAuthContext();
   if (!user) return { status: "signIn", href: `/sign-in?next=${encodeURIComponent("/esol")}` };
   if (!isEsolLevel(level)) return { status: "error", message: "Seviye bulunamadı." };
+  if (!(await hasChosenPlan(user))) return { status: "choosePlan", href: CHOOSE_PLAN_HREF };
   await switchToEsolLevel(user.id, level);
   refresh();
   revalidatePath("/", "layout");

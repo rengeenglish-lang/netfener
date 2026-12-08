@@ -17,7 +17,7 @@ after(async () => {
 });
 
 async function student() {
-  const user = await db.user.create({ data: { name: "ESOL", email: `esol-${randomUUID()}@example.test`, role: "STUDENT" } });
+  const user = await db.user.create({ data: { name: "ESOL", email: `esol-${randomUUID()}@example.test`, role: "STUDENT", planChosenAt: new Date() } });
   users.push(user.id);
   return user;
 }

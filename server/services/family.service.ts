@@ -26,16 +26,16 @@ export async function familyOf(userId: string) {
 
 export type AddMemberResult = { ok: true; memberId: string } | { ok: false; message: string };
 
-/** "Aile üyesi ekle": a member profile with its own dashboard, one per extra person paid for on Family Gold. */
+/** "Aile üyesi ekle": a member profile with its own dashboard, one per extra person paid for on Gold. */
 export async function addFamilyMember(ownerId: string, rawName: unknown): Promise<AddMemberResult> {
   const name = cleanMemberName(rawName);
   if (name.length < 2) return { ok: false, message: "Aile üyesinin adını yaz." };
   const owner = await db.user.findUnique({ where: { id: ownerId }, select: { familyOwnerId: true } });
   if (!owner || owner.familyOwnerId) return { ok: false, message: "Aile üyelerini yalnızca ana hesap ekleyebilir." };
-  if (!(await getFamilyPlan(ownerId))) return { ok: false, message: "Aile üyesi eklemek için Family Gold gerekir." };
+  if (!(await getFamilyPlan(ownerId))) return { ok: false, message: "Aile üyesi eklemek için Gold gerekir." };
   const slots = memberSlots(await familySeats(ownerId));
   if ((await db.user.count({ where: { familyOwnerId: ownerId, isActive: true } })) >= slots)
-    return { ok: false, message: `Family Gold planın ${slots + 1} kişiyi kapsıyor; daha fazla aile üyesi için kişi ekleyerek planı genişlet.` };
+    return { ok: false, message: `Gold planın ${slots + 1} kişiyi kapsıyor; daha fazla aile üyesi için kişi ekleyerek planı genişlet.` };
   const now = new Date();
   const member = await db.user.create({
     data: {
@@ -71,7 +71,7 @@ export async function issueProfileSwitch(fromId: string, toId: string) {
     db.user.findUnique({ where: { id: toId }, select: profileSelect }),
   ]);
   if (!from?.isActive || !to?.isActive || !canSwitchProfile(from, to)) return null;
-  // Into a member's dashboard only while the Family Gold runs; back to the owner always.
+  // Into a member's dashboard only while the Gold runs; back to the owner always.
   if (to.familyOwnerId && !(await getFamilyPlan(to.familyOwnerId))) return null;
   const token = newToken();
   await db.authToken.create({ data: { userId: to.id, kind: "FAMILY_SWITCH", tokenHash: hashToken(token), expiresAt: new Date(Date.now() + SWITCH_TTL_MS) } });
