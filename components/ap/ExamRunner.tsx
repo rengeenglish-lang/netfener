@@ -10,9 +10,10 @@ import {
   apSubmitAction,
   apTabAction,
 } from "@/app/actions/ap";
-import { AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, calculate, choiceLetters, formatClock, wordCount } from "@/lib/ap";
+import { type Highlight, AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, calculate, choiceLetters, formatClock, wordCount } from "@/lib/ap";
 import type { RunnerState } from "@/server/services/ap.service";
 import { ApImage } from "@/components/ap/ApMedia";
+import { Highlightable } from "@/components/ap/Highlightable";
 
 type Answer = { response: string | null; flagged: boolean };
 type Pending = Record<string, { response?: string | null; flagged?: boolean }>;
@@ -97,6 +98,8 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
   const [busy, setBusy] = useState(false);
   const [textSize, setTextSize] = usePref("ap-text-size", 1);
   const [contrast, setContrast] = usePref("ap-contrast", false);
+  // Highlights & Notes on the passage and question text, kept in this browser for the attempt.
+  const [highlights, setHighlights] = usePref<Record<string, Highlight[]>>(`ap-highlights:${initial.attemptId}`, {});
   // Answer eliminator: crossed-out choices are kept in this browser for the attempt.
   const [eliminator, setEliminator] = usePref("ap-eliminator", false);
   const [crossed, setCrossed] = usePref<Record<string, string[]>>(`ap-crossed:${initial.attemptId}`, {});
@@ -347,7 +350,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
               {hasStimulus ? (
                 // Split screen: the passage or source on the left, the question on the right.
                 <section aria-label="Passage" className={`rounded-2xl border p-5 lg:max-h-[calc(100dvh-170px)] lg:overflow-auto ${card}`}>
-                  {q.stimulus ? <p className="whitespace-pre-line leading-relaxed">{q.stimulus}</p> : null}
+                  {q.stimulus ? <Highlightable label="Passage text" text={q.stimulus} highlights={highlights[`${q.id}:stimulus`] ?? []} onChange={(list) => setHighlights({ ...highlights, [`${q.id}:stimulus`]: list })} /> : null}
                   {q.stimulusImage ? <ApImage image={q.stimulusImage} className={q.stimulus ? "mt-4" : ""} /> : null}
                 </section>
               ) : null}
@@ -358,7 +361,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
                     <Flag size={14} aria-hidden="true" className={answers[q.id]?.flagged ? "fill-amber-400 text-amber-500" : ""} /> {answers[q.id]?.flagged ? "Flagged" : "Flag for review"}
                   </button>
                 </div>
-                <p className="mt-4 whitespace-pre-line leading-relaxed">{q.prompt}</p>
+                <Highlightable className="mt-4" label="Question text" text={q.prompt} highlights={highlights[`${q.id}:prompt`] ?? []} onChange={(list) => setHighlights({ ...highlights, [`${q.id}:prompt`]: list })} />
                 {q.image ? <ApImage image={q.image} className="mt-4" /> : null}
                 {q.type === "MCQ" ? (
                   <>

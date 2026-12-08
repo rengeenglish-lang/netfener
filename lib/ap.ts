@@ -259,3 +259,35 @@ export function calculate(expression: string): number | null {
     return null;
   }
 }
+
+export type Highlight = { start: number; end: number; note?: string };
+
+/** Adds a highlight; overlapping or touching ones merge (their notes are joined). */
+export function addHighlight(list: Highlight[], next: Highlight): Highlight[] {
+  if (next.end <= next.start) return list;
+  let merged = { ...next };
+  const rest: Highlight[] = [];
+  for (const h of list) {
+    if (h.end < merged.start || h.start > merged.end) rest.push(h);
+    else {
+      const notes = [h.note, merged.note].filter(Boolean);
+      merged = { start: Math.min(h.start, merged.start), end: Math.max(h.end, merged.end), ...(notes.length ? { note: notes.join("\n") } : {}) };
+    }
+  }
+  return [...rest, merged].sort((a, b) => a.start - b.start);
+}
+
+/** Splits text into plain and highlighted runs, in order. */
+export function highlightRuns(text: string, list: Highlight[]) {
+  const runs: { text: string; highlight: number | null }[] = [];
+  let at = 0;
+  list.forEach((h, i) => {
+    const start = Math.max(at, Math.min(h.start, text.length));
+    const end = Math.min(h.end, text.length);
+    if (start > at) runs.push({ text: text.slice(at, start), highlight: null });
+    if (end > start) runs.push({ text: text.slice(start, end), highlight: i });
+    at = Math.max(at, end);
+  });
+  if (at < text.length) runs.push({ text: text.slice(at), highlight: null });
+  return runs;
+}

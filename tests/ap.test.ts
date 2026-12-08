@@ -33,3 +33,16 @@ test("sections and CSV parsing", () => {
   assert.equal(formatClock(65_000), "1:05");
   assert.equal(formatClock(3_725_000), "1:02:05");
 });
+
+test("highlights merge when they touch and split text into runs", async () => {
+  const { addHighlight, highlightRuns } = await import("@/lib/ap");
+  let list = addHighlight([], { start: 0, end: 5 });
+  list = addHighlight(list, { start: 10, end: 15, note: "b" });
+  list = addHighlight(list, { start: 4, end: 11, note: "a" });
+  assert.deepEqual(list, [{ start: 0, end: 15, note: "b\na" }]);
+  assert.deepEqual(highlightRuns("Hello brave new world", [{ start: 6, end: 11 }]), [
+    { text: "Hello ", highlight: null },
+    { text: "brave", highlight: 0 },
+    { text: " new world", highlight: null },
+  ]);
+});
