@@ -114,20 +114,52 @@ export async function mockForStudent(user: ApViewer, mockId: string) {
   return mock ? { ...mock, sections: parseSections(mock.sections) } : null;
 }
 
-type AttemptRow = Prisma.ApAttemptGetPayload<{ include: { mock: { select: { sections: true; ownerTeacherId: true; title: true } } } }>;
+type AttemptRow = Prisma.ApAttemptGetPayload<{ include: { mock: { select: { sections: true; ownerTeacherId: true; title: true; breakMinutes: true } } } }>;
 
 /** Moves an attempt on when its section time ran out: to the break screen, or submitted after the last one. */
+/**
+ * Moves an attempt on when time ran out while nobody was looking: a section closes (to the break,
+ * or submitted after the last one) and a timed break ends (the next section starts from that
+ * moment). Repeats until the attempt is current, so a student who comes back much later finds it
+ * where the clock says it should be.
+ */
 async function settleOverdue<T extends AttemptRow>(attempt: T): Promise<T> {
-  if (attempt.status !== "IN_PROGRESS" || !attempt.sectionEndsAt) return attempt;
-  if (Date.now() <= attempt.sectionEndsAt.getTime() + AP_GRACE_MS) return attempt;
-  const sections = parseSections(attempt.mock.sections);
-  if (attempt.sectionIndex >= sections.length - 1) {
-    await submitInternal(attempt.id, "time");
-  } else {
-    await db.apAttempt.updateMany({ where: { id: attempt.id, status: "IN_PROGRESS", sectionIndex: attempt.sectionIndex }, data: { sectionIndex: attempt.sectionIndex + 1, sectionEndsAt: null } });
-    await logEvent(attempt.id, "section", { closed: attempt.sectionIndex, reason: "time" });
+  let current = attempt;
+  for (let step = 0; step < 50 && current.status === "IN_PROGRESS"; step++) {
+    const now = Date.now();
+    const sections = parseSections(current.mock.sections);
+    if (current.sectionEndsAt) {
+      if (now <= current.sectionEndsAt.getTime() + AP_GRACE_MS) break;
+      if (current.sectionIndex >= sections.length - 1) await submitInternal(current.id, "time");
+      else await closeSection(current, current.sectionEndsAt, "time");
+    } else if (current.breakEndsAt && now > current.breakEndsAt.getTime()) {
+      await openSection(current, current.breakEndsAt, "break over");
+    } else break;
+    current = (await db.apAttempt.findUniqueOrThrow({ where: { id: current.id }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true, breakMinutes: true } } } })) as T;
   }
-  return (await db.apAttempt.findUniqueOrThrow({ where: { id: attempt.id }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true } } } })) as T;
+  return current;
+}
+
+/** Locks the open section and starts the break (timed when the mock sets a break length). */
+async function closeSection(attempt: AttemptRow, at: Date, reason: string) {
+  const breakEndsAt = attempt.mock.breakMinutes > 0 ? new Date(at.getTime() + attempt.mock.breakMinutes * 60_000) : null;
+  const changed = await db.apAttempt.updateMany({ where: { id: attempt.id, status: "IN_PROGRESS", sectionIndex: attempt.sectionIndex, sectionEndsAt: { not: null } }, data: { sectionIndex: attempt.sectionIndex + 1, sectionEndsAt: null, breakEndsAt } });
+  if (changed.count) await logEvent(attempt.id, "section", { closed: attempt.sectionIndex, reason });
+}
+
+/** Starts the next section's clock from `from` (now, or the moment a timed break ended). */
+async function openSection(attempt: AttemptRow, from: Date, reason: string) {
+  const section = parseSections(attempt.mock.sections)[attempt.sectionIndex];
+  need(section, "Section not found.");
+  const minutes = await sectionMinutes(attempt.userId, section.minutes);
+  const changed = await db.apAttempt.updateMany({ where: { id: attempt.id, status: "IN_PROGRESS", sectionEndsAt: null, sectionIndex: attempt.sectionIndex }, data: { sectionEndsAt: new Date(from.getTime() + minutes * 60_000), breakEndsAt: null } });
+  if (changed.count) await logEvent(attempt.id, "section", { opened: attempt.sectionIndex, reason });
+}
+
+/** A section's minutes for this student: approved extra time (50% or 100%) is added. */
+async function sectionMinutes(userId: string, minutes: number) {
+  const extra = (await db.apAccommodation.findUnique({ where: { userId }, select: { extraTimePercent: true } }))?.extraTimePercent ?? 0;
+  return Math.round(minutes * (1 + extra / 100));
 }
 
 async function logEvent(attemptId: string, kind: string, detail?: Prisma.InputJsonValue) {
@@ -135,7 +167,7 @@ async function logEvent(attemptId: string, kind: string, detail?: Prisma.InputJs
 }
 
 async function ownAttempt(user: ApViewer, attemptId: string) {
-  const attempt = await db.apAttempt.findFirst({ where: { id: attemptId, userId: user.id }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true } } } });
+  const attempt = await db.apAttempt.findFirst({ where: { id: attemptId, userId: user.id }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true, breakMinutes: true } } } });
   need(attempt, "Mock not found.");
   return settleOverdue(attempt);
 }
@@ -148,7 +180,7 @@ export async function startAttempt(user: ApViewer, mockId: string) {
   const mock = await mockForStudent(user, mockId);
   need(mock, "You do not have access to this mock.");
   need(mock.sections.length && mock._count.questions, "This mock is not ready yet.");
-  const running = await db.apAttempt.findMany({ where: { userId: user.id, status: "IN_PROGRESS" }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true } } } });
+  const running = await db.apAttempt.findMany({ where: { userId: user.id, status: "IN_PROGRESS" }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true, breakMinutes: true } } } });
   for (const r of running) {
     const settled = await settleOverdue(r);
     if (settled.status !== "IN_PROGRESS") continue;
@@ -156,14 +188,15 @@ export async function startAttempt(user: ApViewer, mockId: string) {
     throw new ApError(`Finish the mock you have in progress first: ${settled.mock.title}.`);
   }
   const now = Date.now();
+  const [first, total] = await Promise.all([sectionMinutes(user.id, mock.sections[0].minutes), sectionMinutes(user.id, totalMinutes(mock.sections))]);
   try {
     const attempt = await db.apAttempt.create({
       data: {
         mockId,
         userId: user.id,
         sectionIndex: 0,
-        sectionEndsAt: new Date(now + mock.sections[0].minutes * 60_000),
-        deadlineAt: new Date(now + totalMinutes(mock.sections) * 60_000),
+        sectionEndsAt: new Date(now + first * 60_000),
+        deadlineAt: new Date(now + total * 60_000),
       },
     });
     await logEvent(attempt.id, "start");
@@ -183,22 +216,33 @@ export type RunnerState = {
   sectionIndex: number;
   /** Null on the break screen between sections. */
   sectionEndsAt: string | null;
+  /** On a timed break: when the next section starts by itself. */
+  breakEndsAt: string | null;
   serverNow: string;
   calculator: boolean;
   scratchNotes: boolean;
+  /** Accommodation: the read-aloud button is shown. */
+  textToSpeech: boolean;
+  /** Accommodation: extra time on every section (0, 50 or 100 percent). */
+  extraTimePercent: number;
+  /** The formula sheet / reference table, if the mock has one. */
+  reference: { text: string | null; image: ApImageRef | null } | null;
   /** Only the open section's questions; closed and later sections are never sent. No answer keys. */
-  questions: { id: string; type: "MCQ" | "FRQ"; prompt: string; choices: string[]; marks: number; wordLimit: number | null }[];
+  questions: { id: string; type: "MCQ" | "FRQ"; prompt: string; choices: string[]; marks: number; wordLimit: number | null; stimulus: string | null; stimulusImage: ApImageRef | null; image: ApImageRef | null }[];
   answers: Record<string, { response: string | null; flagged: boolean }>;
 };
 
 export async function runnerState(user: ApViewer, attemptId: string): Promise<RunnerState> {
   const attempt = await ownAttempt(user, attemptId);
-  const mock = await db.apMock.findUniqueOrThrow({ where: { id: attempt.mockId }, select: { title: true, calculator: true, scratchNotes: true, subject: { select: { name: true } } } });
-  const sections = parseSections(attempt.mock.sections);
+  const mock = await db.apMock.findUniqueOrThrow({ where: { id: attempt.mockId }, select: { title: true, calculator: true, scratchNotes: true, reference: true, referenceImageId: true, subject: { select: { name: true } } } });
+  const accommodation = await db.apAccommodation.findUnique({ where: { userId: user.id } });
+  // Section times shown on screen include the student's extra time.
+  const sections = parseSections(attempt.mock.sections).map((s) => ({ ...s, minutes: Math.round(s.minutes * (1 + (accommodation?.extraTimePercent ?? 0) / 100)) }));
   const open = attempt.status === "IN_PROGRESS" && attempt.sectionEndsAt;
   const questions = open
-    ? await db.apMockQuestion.findMany({ where: { mockId: attempt.mockId, section: attempt.sectionIndex }, orderBy: { order: "asc" }, select: { id: true, type: true, prompt: true, choices: true, marks: true, wordLimit: true } })
+    ? await db.apMockQuestion.findMany({ where: { mockId: attempt.mockId, section: attempt.sectionIndex }, orderBy: { order: "asc" }, select: { id: true, type: true, prompt: true, choices: true, marks: true, wordLimit: true, stimulus: true, stimulusImageId: true, imageId: true } })
     : [];
+  const images = await imageRefs([...questions.flatMap((q) => [q.imageId, q.stimulusImageId]), mock.referenceImageId]);
   const answers = open ? await db.apAttemptAnswer.findMany({ where: { attemptId, questionId: { in: questions.map((q) => q.id) } } }) : [];
   return {
     attemptId,
@@ -208,10 +252,24 @@ export async function runnerState(user: ApViewer, attemptId: string): Promise<Ru
     sections,
     sectionIndex: attempt.sectionIndex,
     sectionEndsAt: attempt.sectionEndsAt?.toISOString() ?? null,
+    breakEndsAt: attempt.breakEndsAt?.toISOString() ?? null,
     serverNow: new Date().toISOString(),
     calculator: mock.calculator,
     scratchNotes: mock.scratchNotes,
-    questions: questions.map((q) => ({ id: q.id, type: q.type, prompt: q.prompt, choices: parseChoices(q.choices), marks: q.marks, wordLimit: q.wordLimit })),
+    textToSpeech: accommodation?.textToSpeech ?? false,
+    extraTimePercent: accommodation?.extraTimePercent ?? 0,
+    reference: mock.reference || mock.referenceImageId ? { text: mock.reference, image: (mock.referenceImageId && images.get(mock.referenceImageId)) || null } : null,
+    questions: questions.map((q) => ({
+      id: q.id,
+      type: q.type,
+      prompt: q.prompt,
+      choices: parseChoices(q.choices),
+      marks: q.marks,
+      wordLimit: q.wordLimit,
+      stimulus: q.stimulus,
+      stimulusImage: (q.stimulusImageId && images.get(q.stimulusImageId)) || null,
+      image: (q.imageId && images.get(q.imageId)) || null,
+    })),
     answers: Object.fromEntries(answers.map((a) => [a.questionId, { response: a.response, flagged: a.flagged }])),
   };
 }
@@ -263,18 +321,14 @@ export async function finishSection(user: ApViewer, attemptId: string) {
   if (attempt.status !== "IN_PROGRESS" || !attempt.sectionEndsAt) return;
   const sections = parseSections(attempt.mock.sections);
   if (attempt.sectionIndex >= sections.length - 1) return submitInternal(attemptId, "student");
-  await db.apAttempt.updateMany({ where: { id: attemptId, status: "IN_PROGRESS", sectionIndex: attempt.sectionIndex }, data: { sectionIndex: attempt.sectionIndex + 1, sectionEndsAt: null } });
-  await logEvent(attemptId, "section", { closed: attempt.sectionIndex, reason: "student" });
+  await closeSection(attempt, new Date(), "student");
 }
 
 /** Leaves the break screen: the next section's clock starts now. */
 export async function startNextSection(user: ApViewer, attemptId: string) {
   const attempt = await ownAttempt(user, attemptId);
   if (attempt.status !== "IN_PROGRESS" || attempt.sectionEndsAt) return;
-  const section = parseSections(attempt.mock.sections)[attempt.sectionIndex];
-  need(section, "Section not found.");
-  await db.apAttempt.updateMany({ where: { id: attemptId, status: "IN_PROGRESS", sectionEndsAt: null }, data: { sectionEndsAt: new Date(Date.now() + section.minutes * 60_000) } });
-  await logEvent(attemptId, "section", { opened: attempt.sectionIndex });
+  await openSection(attempt, new Date(), "student");
 }
 
 /** "Sınavı bitir": locks the whole attempt and sends it to the teacher's marking queue. */
@@ -322,7 +376,7 @@ export async function resultForStudent(user: ApViewer, attemptId: string) {
   const base = { id: attempt.id, status: attempt.status, mockTitle: attempt.mock.title, submittedAt: attempt.submittedAt, markedAt: attempt.markedAt };
   if (attempt.status !== "MARKED") return { ...base, score: null, maxScore: attempt.maxScore, items: [] };
   const [questions, answers, marks] = await Promise.all([
-    db.apMockQuestion.findMany({ where: { mockId: attempt.mockId }, orderBy: [{ section: "asc" }, { order: "asc" }], select: { id: true, section: true, type: true, prompt: true, choices: true, marks: true } }),
+    db.apMockQuestion.findMany({ where: { mockId: attempt.mockId }, orderBy: [{ section: "asc" }, { order: "asc" }], select: { id: true, section: true, type: true, prompt: true, choices: true, marks: true, stimulus: true, stimulusImageId: true, imageId: true } }),
     db.apAttemptAnswer.findMany({ where: { attemptId } }),
     db.apMark.findMany({ where: { attemptId }, select: { questionId: true, score: true, comment: true } }),
   ]);
@@ -337,6 +391,9 @@ export async function resultForStudent(user: ApViewer, attemptId: string) {
       section: q.section,
       type: q.type,
       prompt: q.prompt,
+      stimulus: q.stimulus,
+      stimulusImageId: q.stimulusImageId,
+      imageId: q.imageId,
       choices: parseChoices(q.choices),
       marks: q.marks,
       response: answerOf.get(q.id) ?? null,
@@ -440,7 +497,7 @@ export async function mockForEditing(user: ApViewer, mockId: string) {
   };
 }
 
-export type MockInput = { subjectId: string; title: string; description?: string | null; sections: unknown; calculator?: boolean; scratchNotes?: boolean };
+export type MockInput = { subjectId: string; title: string; description?: string | null; sections: unknown; calculator?: boolean; scratchNotes?: boolean; reference?: string | null; referenceImageId?: string | null; breakMinutes?: number };
 
 function cleanMockInput(input: MockInput) {
   const title = input.title.trim().slice(0, 200);
@@ -465,9 +522,14 @@ export async function createMock(user: ApViewer, input: MockInput) {
       timeLimitMinutes: totalMinutes(sections),
       calculator: Boolean(input.calculator) && subject.isMath,
       scratchNotes: Boolean(input.scratchNotes),
+      reference: input.reference?.trim().slice(0, 20_000) || null,
+      breakMinutes: cleanBreak(input.breakMinutes),
     },
   });
 }
+
+/** Break length in minutes: 0 (untimed) to 60; 10 when not given. */
+const cleanBreak = (m: number | undefined) => (m === undefined || !Number.isFinite(m) ? 10 : Math.min(Math.max(Math.round(m), 0), 60));
 
 async function hasAttempts(mockId: string) {
   return (await db.apAttempt.count({ where: { mockId } })) > 0;
@@ -480,9 +542,21 @@ export async function updateMock(user: ApViewer, mockId: string, input: MockInpu
   // Once someone has started, the sections stay as they were (names and directions may still change).
   const old = parseSections(mock.sections);
   if (await hasAttempts(mockId)) need(old.length === sections.length && old.every((s, i) => s.minutes === sections[i].minutes), "Once students have started, the number of sections and their times cannot change.");
+  const referenceImageId = input.referenceImageId || null;
+  await checkImages(mockId, [referenceImageId]);
   return db.apMock.update({
     where: { id: mockId },
-    data: { title, description, sections, timeLimitMinutes: totalMinutes(sections), calculator: Boolean(input.calculator) && subject.isMath, scratchNotes: Boolean(input.scratchNotes) },
+    data: {
+      title,
+      description,
+      sections,
+      timeLimitMinutes: totalMinutes(sections),
+      calculator: Boolean(input.calculator) && subject.isMath,
+      scratchNotes: Boolean(input.scratchNotes),
+      reference: input.reference?.trim().slice(0, 20_000) || null,
+      referenceImageId,
+      breakMinutes: cleanBreak(input.breakMinutes),
+    },
   });
 }
 
@@ -505,7 +579,19 @@ export async function setMockStatus(user: ApViewer, mockId: string, status: ApMo
   });
 }
 
-export type QuestionInput = { section: number; type: "MCQ" | "FRQ"; prompt: string; choices?: string[]; answerKey?: string | null; rubric?: string | null; marks?: number; wordLimit?: number | null };
+export type QuestionInput = {
+  section: number;
+  type: "MCQ" | "FRQ";
+  prompt: string;
+  choices?: string[];
+  answerKey?: string | null;
+  rubric?: string | null;
+  marks?: number;
+  wordLimit?: number | null;
+  stimulus?: string | null;
+  stimulusImageId?: string | null;
+  imageId?: string | null;
+};
 
 function cleanQuestion(input: QuestionInput, sectionCount: number) {
   const prompt = input.prompt.trim().slice(0, 8000);
@@ -520,13 +606,34 @@ function cleanQuestion(input: QuestionInput, sectionCount: number) {
   if (key) need(choiceLetters(choices.length).includes(key as never), "The correct answer must be one of the choices.");
   const wordLimit = input.type === "FRQ" && input.wordLimit ? Math.round(Number(input.wordLimit)) : null;
   if (wordLimit !== null) need(wordLimit > 0, "The word limit must be positive.");
-  return { section: input.section, type: input.type, prompt, choices: input.type === "MCQ" ? choices : Prisma.DbNull, answerKey: key, rubric: input.rubric?.trim().slice(0, 4000) || null, marks, wordLimit };
+  return {
+    section: input.section,
+    type: input.type,
+    prompt,
+    choices: input.type === "MCQ" ? choices : Prisma.DbNull,
+    answerKey: key,
+    rubric: input.rubric?.trim().slice(0, 4000) || null,
+    marks,
+    wordLimit,
+    stimulus: input.stimulus?.trim().slice(0, 20_000) || null,
+    stimulusImageId: input.stimulusImageId || null,
+    imageId: input.imageId || null,
+  };
+}
+
+/** Images on a question must be ones uploaded to the same mock. */
+async function checkImages(mockId: string, ids: (string | null)[]) {
+  const wanted = [...new Set(ids.filter((i): i is string => Boolean(i)))];
+  if (!wanted.length) return;
+  const found = await db.apImage.count({ where: { id: { in: wanted }, mockId } });
+  need(found === wanted.length, "Choose images uploaded to this mock.");
 }
 
 export async function addQuestion(user: ApViewer, mockId: string, input: QuestionInput) {
   const mock = await manageableMock(user, mockId);
   need(!(await hasAttempts(mockId)), "Questions cannot be added once students have started.");
   const data = cleanQuestion(input, parseSections(mock.sections).length);
+  await checkImages(mockId, [data.imageId, data.stimulusImageId]);
   const order = await db.apMockQuestion.count({ where: { mockId, section: data.section } });
   return db.apMockQuestion.create({ data: { ...data, mockId, order } });
 }
@@ -541,6 +648,7 @@ export async function updateQuestion(user: ApViewer, questionId: string, input: 
   need(question, "Question not found.");
   const mock = await manageableMock(user, question.mockId);
   const data = cleanQuestion(input, parseSections(mock.sections).length);
+  await checkImages(mock.id, [data.imageId, data.stimulusImageId]);
   if (await hasAttempts(mock.id)) {
     const same = data.type === question.type && data.marks === question.marks && data.section === question.section && JSON.stringify(data.type === "MCQ" ? data.choices : []) === JSON.stringify(question.type === "MCQ" ? parseChoices(question.choices) : []);
     need(same, "Once students have started, only the question text, the correct answer and the rubric can change.");
@@ -569,7 +677,7 @@ export async function importQuestionsCsv(user: ApViewer, mockId: string, csv: st
       if (!next.has(q.section)) next.set(q.section, await tx.apMockQuestion.count({ where: { mockId, section: q.section } }));
       const order = next.get(q.section)!;
       next.set(q.section, order + 1);
-      await tx.apMockQuestion.create({ data: { mockId, section: q.section, type: q.type, prompt: q.prompt, choices: q.type === "MCQ" ? q.choices : Prisma.DbNull, answerKey: q.answerKey, rubric: q.rubric, marks: q.marks, wordLimit: q.wordLimit, order } });
+      await tx.apMockQuestion.create({ data: { mockId, section: q.section, type: q.type, prompt: q.prompt, stimulus: q.stimulus, choices: q.type === "MCQ" ? q.choices : Prisma.DbNull, answerKey: q.answerKey, rubric: q.rubric, marks: q.marks, wordLimit: q.wordLimit, order } });
     }
   });
   return { added: questions.length, errors: [] as string[] };
@@ -658,6 +766,9 @@ export async function attemptForMarking(user: ApViewer, attemptId: string) {
       section: q.section,
       type: q.type,
       prompt: q.prompt,
+      stimulus: q.stimulus,
+      stimulusImageId: q.stimulusImageId,
+      imageId: q.imageId,
       choices: parseChoices(q.choices),
       answerKey: q.answerKey,
       rubric: q.rubric,
@@ -700,4 +811,96 @@ async function finishIfComplete(attemptId: string) {
   const site = getSiteUrl().replace(/\/$/, "");
   await sendOnce(`ap-marked:${attemptId}`, "AP_MARKED", attempt.user.email, renderApMarkedEmail({ name: attempt.user.name, mockTitle: attempt.mock.title, resultUrl: `${site}${href}`, siteUrl: site }));
   return true;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Images (questions, passages, reference sheets)
+// ---------------------------------------------------------------------------------------------
+
+/** `src` is set only by the browser-only test preview (sample images); real images use /ap/image/{id}. */
+export type ApImageRef = { id: string; alt: string; width: number; height: number; src?: string };
+
+const IMAGE_MAX_BYTES = 3_500_000;
+
+async function imageRefs(ids: (string | null)[]) {
+  const wanted = [...new Set(ids.filter((i): i is string => Boolean(i)))];
+  if (!wanted.length) return new Map<string, ApImageRef>();
+  const rows = await db.apImage.findMany({ where: { id: { in: wanted } }, select: { id: true, alt: true, width: true, height: true } });
+  return new Map(rows.map((r) => [r.id, r]));
+}
+
+/** Uploads an image to a mock: resized to at most 1600 px wide and stored as WebP. */
+export async function uploadImage(user: ApViewer, mockId: string, file: { bytes: Uint8Array; alt: string }) {
+  await manageableMock(user, mockId);
+  need(file.bytes.byteLength > 0 && file.bytes.byteLength <= IMAGE_MAX_BYTES, "Choose an image up to 3.5 MB.");
+  const sharp = (await import("sharp")).default;
+  let out: { data: Buffer; info: { width: number; height: number } };
+  try {
+    out = await sharp(file.bytes, { limitInputPixels: 40_000_000 }).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 85 }).toBuffer({ resolveWithObject: true });
+  } catch {
+    throw new ApError("That file is not an image we can read (use PNG, JPG, GIF or WebP).");
+  }
+  return db.apImage.create({
+    data: { mockId, uploaderId: user.id, mime: "image/webp", alt: file.alt.trim().slice(0, 300), bytes: new Uint8Array(out.data), width: out.info.width, height: out.info.height },
+    select: { id: true },
+  });
+}
+
+export async function listImages(user: ApViewer, mockId: string) {
+  await manageableMock(user, mockId);
+  return db.apImage.findMany({ where: { mockId }, select: { id: true, alt: true, width: true, height: true, createdAt: true }, orderBy: { createdAt: "asc" } });
+}
+
+/** Removes an image that no question or reference sheet uses. */
+export async function deleteImage(user: ApViewer, imageId: string) {
+  const image = await db.apImage.findUnique({ where: { id: imageId }, select: { mockId: true } });
+  need(image, "Image not found.");
+  await manageableMock(user, image.mockId);
+  const used = await db.apMockQuestion.count({ where: { OR: [{ imageId }, { stimulusImageId: imageId }] } });
+  const reference = await db.apMock.count({ where: { referenceImageId: imageId } });
+  need(!used && !reference, "This image is used in the mock; remove it from the questions first.");
+  await db.apImage.delete({ where: { id: imageId } });
+}
+
+/**
+ * The image bytes, only for those who may see the mock: its owner and admins, and students who
+ * have an attempt on it (the exam screen and results).
+ */
+export async function imageForViewer(user: ApViewer, imageId: string) {
+  const image = await db.apImage.findUnique({ where: { id: imageId }, include: { mock: { select: { ownerTeacherId: true } } } });
+  if (!image) return null;
+  const allowed =
+    isAdmin(user) ||
+    (isTeacher(user) && image.mock.ownerTeacherId === user.id) ||
+    (isStudent(user) && (await db.apAttempt.count({ where: { mockId: image.mockId, userId: user.id } })) > 0);
+  return allowed ? { bytes: image.bytes, mime: image.mime } : null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Accommodations (admins approve them per student)
+// ---------------------------------------------------------------------------------------------
+
+export const EXTRA_TIME_OPTIONS = [0, 50, 100] as const;
+
+export async function getAccommodation(userId: string) {
+  return db.apAccommodation.findUnique({ where: { userId } });
+}
+
+export async function listAccommodations(user: ApViewer) {
+  need(isAdmin(user));
+  return db.apAccommodation.findMany({ include: { user: { select: { name: true, email: true } } }, orderBy: { updatedAt: "desc" } });
+}
+
+/** Sets a student's accommodations by email; with no extra time and no read-aloud the record is removed. */
+export async function setAccommodation(user: ApViewer, input: { email: string; extraTimePercent: number; textToSpeech: boolean }) {
+  need(isAdmin(user));
+  const student = await db.user.findUnique({ where: { email: input.email.trim().toLowerCase() }, select: { id: true, role: true } });
+  need(student && student.role === "STUDENT", "No student account with that email.");
+  need((EXTRA_TIME_OPTIONS as readonly number[]).includes(input.extraTimePercent), "Extra time must be 0%, 50% or 100%.");
+  if (!input.extraTimePercent && !input.textToSpeech) {
+    await db.apAccommodation.deleteMany({ where: { userId: student.id } });
+    return null;
+  }
+  const data = { extraTimePercent: input.extraTimePercent, textToSpeech: input.textToSpeech, updatedById: user.id };
+  return db.apAccommodation.upsert({ where: { userId: student.id }, create: { userId: student.id, ...data }, update: data });
 }

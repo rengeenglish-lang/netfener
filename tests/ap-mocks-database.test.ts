@@ -27,8 +27,14 @@ import {
   startAttempt,
   startNextSection,
   submitAttempt,
+  updateMock,
+  setAccommodation,
   updateQuestion,
+  uploadImage,
+  imageForViewer,
+  deleteImage,
 } from "../server/services/ap.service";
+import sharp from "sharp";
 import { studentLandingPath } from "../server/services/exam-subsite.service";
 
 const target = new URL(process.env.DATABASE_URL!);
@@ -252,4 +258,87 @@ test("CSV import adds all questions or none", async () => {
   assert.equal(qs[0].prompt, "What is 2+2, roughly?");
   assert.equal(qs[0].answerKey, "A");
   assert.equal(qs[1].marks, 3);
+});
+
+test("images: uploaded to a mock, shown only to its owner, admins and students who took it", async () => {
+  const [teacher, otherTeacher, admin, student, outsider] = await Promise.all([account("TEACHER"), account("TEACHER"), account("ADMIN"), account("STUDENT"), account("STUDENT")]);
+  const mock = await publishedMock(teacher, admin);
+  const png = new Uint8Array(await sharp({ create: { width: 2400, height: 1200, channels: 3, background: "#3366cc" } }).png().toBuffer());
+  const { id } = await uploadImage(teacher, mock.id, { bytes: png, alt: "Blue rectangle" });
+  const row = await db.apImage.findUniqueOrThrow({ where: { id } });
+  assert.equal(row.width, 1600, "resized to at most 1600 px wide");
+  assert.equal(row.mime, "image/webp");
+  await assert.rejects(uploadImage(otherTeacher, mock.id, { bytes: png, alt: "x" }));
+  await assert.rejects(uploadImage(teacher, mock.id, { bytes: new Uint8Array([1, 2, 3]), alt: "x" }), /not an image/);
+
+  // A question may only use images from its own mock.
+  const other = await createMock(otherTeacher, { subjectId: BIO, title: "Other", sections: [{ title: "S", directions: "", minutes: 5 }] });
+  await assert.rejects(addQuestion(otherTeacher, other.id, { section: 0, type: "FRQ", prompt: "?", imageId: id }), /uploaded to this mock/);
+
+  assert.ok(await imageForViewer(teacher, id));
+  assert.ok(await imageForViewer(admin, id));
+  assert.equal(await imageForViewer(otherTeacher, id), null);
+  assert.equal(await imageForViewer(student, id), null, "not before starting the mock");
+  await addApExam(student, BIO);
+  await startAttempt(student, mock.id);
+  assert.ok(await imageForViewer(student, id));
+  assert.equal(await imageForViewer(outsider, id), null);
+
+  // Passage and image reach the exam screen with the question.
+  const q = (await mockForEditing(teacher, mock.id)).questions[0];
+  await updateQuestion(teacher, q.id, { section: 0, type: "MCQ", prompt: "Q1", choices: ["a", "b", "c", "d"], marks: 1, stimulus: "Read this passage.", imageId: id });
+  const attempt = await db.apAttempt.findFirstOrThrow({ where: { userId: student.id } });
+  const state = await runnerState(student, attempt.id);
+  assert.equal(state.questions[0].stimulus, "Read this passage.");
+  assert.equal(state.questions[0].image?.alt, "Blue rectangle");
+  await assert.rejects(deleteImage(teacher, id), /used in the mock/);
+});
+
+test("reference sheet reaches the exam screen", async () => {
+  const [teacher, admin, student] = await Promise.all([account("TEACHER"), account("ADMIN"), account("STUDENT")]);
+  const mock = await publishedMock(teacher, admin, CALC);
+  const sections = [{ title: "Multiple choice", directions: "Choose one.", minutes: 30 }, { title: "Free response", directions: "Write.", minutes: 20 }];
+  await updateMock(teacher, mock.id, { subjectId: CALC, title: "Test mock", sections, reference: "d/dx sin x = cos x" });
+  await addApExam(student, CALC);
+  const state = await runnerState(student, await startAttempt(student, mock.id));
+  assert.deepEqual(state.reference, { text: "d/dx sin x = cos x", image: null });
+});
+
+test("timed break: the next section starts by itself when the break ends", async () => {
+  const [teacher, admin, student] = await Promise.all([account("TEACHER"), account("ADMIN"), account("STUDENT")]);
+  const mock = await publishedMock(teacher, admin);
+  await addApExam(student, BIO);
+  const attemptId = await startAttempt(student, mock.id);
+  await finishSection(student, attemptId);
+  const onBreak = await runnerState(student, attemptId);
+  assert.equal(onBreak.sectionEndsAt, null);
+  assert.ok(onBreak.breakEndsAt && Math.abs(new Date(onBreak.breakEndsAt).getTime() - Date.now() - 10 * 60_000) < 5_000, "10-minute break by default");
+
+  const ended = new Date(Date.now() - 60_000);
+  await db.apAttempt.update({ where: { id: attemptId }, data: { breakEndsAt: ended } });
+  const resumed = await runnerState(student, attemptId);
+  assert.equal(resumed.sectionIndex, 1);
+  assert.equal(resumed.breakEndsAt, null);
+  assert.equal(new Date(resumed.sectionEndsAt!).getTime(), ended.getTime() + 20 * 60_000, "the section clock runs from the end of the break");
+  assert.equal(resumed.questions.length, 1);
+});
+
+test("accommodations: admins set extra time and read-aloud; section clocks include the extra time", async () => {
+  const [teacher, admin, student] = await Promise.all([account("TEACHER"), account("ADMIN"), account("STUDENT")]);
+  await assert.rejects(setAccommodation(teacher, { email: student.email, extraTimePercent: 50, textToSpeech: true }), "teachers cannot");
+  await assert.rejects(setAccommodation(admin, { email: student.email, extraTimePercent: 30, textToSpeech: false }), /0%, 50% or 100%/);
+  await assert.rejects(setAccommodation(admin, { email: teacher.email, extraTimePercent: 50, textToSpeech: false }), /No student/);
+  await setAccommodation(admin, { email: student.email.toUpperCase(), extraTimePercent: 50, textToSpeech: true });
+
+  const mock = await publishedMock(teacher, admin);
+  await addApExam(student, BIO);
+  const before = Date.now();
+  const state = await runnerState(student, await startAttempt(student, mock.id));
+  assert.equal(state.textToSpeech, true);
+  assert.equal(state.sections[0].minutes, 45, "30 minutes + 50%");
+  const ends = new Date(state.sectionEndsAt!).getTime() - before;
+  assert.ok(Math.abs(ends - 45 * 60_000) < 5_000, "the server clock has the extra time");
+
+  await setAccommodation(admin, { email: student.email, extraTimePercent: 0, textToSpeech: false });
+  assert.equal(await db.apAccommodation.count({ where: { userId: student.id } }), 0, "cleared");
 });

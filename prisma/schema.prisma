@@ -390,6 +390,8 @@ model User {
   apMocks            ApMock[]            @relation("ApMockOwner")
   apAttempts         ApAttempt[]         @relation("ApAttempts")
   apMarks            ApMark[]            @relation("ApMarker")
+  apAccommodation    ApAccommodation?    @relation("ApAccommodationStudent")
+  apImages           ApImage[]
 
   authTokens               AuthToken[]
   consentLogs              ConsentLog[]
@@ -3138,6 +3140,11 @@ model ApMock {
   timeLimitMinutes Int          @default(0)
   calculator       Boolean      @default(false)
   scratchNotes     Boolean      @default(false)
+  /// Formula sheet / reference table shown on screen during the mock.
+  reference        String?
+  referenceImageId String?
+  /// The break between sections (0 = no time limit on the break).
+  breakMinutes     Int          @default(10)
   approvedById     String?
   publishedAt      DateTime?
   createdAt        DateTime     @default(now())
@@ -3147,6 +3154,7 @@ model ApMock {
   ownerTeacher User             @relation("ApMockOwner", fields: [ownerTeacherId], references: [id], onDelete: Restrict)
   questions    ApMockQuestion[]
   attempts     ApAttempt[]
+  images       ApImage[]
 
   @@index([subjectId, status])
   @@index([ownerTeacherId])
@@ -3154,22 +3162,27 @@ model ApMock {
 }
 
 model ApMockQuestion {
-  id        String         @id @default(cuid())
-  mockId    String
+  id              String         @id @default(cuid())
+  mockId          String
   /// Index into the mock's sections.
-  section   Int            @default(0)
-  type      ApQuestionType
-  prompt    String
+  section         Int            @default(0)
+  type            ApQuestionType
+  prompt          String
   /// MCQ: the choice texts in order (A, B, C, ...).
-  choices   Json?
+  choices         Json?
   /// MCQ: the correct letter. Never sent to a student or to another teacher.
-  answerKey String?
+  answerKey       String?
   /// FRQ: what the marker looks for.
-  rubric    String?
-  marks     Int            @default(1)
+  rubric          String?
+  marks           Int            @default(1)
   /// FRQ: the most words the answer may have.
-  wordLimit Int?
-  order     Int            @default(0)
+  wordLimit       Int?
+  /// A passage, source or data shown beside the question (split screen).
+  stimulus        String?
+  stimulusImageId String?
+  /// An image (graph, diagram, table) shown with the question itself.
+  imageId         String?
+  order           Int            @default(0)
 
   mock       ApMock            @relation(fields: [mockId], references: [id], onDelete: Cascade)
   answers    ApAttemptAnswer[]
@@ -3188,6 +3201,8 @@ model ApAttempt {
   /// The section being written, and when its time runs out (server time). Null between sections.
   sectionIndex  Int             @default(0)
   sectionEndsAt DateTime?
+  /// While on a break between sections: when the next section starts by itself.
+  breakEndsAt   DateTime?
   /// The end of the last section if every section ran back to back; kept for reports.
   deadlineAt    DateTime
   submittedAt   DateTime?
@@ -3250,4 +3265,38 @@ model ApAttemptEvent {
 
   @@index([attemptId, at])
   @@map("ap_attempt_events")
+}
+
+/// Images in AP mocks (questions, passages, reference sheets), stored resized as WebP.
+model ApImage {
+  id         String   @id @default(cuid())
+  mockId     String
+  uploaderId String
+  mime       String
+  /// Describes the image for screen readers.
+  alt        String   @default("")
+  bytes      Bytes
+  width      Int
+  height     Int
+  createdAt  DateTime @default(now())
+
+  mock     ApMock @relation(fields: [mockId], references: [id], onDelete: Cascade)
+  uploader User   @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+
+  @@index([mockId])
+  @@map("ap_images")
+}
+
+/// Testing accommodations an admin approved for a student (applied to every AP mock).
+model ApAccommodation {
+  userId           String   @id
+  /// 0, 50 or 100: extra time on every section.
+  extraTimePercent Int      @default(0)
+  textToSpeech     Boolean  @default(false)
+  updatedById      String?
+  updatedAt        DateTime @updatedAt
+
+  user User @relation("ApAccommodationStudent", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ap_accommodations")
 }

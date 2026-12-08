@@ -11,6 +11,7 @@ import {
   createMaterial,
   createMock,
   deleteMaterial,
+  deleteImage,
   deleteQuestion,
   finishSection,
   importQuestionsCsv,
@@ -18,6 +19,7 @@ import {
   markMultipleChoice,
   markQuestion,
   removeApExam,
+  setAccommodation,
   runnerState,
   saveAnswers,
   setMaterialFree,
@@ -27,6 +29,7 @@ import {
   submitAttempt,
   updateMock,
   updateQuestion,
+  uploadImage,
   type AnswerInput,
   type QuestionInput,
   type RunnerState,
@@ -146,6 +149,9 @@ function mockInput(f: FormData) {
     sections: titles.map((title, i) => ({ title, directions: directions[i] ?? "", minutes: Number(minutes[i]) })),
     calculator: f.get("calculator") === "on",
     scratchNotes: f.get("scratchNotes") === "on",
+    reference: str(f, "reference") || null,
+    breakMinutes: f.get("breakMinutes") === null ? undefined : Number(f.get("breakMinutes")),
+    referenceImageId: str(f, "referenceImageId") || null,
   };
 }
 
@@ -196,6 +202,9 @@ function questionInput(f: FormData): QuestionInput {
     rubric: str(f, "rubric") || null,
     marks: Number(f.get("marks") || 1),
     wordLimit: f.get("wordLimit") ? Number(f.get("wordLimit")) : null,
+    stimulus: str(f, "stimulus") || null,
+    stimulusImageId: str(f, "stimulusImageId") || null,
+    imageId: str(f, "imageId") || null,
   };
 }
 
@@ -219,6 +228,16 @@ export async function importCsvAction(mockId: string, formData: FormData) {
     if (errors.length) throw new ApError(errors.slice(0, 5).join(" "));
     return `${added} question(s) added.`;
   });
+}
+
+export async function uploadImageAction(mockId: string, formData: FormData) {
+  const file = formData.get("image");
+  const bytes = file instanceof File ? new Uint8Array(await file.arrayBuffer()) : new Uint8Array();
+  await onMock(mockId, "Image uploaded.", (user) => uploadImage(user, mockId, { bytes, alt: str(formData, "alt") }));
+}
+
+export async function deleteImageAction(mockId: string, imageId: string) {
+  await onMock(mockId, "Image deleted.", (user) => deleteImage(user, imageId));
 }
 
 /** "Değerlendir": marks the multiple-choice answers of all submitted attempts on this mock. */
@@ -270,4 +289,18 @@ export async function deleteMaterialAction(materialId: string) {
   const user = await signedIn(MATERIALS);
   await deleteMaterial(user, materialId).catch(() => undefined);
   revalidatePath(MATERIALS);
+}
+
+const ACCOMMODATIONS = "/admin/ap/accommodations";
+
+export async function setAccommodationAction(formData: FormData) {
+  const user = await signedIn(ACCOMMODATIONS);
+  let error: string | null = null;
+  try {
+    await setAccommodation(user, { email: str(formData, "email"), extraTimePercent: Number(formData.get("extraTimePercent") ?? 0), textToSpeech: formData.get("textToSpeech") === "on" });
+  } catch (e) {
+    error = message(e);
+  }
+  revalidatePath(ACCOMMODATIONS);
+  redirect(back(ACCOMMODATIONS, error ? "hata" : "ok", error ?? "Saved."));
 }

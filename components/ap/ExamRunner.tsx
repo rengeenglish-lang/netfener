@@ -1,17 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { Calculator, ChevronLeft, ChevronRight, Contrast, Flag, NotebookPen, Type, WifiOff, X } from "lucide-react";
+import { BookOpen, Calculator, Clock, ScanLine, ChevronLeft, ChevronRight, Contrast, Flag, NotebookPen, Type, WifiOff, X } from "lucide-react";
 import {
   apFinishSectionAction,
+  apRunnerStateAction,
   apSaveAction,
   apStartNextSectionAction,
   apSubmitAction,
   apTabAction,
 } from "@/app/actions/ap";
-import { AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, calculate, choiceLetters, formatClock, wordCount } from "@/lib/ap";
-import type { RunnerState } from "@/server/services/ap.service";
+import { type Highlight, AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, choiceLetters, formatClock, wordCount } from "@/lib/ap";
+import type { AnswerInput, RunnerState } from "@/server/services/ap.service";
+import { ApImage } from "@/components/ap/ApMedia";
+import { Highlightable } from "@/components/ap/Highlightable";
+import { CalculatorWindow } from "@/components/ap/CalculatorWindow";
+import { LineReader } from "@/components/ap/LineReader";
+import { ReadAloud } from "@/components/ap/ReadAloud";
 
 type Answer = { response: string | null; flagged: boolean };
 type Pending = Record<string, { response?: string | null; flagged?: boolean }>;
@@ -33,6 +39,7 @@ const store = {
 };
 
 const PREF_EVENT = "ap-pref";
+const PANEL_NAME = { notes: "Scratch notes", ref: "Reference sheet" } as const;
 
 /**
  * The exam screen's own calm testing palette (white workspace, dark text, blue for actions and
@@ -81,7 +88,27 @@ function usePref<T>(key: string, fallback: T): [T, (value: T) => void] {
  * the browser and sent again when the connection comes back, so a refresh or a dropped connection
  * loses nothing.
  */
-export function ExamRunner({ initial }: { initial: RunnerState }) {
+export type RunnerResult = { ok: true; state: RunnerState } | { ok: false; message: string };
+export type RunnerApi = {
+  save: (attemptId: string, answers: AnswerInput[]) => Promise<{ ok: boolean; message?: string }>;
+  finishSection: (attemptId: string, answers: AnswerInput[]) => Promise<RunnerResult>;
+  startNextSection: (attemptId: string) => Promise<RunnerResult>;
+  submit: (attemptId: string, answers: AnswerInput[]) => Promise<RunnerResult>;
+  refresh: (attemptId: string) => Promise<RunnerResult>;
+  tab: (attemptId: string) => Promise<void>;
+};
+
+const SERVER_API: RunnerApi = {
+  save: apSaveAction,
+  finishSection: apFinishSectionAction,
+  startNextSection: apStartNextSectionAction,
+  submit: apSubmitAction,
+  refresh: apRunnerStateAction,
+  tab: apTabAction,
+};
+
+/** `api` and `doneHref` are replaced by the test preview, which runs entirely in the browser. */
+export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { initial: RunnerState; api?: RunnerApi; doneHref?: string; banner?: React.ReactNode }) {
   const router = useRouter();
   const [state, setState] = useState(initial);
   const [answers, setAnswers] = useState<Record<string, Answer>>(initial.answers);
@@ -95,7 +122,20 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
   const [busy, setBusy] = useState(false);
   const [textSize, setTextSize] = usePref("ap-text-size", 1);
   const [contrast, setContrast] = usePref("ap-contrast", false);
-  const [panel, setPanel] = useState<"calc" | "notes" | null>(null);
+  // Highlights & Notes on the passage and question text, kept in this browser for the attempt.
+  const [highlights, setHighlights] = usePref<Record<string, Highlight[]>>(`ap-highlights:${initial.attemptId}`, {});
+  const [timerHidden, setTimerHidden] = usePref("ap-timer-hidden", false);
+  const [lineReader, setLineReader] = usePref("ap-line-reader", false);
+  // Answer eliminator: crossed-out choices are kept in this browser for the attempt.
+  const [eliminator, setEliminator] = usePref("ap-eliminator", false);
+  const [crossed, setCrossed] = usePref<Record<string, string[]>>(`ap-crossed:${initial.attemptId}`, {});
+  const toggleCross = (questionId: string, letter: string) => {
+    const list = crossed[questionId] ?? [];
+    setCrossed({ ...crossed, [questionId]: list.includes(letter) ? list.filter((l) => l !== letter) : [...list, letter] });
+  };
+  const [panel, setPanel] = useState<"notes" | "ref" | null>(null);
+  const [calcOpen, setCalcOpen] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const pendingKey = `ap-pending:${initial.attemptId}`;
   const pending = useRef<Pending>(store.get<Pending>(pendingKey, {}));
   const warned = useRef(new Set<number>());
@@ -114,9 +154,9 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
     warned.current = new Set();
     if (next.status !== "IN_PROGRESS") {
       store.set(pendingKey, {});
-      router.replace(`${AP_HOME}/sonuc/${next.attemptId}`);
+      router.replace(doneHref ?? `${AP_HOME}/sonuc/${next.attemptId}`);
     }
-  }, [pendingKey, router]);
+  }, [doneHref, pendingKey, router]);
 
   // Questions of a closed section are no longer accepted; drop their unsent changes.
   const pendingList = useCallback(() => Object.entries(pending.current).filter(([id]) => state.questions.some((q) => q.id === id)).map(([questionId, p]) => ({ questionId, ...p })), [state.questions]);
@@ -131,7 +171,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
     setSaveState("saving");
     const sent = { ...pending.current };
     try {
-      const r = await apSaveAction(state.attemptId, list);
+      const r = await api.save(state.attemptId, list);
       if (!r.ok) {
         setSaveState("error");
         setError(r.message ?? "Kaydedilemedi.");
@@ -145,7 +185,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
       setSaveState("offline");
       return false;
     }
-  }, [pendingKey, pendingList, state.attemptId]);
+  }, [api, pendingKey, pendingList, state.attemptId]);
 
   const change = (questionId: string, patch: { response?: string | null; flagged?: boolean }) => {
     setAnswers((a) => ({ ...a, [questionId]: { response: patch.response !== undefined ? patch.response : a[questionId]?.response ?? null, flagged: patch.flagged ?? a[questionId]?.flagged ?? false } }));
@@ -180,17 +220,19 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
     const hidden = () => {
       if (document.visibilityState === "hidden") {
         void flush();
-        void apTabAction(state.attemptId);
+        void api.tab(state.attemptId);
       }
     };
     document.addEventListener("visibilitychange", hidden);
     return () => document.removeEventListener("visibilitychange", hidden);
-  }, [flush, state.attemptId]);
+  }, [api, flush, state.attemptId]);
 
   const endsAt = state.sectionEndsAt ? new Date(state.sectionEndsAt).getTime() : null;
   const left = endsAt ? endsAt - (now + offset) : null;
+  const breakEnds = !state.sectionEndsAt && state.breakEndsAt ? new Date(state.breakEndsAt).getTime() : null;
+  const breakLeft = breakEnds ? Math.max(0, breakEnds - (now + offset)) : null;
 
-  const run = useCallback(async (step: () => Promise<{ ok: true; state: RunnerState } | { ok: false; message: string }>) => {
+  const run = useCallback(async (step: () => Promise<RunnerResult>) => {
     setBusy(true);
     setError(null);
     try {
@@ -198,6 +240,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
       if (r.ok) {
         apply(r.state);
         setCurrent(0);
+        setReviewing(false);
         setConfirm(null);
       } else setError(r.message);
     } catch {
@@ -223,9 +266,16 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
     }
     if (left <= 0 && !closing.current && !busy) {
       closing.current = true;
-      void run(() => apFinishSectionAction(state.attemptId, pendingList()));
+      void run(() => api.finishSection(state.attemptId, pendingList()));
     }
-  }, [busy, left, pendingList, run, state.attemptId]);
+  }, [api, busy, left, pendingList, run, state.attemptId]);
+
+  // When a timed break ends, the server has started the next section: load it.
+  useEffect(() => {
+    if (breakLeft !== 0 || closing.current || busy) return;
+    closing.current = true;
+    void run(() => api.refresh(state.attemptId));
+  }, [api, breakLeft, busy, run, state.attemptId]);
 
   useEffect(() => {
     if (!notice) return;
@@ -235,6 +285,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
 
   const questions = state.questions;
   const q = questions[current];
+  const hasStimulus = Boolean(q?.stimulus || q?.stimulusImage);
   const section = state.sections[state.sectionIndex];
   const isLast = state.sectionIndex >= state.sections.length - 1;
   const answered = (id: string) => Boolean(answers[id]?.response?.trim());
@@ -269,14 +320,26 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
           {saveState === "offline" ? <><WifiOff size={14} aria-hidden="true" /> Offline: will save when reconnected</> : saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved"}
         </span>
         {left !== null ? (
-          <span role="timer" aria-label={`Time remaining ${formatClock(left)}`} className={`rounded-lg px-3 py-1 font-mono text-lg font-black tabular-nums ${left < 60_000 ? "bg-red-600 text-white" : left < 300_000 ? "bg-amber-300 text-black" : contrast ? "border border-yellow-200" : "bg-slate-100 text-slate-900"}`}>
-            {formatClock(left)}
-          </span>
+          <div className="flex items-center gap-1.5">
+            {/* The timer can be hidden; it comes back by itself for the last 5 minutes. */}
+            {timerHidden && left >= 300_000 ? (
+              <span className="flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-bold opacity-70"><Clock size={16} aria-hidden="true" /> Timer hidden</span>
+            ) : (
+              <span role="timer" aria-label={`Time remaining ${formatClock(left)}`} className={`rounded-lg px-3 py-1 font-mono text-lg font-black tabular-nums ${left < 60_000 ? "bg-red-600 text-white" : left < 300_000 ? "bg-amber-300 text-black" : contrast ? "border border-yellow-200" : "bg-slate-100 text-slate-900"}`}>
+                {formatClock(left)}
+              </span>
+            )}
+            {left >= 300_000 ? (
+              <button type="button" onClick={() => setTimerHidden(!timerHidden)} aria-pressed={timerHidden} className="rounded-lg border px-2 py-1 text-xs font-bold focus-ring">{timerHidden ? "Show" : "Hide"}</button>
+            ) : null}
+          </div>
         ) : null}
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => { const v = textSize >= 1.5 ? 1 : +(textSize + 0.25).toFixed(2); setTextSize(v); }} aria-label={`Text size (${Math.round(textSize * 100)}%)`} className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Type size={18} aria-hidden="true" /></button>
           <button type="button" onClick={() => { setContrast(!contrast); }} aria-pressed={contrast} aria-label="High contrast" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Contrast size={18} aria-hidden="true" /></button>
-          {state.calculator ? <button type="button" onClick={() => setPanel(panel === "calc" ? null : "calc")} aria-pressed={panel === "calc"} aria-label="Calculator" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Calculator size={18} aria-hidden="true" /></button> : null}
+          <button type="button" onClick={() => setLineReader(!lineReader)} aria-pressed={lineReader} aria-label="Line reader" title="Line reader (Alt+↑ / Alt+↓ to move)" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><ScanLine size={18} aria-hidden="true" /></button>
+          {state.reference ? <button type="button" onClick={() => setPanel(panel === "ref" ? null : "ref")} aria-pressed={panel === "ref"} aria-label="Reference sheet" title="Reference" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><BookOpen size={18} aria-hidden="true" /></button> : null}
+          {state.calculator ? <button type="button" onClick={() => setCalcOpen(!calcOpen)} aria-pressed={calcOpen} aria-label="Calculator" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Calculator size={18} aria-hidden="true" /></button> : null}
           {state.scratchNotes ? <button type="button" onClick={() => setPanel(panel === "notes" ? null : "notes")} aria-pressed={panel === "notes"} aria-label="Scratch notes" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><NotebookPen size={18} aria-hidden="true" /></button> : null}
         </div>
         {state.sectionEndsAt ? (
@@ -284,6 +347,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
         ) : null}
       </header>
 
+      {banner}
       {notice ? <p role="alert" className="bg-amber-300 px-4 py-2 text-center text-sm font-black text-black">{notice}</p> : null}
       {error ? <p role="alert" className="bg-red-600 px-4 py-2 text-center text-sm font-bold text-white">{error}</p> : null}
 
@@ -292,14 +356,20 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
         <main className="flex flex-1 items-center justify-center overflow-auto p-6" style={font}>
           <div className={`max-w-xl rounded-2xl border p-6 ${card}`}>
             <h1 className="text-xl font-black">Break</h1>
-            <p className="mt-2 opacity-80">Section {state.sectionIndex} is closed; its answers can no longer be changed. Start the next section when you are ready. The timer starts when you begin.</p>
+            {breakLeft !== null ? (
+              <p role="timer" aria-label={`Break time remaining ${formatClock(breakLeft)}`} className="mt-3 font-mono text-4xl font-black tabular-nums">{formatClock(breakLeft)}</p>
+            ) : null}
+            <p className="mt-2 opacity-80">
+              Section {state.sectionIndex} is closed; its answers can no longer be changed.{" "}
+              {breakLeft !== null ? "The next section starts by itself when the break ends, or you can resume now." : "Start the next section when you are ready. The timer starts when you begin."}
+            </p>
             {section ? (
               <div className="mt-4">
                 <p className="font-bold">Section {state.sectionIndex + 1}: {section.title} · {section.minutes} min</p>
                 {section.directions ? <p className="mt-1 whitespace-pre-line text-sm opacity-80">{section.directions}</p> : null}
               </div>
             ) : null}
-            <button type="button" disabled={busy} onClick={() => void run(() => apStartNextSectionAction(state.attemptId))} className="mt-5 rounded-lg bg-[color:var(--brand)] px-5 py-2.5 font-black text-white disabled:opacity-60">Start next section</button>
+            <button type="button" disabled={busy} onClick={() => void run(() => api.startNextSection(state.attemptId))} className="mt-5 rounded-lg bg-[color:var(--brand)] px-5 py-2.5 font-black text-white disabled:opacity-60">{breakLeft !== null ? "Resume testing" : "Start next section"}</button>
           </div>
         </main>
       ) : (
@@ -315,8 +385,11 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
                   <li key={x.id}>
                     <button
                       type="button"
-                      onClick={() => setCurrent(i)}
-                      aria-current={i === current ? "step" : undefined}
+                      onClick={() => {
+                        setCurrent(i);
+                        setReviewing(false);
+                      }}
+                      aria-current={i === current && !reviewing ? "step" : undefined}
                       aria-label={`Question ${i + 1}: ${a ? "answered" : "unanswered"}${f ? ", flagged" : ""}`}
                       className={`relative h-9 w-full rounded-md border text-sm font-bold focus-ring ${i === current ? "ring-2 ring-[color:var(--brand)]" : ""} ${a ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : ""}`}
                     >
@@ -327,33 +400,119 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
                 );
               })}
             </ol>
-            <button type="button" disabled={busy} onClick={() => setConfirm("section")} className="mt-4 w-full rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-60">{isLast ? "Finish last section and submit" : "Finish this section"}</button>
+            <button type="button" disabled={busy} onClick={() => setReviewing(true)} className="mt-4 w-full rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-60">Review section</button>
           </nav>
 
           <main className="min-h-0 flex-1 overflow-auto p-4 sm:p-6" style={font}>
-            {q ? (
-              <article aria-labelledby={`q-${q.id}`} className={`mx-auto max-w-3xl rounded-2xl border p-5 ${card}`}>
+            {reviewing ? (
+              // Check your work: every question of the section, with its state; pick one to go back.
+              <section aria-labelledby="review-title" className={`mx-auto max-w-3xl rounded-2xl border p-6 ${card}`}>
+                <h1 id="review-title" className="text-xl font-black">Check your work</h1>
+                <p className="mt-1 text-sm opacity-80">
+                  Section {state.sectionIndex + 1}: {section?.title}. Select a question to go back to it. When you finish the section, its answers lock.
+                </p>
+                <p className="mt-3 flex flex-wrap gap-4 text-xs font-semibold">
+                  <span className="flex items-center gap-1.5"><span className={`inline-block size-3.5 rounded ${contrast ? "bg-yellow-200" : "bg-[color:var(--brand)]"}`} /> Answered ({questions.length - unanswered})</span>
+                  <span className="flex items-center gap-1.5"><span className="inline-block size-3.5 rounded border-2 border-dashed" /> Unanswered ({unanswered})</span>
+                  <span className="flex items-center gap-1.5"><Flag size={13} aria-hidden="true" className="fill-amber-400 text-amber-500" /> For review ({questions.filter((x) => answers[x.id]?.flagged).length})</span>
+                </p>
+                <ol className="mt-5 grid grid-cols-5 gap-2 sm:grid-cols-8">
+                  {questions.map((x, i) => {
+                    const a = answered(x.id);
+                    const f = answers[x.id]?.flagged;
+                    return (
+                      <li key={x.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCurrent(i);
+                            setReviewing(false);
+                          }}
+                          aria-label={`Question ${i + 1}: ${a ? "answered" : "unanswered"}${f ? ", flagged for review" : ""}`}
+                          className={`relative h-11 w-full rounded-lg text-sm font-black focus-ring ${a ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : "border-2 border-dashed"}`}
+                        >
+                          {i + 1}
+                          {f ? <Flag size={12} aria-hidden="true" className="absolute right-1 top-1 fill-amber-400 text-amber-500" /> : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+                <div className="mt-6 flex flex-wrap justify-between gap-3">
+                  <button type="button" onClick={() => setReviewing(false)} className="flex items-center gap-1 rounded-lg border px-4 py-2 text-sm font-bold"><ChevronLeft size={16} aria-hidden="true" /> Back to questions</button>
+                  <button type="button" disabled={busy} onClick={() => setConfirm("section")} className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-black text-white disabled:opacity-60">{isLast ? "Finish and submit" : "Finish this section"}</button>
+                </div>
+              </section>
+            ) : q ? (
+              <div className={hasStimulus ? "mx-auto grid max-w-[1400px] gap-4 lg:grid-cols-2" : ""}>
+              {hasStimulus ? (
+                // Split screen: the passage or source on the left, the question on the right.
+                <section aria-label="Passage" className={`rounded-2xl border p-5 lg:max-h-[calc(100dvh-170px)] lg:overflow-auto ${card}`}>
+                  {q.stimulus ? <Highlightable label="Passage text" text={q.stimulus} highlights={highlights[`${q.id}:stimulus`] ?? []} onChange={(list) => setHighlights({ ...highlights, [`${q.id}:stimulus`]: list })} /> : null}
+                  {q.stimulusImage ? <ApImage image={q.stimulusImage} className={q.stimulus ? "mt-4" : ""} /> : null}
+                </section>
+              ) : null}
+              <article aria-labelledby={`q-${q.id}`} className={`${hasStimulus ? "" : "mx-auto max-w-3xl "}rounded-2xl border p-5 ${card}`}>
                 <div className="flex items-center justify-between gap-3">
                   <h1 id={`q-${q.id}`} className="text-sm font-black">Question {current + 1} of {questions.length} <span className="font-semibold opacity-70">· {q.marks} {q.marks === 1 ? "mark" : "marks"}</span></h1>
+                  <div className="flex flex-wrap items-center gap-2">
+                  {state.textToSpeech ? <ReadAloud contrast={contrast} text={[q.stimulus, q.prompt, ...q.choices.map((c, i) => `${"ABCDEF"[i]}. ${c}`)].filter(Boolean).join(". ")} /> : null}
                   <button type="button" onClick={() => change(q.id, { flagged: !answers[q.id]?.flagged })} aria-pressed={Boolean(answers[q.id]?.flagged)} className="flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold focus-ring">
                     <Flag size={14} aria-hidden="true" className={answers[q.id]?.flagged ? "fill-amber-400 text-amber-500" : ""} /> {answers[q.id]?.flagged ? "Flagged" : "Flag for review"}
                   </button>
+                  </div>
                 </div>
-                <p className="mt-4 whitespace-pre-line leading-relaxed">{q.prompt}</p>
+                <Highlightable className="mt-4" label="Question text" text={q.prompt} highlights={highlights[`${q.id}:prompt`] ?? []} onChange={(list) => setHighlights({ ...highlights, [`${q.id}:prompt`]: list })} />
+                {q.image ? <ApImage image={q.image} className="mt-4" /> : null}
                 {q.type === "MCQ" ? (
+                  <>
+                  <div className="mt-4 flex justify-end">
+                    <button type="button" onClick={() => setEliminator(!eliminator)} aria-pressed={eliminator} className={`flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold focus-ring ${eliminator ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : ""}`}>
+                      <span className="line-through decoration-2">ABC</span> Answer eliminator
+                    </button>
+                  </div>
                   <fieldset className="mt-5 space-y-2">
                     <legend className="sr-only">Choose one answer</legend>
                     {choiceLetters(q.choices.length).map((letter, i) => {
                       const on = answers[q.id]?.response === letter;
+                      const out = (crossed[q.id] ?? []).includes(letter);
                       return (
-                        <label key={letter} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${on ? (contrast ? "border-yellow-200 bg-yellow-200/20" : "border-[color:var(--brand)] bg-[color:var(--brand-soft)]") : ""}`}>
-                          <input type="radio" name={`q-${q.id}`} value={letter} checked={on} onChange={() => change(q.id, { response: letter })} className="mt-1" />
-                          <span><b>{letter})</b> {q.choices[i]}</span>
-                        </label>
+                        <div key={letter} className="flex items-stretch gap-2">
+                          <label className={`flex flex-1 cursor-pointer items-start gap-3 rounded-xl border p-3 ${on ? (contrast ? "border-yellow-200 bg-yellow-200/20" : "border-[color:var(--brand)] bg-[color:var(--brand-soft)]") : ""} ${out ? "opacity-50" : ""}`}>
+                            <input
+                              type="radio"
+                              name={`q-${q.id}`}
+                              value={letter}
+                              checked={on}
+                              onChange={() => {
+                                // Choosing a crossed-out answer brings it back.
+                                if (out) toggleCross(q.id, letter);
+                                change(q.id, { response: letter });
+                              }}
+                              className="mt-1"
+                            />
+                            <span className={out ? "line-through" : ""}><b>{letter})</b> {q.choices[i]}</span>
+                            {out ? <span className="sr-only"> (crossed out)</span> : null}
+                          </label>
+                          {eliminator ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!out && on) change(q.id, { response: null });
+                                toggleCross(q.id, letter);
+                              }}
+                              aria-label={out ? `Undo cross-out of choice ${letter}` : `Cross out choice ${letter}`}
+                              className={`w-16 shrink-0 rounded-xl border text-xs font-bold focus-ring ${out ? "underline" : ""}`}
+                            >
+                              {out ? "Undo" : <span className="line-through decoration-2">{letter}</span>}
+                            </button>
+                          ) : null}
+                        </div>
                       );
                     })}
                     {answers[q.id]?.response ? <button type="button" onClick={() => change(q.id, { response: null })} className="text-xs font-bold underline">Clear selection</button> : null}
                   </fieldset>
+                  </>
                 ) : (
                   <div className="mt-5">
                     <label htmlFor={`frq-${q.id}`} className="sr-only">Your answer</label>
@@ -375,17 +534,24 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
                 )}
                 <div className="mt-6 flex justify-between gap-3">
                   <button type="button" disabled={current === 0} onClick={() => setCurrent(current - 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40"><ChevronLeft size={16} aria-hidden="true" /> Back</button>
-                  <button type="button" disabled={current >= questions.length - 1} onClick={() => setCurrent(current + 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40">Next <ChevronRight size={16} aria-hidden="true" /></button>
+                  {current >= questions.length - 1 ? (
+                    <button type="button" onClick={() => setReviewing(true)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold">Review section <ChevronRight size={16} aria-hidden="true" /></button>
+                  ) : (
+                    <button type="button" onClick={() => setCurrent(current + 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold">Next <ChevronRight size={16} aria-hidden="true" /></button>
+                  )}
                 </div>
               </article>
+              </div>
             ) : null}
-            <p className="mx-auto mt-4 max-w-3xl text-center text-[11px] opacity-60">{AP_PRACTICE_LABEL} Shortcuts: Alt+← / Alt+→ move between questions, Alt+F flags.</p>
+            <p className="mx-auto mt-4 max-w-3xl text-center text-[11px] opacity-60">{AP_PRACTICE_LABEL} Shortcuts: Alt+← / Alt+→ move between questions, Alt+F flags, Alt+↑ / Alt+↓ move the line reader.</p>
           </main>
 
+          {lineReader ? <LineReader contrast={contrast} /> : null}
+          {calcOpen ? <CalculatorWindow contrast={contrast} onClose={() => setCalcOpen(false)} /> : null}
           {panel ? (
-            <aside aria-label={panel === "calc" ? "Calculator" : "Scratch notes"} className={`w-full shrink-0 border-t p-3 md:w-72 md:border-l md:border-t-0 ${card}`}>
-              <div className="mb-2 flex items-center justify-between"><p className="text-sm font-black">{panel === "calc" ? "Calculator" : "Scratch notes"}</p><button type="button" onClick={() => setPanel(null)} aria-label="Close" className="rounded p-1 focus-ring"><X size={16} aria-hidden="true" /></button></div>
-              {panel === "calc" ? <CalculatorPanel contrast={contrast} /> : <NotesPanel attemptId={state.attemptId} contrast={contrast} />}
+            <aside aria-label={PANEL_NAME[panel]} className={`w-full shrink-0 border-t p-3 md:border-l md:border-t-0 ${panel === "ref" ? "md:w-[420px]" : "md:w-72"} ${card}`}>
+              <div className="mb-2 flex items-center justify-between"><p className="text-sm font-black">{PANEL_NAME[panel]}</p><button type="button" onClick={() => setPanel(null)} aria-label="Close" className="rounded p-1 focus-ring"><X size={16} aria-hidden="true" /></button></div>
+              {panel === "ref" && state.reference ? <ReferencePanel reference={state.reference} /> : <NotesPanel attemptId={state.attemptId} contrast={contrast} />}
             </aside>
           ) : null}
         </div>
@@ -404,7 +570,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void run(() => (confirm === "submit" ? apSubmitAction(state.attemptId, pendingList()) : apFinishSectionAction(state.attemptId, pendingList())))}
+                onClick={() => void run(() => (confirm === "submit" ? api.submit(state.attemptId, pendingList()) : api.finishSection(state.attemptId, pendingList())))}
                 className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-black text-white disabled:opacity-60"
               >
                 {confirm === "submit" || isLast ? "Yes, submit" : "Yes, finish"}
@@ -417,29 +583,11 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
   );
 }
 
-function CalculatorPanel({ contrast }: { contrast: boolean }) {
-  const [expr, setExpr] = useState("");
-  const [history, setHistory] = useState<string[]>([]);
-  const result = useMemo(() => (expr ? calculate(expr) : null), [expr]);
-  const keys = ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "-", "0", ".", "^", "+", "(", ")", "sqrt(", "pi"];
-  const commit = () => {
-    if (result === null) return;
-    setHistory((h) => [`${expr} = ${result}`, ...h].slice(0, 5));
-    setExpr(String(result));
-  };
+function ReferencePanel({ reference }: { reference: NonNullable<RunnerState["reference"]> }) {
   return (
-    <div>
-      <label htmlFor="ap-calc" className="sr-only">Expression</label>
-      <input id="ap-calc" value={expr} onChange={(e) => setExpr(e.target.value)} onKeyDown={(e) => e.key === "Enter" && commit()} className={`w-full rounded-lg border px-2 py-2 font-mono ${contrast ? "border-yellow-200 bg-black" : "bg-white text-slate-900"}`} autoComplete="off" />
-      <p aria-live="polite" className="mt-1 h-5 text-right font-mono text-sm">{expr ? (result === null ? "—" : `= ${result}`) : ""}</p>
-      <div className="mt-2 grid grid-cols-4 gap-1">
-        {keys.map((k) => <button key={k} type="button" onClick={() => setExpr((e) => e + k)} className="rounded-md border py-1.5 text-sm font-bold">{k.replace("(", "")}</button>)}
-        <button type="button" onClick={() => setExpr("")} className="rounded-md border py-1.5 text-sm font-bold">C</button>
-        <button type="button" onClick={() => setExpr((e) => e.slice(0, -1))} className="rounded-md border py-1.5 text-sm font-bold" aria-label="Delete">⌫</button>
-        <button type="button" onClick={commit} className="col-span-2 rounded-md bg-[color:var(--brand)] py-1.5 text-sm font-black text-white">=</button>
-      </div>
-      <p className="mt-2 text-[11px] opacity-70">You can also type sin, cos, tan (radians), log, ln, abs and sqrt.</p>
-      {history.length ? <ul className="mt-2 space-y-0.5 font-mono text-xs opacity-80">{history.map((h, i) => <li key={i}>{h}</li>)}</ul> : null}
+    <div className="max-h-[70dvh] overflow-auto">
+      {reference.text ? <pre className="whitespace-pre-wrap font-mono text-sm leading-relaxed">{reference.text}</pre> : null}
+      {reference.image ? <ApImage image={reference.image} className={reference.text ? "mt-3" : ""} /> : null}
     </div>
   );
 }
