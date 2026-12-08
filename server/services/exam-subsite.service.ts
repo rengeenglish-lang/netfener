@@ -68,6 +68,8 @@ export async function countExamPractice(exam: SubsiteExam) {
 export async function studentLandingPath(userId: string) {
   // A new member picks a plan first (the Ücretsiz plan, or a paid one).
   const viewer = await db.user.findUnique({ where: { id: userId }, select: { id: true, role: true, familyOwnerId: true, planChosenAt: true } });
+  // A teacher applicant waiting for approval sees the application's status first.
+  if (await db.teacherApplication.findFirst({ where: { userId, status: "PENDING" }, select: { userId: true } })) return "/dashboard/ogretmen-basvurusu";
   if (viewer && !(await hasChosenPlan(viewer))) {
     // The AP track needs no Netfener plan: AP-only students go straight to their AP mocks.
     return (await db.userApExam.findFirst({ where: { userId }, select: { userId: true } })) ? AP_HOME : CHOOSE_PLAN_HREF;

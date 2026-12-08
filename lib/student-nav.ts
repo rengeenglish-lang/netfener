@@ -139,6 +139,7 @@ export function studentSections(examFamily: ExamFamily | null): StudentSection[]
         { href: "/dashboard/orders", label: "Siparişlerim", desc: "Satın aldıkların ve faturaların.", icon: ShoppingBag },
         { href: "/dashboard/favoriler", label: "Favorilerim", desc: "Kaydettiğin içerikler.", icon: Heart },
         { href: "/dashboard/aile", label: "Aile üyeleri", desc: "Gold ile en fazla 3 aile üyesi ekle; her birinin kendi paneli olur.", icon: Users },
+        { href: "/dashboard/ogretmen-basvurusu", label: "Öğretmen başvurusu", desc: "Öğretmensen öğretmen hesabı için başvur.", icon: GraduationCap },
         { href: "/dashboard/davet", label: "Arkadaşını davet et", desc: "Arkadaşlarını getir, indirim kazan.", icon: Gift },
         { href: "/dashboard/profile", label: "Hesap bilgilerim", desc: "Adın, e-postan ve şifren.", icon: UserRound },
       ],

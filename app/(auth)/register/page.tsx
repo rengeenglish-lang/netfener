@@ -11,7 +11,7 @@ import { REFERRAL_COOKIE, REFERRAL_PERCENT, isReferralCode } from "@/server/serv
 
 export const metadata: Metadata = { title: "Hesap Oluştur" };
 
-export default async function RegisterPage({searchParams}: {searchParams: Promise<{next?: string; src?: string; ref?: string}>}) {
+export default async function RegisterPage({searchParams}: {searchParams: Promise<{next?: string; src?: string; ref?: string; rol?: string}>}) {
 const params = await searchParams;
 const next = safeNextPath(params.next);
 const book = ebookFromNextPath(next);
@@ -36,7 +36,7 @@ const ref = isReferralCode(params.ref?.toUpperCase()) ? params.ref!.toUpperCase(
             </p>
           </div>
         ) : null}
-        <RegisterForm bookFlow={Boolean(book)} next={next} src={src} referral={isReferralCode(ref) ? ref : undefined} />
+        <RegisterForm bookFlow={Boolean(book)} next={next} src={src} referral={isReferralCode(ref) ? ref : undefined} teacher={params.rol === "ogretmen"} />
       </div>
       <p className="mt-4 text-center text-sm text-slate-500">
         Zaten üye misin?{" "}

@@ -1,18 +1,35 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { registerAction, type RegisterFormState } from "@/app/actions/register";
 import { MARKETING_CHANNELS, MARKETING_CONSENT_TEXT } from "@/lib/consent";
 
 const initialState: RegisterFormState = { status: "idle" };
 
-export function RegisterForm({next, src, referral, bookFlow = false}: {next?: string; src?: string; referral?: string; bookFlow?: boolean}) {
+export function RegisterForm({next, src, referral, bookFlow = false, teacher = false}: {next?: string; src?: string; referral?: string; bookFlow?: boolean; teacher?: boolean}) {
   const [state, formAction, pending] = useActionState(registerAction, initialState);
+  const [type, setType] = useState<"student" | "teacher">(teacher ? "teacher" : "student");
   return (
     <form action={formAction} className="panel space-y-4">
 <input type="hidden" name="next" value={next || ""} />
 <input type="hidden" name="src" value={src || ""} />
 <input type="hidden" name="ref" value={referral || ""} />
+      {bookFlow ? null : (
+        <fieldset>
+          <legend className="label">Hesap türü</legend>
+          <div className="mt-1 grid grid-cols-2 gap-2">
+            {([["student", "Öğrenci", "Sınavlara ve AP denemelerine hazırlanıyorum."], ["teacher", "Öğretmen", "Deneme yazıp öğrencilerimi değerlendirmek istiyorum."]] as const).map(([value, label, hint]) => (
+              <label key={value} className={`cursor-pointer rounded-lg border p-3 text-sm ${type === value ? "border-[color:var(--brand)] bg-[color:var(--brand-soft)]" : "border-[color:var(--border)]"}`}>
+                <span className="flex items-center gap-2 font-bold">
+                  <input type="radio" name="accountType" value={value} checked={type === value} onChange={() => setType(value)} className="size-4" />
+                  {label}
+                </span>
+                <span className="mt-1 block text-xs text-[color:var(--muted)]">{hint}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div>
         <label className="label" htmlFor="name">Adın Soyadın</label>
         <input id="name" name="name" required className="auth-input" />
@@ -25,6 +42,23 @@ export function RegisterForm({next, src, referral, bookFlow = false}: {next?: st
         <label className="label" htmlFor="phone">Telefon (opsiyonel)</label>
         <input id="phone" name="phone" className="auth-input" />
       </div>
+      {type === "teacher" ? (
+        <div className="space-y-4 rounded-lg border border-[color:var(--border)] p-3">
+          <p className="text-xs text-[color:var(--muted)]">Öğretmen hesapları yönetici onayıyla açılır, çünkü öğretmenler öğrenci bilgilerini görür. Onaya kadar hesabın normal hesap olarak çalışır; onaylanınca bildirim alırsın.</p>
+          <div>
+            <label className="label" htmlFor="institution">Okul veya kurum</label>
+            <input id="institution" name="institution" required maxLength={160} className="auth-input" />
+          </div>
+          <div>
+            <label className="label" htmlFor="subjects">Öğrettiğin dersler veya sınavlar</label>
+            <input id="subjects" name="subjects" required maxLength={300} placeholder="Örn. AP Computer Science Principles, IELTS" className="auth-input" />
+          </div>
+          <div>
+            <label className="label" htmlFor="note">Not (opsiyonel)</label>
+            <textarea id="note" name="note" rows={2} maxLength={1000} className="auth-input" />
+          </div>
+        </div>
+      ) : null}
       <div>
         <label className="label" htmlFor="password">Şifre</label>
         <input id="password" name="password" type="password" required minLength={8} className="auth-input" />
@@ -56,7 +90,7 @@ export function RegisterForm({next, src, referral, bookFlow = false}: {next?: st
       </div>
       {state.status === "error" ? <p className="text-sm font-semibold text-[color:var(--danger)]">{state.message}</p> : null}
       <button type="submit" disabled={pending} className="primary-button w-full justify-center">
-        {pending ? "Hesap oluşturuluyor…" : bookFlow ? "Kitabım için kaydol" : "Ücretsiz Denemeye Başla"}
+        {pending ? "Hesap oluşturuluyor…" : bookFlow ? "Kitabım için kaydol" : type === "teacher" ? "Öğretmen olarak kaydol" : "Ücretsiz Denemeye Başla"}
       </button>
     </form>
   );

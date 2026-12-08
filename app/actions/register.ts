@@ -12,6 +12,7 @@ import { applyReferral, REFERRAL_COOKIE } from "@/server/services/referrals.serv
 import { cookies } from "next/headers";
 import { ebookFromNextPath } from "@/lib/ebook-library";
 import { rememberEbook } from "@/server/services/ebook-library.service";
+import { TEACHER_APPLICATION_HREF, applyAsTeacher, teacherApplicationInput } from "@/server/services/teacher-applications.service";
 
 export type RegisterFormState = { status: "idle" | "error"; message?: string };
 
@@ -24,6 +25,10 @@ export async function registerAction(_prev: RegisterFormState, formData: FormDat
   });
   if (!parsed.success) return { status: "error", message: "Lütfen bilgilerini kontrol et." };
   if (formData.get("terms") !== "on") return { status: "error", message: "Devam etmek için Üyelik Sözleşmesi'ni kabul etmelisin." };
+  // Teachers sign up like everyone else and also file an application; an admin approves it.
+  const asTeacher = formData.get("accountType") === "teacher";
+  const teacher = asTeacher ? teacherApplicationInput({ institution: formData.get("institution"), subjects: formData.get("subjects"), note: formData.get("note") }) : null;
+  if (asTeacher && !teacher) return { status: "error", message: "Öğretmen kaydı için kurumunu ve öğrettiğin ders veya sınavları yaz." };
 
 
   const email = parsed.data.email.trim().toLowerCase();
@@ -34,7 +39,8 @@ export async function registerAction(_prev: RegisterFormState, formData: FormDat
   const user = await db.user.create({
     data: { name: parsed.data.name, email, phone: parsed.data.phone, password, role: "STUDENT" },
   });
-  const next = safeNextPath(formData.get("next"));
+  if (teacher) await applyAsTeacher(user.id, teacher);
+  const next = teacher ? TEACHER_APPLICATION_HREF : safeNextPath(formData.get("next"));
   const book = ebookFromNextPath(next);
   if (book) await rememberEbook(user.id, book.slug);
 
@@ -56,5 +62,5 @@ export async function registerAction(_prev: RegisterFormState, formData: FormDat
   const sent = await sendWelcomeVerification(user, book).catch(() => false);
   if (book) redirect(`/kitap-kaydini-tamamla?book=${book.slug}${sent ? "" : "&gonderim=basarisiz"}`);
 
-redirect(`/sign-in?registered=1${next ? `&next=${encodeURIComponent(next)}` : ""}`);
+redirect(`/sign-in?registered=${teacher ? "teacher" : "1"}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
 }
