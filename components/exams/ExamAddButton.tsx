@@ -11,7 +11,7 @@ import { examCardName } from "@/lib/exam-picks";
  * "Ekle" on a Sınavlar card. Adds the exam and opens its dashboard; without an Aile planı a second
  * exam opens a pop-up offering to switch to this one instead.
  */
-export function ExamAddButton({ code, name, colour, added, dashboardHref }: { code: string; name: string; colour: string; added: boolean; dashboardHref: string }) {
+export function ExamAddButton({ code, name, colour, added, dashboardHref, signInNext = "/exams" }: { code: string; name: string; colour: string; added: boolean; /** Where the exam opens once added (its dashboard, or its deneme list). */ dashboardHref: string; signInNext?: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [swap, setSwap] = useState<string | null>(null);
@@ -27,7 +27,7 @@ export function ExamAddButton({ code, name, colour, added, dashboardHref }: { co
   }, [swap]);
 
   const handle = (r: ExamAddResult) => {
-    if (r.status === "signIn") router.push(r.href);
+    if (r.status === "signIn") router.push(`/register?next=${encodeURIComponent(signInNext)}`);
     else if (r.status === "one-exam") setSwap(r.current);
     else setError(r.message);
   };
@@ -42,7 +42,7 @@ export function ExamAddButton({ code, name, colour, added, dashboardHref }: { co
 
   return (
     <>
-      <button type="button" disabled={pending} aria-label={`${name}: sınavlarıma ekle`} onClick={() => start(async () => { setError(null); handle(await addExamAction(code)); })} className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white transition hover:brightness-95 disabled:opacity-60" style={{ background: colour }}>
+      <button type="button" disabled={pending} aria-label={`${name}: sınavlarıma ekle`} onClick={() => start(async () => { setError(null); handle(await addExamAction(code, dashboardHref)); })} className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white transition hover:brightness-95 disabled:opacity-60" style={{ background: colour }}>
         <Plus size={16} aria-hidden="true" /> {pending ? "Ekleniyor…" : "Ekle"}
       </button>
       {error ? <span role="alert" className="mt-1 block text-xs font-semibold text-[color:var(--danger)]">{error}</span> : null}
@@ -54,7 +54,7 @@ export function ExamAddButton({ code, name, colour, added, dashboardHref }: { co
               Aile planı olmadan bir sınav takip edebilirsin. Şu an <b>{examCardName(swap)}</b> sınavındasın. Değiştirirsen panelin {name} için açılır; önceki sonuçların raporlarında kalır.
             </p>
             <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-              <button ref={yes} type="button" disabled={pending} onClick={() => start(async () => handle(await replaceExamAction(code)))} className="primary-button flex-1 justify-center">
+              <button ref={yes} type="button" disabled={pending} onClick={() => start(async () => handle(await replaceExamAction(code, dashboardHref)))} className="primary-button flex-1 justify-center">
                 {pending ? "Değiştiriliyor…" : "Evet, değiştir"}
               </button>
               <button type="button" onClick={() => setSwap(null)} className="secondary-button flex-1 justify-center">Hayır</button>

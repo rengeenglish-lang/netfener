@@ -11,6 +11,9 @@ import { savedTestRefs } from "@/server/services/saved-tests.service";
 import { savedTestRef } from "@/lib/saved-tests";
 import { IELTS_TESTS } from "@/content/ielts-tests/registry";
 import { ChoiceCard } from "@/components/ui/ChoiceCard";
+import { ExamAddButton } from "@/components/exams/ExamAddButton";
+import { myExamKeys } from "@/server/services/exam-picks.service";
+import type { InterestCode } from "@/lib/exam-interests";
 import { PLATFORM_EXAMS } from "@/lib/platform";
 import { TOEFL_TESTS } from "@/content/toefl-tests/registry";
 
@@ -35,9 +38,12 @@ const YOKDIL_FIELD_COPY: Record<string, string> = {
 };
 
 /** Every exam with online denemeler, as cards: each opens that exam's own deneme list or library. */
-const HUB_CARDS = [
+const TRACK_EXAM: Record<string, InterestCode> = { yds: "YDS", "yokdil-sosyal-bilimler": "YOKDIL_SOSYAL", "yokdil-saglik-bilimleri": "YOKDIL_SAGLIK", "yokdil-fen-bilimleri": "YOKDIL_FEN" };
+
+const HUB_CARDS: { key: string; exam?: InterestCode | "ESOL"; href: string; colour: string; badge: string; title: string; meta: string; copy: string; cta: string; muted?: boolean }[] = [
   ...TRACKS.map((t) => ({
     key: t.slug,
+    exam: TRACK_EXAM[t.slug],
     href: `/denemeler?sinav=${t.slug}`,
     colour: colour(t.family === "yds" ? "yds" : "yokdil"),
     badge: t.family === "yds" ? "Y" : "Ö",
@@ -46,22 +52,37 @@ const HUB_CARDS = [
     copy: `${t.family === "yds" ? "Kelime, dil bilgisi, cloze, çeviri ve paragraf." : YOKDIL_FIELD_COPY[t.slug]} İlk deneme ücretsiz.`,
     cta: "Denemeleri gör",
   })),
-  { key: "ielts", href: "/ielts/testler", colour: colour("ielts"), badge: "I", title: "IELTS", meta: `${IELTS_TESTS.length} test · Academic ve General`, copy: "Bilgisayarda yapılan IELTS ekranının düzeninde Listening, Reading, Writing ve Speaking.", cta: "Testleri gör" },
-  { key: "toefl", href: "/toefl/testler", colour: colour("toefl"), badge: "T", title: "TOEFL iBT", meta: `${TOEFL_TESTS.length} deneme · 2026 formatı`, copy: "Adaptif Reading ve Listening, yeni Writing ve Speaking görevleriyle tam denemeler.", cta: "Denemeleri gör" },
-  { key: "esol", href: "/esol", colour: "#d97706", badge: "E", title: "ESOL (Cambridge)", meta: "Starters'tan B1 Preliminary'ye beş seviye", copy: "Çocuklar ve gençler için resimli Cambridge English pratik testleri.", cta: "Seviyeleri gör" },
+  { key: "ielts", exam: "IELTS", href: "/ielts/testler", colour: colour("ielts"), badge: "I", title: "IELTS", meta: `${IELTS_TESTS.length} test · Academic ve General`, copy: "Bilgisayarda yapılan IELTS ekranının düzeninde Listening, Reading, Writing ve Speaking.", cta: "Testleri gör" },
+  { key: "toefl", exam: "TOEFL", href: "/toefl/testler", colour: colour("toefl"), badge: "T", title: "TOEFL iBT", meta: `${TOEFL_TESTS.length} deneme · 2026 formatı`, copy: "Adaptif Reading ve Listening, yeni Writing ve Speaking görevleriyle tam denemeler.", cta: "Denemeleri gör" },
+  { key: "esol", exam: "ESOL", href: "/esol", colour: "#d97706", badge: "E", title: "ESOL (Cambridge)", meta: "Starters'tan B1 Preliminary'ye beş seviye", copy: "Çocuklar ve gençler için resimli Cambridge English pratik testleri.", cta: "Seviyeleri gör" },
   { key: "pte", href: "/exams/pte/denemeler", colour: colour("pte"), badge: "P", title: "PTE Academic", meta: "Yakında", copy: "PTE Academic denemeleri hazırlanıyor.", cta: "Sınav sayfası", muted: true },
 ];
 
-function DenemeHub() {
+/** Ekle on each card adds the exam (one without an Aile planı) and opens its denemeler; what opens follows the plan. */
+async function DenemeHub() {
+  const user = await getAuthContext();
+  const mine = user ? await myExamKeys(user.id) : [];
   return (
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
       <PageHero>
         <p className="eyebrow">Denemeler</p>
         <h1 className="page-title">Hangi sınava hazırlanıyorsun?</h1>
-        <p className="page-copy">Sınavını seç, o sınavın gerçek formatındaki online denemelerini gör. Her deneme süreli; bitirdiğin anda puanını ve çözümlerini görürsün.</p>
+        <p className="page-copy">Sınavını <strong>Ekle</strong>; o sınavın gerçek formatındaki online denemeleri açılır. Hangi denemelerin açık olduğu planına göre belirlenir: ücretsiz planda her sınavın ilk denemesi, Başlangıç&apos;ta 10 deneme, Çırak ve Uzman&apos;da tüm denemeler.</p>
       </PageHero>
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {HUB_CARDS.map(({ key, ...card }) => <ChoiceCard key={key} {...card} />)}
+        {HUB_CARDS.map(({ key, exam, ...card }) => (
+          <ChoiceCard
+            key={key}
+            {...card}
+            action={
+              exam === "ESOL" ? (
+                <Link href="/esol" className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white" style={{ background: card.colour }}>{mine.includes("ESOL") ? "Eklendi · Aç" : "Ekle · seviye seç"}</Link>
+              ) : exam ? (
+                <ExamAddButton code={exam} name={card.title} colour={card.colour} added={mine.includes(exam)} dashboardHref={card.href} signInNext="/denemeler" />
+              ) : undefined
+            }
+          />
+        ))}
       </div>
     </main>
   );
