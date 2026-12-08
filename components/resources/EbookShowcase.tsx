@@ -1,11 +1,24 @@
 "use client";
 
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { useId, useRef, useState } from "react";
 import type { NetfenerEbook } from "@/lib/netfener-ebooks";
+import { displayFont } from "@/lib/display-font";
 import styles from "./EbookShowcase.module.css";
 
-export function EbookShowcase({ book }: { book: NetfenerEbook }) {
+/**
+ * A book in 3D that turns on hover and opens a 10-page preview. "panel" (default) shows it on a light
+ * stage; "card" puts it on a coloured stage, standing out of the top, with a faded word behind it,
+ * to match the exam cards elsewhere on the site.
+ */
+export function EbookShowcase({ book, variant = "panel", from, to, ghost }: {
+  book: NetfenerEbook;
+  variant?: "panel" | "card";
+  from?: string;
+  to?: string;
+  ghost?: string;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [page, setPage] = useState(1);
@@ -15,7 +28,9 @@ export function EbookShowcase({ book }: { book: NetfenerEbook }) {
     setOpen(true);
     dialog.current?.showModal();
   }
-  return <div className={styles.showcase}>
+  const card = variant === "card";
+  return <div className={card ? styles.cardShowcase : styles.showcase} style={card ? { "--from": from, "--to": to } as CSSProperties : undefined}>
+    {card ? <span className={styles.ghost} aria-hidden="true"><span className={displayFont.className}>{ghost}</span></span> : null}
     <button type="button" className={styles.stage} onClick={preview} aria-label={book.title + ": 10 sayfalık önizlemeyi aç"}>
       <span className={styles.book}>
         <span className={styles.front}><Image src={book.cover} alt={book.title + " kitap kapağı"} fill sizes="240px" /></span>
@@ -26,8 +41,14 @@ export function EbookShowcase({ book }: { book: NetfenerEbook }) {
         <span className={styles.bottom} aria-hidden="true" />
       </span>
     </button>
-    <p className={styles.hint}>360° keşfet · Önizlemek için dokun</p>
-    <button type="button" className="secondary-button" onClick={preview}>10 sayfalık önizlemeyi incele</button>
+    {card ? (
+      <button type="button" className={styles.glassButton} onClick={preview}>10 sayfalık önizleme</button>
+    ) : (
+      <>
+        <p className={styles.hint}>360° keşfet · Önizlemek için dokun</p>
+        <button type="button" className="secondary-button" onClick={preview}>10 sayfalık önizlemeyi incele</button>
+      </>
+    )}
     <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId}
       onClose={() => setOpen(false)}
       onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}

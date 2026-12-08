@@ -1,16 +1,17 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ClipboardCheck, GraduationCap, Languages } from "lucide-react";
+import { ArrowUpRight, ClipboardCheck, GraduationCap, Languages } from "lucide-react";
 import { discountPercent, formatTRY } from "@/lib/pricing";
 import { EXAM_META } from "@/lib/exam-types";
+import { displayFont } from "@/lib/display-font";
 import type { ExamCode } from "@/lib/generated/prisma/enums";
 
 export type GroupCategory = "PREP_GROUP" | "TRANSLATION_SUPPORT" | "MOCK_CAMP";
 
-export const GROUP_SECTIONS: { category: GroupCategory; title: string; word: string; colour: string; icon: typeof GraduationCap }[] = [
-  { category: "PREP_GROUP", title: "Hazırlık Grupları", word: "HAZIRLIK", colour: "#6d28d9", icon: GraduationCap },
-  { category: "TRANSLATION_SUPPORT", title: "Destekleyici Gruplar", word: "DESTEKLEYİCİ GRUP", colour: "#f97316", icon: Languages },
-  { category: "MOCK_CAMP", title: "Soru & Deneme Grupları", word: "SORU & DENEME", colour: "#0369a1", icon: ClipboardCheck },
+export const GROUP_SECTIONS: { category: GroupCategory; title: string; word: string; blurb: string; icon: typeof GraduationCap }[] = [
+  { category: "PREP_GROUP", title: "Hazırlık Grupları", word: "Hazırlık", blurb: "Konu anlatımından sınav gününe, baştan sona hazırlık.", icon: GraduationCap },
+  { category: "TRANSLATION_SUPPORT", title: "Destekleyici Gruplar", word: "Destek", blurb: "Çeviri ve eksik konular için tamamlayıcı dersler.", icon: Languages },
+  { category: "MOCK_CAMP", title: "Soru & Deneme Grupları", word: "Soru & Deneme", blurb: "Bol soru, deneme sınavı ve ayrıntılı çözüm.", icon: ClipboardCheck },
 ];
 
 const LEVEL_LABEL: Record<string, string> = {
@@ -35,13 +36,17 @@ export type GroupCourse = {
 };
 
 /**
- * A group course as a poster card: badge, exam pill, the group type in large letters, a short
- * slogan and the level in the corner; then the name and the price with its discount. A course's own
- * poster image is used when it has one.
+ * A group course as an exam card, like the cards in the home hero: the exam's own gradient, its
+ * name large and faded behind, the group type in the poster face, level and icon as glass chips;
+ * below, the name and the price. A course's own poster image is used when it has one. Courses with
+ * no exam take the site's green.
  */
 export function GroupCourseCard({ course }: { course: GroupCourse }) {
   const section = GROUP_SECTIONS.find((s) => s.category === course.category) ?? GROUP_SECTIONS[0];
-  const colour = course.examType ? EXAM_META[course.examType.code]?.solid ?? section.colour : section.colour;
+  const meta = course.examType ? EXAM_META[course.examType.code] : undefined;
+  const from = meta?.from ?? "var(--brand)";
+  const to = meta?.to ?? "var(--brand-strong)";
+  const label = meta?.shortLabel ?? course.examType?.name ?? "İngilizce";
   const Icon = section.icon;
   const percent = discountPercent(String(course.basePrice), String(course.salePrice));
   const level = course.level ? LEVEL_LABEL[course.level] ?? null : null;
@@ -49,38 +54,52 @@ export function GroupCourseCard({ course }: { course: GroupCourse }) {
     <Link
       href={`/packages/${course.slug}`}
       id={`kurs-${course.slug}`}
-      className="group flex flex-col rounded-3xl bg-white p-3.5 shadow-[0_18px_45px_rgb(15_23_42/.08)] transition hover:-translate-y-1 hover:shadow-[0_24px_55px_rgb(15_23_42/.14)] dark:bg-[color:var(--surface)]"
-      style={{ "--poster": colour } as CSSProperties}
+      className="group flex flex-col rounded-[28px] border border-[color:var(--border)] bg-[color:var(--surface)] p-2.5 shadow-[0_14px_40px_rgb(15_23_42/.07)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_26px_60px_rgb(15_23_42/.14)]"
+      style={{ "--from": from, "--to": to } as CSSProperties}
     >
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl" style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${colour} 14%, white) 0%, color-mix(in srgb, ${colour} 32%, white) 100%)` }}>
+      <div className="relative aspect-[5/4] overflow-hidden rounded-[22px] bg-[linear-gradient(150deg,var(--from),var(--to))] p-5 text-white shadow-[inset_0_1px_0_rgb(255_255_255/.35)]">
         {course.posterImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- admin-provided poster URL
           <img src={course.posterImageUrl} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />
         ) : (
           <>
-            <Icon aria-hidden="true" strokeWidth={1.25} className="absolute -right-6 bottom-6 size-[62%] text-[color:var(--poster)] opacity-25 transition group-hover:scale-105" />
-            <div className="absolute inset-x-0 top-[17%] px-0">
-              <span className="inline-block rounded-r-full py-1.5 pl-5 pr-7 text-[clamp(15px,1.6vw,20px)] font-black uppercase tracking-tight text-white" style={{ background: colour }}>
-                {(course.examType && EXAM_META[course.examType.code]?.shortLabel) ?? course.examType?.name ?? "İngilizce"}
-              </span>
-              <p className="mt-2 px-5 text-[clamp(20px,2.2vw,28px)] font-black uppercase leading-none tracking-tight text-slate-900">{section.word}</p>
-              {course.subtitle ? <p className="mt-2 line-clamp-2 px-5 text-sm font-bold italic text-slate-800">&ldquo;{course.subtitle}&rdquo;</p> : null}
-            </div>
-            {level ? (
-              <div className="absolute bottom-0 left-0 flex h-[34%] w-[62%] items-center rounded-tr-[999px] pl-5 pr-8 text-white" style={{ background: colour }}>
-                <span className="text-[clamp(18px,1.9vw,24px)] font-extrabold leading-tight">{level}</span>
+            {/* The exam's name, huge and faded, leaning out of the corner as on the hero cards. */}
+            <span aria-hidden="true" className={`${displayFont.className} pointer-events-none absolute -bottom-6 -right-3 whitespace-nowrap text-[clamp(86px,9vw,120px)] uppercase leading-none opacity-[.12] transition duration-500 group-hover:-translate-x-2 group-hover:opacity-20`}>
+              {label.split(" ")[0]}
+            </span>
+            <div className="relative flex h-full flex-col">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-lg font-extrabold tracking-tight">{label}</span>
+                <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold backdrop-blur-sm ring-1 ring-white/30">{course.badgeLabel ?? "Kayıtlar açık"}</span>
               </div>
-            ) : null}
+              <p className={`${displayFont.className} mt-auto text-[clamp(30px,3vw,40px)] uppercase leading-[.95]`}>{section.word}</p>
+              {course.subtitle ? <p className="mt-1.5 line-clamp-2 max-w-[30ch] text-[13px] font-medium leading-snug text-white/85">{course.subtitle}</p> : null}
+              <div className="mt-4 flex items-center justify-between gap-3">
+                {level ? <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold ring-1 ring-white/30 backdrop-blur-sm">{level}</span> : <span />}
+                <span className="grid size-10 place-items-center rounded-xl bg-white/20 shadow-[inset_0_1px_0_rgb(255_255_255/.4)] ring-1 ring-white/30 backdrop-blur-sm transition duration-300 group-hover:rotate-6">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+              </div>
+            </div>
           </>
         )}
-        <span className="absolute left-2.5 top-2.5 rounded-md bg-white px-2 py-0.5 text-xs font-bold text-slate-900 shadow-sm">{course.badgeLabel ?? "Hemen Katıl 🔥"}</span>
+        {course.posterImageUrl && course.badgeLabel ? (
+          <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-slate-900 shadow-sm">{course.badgeLabel}</span>
+        ) : null}
       </div>
-      <h3 className="mt-4 min-h-12 px-1 text-[15px] font-bold leading-snug text-slate-600 dark:text-[color:var(--muted)]">{course.title}</h3>
-      <div className="mt-2 flex items-center gap-3 border-t border-slate-200 px-1 pt-3">
-        {percent > 0 ? <span className="rounded-lg bg-red-500 px-2 py-2 text-sm font-black text-white">%{percent}</span> : null}
-        <div className="leading-tight">
-          {percent > 0 ? <del className="block text-sm text-slate-400">{formatTRY(String(course.basePrice))}</del> : null}
-          <span className="block text-xl font-extrabold text-slate-600 dark:text-[color:var(--foreground)]">{formatTRY(String(course.salePrice))}</span>
+      <div className="flex flex-1 flex-col px-2.5 pb-1.5 pt-4">
+        <h3 className="line-clamp-2 text-[15px] font-bold leading-snug text-[color:var(--foreground)]">{course.title}</h3>
+        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+          <div className="flex items-center gap-2.5">
+            {percent > 0 ? <span className="rounded-lg bg-[color:var(--accent-soft)] px-2 py-1 text-xs font-black text-[color:var(--accent-strong)]">−%{percent}</span> : null}
+            <div className="leading-tight">
+              {percent > 0 ? <del className="block text-xs text-[color:var(--muted)]">{formatTRY(String(course.basePrice))}</del> : null}
+              <span className="block text-lg font-extrabold text-[color:var(--foreground)]">{formatTRY(String(course.salePrice))}</span>
+            </div>
+          </div>
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[color:var(--foreground)] text-[color:var(--surface)] transition duration-300 group-hover:bg-[linear-gradient(150deg,var(--from),var(--to))] group-hover:text-white">
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </span>
         </div>
       </div>
     </Link>

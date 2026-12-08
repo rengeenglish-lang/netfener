@@ -52,7 +52,7 @@ export function EbookPurchase({ book, signedIn, offer }: {
     <div className="w-full space-y-4">
       {owned}
       {forSale.length ? (
-        <ul className="grid gap-3 sm:grid-cols-3">
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
           {forSale.map((edition) => {
             const sale = offer.editions[edition]!;
             const alreadyOwned =
@@ -60,7 +60,7 @@ export function EbookPurchase({ book, signedIn, offer }: {
             return (
               <li
                 key={edition}
-                className="flex flex-col rounded-2xl border-2 border-[color:var(--border)] bg-white p-4 transition hover:border-[color:var(--accent)]"
+                className="flex flex-col rounded-2xl border-2 border-[color:var(--border)] bg-[color:var(--surface)] p-4 transition hover:border-[color:var(--accent)]"
               >
                 <p className="text-sm font-extrabold">{EDITION_COPY[edition].label}</p>
                 <p className="mt-1 text-xs leading-5 text-[color:var(--muted)]">{EDITION_COPY[edition].note}</p>
