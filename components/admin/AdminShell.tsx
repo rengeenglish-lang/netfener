@@ -88,11 +88,11 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
     ],
   },
   {
-    label: "AP DENEMELERİ",
+    label: "AP MOCKS",
     items: [
-      { href: "/admin/ap", label: "AP denemelerim", icon: ClipboardCheck },
-      { href: "/admin/ap/degerlendirme", label: "AP değerlendirme sırası", icon: FileCheck2 },
-      { href: "/admin/ap/materyaller", label: "AP materyalleri", icon: BookOpen },
+      { href: "/admin/ap", label: "AP mocks", icon: ClipboardCheck },
+      { href: "/admin/ap/degerlendirme", label: "AP marking queue", icon: FileCheck2 },
+      { href: "/admin/ap/materyaller", label: "AP materials", icon: BookOpen },
     ],
   },
   {
@@ -165,6 +165,8 @@ function SidebarContent({
 }) {
   const pathname = usePathname();
   const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
+  // AP-only students see the AP track in English.
+  const apOnly = Boolean(studentInfo.apOnly);
   // Staff groups start open; a group holding the current page cannot be collapsed.
   const [closedGroups, setClosedGroups] = useState<Set<string>>(() => new Set());
   const toggleGroup = (label: string) =>
@@ -187,7 +189,7 @@ function SidebarContent({
         onClick={onNavigate}
         className="mb-7 flex items-center gap-3 px-3 py-2 text-white"
       >
-        <Logo size={40} tone="dark" subtitle={isAdmin ? "Yönetim paneli" : "Öğrenme alanınız"} />
+        <Logo size={40} tone="dark" subtitle={isAdmin ? "Yönetim paneli" : apOnly ? "AP practice" : "Öğrenme alanınız"} />
       </Link>
       {isAdmin ? null : <StudentSidebar examFamily={examFamily} unreadCount={unreadCount} info={studentInfo} onNavigate={onNavigate} />}
       <nav aria-label="Yönetim menüsü" className={isAdmin ? "space-y-4" : "mt-4 space-y-3"}>
@@ -236,7 +238,7 @@ function SidebarContent({
       >
         <button type="submit" className="dashboard-nav-item w-full">
           <LogOut size={18} aria-hidden="true" />
-          Çıkış yap
+          {apOnly ? "Sign out" : "Çıkış yap"}
         </button>
       </form>
     </>

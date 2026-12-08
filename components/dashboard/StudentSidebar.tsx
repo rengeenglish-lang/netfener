@@ -157,17 +157,17 @@ export function StudentSidebar({
 /** The whole menu for a student on the AP track only (no Netfener plan chosen): AP and nothing else. */
 function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate }: { pathname: string; firstName: string | null; unreadCount: number; onNavigate?: () => void }) {
   const items = [
-    { href: AP_HOME, label: "AP denemelerim", icon: ClipboardCheck },
-    { href: AP_CATALOG, label: "AP dersi ekle", icon: Plus },
-    { href: NOTIFICATIONS_HREF, label: "Bildirimlerim", icon: Bell },
-    { href: "/planlar?sec=1", label: "Netfener planı seç", icon: Sparkles },
+    { href: AP_HOME, label: "My AP mocks", icon: ClipboardCheck },
+    { href: AP_CATALOG, label: "Add an AP subject", icon: Plus },
+    { href: NOTIFICATIONS_HREF, label: "Notifications", icon: Bell },
+    { href: "/planlar?sec=1", label: "Choose a Netfener plan", icon: Sparkles },
   ];
   return (
     <>
-      <p className="mb-2.5 px-1 text-[13px] text-white/70">
-        Merhaba{firstName ? <> <b className="font-bold text-white">{firstName}</b></> : null}
+      <p lang="en" className="mb-2.5 px-1 text-[13px] text-white/70">
+        Hello{firstName ? <> <b className="font-bold text-white">{firstName}</b></> : null}
       </p>
-      <nav aria-label="Öğrenci menüsü" className="space-y-1">
+      <nav lang="en" aria-label="AP menu" className="space-y-1">
         {items.map(({ href, label, icon: Icon }) => {
           const on = pathname === href || (href === AP_HOME && pathname.startsWith(`${AP_HOME}/`));
           return (
@@ -175,7 +175,7 @@ function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate }: { pathname
               <Icon size={20} aria-hidden="true" />
               <span className="text-sm font-bold">{label}</span>
               {href === NOTIFICATIONS_HREF && unreadCount > 0 ? (
-                <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-slate-900" aria-label={`${unreadCount} yeni bildirim`}>{unreadCount > 99 ? "99+" : unreadCount}</span>
+                <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-slate-900" aria-label={`${unreadCount} new notifications`}>{unreadCount > 99 ? "99+" : unreadCount}</span>
               ) : null}
             </Link>
           );

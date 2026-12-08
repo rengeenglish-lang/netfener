@@ -102,10 +102,10 @@ test("students see only published mocks for subjects they added", async () => {
 test("teachers cannot publish; an admin approves", async () => {
   const [teacher, admin] = await Promise.all([account("TEACHER"), account("ADMIN")]);
   const mock = await createMock(teacher, { subjectId: BIO, title: "M", sections: [{ title: "S", directions: "", minutes: 10 }] });
-  await assert.rejects(setMockStatus(teacher, mock.id, "REVIEW"), /en az bir soru/);
+  await assert.rejects(setMockStatus(teacher, mock.id, "REVIEW"), /at least one question/);
   await addQuestion(teacher, mock.id, { section: 0, type: "FRQ", prompt: "?" });
   await setMockStatus(teacher, mock.id, "REVIEW");
-  await assert.rejects(setMockStatus(teacher, mock.id, "PUBLISHED"), /yönetici/);
+  await assert.rejects(setMockStatus(teacher, mock.id, "PUBLISHED"), /admin approval/);
   await setMockStatus(admin, mock.id, "PUBLISHED");
   assert.equal((await db.apMock.findUniqueOrThrow({ where: { id: mock.id } })).status, "PUBLISHED");
 });
@@ -132,7 +132,7 @@ test("one attempt at a time; closed sections lock; time runs out on the server",
   const a = await publishedMock(teacher, admin);
   const b = await publishedMock(teacher, admin);
   const attemptId = await startAttempt(student, a.id);
-  await assert.rejects(startAttempt(student, b.id), /devam eden/);
+  await assert.rejects(startAttempt(student, b.id), /in progress/);
 
   const [q1] = (await runnerState(student, attemptId)).questions;
   await saveAnswers(student, attemptId, [{ questionId: q1.id, response: "z" }]);
@@ -144,7 +144,7 @@ test("one attempt at a time; closed sections lock; time runs out on the server",
   const onBreak = await runnerState(student, attemptId);
   assert.equal(onBreak.sectionEndsAt, null, "break screen");
   assert.equal(onBreak.questions.length, 0);
-  await assert.rejects(saveAnswers(student, attemptId, [{ questionId: q1.id, response: "A" }]), /kapandı/);
+  await assert.rejects(saveAnswers(student, attemptId, [{ questionId: q1.id, response: "A" }]), /closed/);
 
   await startNextSection(student, attemptId);
   const second = await runnerState(student, attemptId);
@@ -185,7 +185,7 @@ test("Değerlendir marks every submitted attempt's MCQs; written answers are mar
   assert.equal((await markingQueue(teacher)).length, 2);
 
   // Q1 has no key yet: the teacher enters it, then marks.
-  await assert.rejects(markMultipleChoice(teacher, mock.id), /doğru cevabı/);
+  await assert.rejects(markMultipleChoice(teacher, mock.id), /no correct answer/);
   const q1 = (await mockForEditing(teacher, mock.id)).questions[0];
   await updateQuestion(teacher, q1.id, { section: 0, type: "MCQ", prompt: "Q1", choices: ["a", "b", "c", "d"], answerKey: "B", marks: 1 });
   await assert.rejects(updateQuestion(teacher, q1.id, { section: 0, type: "MCQ", prompt: "Q1", choices: ["a", "b"], answerKey: "B", marks: 1 }), "choices are fixed once started");
@@ -195,7 +195,7 @@ test("Değerlendir marks every submitted attempt's MCQs; written answers are mar
   assert.deepEqual(forMarking.items.map((i) => i.score), [0, 1, null]);
   const frq = forMarking.items[2];
   await assert.rejects(markQuestion(teacher, attempts[0], frq.id, 7), "above the question's marks");
-  await assert.rejects(markQuestion(teacher, attempts[0], forMarking.items[0].id, 1), /Değerlendir/);
+  await assert.rejects(markQuestion(teacher, attempts[0], forMarking.items[0].id, 1), /Mark/);
   assert.equal(await markQuestion(teacher, attempts[0], frq.id, 4, "Good"), true);
 
   const result = await resultForStudent(s1, attempts[0]);
@@ -245,7 +245,7 @@ test("CSV import adds all questions or none", async () => {
   assert.equal(mock.calculator, true, "calculator allowed for math subjects");
   const bad = await importQuestionsCsv(teacher, mock.id, "section,type,prompt,choiceA,choiceB,answer\n1,MCQ,Q,x,y,A\n2,MCQ,Q,x,y,A\n");
   assert.equal(bad.added, 0);
-  assert.match(bad.errors[0], /Satır 3/);
+  assert.match(bad.errors[0], /Line 3/);
   const good = await importQuestionsCsv(teacher, mock.id, 'section,type,prompt,choiceA,choiceB,answer,marks\n1,MCQ,"What is 2+2, roughly?",4,5,A,2\n1,FRQ,Show your work,,,,3\n');
   assert.deepEqual(good, { added: 2, errors: [] });
   const qs = (await mockForEditing(teacher, mock.id)).questions;

@@ -43,7 +43,7 @@ async function buildStudentInfo(user: { id: string; name: string | null }, hasGo
 /** AP-only students (AP subjects added, no Netfener plan yet) see AP and nothing else. */
 const AP_ONLY_INFO = (name: string | null): StudentSidebarInfo => ({
   firstName: name?.trim().split(/\s+/)[0] ?? null,
-  today: { eyebrow: "AP", label: "AP denemelerine git", href: AP_HOME },
+  today: { eyebrow: "AP", label: "Go to my AP mocks", href: AP_HOME },
   steps: [],
   apOnly: true,
 });

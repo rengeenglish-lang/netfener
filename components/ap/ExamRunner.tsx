@@ -201,7 +201,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
         setConfirm(null);
       } else setError(r.message);
     } catch {
-      setError("Bağlantı yok. İnternet gelince tekrar dene; cevapların bu tarayıcıda saklı.");
+      setError("No connection. Try again when you are back online; your answers are kept in this browser.");
     } finally {
       setBusy(false);
       closing.current = false;
@@ -218,7 +218,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
     for (const m of AP_WARNINGS_MIN) {
       if (left <= m * 60_000 && left > (m - 1) * 60_000 && !warned.current.has(m)) {
         warned.current.add(m);
-        setNotice(`Bu bölümde ${m} dakika kaldı.`);
+        setNotice(`${m} minute${m === 1 ? "" : "s"} left in this section.`);
       }
     }
     if (left <= 0 && !closing.current && !busy) {
@@ -259,28 +259,28 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
   const font = { fontSize: `${textSize}rem` };
 
   return (
-    <div className={`fixed inset-0 z-[70] flex flex-col overflow-hidden ${frame}`} style={contrast ? undefined : EXAM_THEME} data-contrast={contrast || undefined}>
+    <div lang="en" className={`fixed inset-0 z-[70] flex flex-col overflow-hidden ${frame}`} style={contrast ? undefined : EXAM_THEME} data-contrast={contrast || undefined}>
       <header className={`flex flex-wrap items-center gap-3 border-b px-4 py-2.5 ${card}`}>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-black">{state.mockTitle}</p>
-          <p className="truncate text-xs opacity-75">{section ? `Bölüm ${state.sectionIndex + 1}/${state.sections.length}: ${section.title}` : ""}</p>
+          <p className="truncate text-xs opacity-75">{section ? `Section ${state.sectionIndex + 1} of ${state.sections.length}: ${section.title}` : ""}</p>
         </div>
         <span aria-live="polite" className="flex items-center gap-1 text-xs font-semibold opacity-80">
-          {saveState === "offline" ? <><WifiOff size={14} aria-hidden="true" /> Çevrimdışı: bağlanınca kaydedilecek</> : saveState === "saving" ? "Kaydediliyor…" : saveState === "error" ? "Kaydedilemedi" : "Kaydedildi"}
+          {saveState === "offline" ? <><WifiOff size={14} aria-hidden="true" /> Offline: will save when reconnected</> : saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved"}
         </span>
         {left !== null ? (
-          <span role="timer" aria-label={`Kalan süre ${formatClock(left)}`} className={`rounded-lg px-3 py-1 font-mono text-lg font-black tabular-nums ${left < 60_000 ? "bg-red-600 text-white" : left < 300_000 ? "bg-amber-300 text-black" : contrast ? "border border-yellow-200" : "bg-slate-100 text-slate-900"}`}>
+          <span role="timer" aria-label={`Time remaining ${formatClock(left)}`} className={`rounded-lg px-3 py-1 font-mono text-lg font-black tabular-nums ${left < 60_000 ? "bg-red-600 text-white" : left < 300_000 ? "bg-amber-300 text-black" : contrast ? "border border-yellow-200" : "bg-slate-100 text-slate-900"}`}>
             {formatClock(left)}
           </span>
         ) : null}
         <div className="flex items-center gap-1">
-          <button type="button" onClick={() => { const v = textSize >= 1.5 ? 1 : +(textSize + 0.25).toFixed(2); setTextSize(v); }} aria-label={`Yazı boyutu (${Math.round(textSize * 100)}%)`} className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Type size={18} aria-hidden="true" /></button>
-          <button type="button" onClick={() => { setContrast(!contrast); }} aria-pressed={contrast} aria-label="Yüksek karşıtlık" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Contrast size={18} aria-hidden="true" /></button>
-          {state.calculator ? <button type="button" onClick={() => setPanel(panel === "calc" ? null : "calc")} aria-pressed={panel === "calc"} aria-label="Hesap makinesi" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Calculator size={18} aria-hidden="true" /></button> : null}
-          {state.scratchNotes ? <button type="button" onClick={() => setPanel(panel === "notes" ? null : "notes")} aria-pressed={panel === "notes"} aria-label="Karalama notları" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><NotebookPen size={18} aria-hidden="true" /></button> : null}
+          <button type="button" onClick={() => { const v = textSize >= 1.5 ? 1 : +(textSize + 0.25).toFixed(2); setTextSize(v); }} aria-label={`Text size (${Math.round(textSize * 100)}%)`} className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Type size={18} aria-hidden="true" /></button>
+          <button type="button" onClick={() => { setContrast(!contrast); }} aria-pressed={contrast} aria-label="High contrast" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Contrast size={18} aria-hidden="true" /></button>
+          {state.calculator ? <button type="button" onClick={() => setPanel(panel === "calc" ? null : "calc")} aria-pressed={panel === "calc"} aria-label="Calculator" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><Calculator size={18} aria-hidden="true" /></button> : null}
+          {state.scratchNotes ? <button type="button" onClick={() => setPanel(panel === "notes" ? null : "notes")} aria-pressed={panel === "notes"} aria-label="Scratch notes" className="rounded-lg p-2 hover:bg-black/10 focus-ring"><NotebookPen size={18} aria-hidden="true" /></button> : null}
         </div>
         {state.sectionEndsAt ? (
-          <button type="button" disabled={busy} onClick={() => setConfirm("submit")} className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-black text-white disabled:opacity-60">Sınavı bitir</button>
+          <button type="button" disabled={busy} onClick={() => setConfirm("submit")} className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-black text-white disabled:opacity-60">Submit exam</button>
         ) : null}
       </header>
 
@@ -291,22 +291,22 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
         // The break screen between sections.
         <main className="flex flex-1 items-center justify-center overflow-auto p-6" style={font}>
           <div className={`max-w-xl rounded-2xl border p-6 ${card}`}>
-            <h1 className="text-xl font-black">Mola</h1>
-            <p className="mt-2 opacity-80">Bölüm {state.sectionIndex} kapandı; o bölümün cevapları artık değiştirilemez. Hazır olduğunda sonraki bölüme başla. Süre, başladığında işlemeye başlar.</p>
+            <h1 className="text-xl font-black">Break</h1>
+            <p className="mt-2 opacity-80">Section {state.sectionIndex} is closed; its answers can no longer be changed. Start the next section when you are ready. The timer starts when you begin.</p>
             {section ? (
               <div className="mt-4">
-                <p className="font-bold">Bölüm {state.sectionIndex + 1}: {section.title} · {section.minutes} dk</p>
+                <p className="font-bold">Section {state.sectionIndex + 1}: {section.title} · {section.minutes} min</p>
                 {section.directions ? <p className="mt-1 whitespace-pre-line text-sm opacity-80">{section.directions}</p> : null}
               </div>
             ) : null}
-            <button type="button" disabled={busy} onClick={() => void run(() => apStartNextSectionAction(state.attemptId))} className="mt-5 rounded-lg bg-[color:var(--brand)] px-5 py-2.5 font-black text-white disabled:opacity-60">Sonraki bölüme başla</button>
+            <button type="button" disabled={busy} onClick={() => void run(() => apStartNextSectionAction(state.attemptId))} className="mt-5 rounded-lg bg-[color:var(--brand)] px-5 py-2.5 font-black text-white disabled:opacity-60">Start next section</button>
           </div>
         </main>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          <nav aria-label="Sorular" className={`shrink-0 overflow-auto border-b p-3 md:w-56 md:border-b-0 md:border-r ${card}`}>
-            {section?.directions ? <details className="mb-3 text-xs"><summary className="cursor-pointer font-bold">Bölüm yönergesi</summary><p className="mt-1 whitespace-pre-line opacity-80">{section.directions}</p></details> : null}
-            <p className="mb-2 text-xs opacity-75">{questions.length - unanswered} cevaplandı · {unanswered} boş · {questions.filter((x) => answers[x.id]?.flagged).length} işaretli</p>
+          <nav aria-label="Questions" className={`shrink-0 overflow-auto border-b p-3 md:w-56 md:border-b-0 md:border-r ${card}`}>
+            {section?.directions ? <details className="mb-3 text-xs"><summary className="cursor-pointer font-bold">Section directions</summary><p className="mt-1 whitespace-pre-line opacity-80">{section.directions}</p></details> : null}
+            <p className="mb-2 text-xs opacity-75">{questions.length - unanswered} answered · {unanswered} unanswered · {questions.filter((x) => answers[x.id]?.flagged).length} flagged</p>
             <ol className="grid grid-cols-6 gap-1.5 md:grid-cols-4">
               {questions.map((x, i) => {
                 const a = answered(x.id);
@@ -317,7 +317,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
                       type="button"
                       onClick={() => setCurrent(i)}
                       aria-current={i === current ? "step" : undefined}
-                      aria-label={`Soru ${i + 1}: ${a ? "cevaplandı" : "boş"}${f ? ", işaretli" : ""}`}
+                      aria-label={`Question ${i + 1}: ${a ? "answered" : "unanswered"}${f ? ", flagged" : ""}`}
                       className={`relative h-9 w-full rounded-md border text-sm font-bold focus-ring ${i === current ? "ring-2 ring-[color:var(--brand)]" : ""} ${a ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : ""}`}
                     >
                       {i + 1}
@@ -327,22 +327,22 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
                 );
               })}
             </ol>
-            <button type="button" disabled={busy} onClick={() => setConfirm("section")} className="mt-4 w-full rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-60">{isLast ? "Son bölümü bitir ve teslim et" : "Bu bölümü bitir"}</button>
+            <button type="button" disabled={busy} onClick={() => setConfirm("section")} className="mt-4 w-full rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-60">{isLast ? "Finish last section and submit" : "Finish this section"}</button>
           </nav>
 
           <main className="min-h-0 flex-1 overflow-auto p-4 sm:p-6" style={font}>
             {q ? (
               <article aria-labelledby={`q-${q.id}`} className={`mx-auto max-w-3xl rounded-2xl border p-5 ${card}`}>
                 <div className="flex items-center justify-between gap-3">
-                  <h1 id={`q-${q.id}`} className="text-sm font-black">Soru {current + 1} / {questions.length} <span className="font-semibold opacity-70">· {q.marks} puan</span></h1>
+                  <h1 id={`q-${q.id}`} className="text-sm font-black">Question {current + 1} of {questions.length} <span className="font-semibold opacity-70">· {q.marks} {q.marks === 1 ? "mark" : "marks"}</span></h1>
                   <button type="button" onClick={() => change(q.id, { flagged: !answers[q.id]?.flagged })} aria-pressed={Boolean(answers[q.id]?.flagged)} className="flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold focus-ring">
-                    <Flag size={14} aria-hidden="true" className={answers[q.id]?.flagged ? "fill-amber-400 text-amber-500" : ""} /> {answers[q.id]?.flagged ? "İşaretli" : "İşaretle"}
+                    <Flag size={14} aria-hidden="true" className={answers[q.id]?.flagged ? "fill-amber-400 text-amber-500" : ""} /> {answers[q.id]?.flagged ? "Flagged" : "Flag for review"}
                   </button>
                 </div>
                 <p className="mt-4 whitespace-pre-line leading-relaxed">{q.prompt}</p>
                 {q.type === "MCQ" ? (
                   <fieldset className="mt-5 space-y-2">
-                    <legend className="sr-only">Bir seçenek seç</legend>
+                    <legend className="sr-only">Choose one answer</legend>
                     {choiceLetters(q.choices.length).map((letter, i) => {
                       const on = answers[q.id]?.response === letter;
                       return (
@@ -352,11 +352,11 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
                         </label>
                       );
                     })}
-                    {answers[q.id]?.response ? <button type="button" onClick={() => change(q.id, { response: null })} className="text-xs font-bold underline">Seçimi temizle</button> : null}
+                    {answers[q.id]?.response ? <button type="button" onClick={() => change(q.id, { response: null })} className="text-xs font-bold underline">Clear selection</button> : null}
                   </fieldset>
                 ) : (
                   <div className="mt-5">
-                    <label htmlFor={`frq-${q.id}`} className="sr-only">Cevabın</label>
+                    <label htmlFor={`frq-${q.id}`} className="sr-only">Your answer</label>
                     <textarea
                       id={`frq-${q.id}`}
                       rows={12}
@@ -370,21 +370,21 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
                       className={`w-full rounded-xl border p-3 leading-relaxed ${contrast ? "border-yellow-200 bg-black text-yellow-100" : "bg-white text-slate-900"}`}
                       style={font}
                     />
-                    <p id={`wc-${q.id}`} className="mt-1 text-xs opacity-75">{wordCount(answers[q.id]?.response ?? "")}{q.wordLimit ? ` / ${q.wordLimit}` : ""} kelime</p>
+                    <p id={`wc-${q.id}`} className="mt-1 text-xs opacity-75">{wordCount(answers[q.id]?.response ?? "")}{q.wordLimit ? ` / ${q.wordLimit}` : ""} words</p>
                   </div>
                 )}
                 <div className="mt-6 flex justify-between gap-3">
-                  <button type="button" disabled={current === 0} onClick={() => setCurrent(current - 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40"><ChevronLeft size={16} aria-hidden="true" /> Önceki</button>
-                  <button type="button" disabled={current >= questions.length - 1} onClick={() => setCurrent(current + 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40">Sonraki <ChevronRight size={16} aria-hidden="true" /></button>
+                  <button type="button" disabled={current === 0} onClick={() => setCurrent(current - 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40"><ChevronLeft size={16} aria-hidden="true" /> Back</button>
+                  <button type="button" disabled={current >= questions.length - 1} onClick={() => setCurrent(current + 1)} className="flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-40">Next <ChevronRight size={16} aria-hidden="true" /></button>
                 </div>
               </article>
             ) : null}
-            <p className="mx-auto mt-4 max-w-3xl text-center text-[11px] opacity-60">{AP_PRACTICE_LABEL} Kısayollar: Alt+← / Alt+→ sorular arasında, Alt+F işaretle.</p>
+            <p className="mx-auto mt-4 max-w-3xl text-center text-[11px] opacity-60">{AP_PRACTICE_LABEL} Shortcuts: Alt+← / Alt+→ move between questions, Alt+F flags.</p>
           </main>
 
           {panel ? (
-            <aside aria-label={panel === "calc" ? "Hesap makinesi" : "Karalama notları"} className={`w-full shrink-0 border-t p-3 md:w-72 md:border-l md:border-t-0 ${card}`}>
-              <div className="mb-2 flex items-center justify-between"><p className="text-sm font-black">{panel === "calc" ? "Hesap makinesi" : "Karalama notları"}</p><button type="button" onClick={() => setPanel(null)} aria-label="Kapat" className="rounded p-1 focus-ring"><X size={16} aria-hidden="true" /></button></div>
+            <aside aria-label={panel === "calc" ? "Calculator" : "Scratch notes"} className={`w-full shrink-0 border-t p-3 md:w-72 md:border-l md:border-t-0 ${card}`}>
+              <div className="mb-2 flex items-center justify-between"><p className="text-sm font-black">{panel === "calc" ? "Calculator" : "Scratch notes"}</p><button type="button" onClick={() => setPanel(null)} aria-label="Close" className="rounded p-1 focus-ring"><X size={16} aria-hidden="true" /></button></div>
               {panel === "calc" ? <CalculatorPanel contrast={contrast} /> : <NotesPanel attemptId={state.attemptId} contrast={contrast} />}
             </aside>
           ) : null}
@@ -394,20 +394,20 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
       {confirm ? (
         <div role="dialog" aria-modal="true" aria-labelledby="ap-confirm" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4">
           <div className={`w-full max-w-md rounded-2xl border p-5 ${card}`}>
-            <h2 id="ap-confirm" className="text-lg font-black">{confirm === "submit" || isLast ? "Sınavı teslim et?" : "Bu bölümü bitir?"}</h2>
+            <h2 id="ap-confirm" className="text-lg font-black">{confirm === "submit" || isLast ? "Submit the exam?" : "Finish this section?"}</h2>
             <p className="mt-2 text-sm opacity-80">
-              {unanswered ? `Bu bölümde ${unanswered} boş soru var. ` : ""}
-              {confirm === "submit" || isLast ? "Teslim ettikten sonra hiçbir cevap değiştirilemez; kalan bölümler boş sayılır." : "Bu bölüm kilitlenir ve cevapları değiştirilemez."}
+              {unanswered ? `${unanswered} question${unanswered === 1 ? " is" : "s are"} unanswered in this section. ` : ""}
+              {confirm === "submit" || isLast ? "After you submit, no answers can be changed; any remaining sections count as unanswered." : "This section will lock and its answers cannot be changed."}
             </p>
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" autoFocus onClick={() => setConfirm(null)} className="rounded-lg border px-4 py-2 text-sm font-bold">Vazgeç</button>
+              <button type="button" autoFocus onClick={() => setConfirm(null)} className="rounded-lg border px-4 py-2 text-sm font-bold">Cancel</button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void run(() => (confirm === "submit" ? apSubmitAction(state.attemptId, pendingList()) : apFinishSectionAction(state.attemptId, pendingList())))}
                 className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-black text-white disabled:opacity-60"
               >
-                {confirm === "submit" || isLast ? "Evet, teslim et" : "Evet, bitir"}
+                {confirm === "submit" || isLast ? "Yes, submit" : "Yes, finish"}
               </button>
             </div>
           </div>
@@ -429,16 +429,16 @@ function CalculatorPanel({ contrast }: { contrast: boolean }) {
   };
   return (
     <div>
-      <label htmlFor="ap-calc" className="sr-only">İşlem</label>
+      <label htmlFor="ap-calc" className="sr-only">Expression</label>
       <input id="ap-calc" value={expr} onChange={(e) => setExpr(e.target.value)} onKeyDown={(e) => e.key === "Enter" && commit()} className={`w-full rounded-lg border px-2 py-2 font-mono ${contrast ? "border-yellow-200 bg-black" : "bg-white text-slate-900"}`} autoComplete="off" />
       <p aria-live="polite" className="mt-1 h-5 text-right font-mono text-sm">{expr ? (result === null ? "—" : `= ${result}`) : ""}</p>
       <div className="mt-2 grid grid-cols-4 gap-1">
         {keys.map((k) => <button key={k} type="button" onClick={() => setExpr((e) => e + k)} className="rounded-md border py-1.5 text-sm font-bold">{k.replace("(", "")}</button>)}
         <button type="button" onClick={() => setExpr("")} className="rounded-md border py-1.5 text-sm font-bold">C</button>
-        <button type="button" onClick={() => setExpr((e) => e.slice(0, -1))} className="rounded-md border py-1.5 text-sm font-bold" aria-label="Sil">⌫</button>
+        <button type="button" onClick={() => setExpr((e) => e.slice(0, -1))} className="rounded-md border py-1.5 text-sm font-bold" aria-label="Delete">⌫</button>
         <button type="button" onClick={commit} className="col-span-2 rounded-md bg-[color:var(--brand)] py-1.5 text-sm font-black text-white">=</button>
       </div>
-      <p className="mt-2 text-[11px] opacity-70">sin, cos, tan (radyan), log, ln, abs, sqrt da yazılabilir.</p>
+      <p className="mt-2 text-[11px] opacity-70">You can also type sin, cos, tan (radians), log, ln, abs and sqrt.</p>
       {history.length ? <ul className="mt-2 space-y-0.5 font-mono text-xs opacity-80">{history.map((h, i) => <li key={i}>{h}</li>)}</ul> : null}
     </div>
   );
@@ -451,9 +451,9 @@ function NotesPanel({ attemptId, contrast }: { attemptId: string; contrast: bool
   const [text, setText] = useState(() => store.get(key, ""));
   return (
     <div>
-      <label htmlFor="ap-notes" className="sr-only">Karalama notları</label>
+      <label htmlFor="ap-notes" className="sr-only">Scratch notes</label>
       <textarea id="ap-notes" rows={14} value={text} onChange={(e) => { setText(e.target.value); store.set(key, e.target.value); }} className={`w-full rounded-lg border p-2 text-sm ${contrast ? "border-yellow-200 bg-black" : "bg-white text-slate-900"}`} />
-      <p className="mt-1 text-[11px] opacity-70">Notlar yalnızca bu tarayıcıda kalır; öğretmene gönderilmez.</p>
+      <p className="mt-1 text-[11px] opacity-70">Notes stay in this browser only; they are not sent to your teacher.</p>
     </div>
   );
 }

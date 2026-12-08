@@ -3,7 +3,7 @@
  * Netfener's own practice material and is labelled that way wherever it is shown.
  */
 
-export const AP_PRACTICE_LABEL = "Netfener deneme materyali. Resmî bir sınav değildir; sınav sahibi kurumla bir bağlantısı yoktur.";
+export const AP_PRACTICE_LABEL = "Netfener practice material. This is not an official exam and is not affiliated with or endorsed by the exam owner.";
 export const AP_HOME = "/dashboard/ap";
 export const AP_CATALOG = "/ap";
 
@@ -14,7 +14,7 @@ export const AP_WARNINGS_MIN = [5, 1] as const;
 /** How often the exam screen saves, besides on every change. */
 export const AP_AUTOSAVE_MS = 5_000;
 
-export const MOCK_STATUS_LABEL = { DRAFT: "Taslak", REVIEW: "Onay bekliyor", PUBLISHED: "Yayında", ARCHIVED: "Arşivde" } as const;
+export const MOCK_STATUS_LABEL = { DRAFT: "Draft", REVIEW: "Awaiting approval", PUBLISHED: "Published", ARCHIVED: "Archived" } as const;
 
 export const CHOICE_LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
 
@@ -126,10 +126,10 @@ export function parseCsv(text: string): string[][] {
 export function questionsFromCsv(text: string, sectionCount: number): { questions: CsvQuestion[]; errors: string[] } {
   const rows = parseCsv(text);
   const errors: string[] = [];
-  if (!rows.length) return { questions: [], errors: ["Dosya boş."] };
+  if (!rows.length) return { questions: [], errors: ["The file is empty."] };
   const header = rows[0].map((h) => h.trim().toLowerCase());
   const col = (name: string) => header.indexOf(name.toLowerCase());
-  for (const required of ["section", "type", "prompt"]) if (col(required) < 0) errors.push(`Başlık satırında "${required}" sütunu yok.`);
+  for (const required of ["section", "type", "prompt"]) if (col(required) < 0) errors.push(`The header row has no "${required}" column.`);
   if (errors.length) return { questions: [], errors };
   const get = (r: string[], name: string) => {
     const i = col(name);
@@ -144,16 +144,16 @@ export function questionsFromCsv(text: string, sectionCount: number): { question
     const marks = get(r, "marks") ? Number(get(r, "marks")) : 1;
     const wordLimitRaw = get(r, "wordLimit");
     const wordLimit = wordLimitRaw ? Number(wordLimitRaw) : null;
-    if (!Number.isInteger(section) || section < 1 || section > sectionCount) return errors.push(`Satır ${line}: bölüm 1 ile ${sectionCount} arasında olmalı.`);
-    if (type !== "MCQ" && type !== "FRQ") return errors.push(`Satır ${line}: tür MCQ veya FRQ olmalı.`);
-    if (!prompt) return errors.push(`Satır ${line}: soru metni boş.`);
-    if (!Number.isInteger(marks) || marks < 1 || marks > 100) return errors.push(`Satır ${line}: puan 1 ile 100 arasında bir tam sayı olmalı.`);
-    if (wordLimit !== null && (!Number.isInteger(wordLimit) || wordLimit < 1)) return errors.push(`Satır ${line}: kelime sınırı pozitif bir tam sayı olmalı.`);
+    if (!Number.isInteger(section) || section < 1 || section > sectionCount) return errors.push(`Line ${line}: section must be between 1 and ${sectionCount}.`);
+    if (type !== "MCQ" && type !== "FRQ") return errors.push(`Line ${line}: type must be MCQ or FRQ.`);
+    if (!prompt) return errors.push(`Line ${line}: the question text is empty.`);
+    if (!Number.isInteger(marks) || marks < 1 || marks > 100) return errors.push(`Line ${line}: marks must be a whole number from 1 to 100.`);
+    if (wordLimit !== null && (!Number.isInteger(wordLimit) || wordLimit < 1)) return errors.push(`Line ${line}: the word limit must be a positive whole number.`);
     const choices = ["choiceA", "choiceB", "choiceC", "choiceD", "choiceE"].map((c) => get(r, c)).filter(Boolean);
     const answer = get(r, "answer").toUpperCase() || null;
     if (type === "MCQ") {
-      if (choices.length < 2) return errors.push(`Satır ${line}: çoktan seçmeli soruda en az iki seçenek olmalı.`);
-      if (answer && !choiceLetters(choices.length).includes(answer as (typeof CHOICE_LETTERS)[number])) return errors.push(`Satır ${line}: cevap ${choiceLetters(choices.length).join(", ")} harflerinden biri olmalı.`);
+      if (choices.length < 2) return errors.push(`Line ${line}: a multiple-choice question needs at least two choices.`);
+      if (answer && !choiceLetters(choices.length).includes(answer as (typeof CHOICE_LETTERS)[number])) return errors.push(`Line ${line}: the answer must be one of ${choiceLetters(choices.length).join(", ")}.`);
     }
     questions.push({
       section: section - 1,

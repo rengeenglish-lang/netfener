@@ -33,7 +33,7 @@ import {
 } from "@/server/services/ap.service";
 import type { ApMockStatus } from "@/lib/generated/prisma/enums";
 
-const message = (error: unknown) => (error instanceof ApError ? error.message : "Bir sorun oldu, tekrar dene.");
+const message = (error: unknown) => (error instanceof ApError ? error.message : "Something went wrong. Please try again.");
 const back = (path: string, key: "ok" | "hata", text: string) => `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(text)}`;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "");
 
@@ -74,7 +74,7 @@ export async function startAttemptAction(mockId: string) {
   } catch (e) {
     error = message(e);
   }
-  if (error || !id) redirect(back(`${AP_HOME}/deneme/${mockId}`, "hata", error ?? "Başlatılamadı."));
+  if (error || !id) redirect(back(`${AP_HOME}/deneme/${mockId}`, "hata", error ?? "Could not start."));
   redirect(`/ap/sinav/${id}`);
 }
 
@@ -82,7 +82,7 @@ type RunnerResult = { ok: true; state: RunnerState } | { ok: false; message: str
 
 async function runner(attemptId: string, step?: (user: NonNullable<Awaited<ReturnType<typeof getAuthContext>>>) => Promise<unknown>): Promise<RunnerResult> {
   const user = await getAuthContext();
-  if (!user) return { ok: false, message: "Oturumun kapanmış; tekrar giriş yap." };
+  if (!user) return { ok: false, message: "Your session has ended; please sign in again." };
   try {
     if (step) await step(user);
     return { ok: true, state: await runnerState(user, attemptId) };
@@ -98,7 +98,7 @@ export async function apRunnerStateAction(attemptId: string) {
 /** Autosave from the exam screen (also the offline queue on reconnect). */
 export async function apSaveAction(attemptId: string, answers: AnswerInput[]): Promise<{ ok: boolean; message?: string }> {
   const user = await getAuthContext();
-  if (!user) return { ok: false, message: "Oturumun kapanmış; tekrar giriş yap." };
+  if (!user) return { ok: false, message: "Your session has ended; please sign in again." };
   try {
     await saveAnswers(user, attemptId, Array.isArray(answers) ? answers.slice(0, 200) : []);
     return { ok: true };
@@ -158,8 +158,8 @@ export async function createMockAction(formData: FormData) {
   } catch (e) {
     error = message(e);
   }
-  if (error || !id) redirect(back(`${MOCKS}/yeni`, "hata", error ?? "Kaydedilemedi."));
-  redirect(back(`${MOCKS}/${id}`, "ok", "Deneme oluşturuldu. Şimdi soruları ekle."));
+  if (error || !id) redirect(back(`${MOCKS}/yeni`, "hata", error ?? "Could not save."));
+  redirect(back(`${MOCKS}/${id}`, "ok", "Mock created. Now add the questions."));
 }
 
 /** Runs a teacher step and comes back to the mock page with a short message. */
@@ -178,11 +178,11 @@ async function onMock(mockId: string, okText: string, step: (user: NonNullable<A
 }
 
 export async function updateMockAction(mockId: string, formData: FormData) {
-  await onMock(mockId, "Kaydedildi.", (user) => updateMock(user, mockId, mockInput(formData)));
+  await onMock(mockId, "Saved.", (user) => updateMock(user, mockId, mockInput(formData)));
 }
 
 export async function setMockStatusAction(mockId: string, status: ApMockStatus) {
-  const text: Record<ApMockStatus, string> = { DRAFT: "Taslağa alındı.", REVIEW: "Onaya gönderildi.", PUBLISHED: "Yayınlandı.", ARCHIVED: "Arşivlendi." };
+  const text: Record<ApMockStatus, string> = { DRAFT: "Moved back to draft.", REVIEW: "Sent for approval.", PUBLISHED: "Published.", ARCHIVED: "Archived." };
   await onMock(mockId, text[status], (user) => setMockStatus(user, mockId, status));
 }
 
@@ -200,15 +200,15 @@ function questionInput(f: FormData): QuestionInput {
 }
 
 export async function addQuestionAction(mockId: string, formData: FormData) {
-  await onMock(mockId, "Soru eklendi.", (user) => addQuestion(user, mockId, questionInput(formData)));
+  await onMock(mockId, "Question added.", (user) => addQuestion(user, mockId, questionInput(formData)));
 }
 
 export async function updateQuestionAction(mockId: string, questionId: string, formData: FormData) {
-  await onMock(mockId, "Soru kaydedildi.", (user) => updateQuestion(user, questionId, questionInput(formData)));
+  await onMock(mockId, "Question saved.", (user) => updateQuestion(user, questionId, questionInput(formData)));
 }
 
 export async function deleteQuestionAction(mockId: string, questionId: string) {
-  await onMock(mockId, "Soru silindi.", (user) => deleteQuestion(user, questionId));
+  await onMock(mockId, "Question deleted.", (user) => deleteQuestion(user, questionId));
 }
 
 export async function importCsvAction(mockId: string, formData: FormData) {
@@ -217,7 +217,7 @@ export async function importCsvAction(mockId: string, formData: FormData) {
   await onMock(mockId, "", async (user) => {
     const { added, errors } = await importQuestionsCsv(user, mockId, text);
     if (errors.length) throw new ApError(errors.slice(0, 5).join(" "));
-    return `${added} soru eklendi.`;
+    return `${added} question(s) added.`;
   });
 }
 
@@ -225,8 +225,8 @@ export async function importCsvAction(mockId: string, formData: FormData) {
 export async function markMultipleChoiceAction(mockId: string) {
   await onMock(mockId, "", async (user) => {
     const { attempts, finished } = await markMultipleChoice(user, mockId);
-    if (!attempts) return "Değerlendirilecek teslim edilmiş deneme yok.";
-    return `${attempts} denemenin çoktan seçmeli soruları puanlandı. ${finished} deneme tamamlandı; yazılı cevaplar değerlendirme sırasında.`;
+    if (!attempts) return "There are no submitted attempts to mark.";
+    return `Multiple-choice answers marked on ${attempts} attempt(s). ${finished} fully marked; written answers are waiting in the marking queue.`;
   });
 }
 
@@ -241,7 +241,7 @@ export async function markQuestionAction(attemptId: string, questionId: string, 
     error = message(e);
   }
   revalidatePath(path);
-  redirect(back(path, error ? "hata" : "ok", error ?? (done ? "Tüm sorular değerlendirildi; öğrenciye bildirildi." : "Kaydedildi.")) + `#q-${questionId}`);
+  redirect(back(path, error ? "hata" : "ok", error ?? (done ? "All questions marked; the student has been notified." : "Saved.")) + `#q-${questionId}`);
 }
 
 // ---------------------------------------------------------------- materials (admins)
@@ -257,7 +257,7 @@ export async function createMaterialAction(formData: FormData) {
     error = message(e);
   }
   revalidatePath(MATERIALS);
-  redirect(back(MATERIALS, error ? "hata" : "ok", error ?? "Materyal eklendi."));
+  redirect(back(MATERIALS, error ? "hata" : "ok", error ?? "Material added."));
 }
 
 export async function setMaterialFreeAction(materialId: string, isFree: boolean) {

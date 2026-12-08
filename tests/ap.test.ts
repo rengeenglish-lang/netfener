@@ -28,7 +28,7 @@ test("sections and CSV parsing", () => {
   assert.deepEqual(parseSections([{ title: " A ", minutes: "15" }, { title: "", minutes: 5 }, null]), [{ title: "A", directions: "", minutes: 15 }]);
   assert.deepEqual(parseCsv('a,"b,c","d ""e"""\r\n\n1,2,3'), [["a", "b,c", 'd "e"'], ["1", "2", "3"]]);
   const { questions, errors } = questionsFromCsv("section,type,prompt,choiceA,choiceB,answer\n1,MCQ,Q,x,y,C\n1,FRQ,W,,,\n", 1);
-  assert.match(errors[0], /Satır 2/);
+  assert.match(errors[0], /Line 2/);
   assert.equal(questions.length, 1);
   assert.equal(formatClock(65_000), "1:05");
   assert.equal(formatClock(3_725_000), "1:02:05");
