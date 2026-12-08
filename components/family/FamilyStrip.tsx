@@ -4,7 +4,7 @@ import { familyOf } from "@/server/services/family.service";
 import { FAMILY_HOME } from "@/lib/family";
 import { switchProfileAction } from "@/app/actions/family";
 
-/** Dashboard home: once the Family / Friends is paid, the owner sees their family and "Aile üyesi ekle". */
+/** Dashboard home: once the Gold is paid, the owner sees their family and "Aile üyesi ekle". */
 export async function FamilyStrip({ userId }: { userId: string }) {
   const family = await familyOf(userId);
   if (!family?.isOwner || !family.plan) return null;
@@ -12,7 +12,7 @@ export async function FamilyStrip({ userId }: { userId: string }) {
   return (
     <section className="dashboard-panel mb-6 flex flex-wrap items-center justify-between gap-4" aria-labelledby="family-strip-title">
       <div>
-        <p className="eyebrow flex items-center gap-2"><Users size={15} aria-hidden="true" /> Family / Friends</p>
+        <p className="eyebrow flex items-center gap-2"><Users size={15} aria-hidden="true" /> Gold</p>
         <h2 id="family-strip-title" className="mt-1 text-lg font-black text-[color:var(--foreground)]">Aile üyeleri · {members.length}/{slots}</h2>
         <p className="text-sm text-[color:var(--muted)]">Her üyenin kendi paneli ve gelişim raporu var.</p>
       </div>

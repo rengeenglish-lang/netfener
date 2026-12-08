@@ -57,7 +57,7 @@ test("monthly allowances follow the plan cards", () => {
   assert.deepEqual(all("BASLANGIC"), { live: 0, club: 0, writing: 0, speaking: 0, ebooks: 0 });
   assert.deepEqual(all("CIRAK"), { live: 2, club: 2, writing: 2, speaking: 2, ebooks: 0 });
   assert.deepEqual(all("UZMAN"), { live: 4, club: 4, writing: Infinity, speaking: Infinity, ebooks: 2 });
-  // Family / Friends has everything Premium has, for every profile.
+  // Gold has everything Premium has, for every profile.
   for (const key of ["liveLessons", "speakingClub", "writingChecks", "speakingChecks", "ebooks"] as const) assert.equal(limitFor(null, true, key), limitFor("UZMAN", false, key));
 });
 

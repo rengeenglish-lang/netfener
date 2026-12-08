@@ -36,7 +36,7 @@ export async function Navbar() {
   // Learners who picked their exams see a countdown to each one on every page.
   const viewer = userId ? await getAuthContext() : null;
   const bar = viewer?.role === "STUDENT" ? await examCountdownBar(viewer.id).catch(() => null) : null;
-  // Inside a family member's profile (Family / Friends): say whose dashboard this is, with a way back.
+  // Inside a family member's profile (Gold): say whose dashboard this is, with a way back.
   const familyOwner = viewer?.familyOwnerId ? await db.user.findUnique({ where: { id: viewer.familyOwnerId }, select: { id: true, name: true } }) : null;
   return (
     <header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-white/90 backdrop-blur-xl">

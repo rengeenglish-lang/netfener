@@ -26,7 +26,7 @@ export function PlanCards({
   favoriteIds?: Set<string>;
   /** Ücretsiz card action: a guest registers, a member who has not picked a plan picks it, "current" shows a badge. */
   free?: "guest" | "choose" | "current" | "hidden";
-  /** Family / Friends sits in the same row as the other plans, so it is seen without scrolling. */
+  /** Gold sits in the same row as the other plans, so it is seen without scrolling. */
   familyActiveUntil?: Date | null;
 }) {
   const byTier = new Map<AnyPlanTier, PlanProduct>(products.filter((p) => p.planTier).map((p) => [p.planTier!, p]));
@@ -128,7 +128,7 @@ export function PlanCards({
   );
 }
 
-/** The Family / Friends card: an add-on for several ESOL levels on one account, shown under the exam plans. */
+/** The Gold card: an add-on for several ESOL levels on one account, shown under the exam plans. */
 export function FamilyPlanCard({ products, activeUntil, favoriteIds = new Set<string>() }: { products: PlanProduct[]; activeUntil?: Date | null; favoriteIds?: Set<string> }) {
   const product = products.find((p) => p.planTier === FAMILY_TIER);
   if (!product) return null;
@@ -141,10 +141,10 @@ export function FamilyPlanCard({ products, activeUntil, favoriteIds = new Set<st
       ) : (
         <span className="absolute -top-3 left-6 rounded-full bg-amber-500 px-3 py-1 text-[11px] font-black tracking-wide text-white">AİLE VE ARKADAŞLAR</span>
       )}
-      <div className="absolute right-4 top-4"><FavoriteButton productId={product.id} initial={favoriteIds.has(product.id)} title="Family / Friends" /></div>
+      <div className="absolute right-4 top-4"><FavoriteButton productId={product.id} initial={favoriteIds.has(product.id)} title="Gold" /></div>
       <div className="flex items-center gap-2 pr-12">
         <Users size={20} className="text-amber-600" aria-hidden="true" />
-        <h3 className="text-2xl font-black">Family / Friends</h3>
+        <h3 className="text-2xl font-black">Gold</h3>
       </div>
       <p className="mt-1 text-sm text-[color:var(--muted)]">{FAMILY_CARD_COPY.tagline}</p>
       <div className="mt-5">

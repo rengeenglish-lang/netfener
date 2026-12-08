@@ -1,5 +1,5 @@
 /**
- * Family / Friends family profiles. The account that buys Family / Friends (the owner) adds one member profile per
+ * Gold family profiles. The account that buys Gold (the owner) adds one member profile per
  * extra person paid for (seats − 1); each member has their own dashboard and progress for every
  * exam. Members have no login of their own: the owner switches into a member's dashboard and back.
  */
@@ -17,5 +17,5 @@ export function canSwitchProfile(from: Profile, to: Profile) {
 
 export const cleanMemberName = (raw: unknown) => (typeof raw === "string" ? raw.replace(/\s+/g, " ").trim().slice(0, 60) : "");
 
-/** Member profiles a Family / Friends purchase allows: everyone paid for except the owner. */
+/** Member profiles a Gold purchase allows: everyone paid for except the owner. */
 export const memberSlots = (seats: number) => Math.max(0, seats - 1);

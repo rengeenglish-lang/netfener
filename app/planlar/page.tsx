@@ -9,7 +9,7 @@ import { favoriteProductIds } from "@/server/services/favorites.service";
 
 export const metadata: Metadata = {
   title: "Planlar",
-  description: "Ücretsiz plan ömür boyu; Pro, Premium ve kişi başı Family / Friends aylık planlarıyla deneme sınavlarına, konu anlatımlarına, pratik sorulara ve canlı derslere erişin.",
+  description: "Ücretsiz plan ömür boyu; Pro, Premium ve kişi başı Gold aylık planlarıyla deneme sınavlarına, konu anlatımlarına, pratik sorulara ve canlı derslere erişin.",
 };
 
 export default async function PlansPage({ searchParams }: { searchParams: Promise<{ sec?: string }> }) {
@@ -33,7 +33,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
         </p>
       </PageHero>
       <nav aria-label="Planlar" className="mt-8 flex flex-wrap gap-2 text-sm font-bold">
-        {[["#ucretsiz", "Ücretsiz"], ["#pro", "Pro"], ["#premium", "Premium"], ["#aile", "Family / Friends · kişi başı"]].map(([href, label]) => (
+        {[["#ucretsiz", "Ücretsiz"], ["#pro", "Pro"], ["#premium", "Premium"], ["#aile", "Gold · aile ve arkadaşlar"]].map(([href, label]) => (
           <a key={href} href={href} className={`rounded-full border px-4 py-2 ${href === "#aile" ? "border-amber-400 bg-amber-50 text-amber-900" : "border-[color:var(--border)] bg-[color:var(--surface)]"}`}>{label}</a>
         ))}
       </nav>
@@ -41,7 +41,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
         <PlanCards products={products} currentTier={plan?.tier ?? null} currentExpiresAt={plan?.expiresAt} favoriteIds={favoriteIds} free={free} familyActiveUntil={family?.expiresAt} />
       </div>
       <p className="mt-8 text-center text-sm text-[color:var(--muted)]">
-        Ödemenin onayından itibaren Pro, Premium ve Family / Friends planlarında 14 gün içinde iade talep edebilirsin. Plan kapsamındaki tüm içerikler yalnızca planın iade koşullarına tabidir. Koşulları karşılayan iadeler başvurunun bize ulaştığı tarihten itibaren en geç 7 takvim günü içinde yapılır. Yasal hakların saklıdır. Ayrıntılar için{" "}
+        Ödemenin onayından itibaren Pro, Premium ve Gold planlarında 14 gün içinde iade talep edebilirsin. Plan kapsamındaki tüm içerikler yalnızca planın iade koşullarına tabidir. Koşulları karşılayan iadeler başvurunun bize ulaştığı tarihten itibaren en geç 7 takvim günü içinde yapılır. Yasal hakların saklıdır. Ayrıntılar için{" "}
         <Link href="/legal/iade-politikasi" className="font-bold underline">İade Politikası</Link>.
       </p>
     </main>

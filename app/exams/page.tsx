@@ -25,7 +25,7 @@ export default async function ExamsIndexPage() {
         <p className="eyebrow">Sınavlar</p>
         <h1 className="page-title">Hangi sınava hazırlanıyorsun?</h1>
         <p className="page-copy">
-          Sınavını <strong>Ekle</strong>; panelin o sınav için hemen açılır. {limit > 1 ? "Family / Friends ile birden fazla sınav ekleyebilirsin." : "Family / Friends olmadan bir sınav eklenir; Family / Friends ile birden fazla sınav ekleyebilirsin."}
+          Sınavını <strong>Ekle</strong>; panelin o sınav için hemen açılır. {limit > 1 ? "Gold ile birden fazla sınav ekleyebilirsin." : "Gold olmadan bir sınav eklenir; Gold ile birden fazla sınav ekleyebilirsin."}
         </p>
       </PageHero>
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

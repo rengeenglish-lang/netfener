@@ -33,7 +33,7 @@ export const planHolderId = cache(async (userId: string) => {
 export const getActivePlan = cache(async (profileId: string): Promise<ActivePlan | null> => {
   const userId = await planHolderId(profileId);
   const now = new Date();
-  // Only the exam plans compete here; the Family / Friends is an add-on read by getFamilyPlan.
+  // Only the exam plans compete here; the Gold is an add-on read by getFamilyPlan.
   const subs = await db.planSubscription.findMany({
     where: { userId, status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now }, tier: { in: [...PLAN_TIERS] } },
   });
@@ -43,7 +43,7 @@ export const getActivePlan = cache(async (profileId: string): Promise<ActivePlan
   return best ? { subscriptionId: best.id, tier: best.tier, startsAt: best.startsAt, expiresAt: best.expiresAt } : null;
 });
 
-/** The running Family / Friends, if any (latest expiry). */
+/** The running Gold, if any (latest expiry). */
 export const getFamilyPlan = cache(async (profileId: string) => {
   const userId = await planHolderId(profileId);
   const now = new Date();
@@ -54,7 +54,7 @@ export const getFamilyPlan = cache(async (profileId: string) => {
   });
 });
 
-/** People covered by the running Family / Friends plans (owner included); 0 without one. */
+/** People covered by the running Gold plans (owner included); 0 without one. */
 export async function familySeats(profileId: string) {
   const userId = await planHolderId(profileId);
   const now = new Date();
@@ -119,7 +119,7 @@ export async function grantPlanForOrderItem(
   if (existing) return existing;
 
   const now = new Date();
-  // Family / Friends: the quantity is the number of people covered, not extra months; it starts today.
+  // Gold: the quantity is the number of people covered, not extra months; it starts today.
   if (product.planTier === FAMILY_TIER) {
     const seats = Math.max(FAMILY_MIN_PEOPLE, orderItem.quantity);
     const months = product.accessMonths ?? DEFAULT_ACCESS_MONTHS.AILE;

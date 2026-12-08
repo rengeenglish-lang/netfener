@@ -81,13 +81,13 @@ export type CartWithItems = NonNullable<Awaited<ReturnType<typeof findCart>>>;
 /** Plans and monthly group lessons are one-per-order — re-adding them never bumps the quantity. */
 const SINGLE_QUANTITY_CATEGORIES = new Set(["PLAN", "PREP_GROUP"]);
 
-export async function addToCart(productId: string, userId?: string, opts: { groupSlotId?: string; /** Family / Friends: number of people. */ people?: number } = {}) {
+export async function addToCart(productId: string, userId?: string, opts: { groupSlotId?: string; /** Gold: number of people. */ people?: number } = {}) {
   const cart = await getOrCreateCart(userId);
   const product = await db.product.findUniqueOrThrow({ where: { id: productId }, include: { course: true } });
   // Membership and structured programmes are sold through their own seat-aware checkout.
   if (!product.isPublished || product.course?.curriculumKey || product.slug === "platform-premium-subscription") throw new Error("Bu ürün sepet üzerinden alınamaz.");
   const single = SINGLE_QUANTITY_CATEGORIES.has(product.category);
-  // Family / Friends is priced per person: the quantity is how many people the plan covers.
+  // Gold is priced per person: the quantity is how many people the plan covers.
   const people = product.planTier === "AILE" ? Math.min(FAMILY_MAX_PEOPLE, Math.max(FAMILY_MIN_PEOPLE, Math.round(opts.people ?? FAMILY_MIN_PEOPLE))) : 1;
   return db.cartItem.upsert({
     where: { cartId_productId: { cartId: cart.id, productId } },

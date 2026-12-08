@@ -4,7 +4,7 @@ import { getActivePlan, getFamilyPlan } from "@/server/services/plans.service";
 
 /**
  * The dashboards' upgrade button: Ücretsiz → "Pro'ya yükselt", Pro → "Premium'a yükselt",
- * Premium → "Family / Friends ile tasarruf et". Hidden on Family / Friends, for family member profiles
+ * Premium → "Gold ile tasarruf et · aile ve arkadaşlar". Hidden on Gold, for family member profiles
  * and for staff.
  */
 export async function UpgradeButton({ user, className = "" }: { user: { id: string; role: string; familyOwnerId?: string | null }; className?: string }) {
@@ -13,7 +13,7 @@ export async function UpgradeButton({ user, className = "" }: { user: { id: stri
   if (family) return null;
   const offer =
     plan?.tier === "UZMAN"
-      ? { label: "Family / Friends ile tasarruf et", href: "/planlar#aile", family: true }
+      ? { label: "Gold ile tasarruf et · aile ve arkadaşlar", href: "/planlar#aile", family: true }
       : plan?.tier === "CIRAK"
         ? { label: "Premium'a yükselt", href: "/planlar#premium", family: false }
         : { label: "Pro'ya yükselt", href: "/planlar#pro", family: false };

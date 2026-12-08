@@ -22,9 +22,9 @@ export async function setSavedTestAction(ref: string, saved: boolean): Promise<S
   if (saved && !(await hasChosenPlan(user))) return { ok: false, choosePlan: CHOOSE_PLAN_HREF, message: "Test eklemek için önce bir plan seç." };
   const level = esolLevelOfRef(ref);
   if (saved && level) {
-    // Without an Family / Friends an account follows one ESOL level (the ESOL page offers the next level instead).
+    // Without an Gold an account follows one ESOL level (the ESOL page offers the next level instead).
     const decision = decideEsolAdd(await esolLevelsOf(user.id), level, await canHoldSeveralEsolLevels(user));
-    if (decision.kind === "one-level") return { ok: false, message: "Family / Friends olmadan hesabında tek bir ESOL seviyesi olabilir. Seviye değiştirmek için ESOL sayfasını kullan." };
+    if (decision.kind === "one-level") return { ok: false, message: "Gold olmadan hesabında tek bir ESOL seviyesi olabilir. Seviye değiştirmek için ESOL sayfasını kullan." };
   }
   try {
     if (saved) await saveTest(user.id, ref);

@@ -373,7 +373,7 @@ export const NETFENER_LEGAL_DOCS: Record<string, LegalDoc> = {
         heading: "1. Kimler katılabilir",
         paragraphs: [
           "• Netfener üyeleri, kısa Genel İngilizce Seviye Testi'ni tamamladıktan sonra kendi seviye odalarına (Elementary, Intermediate, Advanced) katılabilir.",
-          "• Family / Friends planındaki her aile üyesi kendi profiliyle katılır; 18 yaşından küçük katılımcılar için koşulları ana hesap sahibi olan veli kabul eder.",
+          "• Gold planındaki her aile üyesi kendi profiliyle katılır; 18 yaşından küçük katılımcılar için koşulları ana hesap sahibi olan veli kabul eder.",
           "• Oturum bağlantıları kişiseldir; başkalarıyla paylaşılamaz.",
         ],
       },
@@ -405,7 +405,7 @@ export const NETFENER_LEGAL_DOCS: Record<string, LegalDoc> = {
       {
         heading: "5. Planlar ve ücret",
         paragraphs: [
-          "Speaking Club katılımı Family / Friends planına dahildir. Speaking Club oturumları canlı ders sayılmaz; canlı dersler ve e-kitaplar Family / Friends planına dahil değildir.",
+          "Speaking Club katılımı Gold planına dahildir. Speaking Club oturumları canlı ders sayılmaz; canlı dersler ve e-kitaplar Gold planına dahil değildir.",
         ],
       },
       {

@@ -15,7 +15,7 @@ export async function buyPlanAction(productId: string, formData?: FormData) {
   if (!user) redirect(`/sign-in?next=${encodeURIComponent("/planlar")}`);
   const product = await db.product.findFirst({ where: { id: productId, category: "PLAN", isPublished: true } });
   if (!product) redirect("/planlar");
-  // Family / Friends: the people picker on the card sets how many people the plan covers.
+  // Gold: the people picker on the card sets how many people the plan covers.
   const people = Number(formData?.get("people") ?? 0) || undefined;
   await addToCart(product.id, user.id, { people });
   revalidatePath("/cart");

@@ -46,7 +46,7 @@ export async function moveToNextEsolLevelAction(): Promise<EsolAddResult> {
   redirect(KIDS_HOME);
 }
 
-/** "Evet, ESOL'e geç" when the learner follows another exam without an Family / Friends. */
+/** "Evet, ESOL'e geç" when the learner follows another exam without an Gold. */
 export async function switchToEsolLevelAction(level: string): Promise<EsolAddResult> {
   const user = await getAuthContext();
   if (!user) return { status: "signIn", href: `/sign-in?next=${encodeURIComponent("/esol")}` };
