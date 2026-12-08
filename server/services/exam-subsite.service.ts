@@ -65,6 +65,12 @@ export async function countExamPractice(exam: SubsiteExam) {
 }
 
 /** Where a student lands after signing in: their active exam's subsite, or the dashboard to pick one. */
+/** Staff land in the admin panel; teachers who teach AP exams go straight to their AP area. */
+export async function staffLandingPath(user: { id: string; role: string }) {
+  if (user.role === "TEACHER" && (await db.userApExam.findFirst({ where: { userId: user.id }, select: { userId: true } }))) return "/admin/ap";
+  return "/admin";
+}
+
 export async function studentLandingPath(userId: string) {
   // A new member picks a plan first (the Ücretsiz plan, or a paid one).
   const viewer = await db.user.findUnique({ where: { id: userId }, select: { id: true, role: true, familyOwnerId: true, planChosenAt: true } });

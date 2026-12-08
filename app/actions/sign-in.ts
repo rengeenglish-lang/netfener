@@ -4,7 +4,7 @@ import { safeNextPath } from "@/lib/availability";
 import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 import { db } from "@/server/db";
-import { studentLandingPath } from "@/server/services/exam-subsite.service";
+import { staffLandingPath, studentLandingPath } from "@/server/services/exam-subsite.service";
 
 export type SignInFormState = { status: "idle" | "error"; message?: string };
 
@@ -13,8 +13,8 @@ export async function signInAction(_prev: SignInFormState, formData: FormData): 
   try {
     const user = email ? await db.user.findUnique({ where: { email }, select: { id: true, role: true } }) : null;
     const isStaff = user?.role === "TEACHER" || user?.role === "ADMIN";
-    // Students land in their own exam's subsite (exam-first); staff keep the admin panel.
-    const landing = isStaff ? "/admin" : user ? await studentLandingPath(user.id) : "/dashboard";
+    // Students land in their own exam's subsite (exam-first); staff in the admin panel (AP teachers in their AP area).
+    const landing = user && isStaff ? await staffLandingPath(user) : user ? await studentLandingPath(user.id) : "/dashboard";
     await signIn("credentials", {
       email: formData.get("email"),
       password: formData.get("password"),
