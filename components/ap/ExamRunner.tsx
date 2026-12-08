@@ -34,6 +34,20 @@ const store = {
 
 const PREF_EVENT = "ap-pref";
 
+/**
+ * The exam screen's own calm testing palette (white workspace, dark text, blue for actions and
+ * selected answers), set as local colour tokens so it ignores the site's green theme and dark mode.
+ */
+const EXAM_THEME = {
+  "--brand": "#1d4ed8",
+  "--brand-soft": "#eff6ff",
+  "--canvas": "#f3f4f6",
+  "--surface": "#ffffff",
+  "--border": "#d1d5db",
+  "--foreground": "#111827",
+  colorScheme: "light",
+} as React.CSSProperties;
+
 /** A display preference kept in this browser; the server render uses the default. */
 function usePref<T>(key: string, fallback: T): [T, (value: T) => void] {
   const raw = useSyncExternalStore(
@@ -245,7 +259,7 @@ export function ExamRunner({ initial }: { initial: RunnerState }) {
   const font = { fontSize: `${textSize}rem` };
 
   return (
-    <div className={`fixed inset-0 z-[70] flex flex-col overflow-hidden ${frame}`} data-contrast={contrast || undefined}>
+    <div className={`fixed inset-0 z-[70] flex flex-col overflow-hidden ${frame}`} style={contrast ? undefined : EXAM_THEME} data-contrast={contrast || undefined}>
       <header className={`flex flex-wrap items-center gap-3 border-b px-4 py-2.5 ${card}`}>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-black">{state.mockTitle}</p>
