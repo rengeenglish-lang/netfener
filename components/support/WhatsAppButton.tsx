@@ -4,9 +4,12 @@ import { usePathname } from "next/navigation";
 import { isApPath } from "@/lib/ap";
 import { WHATSAPP_BUTTON_ON_HOME, WHATSAPP_NUMBER, whatsappLink } from "@/lib/social";
 
+/** Pages where the button is off: the e-books listing (the front page is controlled by WHATSAPP_BUTTON_ON_HOME). */
+const HIDDEN_EXACT = ["/kaynaklar/e-kitaplar"];
+
 /** Logged-in areas and exam screens have their own support; the button is for visitors deciding to buy. */
 function hiddenOn(pathname: string) {
-  return pathname.startsWith("/dashboard") || pathname.startsWith("/cocuk") || pathname.startsWith("/admin") || pathname.startsWith("/seviye-tespit") || pathname.startsWith("/checkout") || isApPath(pathname);
+  return HIDDEN_EXACT.includes(pathname) || pathname.startsWith("/dashboard") || pathname.startsWith("/cocuk") || pathname.startsWith("/admin") || pathname.startsWith("/seviye-tespit") || pathname.startsWith("/checkout") || isApPath(pathname);
 }
 
 /**
