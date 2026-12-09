@@ -11,7 +11,7 @@ test("thesaurus query normalization and sharding are stable", () => {
 });
 
 test("WordNet index contains broad synonym, antonym, and definition data", () => {
-  const root = path.join(process.cwd(), "public", "wordnet");
+  const root = path.join(process.cwd(), "data", "wordnet");
   const meta = JSON.parse(fs.readFileSync(path.join(root, "meta.json"), "utf8"));
   assert.ok(meta.headwords > 140_000, `${meta.headwords} headwords`);
   assert.ok(meta.senses > 190_000, `${meta.senses} senses`);
@@ -22,7 +22,7 @@ test("WordNet index contains broad synonym, antonym, and definition data", () =>
 });
 
 const entry = (word: string) =>
-  JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", "wordnet", `${wordNetShard(word)}.json`), "utf8"))[word] as { p: string; d: string; s: string[]; a?: string[] }[];
+  JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "wordnet", `${wordNetShard(word)}.json`), "utf8"))[word] as { p: string; d: string; s: string[]; a?: string[] }[];
 
 test("senses come most common first, with the word's usual part of speech first", () => {
   assert.match(entry("happy")[0].d, /joy or pleasure/);
@@ -41,4 +41,9 @@ test("adjective synonyms include WordNet's similar words, and satellites get the
   assert.ok(difficult.s.includes("challenging") && difficult.a?.includes("easy"));
   assert.ok(entry("crucial").some((sense) => sense.s.includes("important")));
   for (const word of ["happy", "important", "big"]) assert.ok(entry(word).every((sense) => !sense.s.includes(word)), `${word} lists itself`);
+});
+
+test("satellite adjective senses inherit their head's antonyms", () => {
+  const crucial = entry("crucial");
+  assert.ok(crucial.some((sense) => sense.a?.includes("unimportant")), "crucial has no 'unimportant' antonym");
 });

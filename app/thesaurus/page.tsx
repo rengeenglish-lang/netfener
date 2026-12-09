@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Network, SearchCheck, ShieldCheck } from "lucide-react";
-import meta from "@/public/wordnet/meta.json";
+import meta from "@/data/wordnet/meta.json";
 import { ThesaurusSearch } from "@/components/thesaurus/ThesaurusSearch";
 
 export const metadata: Metadata = {
