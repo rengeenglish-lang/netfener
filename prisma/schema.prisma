@@ -457,9 +457,27 @@ model User {
   cohortWaitlists          CohortWaitlist[]
   teachingCohorts          ProgrammeCohort[]         @relation("CohortTeacher")
   verifiedActivities       ActivityCompletion[]      @relation("ActivityVerifier")
+  authSessions             AuthSession[]
+  /// Set by "sign out everywhere": any session issued before this moment is no longer valid.
+  sessionsRevokedAt        DateTime?
 
   @@index([familyOwnerId])
   @@map("users")
+}
+
+/// One signed-in device, shown under "Cihazlarım". The session cookie carries this id; revoking the
+/// row signs that device out on its next check. Only lastSeenAt says whether a device is still active.
+model AuthSession {
+  id         String    @id @default(cuid())
+  userId     String
+  deviceName String
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  revokedAt  DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@map("auth_sessions")
 }
 
 /**
