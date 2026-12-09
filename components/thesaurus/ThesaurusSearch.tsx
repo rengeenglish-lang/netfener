@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, LoaderCircle, Search, Volume2 } from "lucide-react";
 import { lemmaCandidates, termSlug } from "@/lib/dictionary/text";
-import { normaliseThesaurusQuery, wordNetShard } from "@/lib/thesaurus/text";
+import { normaliseThesaurusQuery, WORDNET_BASE_URL, wordNetShard } from "@/lib/thesaurus/text";
 
 type WordNetSense = {
   p: "noun" | "verb" | "adjective" | "adverb";
@@ -53,7 +53,7 @@ export function ThesaurusSearch({ initialQuery = "" }: { initialQuery?: string }
     async function lookup() {
       const candidates = [query, ...lemmaCandidates(query)].filter((word, index, all) => all.indexOf(word) === index);
       for (const candidate of candidates) {
-        const response = await fetch(`/wordnet/${wordNetShard(candidate)}.json`, { signal: controller.signal });
+        const response = await fetch(`${WORDNET_BASE_URL}/${wordNetShard(candidate)}.json`, { signal: controller.signal });
         if (!response.ok) continue;
         const shard = (await response.json()) as WordNetShard;
         if (shard[candidate]?.length) {
