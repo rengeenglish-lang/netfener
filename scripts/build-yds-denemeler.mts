@@ -16,7 +16,7 @@ import * as mupdf from "mupdf";
 import { chromium } from "playwright";
 import { LETTERS, ROMAN, SETS, printed, type Printed } from "../content/yds-denemeler/index";
 import { SECTIONS, type Deneme } from "../content/yds-denemeler/types";
-import { COVER_CSS, backCoverHtml, coverHtml, findCover } from "./ebook-covers/designs";
+import { COVER_CSS, backCoverHtml, coverHtml, findCover, bookPalette } from "./ebook-covers/designs";
 
 const ROOT = process.cwd();
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -178,9 +178,9 @@ function bookParts(set: number, list: readonly Deneme[]): Part[] {
   return parts;
 }
 
-const CSS = (accent: string) => `
+const CSS = (accent: string, green: string) => `
 ${COVER_CSS}
-:root { --accent: ${accent}; --ink: #14241b; --muted: #5d6b63; --line: #d9e1dc; --soft: #f3f6f4; --green: #0f2f1f; }
+:root { --accent: ${accent}; --ink: #14241b; --muted: #5d6b63; --line: #d9e1dc; --soft: #f3f6f4; --green: ${green}; }
 body { margin: 0; background: #888; font-family: "Liberation Sans", Arial, sans-serif; color: var(--ink); }
 .page { width: 210mm; height: 297mm; background: #fff; position: relative; overflow: hidden; page-break-after: always; }
 .page.cover { background: none; }
@@ -343,7 +343,7 @@ function paginate() {
 async function buildSet(browser: import("playwright").Browser, set: (typeof SETS)[number]) {
   const cover = findCover(set.slug)!;
   const parts = bookParts(set.set, set.denemeler);
-  const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${CSS(cover.accent)}</style></head><body><div id="book" data-title="ÖZGÜN YDS DENEMELERİ · SET ${set.set}"></div><script type="application/json" id="parts">${JSON.stringify(parts).replace(/</g, "\\u003c")}</script></body></html>`;
+  const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${CSS(cover.accent, bookPalette(set.slug).to)}</style></head><body><div id="book" data-title="ÖZGÜN YDS DENEMELERİ · SET ${set.set}"></div><script type="application/json" id="parts">${JSON.stringify(parts).replace(/</g, "\\u003c")}</script></body></html>`;
   const ctx = await browser.newContext({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 1.25 });
   const page = await ctx.newPage();
   await page.setContent(html, { waitUntil: "load" });

@@ -227,6 +227,12 @@ const darken = (hex: string, t: number) => {
   return `#${ch(n >> 16)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
 };
 
+/** The book's palette for its inner pages: the cover's gradient ends, its ink and its accent. */
+export function bookPalette(slug: string) {
+  const c = colours(slug);
+  return { from: c.from, to: c.to, ink: c.ink, accent: findCover(slug)?.accent ?? "#ffffff" };
+}
+
 /** The book's colours: gradient ends and a deep ink for the highlighted title lines. */
 function colours(slug: string) {
   const meta = EXAM_META[ebookLook(slug).colour];

@@ -12,9 +12,10 @@ import path from "node:path";
 import { chromium } from "playwright";
 import { UNITS } from "../content/phrasal-verbs/index";
 import type { PhrasalVerb, Unit } from "../content/phrasal-verbs/types";
-import { COVER_CSS, backCoverHtml, coverHtml, findCover } from "./ebook-covers/designs";
+import { COVER_CSS, backCoverHtml, coverHtml, findCover, bookPalette } from "./ebook-covers/designs";
 
 const COVER = findCover("phrasal-verbs")!;
+const PAL = bookPalette("phrasal-verbs");
 
 const ROOT = process.cwd();
 const SLUG = "phrasal-verbs";
@@ -331,7 +332,7 @@ add("back", backCoverHtml(COVER));
 const CSS = COVER_CSS + `
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --navy:#14243a; --navy2:#1c3247; --gold:#d9a52b; --teal:#1f8a80; --teal-d:#1d3b45; --cream:#f5f0e6; --ink:#1b2a3a; --muted:#5f6b78; --line:#e3dccd; }
+:root { --navy:${PAL.to}; --navy2:${PAL.from}; --gold:${PAL.accent}; --teal:${PAL.to}; --teal-d:${PAL.ink}; --cream:#f5f0e6; --ink:#1b2a3a; --muted:#5f6b78; --line:#e3dccd; }
 html, body { font-family: "Liberation Sans", Arial, sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.45; }
 .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; background: var(--cream); page-break-after: always; break-after: page; }
 .page:last-child { page-break-after: auto; }

@@ -17,11 +17,12 @@ import { chromium } from "playwright";
 import { PARTS, UNITS } from "../content/prepositions/index";
 import { FINAL_TEST } from "../content/prepositions/final-test";
 import type { Question } from "../content/prepositions/types";
-import { COVER_CSS, backCoverHtml, coverHtml, findCover } from "./ebook-covers/designs";
+import { COVER_CSS, backCoverHtml, coverHtml, findCover, bookPalette } from "./ebook-covers/designs";
 
 const ROOT = process.cwd();
 const SLUG = "prepositions-master-class";
 const COVER = findCover(SLUG)!;
+const PAL = bookPalette(SLUG);
 const LETTERS = ["A", "B", "C", "D", "E"];
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const blank = (s: string) => esc(s).replace(/-{4}/g, '<span class="blank">______</span>');
@@ -149,7 +150,7 @@ fixed("cover", backCoverHtml(COVER));
 // ---------- styles ----------
 const CSS = `
 ${COVER_CSS}
-:root { --accent: ${COVER.accent}; --ink: #14241b; --muted: #5d6b63; --line: #d9e1dc; --soft: #f3f6f4; --green: #0f2f1f; --pink: #c2185b; }
+:root { --accent: ${COVER.accent}; --ink: #14241b; --muted: #5d6b63; --line: #d9e1dc; --soft: #f3f6f4; --green: ${PAL.to}; --pink: ${PAL.accent}; }
 body { margin: 0; background: #888; font-family: "Liberation Sans", Arial, sans-serif; color: var(--ink); }
 .page { width: 210mm; height: 297mm; background: #fff; position: relative; overflow: hidden; page-break-after: always; }
 .page.cover { background: none; }
