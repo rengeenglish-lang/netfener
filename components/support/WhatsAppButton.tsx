@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { isApPath } from "@/lib/ap";
-import { WHATSAPP_NUMBER, whatsappLink } from "@/lib/social";
+import { WHATSAPP_BUTTON_ON_HOME, WHATSAPP_NUMBER, whatsappLink } from "@/lib/social";
 
 /** Logged-in areas and exam screens have their own support; the button is for visitors deciding to buy. */
 function hiddenOn(pathname: string) {
@@ -16,6 +16,7 @@ function hiddenOn(pathname: string) {
 export function WhatsAppButton() {
   const pathname = usePathname();
   if (!WHATSAPP_NUMBER || hiddenOn(pathname)) return null;
+  if (pathname === "/" && !WHATSAPP_BUTTON_ON_HOME) return null;
   return (
     <a
       href={whatsappLink(WHATSAPP_NUMBER, `netfener.com${pathname === "/" ? "" : pathname}`)}

@@ -14,6 +14,8 @@ export const SUPPORT_EMAIL = "destek@netfener.com";
  * "+" or spaces (e.g. "905321234567"). Empty hides the button.
  */
 export const WHATSAPP_NUMBER = "905052644511";
+/** Off for now: hides the floating WhatsApp button on the front page only. Set to true to show it there again. */
+export const WHATSAPP_BUTTON_ON_HOME = false;
 export const WHATSAPP_GREETING = "Merhaba, Netfener hakkında bilgi almak istiyorum.";
 
 /** wa.me link with a prefilled message; `page` tells us where the visitor wrote from. */
