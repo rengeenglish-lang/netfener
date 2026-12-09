@@ -10,6 +10,7 @@ import { WhatsAppButton } from "@/components/support/WhatsAppButton";
 import { CookieBanner } from "@/components/consent/CookieBanner";
 import { SpinWheelPopup } from "@/components/promo/SpinWheelPopup";
 import { getSiteUrl } from "@/server/env";
+import { OutsideExamScreen } from "@/components/exam/OutsideExamScreen";
 
 // Inter (variable) with Latin Extended for Turkish characters (ğ, ş, ı, İ).
 const bodyFont = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
@@ -42,13 +43,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
-        <ChromeSwitch site={<Navbar />} ap={<ApNavbar />} />
+        <OutsideExamScreen>
+          <ChromeSwitch site={<Navbar />} ap={<ApNavbar />} />
+        </OutsideExamScreen>
         {children}
-        <ChromeSwitch site={<Footer />} ap={<ApFooter />} />
-        <LiveChatWidget />
-        <WhatsAppButton />
+        <OutsideExamScreen>
+          <ChromeSwitch site={<Footer />} ap={<ApFooter />} />
+          <LiveChatWidget />
+          <WhatsAppButton />
+          <SpinWheelPopup />
+        </OutsideExamScreen>
         <CookieBanner />
-        <SpinWheelPopup />
       </body>
     </html>
   );

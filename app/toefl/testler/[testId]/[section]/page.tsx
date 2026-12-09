@@ -4,6 +4,7 @@ import { practiceTestAccess } from "@/server/services/practice-test-access.servi
 import { LockedPracticeTest } from "@/components/practice/LockedPracticeTest";
 import { ToeflRunner } from "@/components/toefl/ToeflRunner";
 import { IeltsSpeakingRunner } from "@/components/ielts/IeltsSpeakingRunner";
+import { ExamScreen } from "@/components/exam/ExamScreen";
 import { SECTION_META, findToeflTest, toeflSpeakingModule, toeflTestHref } from "@/content/toefl-tests/registry";
 import type { ToeflSectionId } from "@/content/toefl-tests/types";
 
@@ -30,7 +31,8 @@ export default async function ToeflTestPage({ params }: Props) {
 
   if (section === "speaking") {
     return (
-      <IeltsSpeakingRunner
+      <ExamScreen lang="tr">
+        <IeltsSpeakingRunner
         brand="toefl"
         testId={test.id}
         testTitle={test.title}
@@ -40,10 +42,15 @@ export default async function ToeflTestPage({ params }: Props) {
         signedIn={Boolean(user)}
         signInHref={`/sign-in?next=${encodeURIComponent(`/toefl/testler/${test.id}/speaking`)}`}
         teacherReview={false}
-      />
+        />
+      </ExamScreen>
     );
   }
   const data =
     section === "reading" ? { id: "reading" as const, data: test.reading } : section === "listening" ? { id: "listening" as const, data: test.listening! } : { id: "writing" as const, data: test.writing };
-  return <ToeflRunner testTitle={test.title} section={data} libraryHref={library} />;
+  return (
+    <ExamScreen lang="tr">
+      <ToeflRunner testTitle={test.title} section={data} libraryHref={library} />
+    </ExamScreen>
+  );
 }

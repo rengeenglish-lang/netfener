@@ -4,6 +4,7 @@ import { getAuthContext } from "@/server/auth/context";
 import { runnerState } from "@/server/services/ap.service";
 import { ExamRunner } from "@/components/ap/ExamRunner";
 import { AP_HOME } from "@/lib/ap";
+import { ExamScreen } from "@/components/exam/ExamScreen";
 
 export const metadata: Metadata = { title: "AP Mock", robots: { index: false } };
 
@@ -15,5 +16,9 @@ export default async function ApExamPage({ params }: { params: Promise<{ id: str
   const state = await runnerState(user, id).catch(() => null);
   if (!state) notFound();
   if (state.status !== "IN_PROGRESS") redirect(`${AP_HOME}/sonuc/${id}`);
-  return <ExamRunner initial={state} />;
+  return (
+    <ExamScreen lang="en">
+      <ExamRunner initial={state} />
+    </ExamScreen>
+  );
 }

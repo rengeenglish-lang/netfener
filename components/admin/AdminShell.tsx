@@ -1,4 +1,5 @@
 "use client";
+import { isExamScreenPath } from "@/lib/exam-screen";
 import { useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -266,6 +267,9 @@ export function DashboardShell({
   const close = () => dialog.current?.close();
   const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
   const menuLabel = isAdmin ? "Yönetim menüsü" : "Öğrenci menüsü";
+  const pathname = usePathname();
+  // Exam screens are full screen: the runner renders on its own, without the sidebar or menu.
+  if (isExamScreenPath(pathname)) return <>{children}</>;
   return (
     <div className="dashboard-frame lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className={"dashboard-sidebar hidden p-4 lg:flex " + (isAdmin ? "" : "dashboard-sidebar--glass")}>
