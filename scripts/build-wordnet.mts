@@ -1,5 +1,5 @@
 /**
- * Builds the Netfener Thesaurus data (public/wordnet/*.json + meta.json) from Princeton WordNet 3.1.
+ * Builds the Netfener Thesaurus data (data/wordnet/*.json + meta.json) from Princeton WordNet 3.1.
  *
  *   npx tsx scripts/build-wordnet.mts <path to WordNet 3.1 dict/>
  *
@@ -9,10 +9,13 @@
  *     speech are ordered by how often the word is used as each (corpus tag counts in index.sense),
  *     so "happy" starts with "enjoying or showing joy" and "went" with the verb "go";
  *   - synonyms ("s") are the sense's own words plus, for adjectives, its "similar to" and
- *     "see also" words (WordNet keeps most adjective synonyms there: happy -> glad, joyful ...);
+ *     "see also" words (WordNet keeps most adjective synonyms there: happy -> glad, joyful ...).
+ *     Some "see also" words are only loosely related (crucial -> polar); WordNet encodes them
+ *     the same way as true synonyms, so they cannot be told apart from the data alone;
  *   - antonyms ("a") are the word's direct antonyms, and for satellite adjectives the antonyms of
- *     their head adjective (crucial -> unimportant);
- *   - related words ("r") are broader/narrower terms and word-family links;
+ *     their head adjective (crucial -> unimportant). WordNet's antonym pointers always name a
+ *     word, so a satellite takes every antonym its head has;
+ *   - related words ("r") are broader/narrower terms, word-family links and "see also" words;
  *   - "d" is the definition and "e" the quoted examples.
  * Shards are keyed by the first two letters (lib/thesaurus/text.ts, wordNetShard).
  */
@@ -34,7 +37,7 @@ const MAX_RELATED = 20;
 
 const dict = process.argv[2];
 if (!dict) throw new Error("usage: npx tsx scripts/build-wordnet.mts <wordnet dict dir>");
-const out = "public/wordnet";
+const out = "data/wordnet";
 
 /** WordNet lemma -> how the site shows and indexes it. */
 const word = (lemma: string) => normaliseThesaurusQuery(lemma.replace(/\((a|p|ip)\)$/, ""));
@@ -116,8 +119,9 @@ async function main() {
     const synonyms = [...s.words];
     if (pos === "adjective") for (const t of pointed(s, ["&", "^"])) synonyms.push(...t.words);
 
-    const antonymOf = (from: Synset, pos1: number) =>
-      from.pointers.filter((p) => p.symbol === "!" && (p.source === 0 || p.source === pos1)).map((p) => {
+    // `position` 0 means any word of the synset (used for a satellite's head).
+    const antonymOf = (from: Synset, position0: number) =>
+      from.pointers.filter((p) => p.symbol === "!" && (position0 === 0 || p.source === 0 || p.source === position0)).map((p) => {
         const t = target(p);
         return t ? (p.target ? t.words[p.target - 1] : t.words[0]) : "";
       });
