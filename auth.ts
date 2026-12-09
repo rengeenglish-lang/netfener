@@ -12,6 +12,23 @@ import { consumeProfileSwitch } from "@/server/services/family.service";
 import { recordTermsAcceptance } from "@/server/services/consent.service";
 import { applyReferral, REFERRAL_COOKIE } from "@/server/services/referrals.service";
 import { cookies } from "next/headers";
+import { checkDeviceToken, startAuthSession } from "@/server/services/auth-sessions.service";
+
+declare module "next-auth" {
+  interface Session {
+    /** The signed-in device's id (auth_sessions row), used to mark "this device" and to sign out. */
+    sid?: string;
+  }
+}
+
+declare module "@auth/core/jwt" {
+  interface JWT {
+    sid?: string;
+    checkedAt?: number;
+    /** Set when the device was signed out elsewhere; the session then carries no user. */
+    revoked?: boolean;
+  }
+}
 
 validateCanonicalUrl();
 
@@ -19,9 +36,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   callbacks: {
     ...authConfig.callbacks,
-    jwt({ token, user }) {
-      if (user?.id) token.sub = user.id; // Netfener user id (set by the Google signIn callback below)
-      return token;
+    async jwt({ token, user }) {
+      if (user?.id) {
+        token.sub = user.id; // Netfener user id (set by the Google signIn callback below)
+        token.sid = await startAuthSession(user.id).catch(() => undefined); // this sign-in is one device
+        token.checkedAt = Date.now();
+        return token;
+      }
+      return checkDeviceToken(token);
+    },
+    session({ session, token }) {
+      if (token.revoked) return { expires: session.expires } as typeof session; // device signed out elsewhere
+      if (session.user && token.sub) session.user.id = token.sub;
+      session.sid = token.sid;
+      return session;
     },
     async signIn({ account, profile, user }) {
       if (account?.provider !== "google") return true;
