@@ -8,6 +8,7 @@ import { FlashMessage } from "@/components/ap/ApNotice";
 import { wordCount } from "@/lib/ap";
 import { ApImageById } from "@/components/ap/ApMedia";
 import { RichText } from "@/components/ap/RichText";
+import { QuestionIndex, QUESTION_CARD_TARGET } from "@/components/ap/QuestionIndex";
 
 export const metadata: Metadata = { title: "Mark AP attempt" };
 
@@ -33,9 +34,10 @@ export default async function ApMarkAttemptPage({ params, searchParams }: { para
         </p>
         {open && mcqUnmarked ? <p className="mt-2 text-sm font-semibold text-amber-800">Multiple-choice answers are not marked yet: <Link href={`/admin/ap/${attempt.mockId}`} className="underline">press Mark on the mock&rsquo;s page</Link>.</p> : null}
       </section>
+      <QuestionIndex items={attempt.items.map((q, i) => ({ id: q.id, number: i + 1, note: q.type === "MCQ" ? (q.score === null ? "" : `${q.score}/${q.marks}`) : q.score === null ? "unmarked" : `${q.score}/${q.marks}` }))} />
       <ol className="space-y-3">
         {attempt.items.map((q, i) => (
-          <li key={q.id} id={`q-${q.id}`} className="dashboard-panel grid gap-4 lg:grid-cols-2">
+          <li key={q.id} id={`q-${q.id}`} className={`dashboard-panel grid gap-4 lg:grid-cols-2 ${QUESTION_CARD_TARGET}`}>
             <div>
               <p className="text-xs font-bold text-[color:var(--muted)]">Question {i + 1} · {attempt.sections[q.section]?.title} · {q.type === "MCQ" ? "Multiple choice" : "Free response"} · {q.marks} {q.marks === 1 ? "mark" : "marks"}{q.flagged ? " · flagged by the student" : ""}</p>
               {q.stimulus ? <p className="mt-2 whitespace-pre-line rounded-lg bg-slate-50 px-3 py-2 text-sm"><RichText text={q.stimulus} /></p> : null}
