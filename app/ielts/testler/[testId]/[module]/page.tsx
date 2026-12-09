@@ -4,6 +4,7 @@ import { practiceTestAccess } from "@/server/services/practice-test-access.servi
 import { LockedPracticeTest } from "@/components/practice/LockedPracticeTest";
 import { IeltsRunner } from "@/components/ielts/IeltsRunner";
 import { IeltsSpeakingRunner } from "@/components/ielts/IeltsSpeakingRunner";
+import { ExamScreen } from "@/components/exam/ExamScreen";
 import { speakingReviewAvailable } from "@/server/services/ielts-speaking.service";
 import { IELTS_TESTS, MODULE_META, findIeltsTest, ieltsTestHref } from "@/content/ielts-tests/registry";
 import type { IeltsModuleId } from "@/content/ielts-tests/types";
@@ -31,6 +32,7 @@ export default async function IeltsTestPage({ params }: Props) {
   const candidate = user?.name?.trim() || "Misafir";
   if (mod.id === "speaking") {
     return (
+      <ExamScreen lang="tr">
       <IeltsSpeakingRunner
         testId={test.id}
         testTitle={test.title}
@@ -41,7 +43,12 @@ export default async function IeltsTestPage({ params }: Props) {
         signInHref={`/sign-in?next=${encodeURIComponent(`/ielts/testler/${test.id}/speaking`)}`}
         teacherReview={speakingReviewAvailable()}
       />
+      </ExamScreen>
     );
   }
-  return <IeltsRunner testTitle={test.title} module={mod} candidate={candidate} libraryHref="/ielts/testler" />;
+  return (
+    <ExamScreen lang="tr">
+      <IeltsRunner testTitle={test.title} module={mod} candidate={candidate} libraryHref="/ielts/testler" />
+    </ExamScreen>
+  );
 }

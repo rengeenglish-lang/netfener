@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
 import { resultForStudent } from "@/server/services/ap.service";
 import { ApPracticeNotice } from "@/components/ap/ApNotice";
+import { QuestionIndex, QUESTION_CARD_TARGET } from "@/components/ap/QuestionIndex";
 import { AP_HOME } from "@/lib/ap";
 import { ApImageById } from "@/components/ap/ApMedia";
 import { RichText } from "@/components/ap/RichText";
@@ -32,9 +33,11 @@ export default async function ApResultPage({ params }: { params: Promise<{ id: s
         )}
       </section>
       {result.items.length ? (
+        <>
+        <QuestionIndex items={result.items.map((q, i) => ({ id: q.id, number: i + 1, note: `${q.score} / ${q.marks}` }))} />
         <ol className="space-y-3">
           {result.items.map((q, i) => (
-            <li key={q.id} className="dashboard-panel">
+            <li key={q.id} id={`q-${q.id}`} className={`dashboard-panel ${QUESTION_CARD_TARGET}`}>
               <p className="flex justify-between gap-3 text-xs font-bold text-[color:var(--muted)]"><span>Question {i + 1} · {q.type === "MCQ" ? "Multiple choice" : "Free response"}</span><span>{q.score} / {q.marks}</span></p>
               {q.stimulus ? <p className="mt-2 whitespace-pre-line rounded-lg bg-slate-50 px-3 py-2 text-sm"><RichText text={q.stimulus} /></p> : null}
               {q.stimulusImageId ? <ApImageById id={q.stimulusImageId} /> : null}
@@ -45,6 +48,7 @@ export default async function ApResultPage({ params }: { params: Promise<{ id: s
             </li>
           ))}
         </ol>
+        </>
       ) : null}
     </main>
   );

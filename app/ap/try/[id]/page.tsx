@@ -3,6 +3,7 @@ import { forbidden, notFound } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
 import { mockForTeacherPreview } from "@/server/services/ap.service";
 import { ApPreview } from "@/components/ap/ApPreview";
+import { ExamScreen } from "@/components/exam/ExamScreen";
 
 export const metadata: Metadata = { title: "Try mock", robots: { index: false } };
 
@@ -14,5 +15,9 @@ export default async function TryMockPage({ params }: { params: Promise<{ id: st
   if (user.role === "STUDENT") forbidden();
   const exam = await mockForTeacherPreview(user, id).catch(() => null);
   if (!exam || !exam.questions.some((q) => q.length)) notFound();
-  return <ApPreview exam={exam} doneHref={`/admin/ap/${id}?ok=${encodeURIComponent("Preview finished. Nothing was saved.")}`} label="Teacher preview: this is how students see this mock. Nothing is saved or marked." />;
+  return (
+    <ExamScreen lang="en">
+      <ApPreview exam={exam} doneHref={`/admin/ap/${id}?ok=${encodeURIComponent("Preview finished. Nothing was saved.")}`} label="Teacher preview: this is how students see this mock. Nothing is saved or marked." />
+    </ExamScreen>
+  );
 }
