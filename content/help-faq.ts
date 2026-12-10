@@ -1,7 +1,8 @@
 /**
  * Yardım Masası SSS. Every answer describes how the site actually behaves today (plans in
  * lib/plans.ts, monthly group billing in lib/billing.ts, PayPal + havale checkout, 14-day refund
- * window) — update it together with those rules.
+ * window, the AP teacher flow in server/services/ap.service.ts) — update it together with those rules.
+ * Answers are plain text; a line break starts a new line (steps).
  */
 export type FaqCategory = { key: string; title: string; items: { q: string; a: string }[] };
 
@@ -167,6 +168,48 @@ export const HELP_FAQ: FaqCategory[] = [
       {
         q: "Sınavın ortasında çıkarsam ne olur?",
         a: "Her cevabınız anında kaydedilir. Seviye Tespit sayfasına döndüğünüzde “Kaldığın Yerden Devam Et” ile devam edebilirsiniz.",
+      },
+    ],
+  },
+  {
+    key: "ap-ogretmen",
+    title: "AP Öğretmenleri",
+    items: [
+      {
+        q: "Netfener'de nasıl AP öğretmeni olurum?",
+        a: "Öğretmen hesapları yönetici onayıyla açılır, çünkü öğretmenler öğrenci bilgilerini görür.\n1. Sağ üstteki “Üye Ol” butonuna tıklayın ve “Hesap türü” olarak “Öğretmen”i seçin.\n2. Okulunuzu veya kurumunuzu yazın ve “Öğrettiğin dersler veya sınavlar” listesinden öğrettiğiniz AP derslerini seçin (örneğin AP Computer Science Principles). Listede olmayan bir ders için “Diğer” alanını kullanın.\n3. “Öğretmen olarak kaydol” butonuna tıklayın.\n4. Başvurunuz incelenirken hesabınızı öğrenci hesabı olarak kullanabilirsiniz. Onaylandığında bildirim alırsınız; seçtiğiniz AP dersleri hesabınıza eklenir ve giriş yaptığınızda doğrudan AP öğretmen paneline (“AP mocks”) yönlendirilirsiniz.",
+      },
+      {
+        q: "Zaten üyeyim, hesabımı öğretmen hesabına nasıl çeviririm?",
+        a: "1. Giriş yapın ve netfener.com/dashboard/ogretmen-basvurusu adresindeki Öğretmen başvurusu sayfasını açın.\n2. Kurumunuzu yazın ve öğrettiğiniz en az bir ders veya sınavı seçin.\n3. “Başvur” butonuna tıklayın.\nOnaylandığında bildirim alırsınız. Başvurunuz onaylanmazsa bilgilerinizi güncelleyip yeniden başvurabilirsiniz.",
+      },
+      {
+        q: "Öğrettiğim AP derslerini panelime nasıl eklerim?",
+        a: "1. AP öğretmen panelinde (“AP mocks”) “My AP exams” bölümündeki “Add AP exams” bağlantısına tıklayın; College Board AP Exams sayfası açılır.\n2. Öğrettiğiniz dersin kartındaki “Add” butonuna tıklayın.\nEklediğiniz her ders için panelde bir rapor satırı görürsünüz: yayındaki denemeler, öğrenci sayısı, değerlendirilmeyi bekleyenler, değerlendirilenler ve ortalama puan. Yeni deneme oluştururken de bu dersler listenin başında çıkar.",
+      },
+      {
+        q: "Yeni bir AP denemesi (mock) nasıl oluştururum?",
+        a: "1. “AP mocks” sayfasında “New mock” butonuna tıklayın.\n2. Dersi (Subject) seçin, “Mock title” alanına bir başlık yazın; isterseniz kısa bir açıklama (Description) ekleyin.\n3. Bölümleri girin: her bölümün adı, süresi (dakika) ve yönergesi olur. Yeni bölüm için “Add section”a tıklayın (örneğin Section I: Multiple choice, Section II: Free response).\n4. “Break between sections” alanına bölümler arası mola süresini yazın.\n5. Gerekirse sınav sırasında ekranda görünecek bir formül/başvuru sayfası (Reference sheet) yazın. Matematik derslerinde hesap makinesini (Calculator) açabilir, karalama notlarına (Scratch notes) izin verebilirsiniz.\n6. “Create” butonuna tıklayın. Deneme taslak (Draft) olarak oluşur; sıradaki adım sorularını eklemektir.\nYalnızca kendi yazdığınız özgün soruları kullanın; resmî sınav sorularını, adlarını veya logolarını kullanmayın.",
+      },
+      {
+        q: "Denemeye soruları nasıl eklerim?",
+        a: "Denemenin sayfasında iki yol vardır:\n• Tek tek: “Add a question” bölümünde bölümü ve türü seçin: “Multiple choice” (çoktan seçmeli) veya “Free response” (yazılı cevap). Soruyu ve puanını (Marks) yazın. Çoktan seçmelide şıkları girip doğru cevabı seçin (ya da “Enter later” deyip sonra girin). Yazılı cevapta kelime sınırı ve yalnızca sizin göreceğiniz bir değerlendirme ölçütü (Rubric) ekleyin. Okuma parçası veya kaynak metin “Passage or source” alanına yazılır ve öğrenciye sorunun yanında, bölünmüş ekranda gösterilir. Sonra “Add question”a tıklayın.\n• Toplu: “Upload questions from CSV” ile bir CSV dosyası yükleyin. İlk satır başlık olmalıdır: section, type, prompt, choiceA, choiceB, choiceC, choiceD, choiceE, answer, marks, wordLimit, rubric, stimulus. Bölümler 1'den başlar, type MCQ veya FRQ'dur, answer A–E'dir (sonra girmek için boş bırakılabilir). Bir satırda hata varsa hiçbir soru eklenmez.\nGrafik, tablo veya şekil için “Images” bölümünden görsel yükleyin (PNG, JPG, GIF veya WebP, en fazla 3,5 MB) ve soruda seçin.",
+      },
+      {
+        q: "Denemeyi öğrencilere nasıl açarım?",
+        a: "1. Önce “Try in the exam tool” ile denemeyi öğrencinin göreceği sınav ekranında baştan sona deneyin.\n2. Hazır olunca “Send for approval” butonuna tıklayın. Deneme bir yönetici tarafından incelenir ve “Approve and publish” ile yayına alınır.\n3. Yayındaki deneme, o AP dersini kendi hesabına eklemiş öğrencilerin AP sayfasında görünür. Öğrencilerinizden College Board AP Exams sayfasında dersin kartındaki “Add” butonuna tıklamalarını isteyin; bunun için Netfener planı gerekmez.\nÖğrenciler denemeye başladıktan sonra soru eklenip silinemez ve bölüm süreleri değişmez; soru metni, doğru cevap ve ölçüt ise hâlâ düzeltilebilir.",
+      },
+      {
+        q: "Çoktan seçmeli cevapları nasıl değerlendiririm?",
+        a: "1. Denemenin sayfasında bütün çoktan seçmeli soruların doğru cevaplarının girili olduğundan emin olun. Eksik varsa değerlendirme başlamaz ve kaç sorunun eksik olduğu gösterilir.\n2. Sayfadaki “Mark” butonuna tıklayın. Teslim edilmiş bütün denemelerin çoktan seçmeli cevapları tek seferde cevap anahtarına göre puanlanır.\n3. Sonradan teslim edilen denemeler için “Mark”a yeniden tıklamanız yeterlidir.",
+      },
+      {
+        q: "Yazılı (free response) cevapları nasıl değerlendiririm?",
+        a: "1. “AP mocks” sayfasında “Marking queue”ya (değerlendirme sırası) tıklayın. Burada teslim edilen denemeleri, değerlendirilecek soru sayısını ve sınav sırasında sekme değiştirme sayısını görürsünüz; denemeye ve tarihe göre süzebilirsiniz.\n2. Bir öğrencinin satırındaki “Mark” bağlantısını açın. Her cevap sorusunun, cevap anahtarının ve ölçütünüzün (Rubric) yanında görünür.\n3. Her yazılı cevaba 0 ile o sorunun puanı arasında bir puan (yarım puan olabilir) ve isterseniz bir yorum yazıp “Save”e tıklayın.\nBir denemedeki bütün sorular puanlanınca deneme “Marked” olur ve kilitlenir. Öğrenci bir bildirim ve sonucuna bağlantı içeren bir e-posta alır; puan e-postada yazmaz, sonucu sitede görür.",
+      },
+      {
+        q: "Öğrencilerimin sonuçlarını nerede görürüm?",
+        a: "“AP mocks” sayfasındaki “My AP exams” tablosunda her dersiniz için yayındaki deneme sayısını, öğrenci sayısını, değerlendirilmeyi bekleyen ve değerlendirilen denemeleri ve ortalama puanı görürsünüz. Tek tek denemeler ve cevaplar için “Marking queue”yu kullanın. Ek süre veya sesli okuma gibi sınav düzenlemesi gereken öğrenciler için Netfener yöneticisine yazın; bu ayarı yöneticiler yapar.",
       },
     ],
   },
