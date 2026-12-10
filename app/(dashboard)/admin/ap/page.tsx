@@ -24,6 +24,7 @@ export default async function AdminApMocksPage() {
             <ApPracticeNotice className="mt-2" />
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link href="/yardim#ap-ogretmen" className="ghost-button">Teacher guide</Link>
             <Link href="/admin/ap/degerlendirme" className="ghost-button">Marking queue</Link>
             <Link href="/admin/ap/yeni" className="primary-button inline-flex items-center gap-1.5"><Plus size={16} aria-hidden="true" /> New mock</Link>
           </div>

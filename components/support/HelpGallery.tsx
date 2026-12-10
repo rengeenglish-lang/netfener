@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { CalendarDays, ClipboardCheck, CreditCard, LayoutGrid, Layers, RotateCcw, Search, UserRound, Wrench, X, type LucideIcon } from "lucide-react";
+import { CalendarDays, ClipboardCheck, CreditCard, GraduationCap, LayoutGrid, Layers, RotateCcw, Search, UserRound, Wrench, X, type LucideIcon } from "lucide-react";
 import type { FaqCategory } from "@/content/help-faq";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -11,6 +11,7 @@ const ICONS: Record<string, LucideIcon> = {
   iadeler: RotateCcw,
   "canli-dersler": CalendarDays,
   "seviye-tespit": ClipboardCheck,
+  "ap-ogretmen": GraduationCap,
   teknik: Wrench,
 };
 
@@ -268,7 +269,7 @@ function QuestionCard({ q, a, tag, defaultOpen = false }: { q: string; a: string
         </span>
         <span className="text-xl text-[color:var(--accent)] transition group-open:rotate-45" aria-hidden="true">+</span>
       </summary>
-      <p className="mt-4 text-sm leading-7 text-[color:var(--muted)]">{a}</p>
+      <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[color:var(--muted)]">{a}</p>
     </details>
   );
 }
