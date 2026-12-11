@@ -144,3 +144,40 @@ export const BADGES: Badge[] = [
 export function earnedBadges(stats: BadgeStats) {
   return BADGES.filter((b) => b.earned(stats)).map((b) => b.key);
 }
+
+/** English names for the badge tiers and badges (keys stay the same). */
+export const BADGE_TIER_EN: Record<BadgeTier, { name: string; blurb: string }> = {
+  BRONZE: { name: "Bronze", blurb: "First steps: set up your plan and get going." },
+  SILVER: { name: "Silver", blurb: "Habit: study regularly, answer correctly." },
+  GOLD: { name: "Gold", blurb: "Consistency: keep going for weeks and through mocks." },
+  PLATINUM: { name: "Platinum", blurb: "Mastery: be fully ready for the exam." },
+};
+export const BADGE_EN: Record<string, [string, string]> = {
+  "coaching-start": ["On Your Way", "Create your Free Coaching plan."],
+  "first-task": ["First Step", "Finish your first task from your coaching plan."],
+  "first-checkin": ["Foundation Layer", "Fill in your first weekly check-in."],
+  "first-test": ["First Test", "Finish your first placement test or mock exam."],
+  "streak-3": ["Warm-up Lap", "Study 3 days in a row."],
+  "lessons-10": ["Topic Hunter", "Finish 10 topic lessons."],
+  "vocab-50": ["Word Collector", "Learn 50 words for good."],
+  "set-test-1": ["Set Finisher", "Pass a Word Engine set test with 80%+."],
+  "streak-7": ["One-Week Streak", "Study 7 days in a row."],
+  "streak-14": ["Two-Week Streak", "Study 14 days in a row."],
+  "perfect-week": ["Perfect Week", "Finish every coaching task in a week (at least 5 tasks)."],
+  "quiz-master": ["Quiz Master", "Score 90%+ in a practice set or mock (at least 10 questions)."],
+  "tasks-50": ["Plan Master", "Complete 50 coaching tasks."],
+  "vocab-250": ["Word Treasury", "Learn 250 words for good."],
+  "mistakes-20": ["Learns from Mistakes", "Master 20 questions from your mistake notebook."],
+  "writing-5": ["Strong Pen", "Get feedback on 5 writing or translation pieces."],
+  "streak-30": ["A Month Non-Stop", "Study 30 days in a row."],
+  "perfect-weeks-4": ["Model of Discipline", "Finish every coaching task in 4 weeks."],
+  "mocks-5": ["Mock Warrior", "Finish 5 full mock exams."],
+  "quiz-master-5": ["Sharpshooter", "Score 90%+ in 5 tests."],
+  "lessons-50": ["Topic Expert", "Finish 50 topic lessons."],
+  "vocab-500": ["Word Master", "Learn 500 words for good."],
+  certificate: ["Certified", "Earn your first certificate."],
+  "mocks-10": ["Exam Ready", "Finish 10 full mock exams."],
+  "streak-100": ["Hundred-Day Streak", "Study 100 days in a row."],
+  "tasks-300": ["Plan Legend", "Complete 300 coaching tasks."],
+  "vocab-1000": ["Word Legend", "Learn 1000 words for good."],
+};

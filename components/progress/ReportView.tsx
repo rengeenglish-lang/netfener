@@ -2,6 +2,8 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { BarChart3, CheckCircle2, Hash, XCircle } from "lucide-react";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 /** `day` = the week's Monday (day of month); `month` is set on the first week and where the month changes. */
 export type WeekPoint = { day: string; month: string | null; range: string; correct: number; wrong: number };
@@ -43,6 +45,8 @@ const WRONG = "#d03b3b";
  * questions run in the hundreds, so they get their own axis instead of sharing the counts' one.
  */
 export function ReportView({ data, numbers }: { data: ReportData; numbers: ReactNode }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const view = useSyncExternalStore(subscribe, readView, () => "numbers" as const);
   const set = (v: "numbers" | "charts") => {
     try {
@@ -54,11 +58,11 @@ export function ReportView({ data, numbers }: { data: ReportData; numbers: React
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm font-bold">Özet</p>
-        <div role="group" aria-label="Rapor görünümü" className="inline-flex rounded-xl bg-slate-100 p-1">
+        <p className="text-sm font-bold">{L("Özet", "Summary")}</p>
+        <div role="group" aria-label={L("Rapor görünümü", "Report view")} className="inline-flex rounded-xl bg-slate-100 p-1">
           {([
-            ["numbers", "Sayılar", Hash],
-            ["charts", "Grafikler", BarChart3],
+            ["numbers", L("Sayılar", "Numbers"), Hash],
+            ["charts", L("Grafikler", "Charts"), BarChart3],
           ] as const).map(([v, label, Icon]) => (
             <button
               key={v}
@@ -78,11 +82,13 @@ export function ReportView({ data, numbers }: { data: ReportData; numbers: React
 }
 
 function Charts({ data }: { data: ReportData }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Meter label="Hazırlık Planı İlerlemesi" value={data.planProgress} empty="Hedef belirleyince plan ilerlemen burada görünür." />
-        <Meter label="Ortalama Doğruluk" value={data.answered ? data.accuracy : null} empty="Soru çözdükçe doğruluk oranın burada görünür." note={data.answered ? `${data.answered} soru üzerinden` : undefined} />
+        <Meter label={L("Hazırlık Planı İlerlemesi", "Study plan progress")} value={data.planProgress} empty={L("Hedef belirleyince plan ilerlemen burada görünür.", "Your plan progress appears here once you set a goal.")} />
+        <Meter label={L("Ortalama Doğruluk", "Average accuracy")} value={data.answered ? data.accuracy : null} empty={L("Soru çözdükçe doğruluk oranın burada görünür.", "Your accuracy appears here as you solve questions.")} note={data.answered ? L(`${data.answered} soru üzerinden`, `from ${data.answered} questions`) : undefined} />
       </div>
       <ActivityBars items={data.activities} />
       <WeeklyColumns weeks={data.weeks} />
@@ -121,11 +127,13 @@ function Meter({ label, value, empty, note }: { label: string; value: number | n
 
 /** One bar per finished-activity type: same unit (things completed), one hue, value at the bar end. */
 function ActivityBars({ items }: { items: { label: string; value: number }[] }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(1, ...items.map((i) => i.value));
   const total = items.reduce((n, i) => n + i.value, 0);
   return (
-    <Panel title="Tamamladıkların" sub={total ? `Toplam ${total} çalışma` : "Henüz tamamlanmış çalışma yok"}>
+    <Panel title={L("Tamamladıkların", "What you completed")} sub={total ? L(`Toplam ${total} çalışma`, `${total} activities in total`) : L("Henüz tamamlanmış çalışma yok", "No completed activities yet")}>
       <ul className="space-y-2.5">
         {items.map((item, i) => (
           <li
@@ -147,13 +155,15 @@ function ActivityBars({ items }: { items: { label: string; value: number }[] }) 
           </li>
         ))}
       </ul>
-      <DataTable head={["Çalışma", "Adet"]} rows={items.map((i) => [i.label, String(i.value)])} />
+      <DataTable head={[L("Çalışma", "Activity"), L("Adet", "Count")]} rows={items.map((i) => [i.label, String(i.value)])} />
     </Panel>
   );
 }
 
 /** Answered questions per week, correct stacked under wrong (they sum to the week's total). */
 function WeeklyColumns({ weeks }: { weeks: WeekPoint[] }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [hover, setHover] = useState<number | null>(null);
   const totals = weeks.map((w) => w.correct + w.wrong);
   const sum = totals.reduce((a, b) => a + b, 0);
@@ -167,10 +177,10 @@ function WeeklyColumns({ weeks }: { weeks: WeekPoint[] }) {
   const w = hover !== null ? weeks[hover] : null;
 
   return (
-    <Panel title="Haftalık çözülen sorular" sub={sum ? `Son ${weeks.length} haftada ${sum} soru` : `Son ${weeks.length} haftada çözülen soru yok`}>
+    <Panel title={L("Haftalık çözülen sorular", "Questions solved per week")} sub={sum ? L(`Son ${weeks.length} haftada ${sum} soru`, `${sum} questions in the last ${weeks.length} weeks`) : L(`Son ${weeks.length} haftada çözülen soru yok`, `No questions solved in the last ${weeks.length} weeks`)}>
       <div className="flex flex-wrap gap-4 text-xs font-bold text-[color:var(--muted)]">
-        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm" style={{ background: CORRECT }} /><CheckCircle2 size={13} aria-hidden="true" /> Doğru</span>
-        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm" style={{ background: WRONG }} /><XCircle size={13} aria-hidden="true" /> Yanlış</span>
+        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm" style={{ background: CORRECT }} /><CheckCircle2 size={13} aria-hidden="true" /> {L("Doğru", "Correct")}</span>
+        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm" style={{ background: WRONG }} /><XCircle size={13} aria-hidden="true" /> {L("Yanlış", "Wrong")}</span>
       </div>
       <div className="relative mt-3 pl-8">
         {/* recessive grid */}
@@ -194,7 +204,7 @@ function WeeklyColumns({ weeks }: { weeks: WeekPoint[] }) {
                 onMouseEnter={() => setHover(i)}
                 onFocus={() => setHover(i)}
                 onBlur={() => setHover(null)}
-                aria-label={`${week.range}: ${week.correct} doğru, ${week.wrong} yanlış`}
+                aria-label={L(`${week.range}: ${week.correct} doğru, ${week.wrong} yanlış`, `${week.range}: ${week.correct} correct, ${week.wrong} wrong`)}
                 className={`flex h-full flex-1 flex-col justify-end rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)] ${hover === i ? "bg-slate-100/70" : ""}`}
               >
                 {total ? (
@@ -216,9 +226,9 @@ function WeeklyColumns({ weeks }: { weeks: WeekPoint[] }) {
                 style={{ left: `${((hover! + 0.5) / weeks.length) * 100}%`, transform: `translateX(${hover! < 2 ? "-15%" : hover! > weeks.length - 3 ? "-85%" : "-50%"})` }}
               >
                 <p className="font-extrabold">{w.range}</p>
-                <p className="mt-1 flex justify-between"><span className="inline-flex items-center gap-1"><CheckCircle2 size={12} style={{ color: CORRECT }} aria-hidden="true" /> Doğru</span><strong>{w.correct}</strong></p>
-                <p className="flex justify-between"><span className="inline-flex items-center gap-1"><XCircle size={12} style={{ color: WRONG }} aria-hidden="true" /> Yanlış</span><strong>{w.wrong}</strong></p>
-                <p className="mt-1 flex justify-between border-t border-[color:var(--border)] pt-1 text-[color:var(--muted)]"><span>Doğruluk</span><strong>{w.correct + w.wrong ? `%${Math.round((w.correct / (w.correct + w.wrong)) * 100)}` : "—"}</strong></p>
+                <p className="mt-1 flex justify-between"><span className="inline-flex items-center gap-1"><CheckCircle2 size={12} style={{ color: CORRECT }} aria-hidden="true" /> {L("Doğru", "Correct")}</span><strong>{w.correct}</strong></p>
+                <p className="flex justify-between"><span className="inline-flex items-center gap-1"><XCircle size={12} style={{ color: WRONG }} aria-hidden="true" /> {L("Yanlış", "Wrong")}</span><strong>{w.wrong}</strong></p>
+                <p className="mt-1 flex justify-between border-t border-[color:var(--border)] pt-1 text-[color:var(--muted)]"><span>{L("Doğruluk", "Accuracy")}</span><strong>{w.correct + w.wrong ? `%${Math.round((w.correct / (w.correct + w.wrong)) * 100)}` : "—"}</strong></p>
               </div>
             ) : null}
         </div>
@@ -231,15 +241,17 @@ function WeeklyColumns({ weeks }: { weeks: WeekPoint[] }) {
           ))}
         </div>
       </div>
-      <DataTable head={["Hafta", "Doğru", "Yanlış", "Doğruluk"]} rows={weeks.map((x) => [x.range, String(x.correct), String(x.wrong), x.correct + x.wrong ? `%${Math.round((x.correct / (x.correct + x.wrong)) * 100)}` : "—"])} />
+      <DataTable head={[L("Hafta", "Week"), L("Doğru", "Correct"), L("Yanlış", "Wrong"), L("Doğruluk", "Accuracy")]} rows={weeks.map((x) => [x.range, String(x.correct), String(x.wrong), x.correct + x.wrong ? `%${Math.round((x.correct / (x.correct + x.wrong)) * 100)}` : "—"])} />
     </Panel>
   );
 }
 
 function DataTable({ head, rows }: { head: string[]; rows: string[][] }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   return (
     <details className="mt-3 text-xs">
-      <summary className="cursor-pointer font-bold text-[color:var(--accent)]">Tablo olarak gör</summary>
+      <summary className="cursor-pointer font-bold text-[color:var(--accent)]">{L("Tablo olarak gör", "View as a table")}</summary>
       <table className="mt-2 w-full text-left">
         <thead>
           <tr className="text-[color:var(--muted)]">{head.map((h) => <th key={h} className="py-1 pr-3 font-bold">{h}</th>)}</tr>

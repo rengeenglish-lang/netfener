@@ -5,24 +5,31 @@ import { getAuthContext } from "@/server/auth/context";
 import { listCertificates, syncCertificates, toCertificateView, trackProgress } from "@/server/services/certificates.service";
 import { linkedInAddUrl } from "@/lib/certificates/render";
 import { ShareCertificate } from "@/components/certificates/ShareCertificate";
+import { intlLocale, t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Sertifikalarım" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Sertifikalarım", "My Certificates") };
+}
 
 export default async function CertificatesPage() {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
   await syncCertificates(user.id);
   const [certificates, tracks] = await Promise.all([listCertificates(user.id), trackProgress(user.id)]);
   const earned = new Set(certificates.map((c) => `${c.kind}:${c.refKey}`));
   const inProgress = tracks.filter((t) => t.done > 0 && !earned.has(`${t.kind}:${t.refKey}`));
-  const date = (d: Date) => d.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" });
+  const date = (d: Date) => d.toLocaleDateString(intlLocale(locale), { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" });
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8 px-4 py-10 sm:px-6">
       <div>
-        <p className="eyebrow">Başarıların</p>
-        <h1 className="page-title">Sertifikalarım</h1>
-        <p className="page-copy">Bir sınavın Konu Anlatımı derslerinin ya da bir kursun kayıtlı derslerinin tamamını bitirdiğinde sertifikan otomatik olarak hazırlanır. İndirebilir, LinkedIn profiline ekleyebilir ve paylaşabilirsin.</p>
+        <p className="eyebrow">{L("Başarıların", "Your achievements")}</p>
+        <h1 className="page-title">{L("Sertifikalarım", "My certificates")}</h1>
+        <p className="page-copy">{L("Bir sınavın Konu Anlatımı derslerinin ya da bir kursun kayıtlı derslerinin tamamını bitirdiğinde sertifikan otomatik olarak hazırlanır. İndirebilir, LinkedIn profiline ekleyebilir ve paylaşabilirsin.", "When you finish every topic lesson for an exam, or every lesson in a course you are enrolled in, your certificate is created automatically. You can download it, add it to your LinkedIn profile and share it.")}</p>
       </div>
 
       {certificates.length ? (
@@ -39,7 +46,7 @@ export default async function CertificatesPage() {
                 </div>
                 <div className="flex gap-2 sm:flex-col">
                   <a href={`/api/certificates/${c.code}`} target="_blank" className="primary-button text-sm"><Download size={16} aria-hidden="true" /> PDF</a>
-                  <Link href={`/sertifika/${c.code}`} className="secondary-button text-sm">Doğrulama sayfası</Link>
+                  <Link href={`/sertifika/${c.code}`} className="secondary-button text-sm">{L("Doğrulama sayfası", "Verification page")}</Link>
                 </div>
               </li>
             );
@@ -48,8 +55,8 @@ export default async function CertificatesPage() {
       ) : (
         <div className="learning-empty">
           <Award size={32} className="mx-auto mb-3 text-amber-600" aria-hidden="true" />
-          <p className="font-bold">Henüz sertifikan yok.</p>
-          <p className="mt-2 text-sm text-[color:var(--muted)]">Konu Anlatımı&apos;nda bir sınavın tüm derslerini tamamladığında ilk sertifikan burada olacak.</p>
+          <p className="font-bold">{L("Henüz sertifikan yok.", "No certificates yet.")}</p>
+          <p className="mt-2 text-sm text-[color:var(--muted)]">{L("Konu Anlatımı'nda bir sınavın tüm derslerini tamamladığında ilk sertifikan burada olacak.", "Your first certificate will appear here when you finish all of an exam's topic lessons.")}</p>
         </div>
       )}
 

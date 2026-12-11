@@ -1,7 +1,9 @@
 import { QuestionRenderer, type RunnerQuestion } from "@/components/diagnostics/QuestionRenderer";
 import { ExamTimer } from "@/components/diagnostics/ExamTimer";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export function DiagnosticRunner({
+export async function DiagnosticRunner({
   attemptId,
   question,
   index,
@@ -22,14 +24,16 @@ export function DiagnosticRunner({
   timeLimitMinutes?: number;
   mockSetNumber?: number | null;
 }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const heading =
     kind === "MASTERY_CHECK"
-      ? `Konu Kontrolü${topicName ? ` · ${topicName}` : ""}`
+      ? `${L("Konu Kontrolü", "Topic check")}${topicName ? ` · ${topicName}` : ""}`
       : kind === "PRACTICE"
-        ? `Pratik${topicName ? ` · ${topicName}` : " · Karma Sorular"}`
+        ? `${L("Pratik", "Practice")}${topicName ? ` · ${topicName}` : L(" · Karma Sorular", " · Mixed questions")}`
         : kind === "MOCK_EXAM"
-          ? `Deneme Sınavı${mockSetNumber ? ` ${mockSetNumber}` : ""}`
-          : "Seviye Tespit Sınavı";
+          ? `${L("Deneme Sınavı", "Mock exam")}${mockSetNumber ? ` ${mockSetNumber}` : ""}`
+          : L("Seviye Tespit Sınavı", "Placement test");
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
       <p className="eyebrow text-center">{heading}</p>

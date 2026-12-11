@@ -4,20 +4,24 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { X, Plus, Target } from "lucide-react";
 import { createStudyGoalAction, type StudyGoalItemInput } from "@/app/actions/study-goals";
-import { PERIOD_LABEL, type StudyGoalPeriodKind } from "@/lib/study-goal-periods";
+import { PERIOD_LABEL, PERIOD_LABEL_EN, type StudyGoalPeriodKind } from "@/lib/study-goal-periods";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 type Topic = { id: string; name: string };
 
 const PERIODS: StudyGoalPeriodKind[] = ["DAY", "WEEK", "MONTH"];
 
-function describeItem(item: StudyGoalItemInput, topics: Topic[]) {
-  if (item.kind === "TOPIC") return topics.find((t) => t.id === item.examTopicId)?.name ?? "Konu";
-  if (item.kind === "PRACTICE") return `${item.quantity} pratik soru seti`;
-  if (item.kind === "MOCK_EXAM") return `${item.quantity} deneme`;
+function describeItem(item: StudyGoalItemInput, topics: Topic[], en: boolean) {
+  if (item.kind === "TOPIC") return topics.find((t) => t.id === item.examTopicId)?.name ?? (en ? "Topic" : "Konu");
+  if (item.kind === "PRACTICE") return en ? `${item.quantity} practice question sets` : `${item.quantity} pratik soru seti`;
+  if (item.kind === "MOCK_EXAM") return en ? `${item.quantity} mocks` : `${item.quantity} deneme`;
   return item.label;
 }
 
-export function StudyGoalDialog({ topics, triggerLabel = "Bugünkü hedeflerini belirle", defaultPeriod = "DAY", triggerClassName }: { topics: Topic[]; triggerLabel?: string; defaultPeriod?: StudyGoalPeriodKind; triggerClassName?: string }) {
+export function StudyGoalDialog({ topics, triggerLabel, defaultPeriod = "DAY", triggerClassName }: { topics: Topic[]; triggerLabel?: string; defaultPeriod?: StudyGoalPeriodKind; triggerClassName?: string }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const dialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [period, setPeriod] = useState<StudyGoalPeriodKind>(defaultPeriod);
@@ -49,7 +53,7 @@ export function StudyGoalDialog({ topics, triggerLabel = "Bugünkü hedeflerini 
     startTransition(async () => {
       const result = await createStudyGoalAction(period, items);
       if (result.status === "error") {
-        setError(result.message ?? "Hedef kaydedilemedi.");
+        setError(result.message ?? L("Hedef kaydedilemedi.", "The goal could not be saved."));
         return;
       }
       close();
@@ -67,14 +71,14 @@ export function StudyGoalDialog({ topics, triggerLabel = "Bugünkü hedeflerini 
       >
         <Target className="text-[color:var(--accent)]" />
         <div>
-          <p className="text-sm font-black">{triggerLabel}</p>
-          <p className="text-xs text-slate-500">Konu, pratik veya deneme seç ya da kendi hedefini yaz</p>
+          <p className="text-sm font-black">{triggerLabel ?? L("Bugünkü hedeflerini belirle", "Set today's goals")}</p>
+          <p className="text-xs text-slate-500">{L("Konu, pratik veya deneme seç ya da kendi hedefini yaz", "Pick a topic, practice or mock, or write your own goal")}</p>
         </div>
       </button>
 
       <dialog
         ref={dialog}
-        aria-label="Çalışma hedefi belirle"
+        aria-label={L("Çalışma hedefi belirle", "Set a study goal")}
         onClose={reset}
         onClick={(e) => { if (e.target === e.currentTarget) close(); }}
         className="m-auto w-[min(560px,92vw)] rounded-3xl border-0 p-0 text-[color:var(--foreground)] shadow-2xl backdrop:bg-black/50"
@@ -82,8 +86,8 @@ export function StudyGoalDialog({ topics, triggerLabel = "Bugünkü hedeflerini 
         <div className="max-h-[85vh] overflow-y-auto p-6 sm:p-7">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="eyebrow">Çalışma hedefi</p>
-              <h2 className="mt-1 text-xl font-black">Hedeflerini belirle</h2>
+              <p className="eyebrow">{L("Çalışma hedefi", "Study goal")}</p>
+              <h2 className="mt-1 text-xl font-black">{L("Hedeflerini belirle", "Set your goals")}</h2>
             </div>
             <button type="button" onClick={close} aria-label="Kapat" className="grid size-9 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-slate-100"><X size={18} /></button>
           </div>
@@ -96,7 +100,7 @@ export function StudyGoalDialog({ topics, triggerLabel = "Bugünkü hedeflerini 
                 onClick={() => setPeriod(p)}
                 className={`rounded-full px-4 py-2 text-sm font-bold transition ${period === p ? "bg-[color:var(--brand)] text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
               >
-                {PERIOD_LABEL[p]}
+                {(locale === "en" ? PERIOD_LABEL_EN : PERIOD_LABEL)[p]}
               </button>
             ))}
           </div>
@@ -105,42 +109,42 @@ export function StudyGoalDialog({ topics, triggerLabel = "Bugünkü hedeflerini 
             {topics.length ? (
               <div className="flex items-end gap-2">
                 <div className="flex-1">
-                  <label className="label" htmlFor="study-goal-topic">Konu seç</label>
+                  <label className="label" htmlFor="study-goal-topic">{L("Konu seç", "Choose a topic")}</label>
                   <select id="study-goal-topic" className="auth-input" value={topicId} onChange={(e) => setTopicId(e.target.value)}>
                     {topics.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                   </select>
                 </div>
-                <button type="button" onClick={() => topicId && addItem({ kind: "TOPIC", examTopicId: topicId })} className="secondary-button shrink-0"><Plus size={16} /> Ekle</button>
+                <button type="button" onClick={() => topicId && addItem({ kind: "TOPIC", examTopicId: topicId })} className="secondary-button shrink-0"><Plus size={16} /> {L("Ekle", "Add")}</button>
               </div>
             ) : null}
 
             <div className="flex items-end gap-2">
               <div className="flex-1">
-                <label className="label" htmlFor="study-goal-practice">Pratik soru seti</label>
+                <label className="label" htmlFor="study-goal-practice">{L("Pratik soru seti", "Practice question sets")}</label>
                 <input id="study-goal-practice" type="number" min={0} max={50} className="auth-input" value={practiceQty} onChange={(e) => setPracticeQty(e.target.value === "" ? 0 : Number(e.target.value))} />
               </div>
-              <button type="button" onClick={() => addItem({ kind: "PRACTICE", quantity: practiceQty })} className="secondary-button shrink-0"><Plus size={16} /> Ekle</button>
+              <button type="button" onClick={() => addItem({ kind: "PRACTICE", quantity: practiceQty })} className="secondary-button shrink-0"><Plus size={16} /> {L("Ekle", "Add")}</button>
             </div>
 
             <div className="flex items-end gap-2">
               <div className="flex-1">
-                <label className="label" htmlFor="study-goal-mock">Deneme sayısı</label>
+                <label className="label" htmlFor="study-goal-mock">{L("Deneme sayısı", "Number of mocks")}</label>
                 <input id="study-goal-mock" type="number" min={0} max={20} className="auth-input" value={mockQty} onChange={(e) => setMockQty(e.target.value === "" ? 0 : Number(e.target.value))} />
               </div>
-              <button type="button" onClick={() => addItem({ kind: "MOCK_EXAM", quantity: mockQty })} className="secondary-button shrink-0"><Plus size={16} /> Ekle</button>
+              <button type="button" onClick={() => addItem({ kind: "MOCK_EXAM", quantity: mockQty })} className="secondary-button shrink-0"><Plus size={16} /> {L("Ekle", "Add")}</button>
             </div>
 
             <div className="flex items-end gap-2">
               <div className="flex-1">
-                <label className="label" htmlFor="study-goal-custom">Kendi hedefini yaz</label>
-                <input id="study-goal-custom" placeholder="örn. Writing task 2 çalış" className="auth-input" value={custom} onChange={(e) => setCustom(e.target.value)} />
+                <label className="label" htmlFor="study-goal-custom">{L("Kendi hedefini yaz", "Write your own goal")}</label>
+                <input id="study-goal-custom" placeholder={L("örn. Writing task 2 çalış", "e.g. Practise Writing task 2")} className="auth-input" value={custom} onChange={(e) => setCustom(e.target.value)} />
               </div>
               <button
                 type="button"
                 onClick={() => { if (custom.trim()) { addItem({ kind: "CUSTOM", label: custom.trim() }); setCustom(""); } }}
                 className="secondary-button shrink-0"
               >
-                <Plus size={16} /> Ekle
+                <Plus size={16} /> {L("Ekle", "Add")}
               </button>
             </div>
           </div>
@@ -149,20 +153,20 @@ export function StudyGoalDialog({ topics, triggerLabel = "Bugünkü hedeflerini 
             <ul className="mt-6 space-y-2">
               {items.map((item, index) => (
                 <li key={index} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-2.5 text-sm font-bold">
-                  {describeItem(item, topics)}
-                  <button type="button" onClick={() => removeItem(index)} aria-label="Kaldır" className="text-slate-400 hover:text-[color:var(--danger)]"><X size={16} /></button>
+                  {describeItem(item, topics, locale === "en")}
+                  <button type="button" onClick={() => removeItem(index)} aria-label={L("Kaldır", "Remove")} className="text-slate-400 hover:text-[color:var(--danger)]"><X size={16} /></button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-6 text-sm text-[color:var(--muted)]">Henüz hedef eklemedin.</p>
+            <p className="mt-6 text-sm text-[color:var(--muted)]">{L("Henüz hedef eklemedin.", "You haven't added a goal yet.")}</p>
           )}
 
           {error ? <p className="mt-4 text-sm font-semibold text-[color:var(--danger)]">{error}</p> : null}
 
           <div className="mt-6 flex justify-end gap-3">
-            <button type="button" onClick={close} className="ghost-button">Vazgeç</button>
-            <button type="button" onClick={submit} disabled={pending} className="primary-button disabled:opacity-50">{pending ? "Kaydediliyor…" : "Hedefi Kaydet"}</button>
+            <button type="button" onClick={close} className="ghost-button">{L("Vazgeç", "Cancel")}</button>
+            <button type="button" onClick={submit} disabled={pending} className="primary-button disabled:opacity-50">{pending ? L("Kaydediliyor…", "Saving…") : L("Hedefi Kaydet", "Save goal")}</button>
           </div>
         </div>
       </dialog>

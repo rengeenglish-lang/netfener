@@ -7,10 +7,17 @@ import { listSavedTopicsWithProgress } from "@/server/services/saved-topics.serv
 import { summarizeLearning } from "@/lib/learning-overview";
 import { konuAnlatimHref } from "@/lib/konu-links";
 import { removeSavedTopicAction } from "@/app/actions/saved-topics";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Derslerim" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Derslerim", "My Courses") };
+}
 
 export default async function LessonsPage({ searchParams }: { searchParams: Promise<{ eklendi?: string }> }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
   const { eklendi } = await searchParams;
@@ -31,21 +38,21 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-10 sm:px-6">
       <div>
-        <p className="eyebrow">Öğrenmeniz</p>
-        <h1 className="page-title">Derslerim</h1>
+        <p className="eyebrow">{L("Öğrenmeniz", "Your learning")}</p>
+        <h1 className="page-title">{L("Derslerim", "My courses")}</h1>
       </div>
 
       {eklendi ? (
         <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
-          Konu derslerine eklendi. Aşağıdaki Konu Anlatımı derslerim bölümünden çalışmaya başlayabilirsin.
+          {L("Konu derslerine eklendi. Aşağıdaki Konu Anlatımı derslerim bölümünden çalışmaya başlayabilirsin.", "Added to your topic lessons. You can start studying from My topic lessons below.")}
         </p>
       ) : null}
 
       <section aria-labelledby="topics-title">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="topics-title" className="section-title !text-lg">Konu Anlatımı Derslerim</h2>
+          <h2 id="topics-title" className="section-title !text-lg">{L("Konu Anlatımı Derslerim", "My topic lessons")}</h2>
           <Link href="/dashboard/konu-anlatimi" className="secondary-button text-xs">
-            <Plus size={16} aria-hidden="true" /> Ders Ekle
+            <Plus size={16} aria-hidden="true" /> {L("Ders Ekle", "Add lesson")}
           </Link>
         </div>
         {savedTopics.length ? (
@@ -68,10 +75,10 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2">
                   <Link href={konuAnlatimHref(topic.examSlug, topic.topicSlug)} className="primary-button text-xs">
-                    {topic.completed ? "Devam et" : "Başla"} <ArrowRight size={15} aria-hidden="true" />
+                    {topic.completed ? L("Devam et", "Continue") : L("Başla", "Start")} <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                   <form action={removeSavedTopicAction.bind(null, topic.topicId)}>
-                    <button type="submit" className="ghost-button text-xs">Kaldır</button>
+                    <button type="submit" className="ghost-button text-xs">{L("Kaldır", "Remove")}</button>
                   </form>
                 </div>
               </li>
@@ -80,11 +87,11 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
         ) : (
           <div className="learning-empty mt-4">
             <Library size={32} className="mx-auto mb-4 text-[color:var(--accent)]" aria-hidden="true" />
-            <h3 className="font-bold">Henüz konu anlatımı dersi eklemedin.</h3>
+            <h3 className="font-bold">{L("Henüz konu anlatımı dersi eklemedin.", "You haven't added a topic lesson yet.")}</h3>
             <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-[color:var(--muted)]">
-              Sınavını ve çalışmak istediğin konuyu seç, &ldquo;Ders Ekle&rdquo; ile buraya ekle.
+              {L("Sınavını ve çalışmak istediğin konuyu seç, “Ders Ekle” ile buraya ekle.", "Choose your exam and a topic to study, then add it here with “Add lesson”.")}
             </p>
-            <Link href="/dashboard/konu-anlatimi" className="primary-button mt-5">Konu seç</Link>
+            <Link href="/dashboard/konu-anlatimi" className="primary-button mt-5">{L("Konu seç", "Choose a topic")}</Link>
           </div>
         )}
       </section>
@@ -98,30 +105,30 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
                 <div className="course-card-header">
                   <div className="mb-4 flex items-center justify-between text-[color:var(--accent-strong)]">
                     <PlayCircle size={24} aria-hidden="true" />
-                    <span className="text-xs font-bold">{course.percent === 100 && course.total ? "Tamamlandı" : "Aktif kurs"}</span>
+                    <span className="text-xs font-bold">{course.percent === 100 && course.total ? L("Tamamlandı", "Completed") : L("Aktif kurs", "Active course")}</span>
                   </div>
                   <h3 className="text-xl font-extrabold">{course.title}</h3>
                 </div>
                 <div className="course-card-body">
                   <div>
                     <div className="mb-2 flex justify-between gap-3 text-xs text-[color:var(--muted)]">
-                      <span>{course.completed} / {course.total} ders tamamlandı</span>
+                      <span>{course.completed} / {course.total} {L("ders tamamlandı", "lessons completed")}</span>
                       <strong>%{course.percent}</strong>
                     </div>
                     <progress className="learning-progress" value={course.completed} max={course.total || 1} aria-label={`${course.title} ilerlemesi`} />
                   </div>
                   <p className="text-sm leading-6 text-[color:var(--muted)]">
                     {course.nextLesson
-                      ? `Sıradaki: ${course.nextLesson.title}`
+                      ? `${L("Sıradaki", "Next")}: ${course.nextLesson.title}`
                       : course.total
-                        ? "Tüm dersler tamamlandı. İstediğiniz zaman tekrar edebilirsiniz."
-                        : "Ders içeriği ve canlı program için kursunuzu açın."}
+                        ? L("Tüm dersler tamamlandı. İstediğiniz zaman tekrar edebilirsiniz.", "All lessons completed. You can review them any time.")
+                        : L("Ders içeriği ve canlı program için kursunuzu açın.", "Open your course for its content and live schedule.")}
                   </p>
                   <Link
                     href={`/dashboard/courses/${course.id}${course.nextLesson ? `#lesson-${course.nextLesson.id}` : ""}`}
                     className="primary-button mt-auto"
                   >
-                    {course.nextLesson ? "Derse devam et" : "Kursu aç"}
+                    {course.nextLesson ? L("Derse devam et", "Continue the lesson") : L("Kursu aç", "Open the course")}
                     <ArrowRight size={17} aria-hidden="true" />
                   </Link>
                 </div>
@@ -131,28 +138,28 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
         ) : (
           <div className="learning-empty mt-4">
             <BookOpen size={32} className="mx-auto mb-4 text-[color:var(--accent)]" aria-hidden="true" />
-            <h3 className="font-bold">Henüz video dersin yok.</h3>
+            <h3 className="font-bold">{L("Henüz video dersin yok.", "You have no video courses yet.")}</h3>
             <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-[color:var(--muted)]">
-              Kayıtlı video dersleri olan bir paket satın aldığında, dersler ödemen onaylandıktan sonra burada görünür.
+              {L("Kayıtlı video dersleri olan bir paket satın aldığında, dersler ödemen onaylandıktan sonra burada görünür.", "When you buy a package with recorded video lessons, they appear here once your payment is confirmed.")}
             </p>
-            <Link href="/planlar" className="primary-button mt-5">Planları incele</Link>
+            <Link href="/planlar" className="primary-button mt-5">{L("Planları incele", "See the plans")}</Link>
           </div>
         )}
       </section>
 
       {materials.length ? (
         <section aria-labelledby="materials-title">
-          <h2 id="materials-title" className="section-title !text-lg">Satın Aldığım Materyaller</h2>
+          <h2 id="materials-title" className="section-title !text-lg">{L("Satın Aldığım Materyaller", "Materials I bought")}</h2>
           <ul className="mt-4 divide-y divide-[color:var(--border)] rounded-2xl border border-[color:var(--border)]">
             {materials.map((item) => (
               <li key={item.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <span className="min-w-0 text-sm font-bold">{item.titleSnapshot}</span>
                 {item.product.book?.digitalFileUrl ? (
                   <a href={item.product.book.digitalFileUrl} target="_blank" rel="noopener noreferrer" className="ghost-button self-start text-xs">
-                    <Download size={14} aria-hidden="true" /> İndir
+                    <Download size={14} aria-hidden="true" /> {L("İndir", "Download")}
                   </a>
                 ) : (
-                  <Link href={`/books/${item.product.slug}`} className="ghost-button self-start text-xs">Görüntüle</Link>
+                  <Link href={`/books/${item.product.slug}`} className="ghost-button self-start text-xs">{L("Görüntüle", "View")}</Link>
                 )}
               </li>
             ))}

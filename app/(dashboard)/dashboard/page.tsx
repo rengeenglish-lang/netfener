@@ -13,8 +13,13 @@ import { BooksSummary } from "@/components/dashboard/BooksSummary";
 import { FamilyStrip } from "@/components/family/FamilyStrip";
 import { hasSpeakingClubConsent } from "@/server/services/consent.service";
 import { quota } from "@/server/services/plan-quotas.service";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Çalışma Alanım" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Çalışma Alanım", "My Study Space") };
+}
 
 export default async function StudentDashboardPage() {
   const user = await getAuthContext();

@@ -3,10 +3,14 @@
 import { useActionState, useState } from "react";
 import { saveExamInterestsAction, type ExamInterestsState } from "@/app/actions/exam-interests";
 import { INTEREST_EXAMS, MAX_EXAM_INTERESTS, type InterestCode } from "@/lib/exam-interests";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 type Value = { code: InterestCode; examDate: string | null };
 
 export function ExamInterestsForm({ values, today, max = MAX_EXAM_INTERESTS }: { values: Value[]; today: string; /** One without an Gold, all with it. */ max?: number }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, action, pending] = useActionState(saveExamInterestsAction, { status: "idle" } as ExamInterestsState);
   const [picked, setPicked] = useState<InterestCode[]>(values.map((v) => v.code));
   const dates = Object.fromEntries(values.map((v) => [v.code, v.examDate ?? ""]));
@@ -16,9 +20,9 @@ export function ExamInterestsForm({ values, today, max = MAX_EXAM_INTERESTS }: {
   return (
     <form action={action} className="dashboard-panel space-y-4">
       <div>
-        <h2 className="text-lg font-extrabold">Hazırlandığım sınavlar</h2>
+        <h2 className="text-lg font-extrabold">{L("Hazırlandığım sınavlar", "Exams I'm preparing for")}</h2>
         <p className="mt-1 text-sm text-[color:var(--muted)]">
-          {max === 1 ? "Bir sınav seç (Gold ile birden fazla)." : `En fazla ${max} sınav seç.`} Sitede bu sınavların geri sayımını görürsün ve konu anlatımları, kaynaklar ve pratikler bu sınavlara göre listelenir.
+          {max === 1 ? L("Bir sınav seç (Gold ile birden fazla).", "Choose one exam (more with Gold).") : L(`En fazla ${max} sınav seç.`, `Choose up to ${max} exams.`)} {L("Sitede bu sınavların geri sayımını görürsün ve konu anlatımları, kaynaklar ve pratikler bu sınavlara göre listelenir.", "You'll see a countdown to these exams, and topic lessons, resources and practice are listed for them.")}
         </p>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -39,7 +43,7 @@ export function ExamInterestsForm({ values, today, max = MAX_EXAM_INTERESTS }: {
               </label>
               {on ? (
                 <label className="mt-2 block text-xs text-[color:var(--muted)]">
-                  {e.osym ? "Kendi sınav tarihin (isteğe bağlı — boş bırakırsan ÖSYM takvimindeki en yakın sınav)" : "Sınav tarihin (randevu aldığın gün)"}
+                  {e.osym ? L("Kendi sınav tarihin (isteğe bağlı — boş bırakırsan ÖSYM takvimindeki en yakın sınav)", "Your own exam date (optional — leave it blank for the next date on the ÖSYM calendar)") : L("Sınav tarihin (randevu aldığın gün)", "Your exam date (the day you booked)")}
                   <input type="date" name={`date-${e.code}`} min={today} defaultValue={dates[e.code] ?? ""} className="auth-input mt-1 w-full" />
                 </label>
               ) : null}
@@ -47,7 +51,7 @@ export function ExamInterestsForm({ values, today, max = MAX_EXAM_INTERESTS }: {
           );
         })}
       </div>
-      {full ? <p className="text-xs text-[color:var(--muted)]">İki sınav seçtin. Başka bir sınav eklemek için önce birini kaldır.</p> : null}
+      {full ? <p className="text-xs text-[color:var(--muted)]">{L("İki sınav seçtin. Başka bir sınav eklemek için önce birini kaldır.", "You chose two exams. Remove one before adding another.")}</p> : null}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending || !picked.length} className="primary-button text-sm">{pending ? "Kaydediliyor…" : "Kaydet"}</button>
         {state.message ? <p className={`text-sm font-semibold ${state.status === "error" ? "text-[color:var(--danger)]" : "text-emerald-700"}`}>{state.message}</p> : null}

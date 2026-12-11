@@ -3,6 +3,8 @@ import { lessonVideoSrc } from "@/lib/lesson-video";
 import { useState, useTransition } from "react";
 import { CheckCircle2, PlayCircle, ChevronDown } from "lucide-react";
 import { toggleLessonProgressAction } from "@/app/actions/learning";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 type Lesson = {
   id: string;
   title: string;
@@ -22,6 +24,8 @@ export function LearnModuleAccordion({
   modules: ModuleData[];
   completedLessonIds: Set<string>;
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const next = modules
@@ -30,10 +34,9 @@ export function LearnModuleAccordion({
   if (!modules.length)
     return (
       <div className="learning-empty">
-        <p className="font-bold">Ders içeriği hazırlanıyor.</p>
+        <p className="font-bold">{L("Ders içeriği hazırlanıyor.", "Course content is being prepared.")}</p>
         <p className="mt-2 text-sm text-[color:var(--muted)]">
-          Yayımlanan dersler burada görünecek. Canlı ders programınızı aşağıdan
-          takip edebilirsiniz.
+          {L("Yayımlanan dersler burada görünecek. Canlı ders programınızı aşağıdan takip edebilirsiniz.", "Published lessons will appear here. You can follow your live lesson schedule below.")}
         </p>
       </div>
     );
@@ -134,7 +137,7 @@ export function LearnModuleAccordion({
                             );
                           } catch {
                             setError(
-                              "İlerleme kaydedilemedi. Lütfen tekrar deneyin.",
+                              L("İlerleme kaydedilemedi. Lütfen tekrar deneyin.", "Progress couldn't be saved. Please try again."),
                             );
                           }
                         });
@@ -142,10 +145,10 @@ export function LearnModuleAccordion({
                       className="secondary-button mt-5 text-xs"
                     >
                       {pending
-                        ? "Kaydediliyor…"
+                        ? L("Kaydediliyor…", "Saving…")
                         : done
-                          ? "Tamamlandı · Geri al"
-                          : "Dersi tamamladım"}
+                          ? L("Tamamlandı · Geri al", "Completed · Undo")
+                          : L("Dersi tamamladım", "I finished the lesson")}
                     </button>
                   </div>
                 </details>

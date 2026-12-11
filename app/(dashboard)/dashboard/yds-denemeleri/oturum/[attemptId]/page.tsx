@@ -4,8 +4,13 @@ import { getAuthContext } from "@/server/auth/context";
 import { getOwnAttempt, savedAnswers, settleAttempt } from "@/server/services/online-deneme.service";
 import { loadPaper } from "@/lib/online-denemeler/paper";
 import { DenemeRunner } from "@/components/online-deneme/DenemeRunner";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Online Deneme" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Online Deneme", "Online Mock") };
+}
 
 export default async function DenemeSessionPage({ params }: { params: Promise<{ attemptId: string }> }) {
   const { attemptId } = await params;

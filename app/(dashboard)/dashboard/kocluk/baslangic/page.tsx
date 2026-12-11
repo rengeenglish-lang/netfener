@@ -3,8 +3,13 @@ import { loadCoaching } from "@/server/services/coaching/context";
 import { OnboardingWizard, type OnboardingInitial } from "@/components/coaching/OnboardingWizard";
 import { ageFrom, dateToDayKey } from "@/lib/coaching/time";
 import { PATHWAY_CODES, type CoachingPathwayCode } from "@/lib/coaching/exams";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Koçluk planını oluştur" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Koçluk planını oluştur", "Create your coaching plan") };
+}
 
 export default async function CoachingOnboardingPage() {
   const { user, profile, t } = await loadCoaching();

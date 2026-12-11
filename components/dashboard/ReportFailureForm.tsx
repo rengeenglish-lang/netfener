@@ -3,8 +3,12 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { reportStudyGoalFailureAction } from "@/app/actions/study-goals";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export function ReportFailureForm({ goalId }: { goalId: string }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const router = useRouter();
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -12,7 +16,7 @@ export function ReportFailureForm({ goalId }: { goalId: string }) {
 
   const submit = () => {
     if (!reason.trim()) {
-      setError("Bir sebep yazmalısın.");
+      setError(L("Bir sebep yazmalısın.", "Please write a reason."));
       return;
     }
     setError(null);
@@ -29,11 +33,11 @@ export function ReportFailureForm({ goalId }: { goalId: string }) {
   return (
     <div className="mt-3 flex flex-wrap items-end gap-2">
       <div className="min-w-[200px] flex-1">
-        <label className="label" htmlFor={`reason-${goalId}`}>Neden ulaşamadın?</label>
+        <label className="label" htmlFor={`reason-${goalId}`}>{L("Neden ulaşamadın?", "Why didn't you reach it?")}</label>
         <input
           id={`reason-${goalId}`}
           className="auth-input"
-          placeholder="örn. Yoğun bir haftaydı, zaman bulamadım"
+          placeholder={L("örn. Yoğun bir haftaydı, zaman bulamadım", "e.g. It was a busy week and I didn't have time")}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
         />

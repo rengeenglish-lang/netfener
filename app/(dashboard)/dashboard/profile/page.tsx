@@ -6,23 +6,30 @@ import { ProfileForm } from "@/components/dashboard/ProfileForm";
 import { PasswordForm } from "@/components/dashboard/PasswordForm";
 import { MarketingPreferencesForm } from "@/components/consent/MarketingPreferencesForm";
 import { db } from "@/server/db";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Hesabım" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Hesabım", "My Account") };
+}
 
 export default async function ProfilePage() {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
   const prefs = await db.user.findUnique({ where: { id: user.id }, select: { marketingEmail: true, marketingSms: true, marketingPhone: true } });
 
   return (
     <div>
-      <AccountHeader name={user.name} email={user.email} activeTabLabel="Hesabım" />
+      <AccountHeader name={user.name} email={user.email} activeTabLabel={L("Hesabım", "My account")} />
       <AccountTabs active="Hesabım" />
 
       <div className="mt-8">
-        <h1 className="page-title text-center sm:text-3xl">Hesap Bilgilerim</h1>
+        <h1 className="page-title text-center sm:text-3xl">{L("Hesap Bilgilerim", "Account details")}</h1>
         <p className="mx-auto mt-3 max-w-xl text-center text-sm text-[color:var(--muted)]">
-          Hesabınıza ait isim, soy isim ve şifre gibi bilgileri bu sayfadan güncelleyebilirsiniz.
+          {L("Hesabınıza ait isim, soy isim ve şifre gibi bilgileri bu sayfadan güncelleyebilirsiniz.", "Update your name, surname, password and other account details on this page.")}
         </p>
       </div>
 

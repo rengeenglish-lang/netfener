@@ -7,10 +7,17 @@ import { levelInfo, type LexiconLevelCode } from "@/lib/vocabulary/levels";
 import { levelWords, setCount, setWords } from "@/lib/vocabulary/content";
 import { buildQuiz } from "@/lib/vocabulary/quiz";
 import { QuizRunner } from "@/components/lexicon/QuizRunner";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Kelime testi" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Kelime testi", "Word test") };
+}
 
 export default async function LexiconTestPage({ params }: { params: Promise<{ level: string; set: string }> }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { level, set } = await params;
   const info = levelInfo(level);
   const user = await getAuthContext();
@@ -24,10 +31,10 @@ export default async function LexiconTestPage({ params }: { params: Promise<{ le
   const base = `/dashboard/kelime-motoru/${code.toLowerCase()}`;
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <Link href={`${base}/${n}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--muted)]"><ArrowLeft size={16} aria-hidden="true" /> Kartlara dön</Link>
+      <Link href={`${base}/${n}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--muted)]"><ArrowLeft size={16} aria-hidden="true" /> {L("Kartlara dön", "Back to the cards")}</Link>
       <div className="mx-auto mt-4 max-w-xl">
         <p className="eyebrow">{code} · Set {n} testi</p>
-        <h1 className="page-title !text-2xl sm:!text-3xl">Ne kadar öğrendin?</h1>
+        <h1 className="page-title !text-2xl sm:!text-3xl">{L("Ne kadar öğrendin?", "How much did you learn?")}</h1>
       </div>
       <div className="mt-6">
         <QuizRunner

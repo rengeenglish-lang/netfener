@@ -5,8 +5,13 @@ import { checkInWeekFor, getCheckIn } from "@/server/services/coaching/checkin.s
 import { CheckInForm } from "@/components/coaching/CheckInForm";
 import { addDays, dayKeyToDate } from "@/lib/coaching/time";
 import { dayLabel } from "@/server/services/coaching/views";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Haftalık değerlendirme" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Haftalık değerlendirme", "Weekly check-in") };
+}
 
 export default async function CheckInPage() {
   const { user, t, todayKey, config } = await requireCoaching();

@@ -15,6 +15,6 @@ export function isEbookFreePromoActive(now: Date = new Date()): boolean {
   return now.getTime() <= ebookFreePromoEndsAt().getTime();
 }
 
-export function ebookFreePromoEndLabel(): string {
-  return new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).format(ebookFreePromoEndsAt());
+export function ebookFreePromoEndLabel(locale: "tr" | "en" = "tr"): string {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).format(ebookFreePromoEndsAt());
 }

@@ -22,22 +22,26 @@ import { apStanding } from "@/server/services/ap.service";
 import { AP_HOME } from "@/lib/ap";
 import { HideOnAp } from "@/components/ap/HideOnAp";
 import { OutsideExamScreen } from "@/components/exam/OutsideExamScreen";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 /** Name, the one "next step", and the three first-visit steps shown in the student sidebar. */
 async function buildStudentInfo(user: { id: string; name: string | null }, hasGoal: boolean): Promise<StudentSidebarInfo> {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [level, plan] = await Promise.all([
     db.diagnosticAttempt.findFirst({ where: { userId: user.id, kind: "FULL_DIAGNOSTIC", status: "COMPLETED" }, select: { id: true } }).catch(() => null),
     db.coachingProfile.findUnique({ where: { userId: user.id }, select: { id: true } }).catch(() => null),
   ]);
   const steps = [
-    { label: "Sınavını seç", href: "/dashboard/sinavlarim", done: hasGoal },
-    { label: "Seviyeni öğren (10 dk)", href: "/seviye-tespit", done: Boolean(level) },
-    { label: "Çalışma planını kur", href: "/dashboard/kocluk", done: Boolean(plan) },
+    { label: L("Sınavını seç", "Choose your exam"), href: "/dashboard/sinavlarim", done: hasGoal },
+    { label: L("Seviyeni öğren (10 dk)", "Find your level (10 min)"), href: "/seviye-tespit", done: Boolean(level) },
+    { label: L("Çalışma planını kur", "Set up your study plan"), href: "/dashboard/kocluk", done: Boolean(plan) },
   ];
   const next = steps.find((s) => !s.done);
   return {
     firstName: user.name?.trim().split(/\s+/)[0] ?? null,
-    today: next ? { eyebrow: "Bugün için", label: next.label, href: next.href } : { eyebrow: "Bugün için", label: "Soru çözmeye devam et", href: "/dashboard/soru-coz" },
+    today: next ? { eyebrow: L("Bugün için", "For today"), label: next.label, href: next.href } : { eyebrow: L("Bugün için", "For today"), label: L("Soru çözmeye devam et", "Keep practising"), href: "/dashboard/soru-coz" },
     steps,
   };
 }

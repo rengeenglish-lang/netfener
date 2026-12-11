@@ -1,4 +1,6 @@
 import { CalendarDays, ArrowUpRight } from "lucide-react";
+import { intlLocale, t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 type LiveSessionData = {
   id: string;
   title: string;
@@ -8,7 +10,7 @@ type LiveSessionData = {
   meetingUrl?: string | null;
   endsAt?: Date;
 };
-export function LiveSessionSchedule({
+export async function LiveSessionSchedule({
   sessions,
   allowJoin = false,
   now,
@@ -17,6 +19,8 @@ export function LiveSessionSchedule({
   allowJoin?: boolean;
   now?: number;
 }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   if (!sessions.length) return null;
   return (
     <section
@@ -24,15 +28,15 @@ export function LiveSessionSchedule({
       className="panel scroll-mt-28"
       aria-labelledby="schedule-title"
     >
-      <p className="eyebrow">BİRLİKTE ÖĞRENELİM</p>
+      <p className="eyebrow">{L("BİRLİKTE ÖĞRENELİM", "LET'S LEARN TOGETHER")}</p>
       <h2 id="schedule-title" className="section-title !text-xl">
-        Canlı ders programı
+        {L("Canlı ders programı", "Live lesson schedule")}
       </h2>
       <ul className="mt-5 space-y-3">
         {sessions.map((session) => {
           let timezone = session.timezone;
           try {
-            new Intl.DateTimeFormat("tr-TR", { timeZone: timezone });
+            new Intl.DateTimeFormat(intlLocale(locale), { timeZone: timezone });
           } catch {
             timezone = "Europe/Istanbul";
           }
@@ -60,7 +64,7 @@ export function LiveSessionSchedule({
                   </p>
                 ) : null}
                 <p className="mt-2 text-xs leading-5 text-[color:var(--muted)]">
-                  {new Intl.DateTimeFormat("tr-TR", {
+                  {new Intl.DateTimeFormat(intlLocale(locale), {
                     dateStyle: "long",
                     timeStyle: "short",
                     timeZone: timezone,
@@ -75,11 +79,11 @@ export function LiveSessionSchedule({
                   rel="noopener noreferrer"
                   className="secondary-button text-xs"
                 >
-                  Derse katıl <ArrowUpRight size={16} aria-hidden="true" />
+                  {L("Derse katıl", "Join the lesson")} <ArrowUpRight size={16} aria-hidden="true" />
                 </a>
               ) : past ? (
                 <span className="text-xs text-[color:var(--muted)]">
-                  Tamamlandı
+                  {L("Tamamlandı", "Completed")}
                 </span>
               ) : null}
             </li>

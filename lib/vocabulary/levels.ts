@@ -34,3 +34,16 @@ export const POS_LABELS: Record<string, string> = {
   pv: "phrasal verb",
   modal: "yardımcı fiil",
 };
+
+export const LEXICON_LEVEL_EN: Record<LexiconLevelCode, { name: string; blurb: string }> = {
+  A1: { name: "Beginner", blurb: "The most basic words of everyday life." },
+  A2: { name: "Elementary", blurb: "Enough words to express yourself simply." },
+  B1: { name: "Intermediate", blurb: "Comfortable communication at work, school and when travelling." },
+  B2: { name: "Upper intermediate", blurb: "For academic and professional texts." },
+  C1: { name: "Advanced", blurb: "Words that make the difference in YDS, YÖKDİL, IELTS and TOEFL." },
+};
+
+export const POS_LABELS_EN: Record<string, string> = {
+  n: "noun", v: "verb", adj: "adjective", adv: "adverb", prep: "preposition", pron: "pronoun", conj: "conjunction",
+  det: "determiner", num: "number", int: "interjection", phr: "phrase", pv: "phrasal verb", modal: "modal verb",
+};

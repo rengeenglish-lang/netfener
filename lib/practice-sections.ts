@@ -39,3 +39,11 @@ export function practiceSectionForTopic(topic: { slug: string; parentSlug?: stri
 export function isPracticeSection(value: string | undefined): value is PracticeSectionKey {
   return PRACTICE_SECTIONS.some((section) => section.key === value);
 }
+
+export const PRACTICE_SECTION_DESCRIPTION_EN: Record<PracticeSectionKey, string> = {
+  grammar: "Every grammar topic: tenses, the passive, linking words and more.",
+  reading: "Reading, paragraph and translation question types.",
+  listening: "Listening question types.",
+  speaking: "Speaking tasks.",
+  writing: "Writing tasks.",
+};

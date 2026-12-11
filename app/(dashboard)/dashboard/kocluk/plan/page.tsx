@@ -13,8 +13,13 @@ import { AddTaskForm } from "@/components/coaching/AddTaskForm";
 import { ActionButton } from "@/components/coaching/ActionButton";
 import { regeneratePlanAction } from "@/app/actions/coaching";
 import { dayLabel, toTaskView } from "@/server/services/coaching/views";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Haftalık çalışma planı" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Haftalık çalışma planı", "Weekly study plan") };
+}
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 

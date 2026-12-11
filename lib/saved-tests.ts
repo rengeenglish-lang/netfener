@@ -2,7 +2,7 @@ import { CAMBRIDGE_TESTS, LEVELS, cambridgeTestHref, levelMeta } from "@/content
 import { IELTS_LIBRARY, IELTS_TESTS, MODULE_META, ieltsTestHref } from "@/content/ielts-tests/registry";
 import { SECTION_META, TOEFL_TESTS, testSections, toeflTestHref } from "@/content/toefl-tests/registry";
 import { hasDeneme } from "@/lib/online-denemeler/catalog";
-import { denemeTitle, isFreeDeneme, splitDenemeNo, startHref } from "@/lib/online-denemeler/tracks";
+import { TRACK_NAME_EN, denemeTitle, isFreeDeneme, splitDenemeNo, startHref } from "@/lib/online-denemeler/tracks";
 import { isFreePracticeTest } from "@/lib/practice-test-access";
 
 /**
@@ -35,7 +35,8 @@ export function isSavedTestRef(ref: string) {
 }
 
 /** Everything Testlerim needs to show a saved test, or null if the ref no longer names a released test. */
-export function resolveSavedTest(ref: string): SavedTestInfo | null {
+export function resolveSavedTest(ref: string, locale: "tr" | "en" = "tr"): SavedTestInfo | null {
+  const en = locale === "en";
   const m = REF.exec(ref);
   if (!m) return null;
   const [, library, id] = m;
@@ -44,7 +45,7 @@ export function resolveSavedTest(ref: string): SavedTestInfo | null {
       const no = Number(id);
       const split = splitDenemeNo(no);
       if (!split || !hasDeneme(no)) return null;
-      return { ref, library, shelf: split.track.name, title: denemeTitle(no), parts: [{ label: "Başla", href: startHref(no) }], premium: !isFreeDeneme(no) };
+      return { ref, library, shelf: en ? TRACK_NAME_EN[split.track.slug] ?? split.track.name : split.track.name, title: denemeTitle(no, locale), parts: [{ label: en ? "Start" : "Başla", href: startHref(no) }], premium: !isFreeDeneme(no) };
     }
     case "ielts": {
       const test = IELTS_TESTS.find((t) => t.id === id);
@@ -71,7 +72,7 @@ export function resolveSavedTest(ref: string): SavedTestInfo | null {
         const count = CAMBRIDGE_TESTS.filter((t) => t.level === lv.id).length;
         return {
           ref, library, shelf: "Cambridge", title: `${lv.name} · ${count} test`,
-          parts: [{ label: "Testleri gör", href: "/cocuk#testlerim" }],
+          parts: [{ label: en ? "See the tests" : "Testleri gör", href: "/cocuk#testlerim" }],
           premium: false, set: { level: lv.id, count },
         };
       }

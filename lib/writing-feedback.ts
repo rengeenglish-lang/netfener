@@ -243,3 +243,21 @@ export const reserveUsd = (systemPrompt: string, userMessage: string) =>
   haikuReserveUsd(systemPrompt.length + userMessage.length, 1200, WRITING_FEEDBACK_MAX_TOKENS);
 
 export const monthlyCapUsd = (env: Record<string, string | undefined>) => monthlyCapFromEnv(env.WRITING_AI_MONTHLY_USD, DEFAULT_MONTHLY_CAP_USD);
+
+/** UI copy in English; criteria and prompts sent to the model stay as they are. */
+const KIND_EN: Partial<Record<WritingKindKey, { name?: string; promptLabel: string; answerLabel: string }>> = {
+  IELTS_TASK1: { promptLabel: "Task text (chart/table description)", answerLabel: "Your report" },
+  IELTS_TASK2: { promptLabel: "Essay question", answerLabel: "Your essay" },
+  TOEFL_EMAIL: { promptLabel: "Email task", answerLabel: "Your email" },
+  TOEFL_DISCUSSION: { promptLabel: "The professor's question and student posts", answerLabel: "Your contribution" },
+  PTE_ESSAY: { promptLabel: "Essay question", answerLabel: "Your essay" },
+  TRANSLATION_EN_TR: { name: "Translation — English to Turkish (YDS/YÖKDİL)", promptLabel: "English source sentence/paragraph", answerLabel: "Your Turkish translation" },
+  TRANSLATION_TR_EN: { name: "Translation — Turkish to English (YDS/YÖKDİL)", promptLabel: "Turkish source sentence/paragraph", answerLabel: "Your English translation" },
+};
+const SCALE_LABEL_EN: Record<string, string> = { "PTE Puanı (10–90)": "PTE score (10–90)", "Doğruluk (0–100)": "Accuracy (0–100)" };
+
+export function writingKind(key: WritingKindKey, locale: "tr" | "en"): WritingKind {
+  const kind = WRITING_FEEDBACK_KINDS[key];
+  if (locale !== "en") return kind;
+  return { ...kind, ...KIND_EN[key], scale: { ...kind.scale, label: SCALE_LABEL_EN[kind.scale.label] ?? kind.scale.label } };
+}

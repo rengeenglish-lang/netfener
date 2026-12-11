@@ -1,6 +1,8 @@
 import { findIeltsTest } from "@/content/ielts-tests/registry";
 import { SPEAKING_CRITERIA } from "@/lib/ielts-speaking";
 import type { SpeakingRecording } from "@/server/services/ielts-speaking.service";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 
@@ -9,7 +11,9 @@ export function speakingTestTitle(testId: string) {
 }
 
 /** Every recording of a submission, grouped by part, with the question and the sample answer. */
-export function SpeakingRecordingList({ id, testId, recordings, showSamples = true }: { id: string; testId: string; recordings: SpeakingRecording[]; showSamples?: boolean }) {
+export async function SpeakingRecordingList({ id, testId, recordings, showSamples = true }: { id: string; testId: string; recordings: SpeakingRecording[]; showSamples?: boolean }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const speaking = findIeltsTest(testId)?.modules.find((m) => m.id === "speaking");
   const parts = [1, 2, 3];
   return (
@@ -39,7 +43,7 @@ export function SpeakingRecordingList({ id, testId, recordings, showSamples = tr
                     </div>
                     {showSamples && sample ? (
                       <details className="mt-3">
-                        <summary className="cursor-pointer text-sm font-bold text-[color:var(--accent)]">Örnek cevap</summary>
+                        <summary className="cursor-pointer text-sm font-bold text-[color:var(--accent)]">{L("Örnek cevap", "Sample answer")}</summary>
                         <p className="mt-2 text-sm leading-7">{sample}</p>
                       </details>
                     ) : null}
@@ -73,10 +77,12 @@ export function SpeakingScoreCard({ scores }: { scores: Scored }) {
   );
 }
 
-export function SpeakingStatus({ status }: { status: "PENDING" | "REVIEWED" }) {
+export async function SpeakingStatus({ status }: { status: "PENDING" | "REVIEWED" }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   return (
     <span className={`rounded-full px-3 py-1 text-xs font-bold ${status === "REVIEWED" ? "bg-[color:var(--success-soft)] text-[color:var(--success)]" : "bg-[color:var(--accent-soft)] text-[color:var(--accent-strong)]"}`}>
-      {status === "REVIEWED" ? "Değerlendirildi" : "Beklemede"}
+      {status === "REVIEWED" ? L("Değerlendirildi", "Marked") : L("Beklemede", "Pending")}
     </span>
   );
 }

@@ -25,3 +25,27 @@ export function toggleReviewLine(body: string, line: string, checked: boolean) {
   const lines = body.split("\n");
   return checked ? (lines.includes(line) ? body : [body.trimEnd(), line].filter(Boolean).join("\n")) : lines.filter(value => value !== line).join("\n");
 }
+
+/** The same prompts in English, in the same order; the lines added to the review follow the site language. */
+export const REVIEW_PROMPTS_EN: { category: string; choices: { label: string; text: string }[] }[] = [
+  { category: "Readability", choices: [
+    { label: "Texts are easy to read", text: "I could read the texts comfortably; I think the explanations are generally clear." },
+    { label: "Some texts are hard to read", text: "I found some texts hard to read; I'd like simpler wording and shorter paragraphs." },
+  ] },
+  { category: "Understanding", choices: [
+    { label: "I understood the topic better", text: "The explanations I read helped me understand the topic better." },
+    { label: "I need more explanation", text: "I need more detailed explanations in some parts to fully understand the topic." },
+  ] },
+  { category: "Text layout", choices: [
+    { label: "Text layout should be improved", text: "I'd like the font size, line spacing and text layout to be improved." },
+    { label: "Headings and examples need a better layout", text: "I think presenting headings and examples more consistently would make reading easier." },
+  ] },
+  { category: "Content", choices: [
+    { label: "The examples are useful", text: "I found the examples and explanations I read useful for my studies." },
+    { label: "More examples and solutions needed", text: "I'd like to see more examples, worked solutions and practice in the content." },
+  ] },
+  { category: "Netfener's overall value", choices: [
+    { label: "A useful resource for me", text: "I found the resources I looked at on Netfener useful and plan to use them in my studies." },
+    { label: "I need to try more before deciding", text: "I need to try more content to judge Netfener's value for me." },
+  ] },
+];

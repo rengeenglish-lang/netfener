@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Check, X } from "lucide-react";
 import { OPTION_LETTERS } from "@/lib/online-denemeler/types";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export type ReviewItem = {
   n: number;
@@ -22,20 +24,22 @@ const ROMAN = ["I", "II", "III", "IV", "V"];
 
 /** Question-by-question review after a deneme: the student's answer, the key and the explanation. */
 export function ReviewList({ items }: { items: ReviewItem[] }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const wrong = items.filter((i) => i.choice !== null && i.choice !== i.answer);
   const blank = items.filter((i) => i.choice === null);
   const [filter, setFilter] = useState<Filter>(wrong.length ? "wrong" : blank.length ? "blank" : "all");
   const shown = filter === "wrong" ? wrong : filter === "blank" ? blank : items;
   const tabs: [Filter, string][] = [
-    ["wrong", `Yanlışlar (${wrong.length})`],
-    ["blank", `Boşlar (${blank.length})`],
-    ["all", `Tümü (${items.length})`],
+    ["wrong", `${L("Yanlışlar", "Wrong")} (${wrong.length})`],
+    ["blank", `${L("Boşlar", "Blank")} (${blank.length})`],
+    ["all", `${L("Tümü", "All")} (${items.length})`],
   ];
 
   return (
     <section className="dashboard-panel space-y-4" aria-labelledby="review-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="review-title" className="text-lg font-extrabold text-[color:var(--foreground)]">Soruları incele</h2>
+        <h2 id="review-title" className="text-lg font-extrabold text-[color:var(--foreground)]">{L("Soruları incele", "Review the questions")}</h2>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtre">
           {tabs.map(([key, label]) => (
             <button
@@ -63,24 +67,24 @@ export function ReviewList({ items }: { items: ReviewItem[] }) {
                 <span className="text-xs text-[color:var(--muted)]">{q.sectionTitle}</span>
                 {state === "wrong" ? (
                   <span className="inline-flex items-center gap-1 text-xs font-bold text-[color:var(--danger)]">
-                    <X size={14} aria-hidden="true" /> Senin cevabın: {OPTION_LETTERS[q.choice!]}
+                    <X size={14} aria-hidden="true" /> {L("Senin cevabın", "Your answer")}: {OPTION_LETTERS[q.choice!]}
                   </span>
                 ) : state === "blank" ? (
-                  <span className="text-xs font-bold text-[color:var(--muted)]">Boş bıraktın</span>
+                  <span className="text-xs font-bold text-[color:var(--muted)]">{L("Boş bıraktın", "You left it blank")}</span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-xs font-bold text-[color:var(--success)]">
-                    <Check size={14} aria-hidden="true" /> Doğru cevapladın
+                    <Check size={14} aria-hidden="true" /> {L("Doğru cevapladın", "You answered correctly")}
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-[color:var(--success)]">
-                  <Check size={14} aria-hidden="true" /> Doğru: {OPTION_LETTERS[q.answer]}
+                  <Check size={14} aria-hidden="true" /> {L("Doğru", "Correct")}: {OPTION_LETTERS[q.answer]}
                 </span>
               </div>
 
               {q.passage ? (
                 <details className="mt-3 rounded-xl bg-[color:var(--brand-soft)] px-4 py-2 text-sm">
                   <summary className="cursor-pointer font-bold text-[color:var(--foreground)]">
-                    {q.passage.kind === "cloze" ? "Cloze metni" : "Okuma parçası"} (Soru {q.passage.from}–{q.passage.to})
+                    {q.passage.kind === "cloze" ? L("Cloze metni", "Cloze text") : L("Okuma parçası", "Reading passage")} ({L("Soru", "Questions")} {q.passage.from}–{q.passage.to})
                   </summary>
                   <p className="mt-2 whitespace-pre-line font-serif leading-7 text-[color:var(--foreground)]">{q.passage.text}</p>
                 </details>

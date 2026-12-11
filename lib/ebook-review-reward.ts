@@ -12,3 +12,5 @@ export type EbookPromotionState = {
 export function needsEbookReview(state: EbookPromotionState | undefined, slug: string): boolean {
   return Boolean(state?.firstBookSlug && state.firstBookSlug !== slug && !state.reviewUnlocked);
 }
+
+export const EBOOK_REVIEW_UNLOCK_MESSAGE_EN = "To download your second and later PDF books, share an honest review of your Netfener experience. Once you send it, PDF downloads for every e-book open for the rest of the campaign and your 7-day free Pro digital trial starts. No positive review or particular rating is required.";

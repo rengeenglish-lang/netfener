@@ -4,10 +4,14 @@ import { useActionState, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { setGoalAction } from "@/app/actions/diagnostic-goal";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const initialState: AdminFormState = { status: "idle" };
 
 type Exam = { id: string; code: string; name: string };
+
+const SCORE_LABEL_EN: Record<string, string> = { IELTS: "Band score (e.g. 5.5)", TOEFL: "Score (0-120)", PTE: "Score (10-90)", YDS: "Score (0-100)", YOKDIL_SOSYAL: "Score (0-100)", YOKDIL_SAGLIK: "Score (0-100)", YOKDIL_FEN: "Score (0-100)" };
 
 const SCORE_LABEL: Record<string, string> = {
   IELTS: "Band puanı (örn. 5.5)",
@@ -19,17 +23,20 @@ const SCORE_LABEL: Record<string, string> = {
   YOKDIL_FEN: "Puan (0-100)",
 };
 
-const TIMEFRAME_OPTIONS = [
-  { value: "ONE_MONTH", label: "1 ay içinde" },
-  { value: "THREE_MONTHS", label: "3 ay içinde" },
-  { value: "SIX_MONTHS", label: "6 ay içinde" },
-  { value: "EXACT_DATE", label: "Belirli bir tarihte" },
-  { value: "UNKNOWN", label: "Henüz bilmiyorum" },
+const TIMEFRAME_OPTIONS = (L: (tr: string, en: string) => string) => [
+  { value: "ONE_MONTH", label: L("1 ay içinde", "Within 1 month") },
+  { value: "THREE_MONTHS", label: L("3 ay içinde", "Within 3 months") },
+  { value: "SIX_MONTHS", label: L("6 ay içinde", "Within 6 months") },
+  { value: "EXACT_DATE", label: L("Belirli bir tarihte", "On a specific date") },
+  { value: "UNKNOWN", label: L("Henüz bilmiyorum", "I don't know yet") },
 ];
 
 const STEP_TITLES = ["Hangi sınava hazırlanıyorsun?", "Mevcut seviyen", "Hedef puanın nedir?", "Sınava ne zaman girmeyi planlıyorsun?"];
+const STEP_TITLES_EN = ["Which exam are you preparing for?", "Your current level", "What is your target score?", "When do you plan to take the exam?"];
 
 export function GoalWizard({ exams }: { exams: Exam[] }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, formAction, pending] = useActionState(setGoalAction, initialState);
   const [step, setStep] = useState(0);
   const [examTypeId, setExamTypeId] = useState("");
@@ -39,7 +46,7 @@ export function GoalWizard({ exams }: { exams: Exam[] }) {
   const mainExams = exams.filter((e) => !e.code.startsWith("YOKDIL"));
   const yokdilExams = exams.filter((e) => e.code.startsWith("YOKDIL"));
   const selectedExam = exams.find((e) => e.id === examTypeId);
-  const scoreLabel = selectedExam ? (SCORE_LABEL[selectedExam.code] ?? "Puan") : "Puan";
+  const scoreLabel = selectedExam ? ((locale === "en" ? SCORE_LABEL_EN : SCORE_LABEL)[selectedExam.code] ?? L("Puan", "Score")) : L("Puan", "Score");
 
   const canAdvance = step === 0 ? Boolean(examTypeId) : true;
 
@@ -55,12 +62,12 @@ export function GoalWizard({ exams }: { exams: Exam[] }) {
       className="dashboard-panel mx-auto max-w-xl space-y-6">
       <div>
         <div className="mb-2 flex justify-between text-xs font-bold text-[color:var(--muted)]">
-          <span>Adım {step + 1} / 4</span>
+          <span>{L("Adım", "Step")} {step + 1} / 4</span>
         </div>
-        <progress className="learning-progress w-full" value={step + 1} max={4} aria-label="Hedef belirleme ilerlemesi" />
+        <progress className="learning-progress w-full" value={step + 1} max={4} aria-label={L("Hedef belirleme ilerlemesi", "Goal setup progress")} />
       </div>
 
-      <h2 className="text-xl font-extrabold text-[color:var(--foreground)]">{STEP_TITLES[step]}</h2>
+      <h2 className="text-xl font-extrabold text-[color:var(--foreground)]">{(locale === "en" ? STEP_TITLES_EN : STEP_TITLES)[step]}</h2>
 
       <div className={step === 0 ? "space-y-4" : "hidden"}>
         <input type="hidden" name="examTypeId" value={examTypeId} />
@@ -78,7 +85,7 @@ export function GoalWizard({ exams }: { exams: Exam[] }) {
         </div>
         {yokdilExams.length ? (
           <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[color:var(--muted)]">YÖKDİL Alanı</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[color:var(--muted)]">{L("YÖKDİL Alanı", "YÖKDİL field")}</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {yokdilExams.map((exam) => (
                 <button
@@ -105,7 +112,7 @@ export function GoalWizard({ exams }: { exams: Exam[] }) {
             onChange={(e) => setCurrentScoreKnown(e.target.checked)}
             className="size-4"
           />
-          Mevcut seviyemi biliyorum
+          {L("Mevcut seviyemi biliyorum", "I know my current level")}
         </label>
         <div>
           <label className="label" htmlFor="currentScoreRaw">{scoreLabel}</label>
@@ -113,7 +120,7 @@ export function GoalWizard({ exams }: { exams: Exam[] }) {
             id="currentScoreRaw"
             name="currentScoreRaw"
             disabled={!currentScoreKnown}
-            placeholder={currentScoreKnown ? "" : "Bilmiyorum"}
+            placeholder={currentScoreKnown ? "" : L("Bilmiyorum", "I don't know")}
             className="auth-input disabled:opacity-50"
           />
         </div>
@@ -126,7 +133,7 @@ export function GoalWizard({ exams }: { exams: Exam[] }) {
 
       <div className={step === 3 ? "space-y-4" : "hidden"}>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {TIMEFRAME_OPTIONS.map((opt) => (
+          {TIMEFRAME_OPTIONS(L).map((opt) => (
             <label
               key={opt.value}
               className={`focus-within:border-[color:var(--accent)] flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border-2 p-3 text-sm font-semibold transition ${timeframe === opt.value ? "border-[color:var(--brand)] bg-[color:var(--brand-soft)]" : "border-[color:var(--border)]"}`}
@@ -138,7 +145,7 @@ export function GoalWizard({ exams }: { exams: Exam[] }) {
         </div>
         {timeframe === "EXACT_DATE" ? (
           <div>
-            <label className="label" htmlFor="targetDate">Sınav Tarihi</label>
+            <label className="label" htmlFor="targetDate">{L("Sınav Tarihi", "Exam date")}</label>
             <input id="targetDate" name="targetDate" type="date" className="auth-input" />
           </div>
         ) : null}
@@ -153,15 +160,15 @@ export function GoalWizard({ exams }: { exams: Exam[] }) {
           disabled={step === 0}
           className="ghost-button disabled:opacity-40"
         >
-          <ArrowLeft size={16} /> Geri
+          <ArrowLeft size={16} /> {L("Geri", "Back")}
         </button>
         {step < 3 ? (
           <button key="advance" type="button" onClick={() => setStep((s) => Math.min(3, s + 1))} disabled={!canAdvance} className="primary-button disabled:opacity-40">
-            Devam Et <ArrowRight size={16} />
+            {L("Devam Et", "Continue")} <ArrowRight size={16} />
           </button>
         ) : (
           <button key="submit" type="submit" disabled={pending || !examTypeId} className="primary-button disabled:opacity-40">
-            {pending ? "Kaydediliyor…" : "Hedefimi Kaydet"}
+            {pending ? L("Kaydediliyor…", "Saving…") : L("Hedefimi Kaydet", "Save my goal")}
           </button>
         )}
       </div>

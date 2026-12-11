@@ -2,12 +2,13 @@ import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
 import { db } from "@/server/db";
 import { coachingCopy } from "@/lib/coaching/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { dayKey, dayKeyToDate } from "@/lib/coaching/time";
 
 /** Çalışma alanım card for Ücretsiz Öğrenci Koçluğu: today's remaining tasks, or an invitation to start. */
 export async function CoachingWidget({ userId }: { userId: string }) {
   const profile = await db.coachingProfile.findUnique({ where: { userId }, select: { enabled: true, timezone: true, locale: true } });
-  const t = coachingCopy(profile?.locale);
+  const t = coachingCopy((await getLocale()) === "en" ? "en" : profile?.locale);
   if (profile && !profile.enabled) return null;
   const open = profile
     ? await db.studyTask.findMany({ where: { userId, date: dayKeyToDate(dayKey(new Date(), profile.timezone)), status: "PLANNED" }, select: { minutes: true }, orderBy: { position: "asc" } })

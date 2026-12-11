@@ -37,3 +37,4 @@ export function currentPeriodBounds(period: StudyGoalPeriodKind, now: Date = new
 }
 
 export const PERIOD_LABEL: Record<StudyGoalPeriodKind, string> = { DAY: "Günlük", WEEK: "Haftalık", MONTH: "Aylık" };
+export const PERIOD_LABEL_EN: Record<StudyGoalPeriodKind, string> = { DAY: "Daily", WEEK: "Weekly", MONTH: "Monthly" };

@@ -8,8 +8,13 @@ import { pathwayConfig, SKILL_LABELS, versionOf } from "@/lib/coaching/exams";
 import { PrintButton, ReportSurvey } from "@/components/coaching/ReportSurvey";
 import { ReportAdviceButton } from "@/components/coaching/ActionButton";
 import { dayLabel } from "@/server/services/coaching/views";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "İlerleme raporu" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "İlerleme raporu", "Progress report") };
+}
 
 function Stat({ label, value, help }: { label: string; value: React.ReactNode; help?: string }) {
   return (

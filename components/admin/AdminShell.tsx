@@ -58,6 +58,8 @@ import { signOutAction } from "@/app/actions/sign-out";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
 import { Logo } from "@/components/brand/Logo";
 import { StudentSidebar, type StudentSidebarInfo } from "@/components/dashboard/StudentSidebar";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const DEFAULT_STUDENT_INFO: StudentSidebarInfo = {
   firstName: null,
@@ -147,9 +149,10 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
 ];
 
 function UnreadBadge({ href, count }: { href: string; count: number }) {
+  const locale = useLocale();
   if (href !== NOTIFICATIONS_HREF || count <= 0) return null;
   return (
-    <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-slate-900" aria-label={`${count} yeni bildirim`}>
+    <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-slate-900" aria-label={locale === "en" ? `${count} new notifications` : `${count} yeni bildirim`}>
       {count > 99 ? "99+" : count}
     </span>
   );
@@ -168,6 +171,8 @@ function SidebarContent({
   studentInfo: StudentSidebarInfo;
   onNavigate?: () => void;
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const pathname = usePathname();
   const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
   // AP-only students, and students on AP pages, see the AP track in English.
@@ -194,10 +199,10 @@ function SidebarContent({
         onClick={onNavigate}
         className="mb-7 flex items-center gap-3 px-3 py-2 text-white"
       >
-        <span lang={apOnly ? "en" : undefined}><Logo size={40} tone="dark" subtitle={isAdmin ? "Yönetim paneli" : apOnly ? "AP practice" : "Öğrenme alanınız"} /></span>
+        <span lang={apOnly ? "en" : undefined}><Logo size={40} tone="dark" subtitle={isAdmin ? L("Yönetim paneli", "Admin panel") : apOnly ? "AP practice" : L("Öğrenme alanınız", "Your study space")} /></span>
       </Link>
       {isAdmin ? null : <StudentSidebar examFamily={examFamily} unreadCount={unreadCount} info={studentInfo} onNavigate={onNavigate} />}
-      <nav aria-label="Yönetim menüsü" className={isAdmin ? "space-y-4" : "mt-4 space-y-3"}>
+      <nav aria-label={L("Yönetim menüsü", "Admin menu")} className={isAdmin ? "space-y-4" : "mt-4 space-y-3"}>
         {role !== "STUDENT"
           ? STAFF_GROUPS.map((group) => {
               const items = group.items.filter((item) => role === "ADMIN" || role === "SUPER_ADMIN" || !item.adminOnly);
@@ -243,7 +248,7 @@ function SidebarContent({
       >
         <button type="submit" className="dashboard-nav-item w-full">
           <LogOut size={18} aria-hidden="true" />
-          {apOnly ? "Sign out" : "Çıkış yap"}
+          {apOnly ? "Sign out" : L("Çıkış yap", "Sign out")}
         </button>
       </form>
     </>
@@ -262,11 +267,13 @@ export function DashboardShell({
   studentInfo?: StudentSidebarInfo;
   children: React.ReactNode;
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const close = () => dialog.current?.close();
   const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
-  const menuLabel = isAdmin ? "Yönetim menüsü" : "Öğrenci menüsü";
+  const menuLabel = isAdmin ? L("Yönetim menüsü", "Admin menu") : L("Öğrenci menüsü", "Student menu");
   const pathname = usePathname();
   // Exam screens are full screen: the runner renders on its own, without the sidebar or menu.
   if (isExamScreenPath(pathname)) return <>{children}</>;
@@ -288,7 +295,7 @@ export function DashboardShell({
         <div className={"dashboard-sidebar relative h-full w-full p-4 " + (isAdmin ? "" : "dashboard-sidebar--glass")}>
           <button
             onClick={close}
-            aria-label="Menüyü kapat"
+            aria-label={L("Menüyü kapat", "Close menu")}
             className="mb-3 ml-auto rounded-lg p-2 text-white focus-ring"
           >
             <X size={22} />
@@ -300,7 +307,7 @@ export function DashboardShell({
         <div className="no-print flex h-14 items-center gap-3 border-b border-[color:var(--border)] bg-white px-4 lg:hidden">
           <button
             type="button"
-            aria-label={`${menuLabel}nü aç`}
+            aria-label={locale === "en" ? `Open ${menuLabel.toLowerCase()}` : `${menuLabel}nü aç`}
             aria-expanded={open}
             aria-controls="learning-menu"
             onClick={() => {
@@ -311,7 +318,7 @@ export function DashboardShell({
           >
             <Menu size={21} />
           </button>
-          <span className="text-sm font-bold">{isAdmin ? "Yönetim Paneli" : "Çalışma alanım"}</span>
+          <span className="text-sm font-bold">{isAdmin ? L("Yönetim Paneli", "Admin Panel") : L("Çalışma alanım", "My study space")}</span>
         </div>
         <main className="dashboard-main">{children}</main>
       </div>

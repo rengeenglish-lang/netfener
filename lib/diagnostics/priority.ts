@@ -9,6 +9,8 @@ const SEVERITY_WEIGHT: Record<DiagnosticSeverity, number> = {
 };
 
 /** Turkish labels — severity must always render with icon + label + color, never color alone. */
+export const SEVERITY_LABEL_EN: Record<DiagnosticSeverity, string> = { CRITICAL: "Critical", NEEDS_IMPROVEMENT: "Needs work", DEVELOPING: "Developing", STRONG: "Strong" };
+
 export const SEVERITY_LABEL_TR: Record<DiagnosticSeverity, string> = {
   CRITICAL: "Kritik",
   NEEDS_IMPROVEMENT: "Geliştirilmeli",

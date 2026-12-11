@@ -2,6 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
+import { intlLocale, t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 export type CalendarSession = {
   id: string;
   title: string;
@@ -23,6 +25,8 @@ export function LiveCalendar({
   sessions: CalendarSession[];
   today: string;
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const current = dateKey(today);
   const [month, setMonth] = useState(current.slice(0, 7));
   const [year, number] = month.split("-").map(Number);
@@ -42,17 +46,17 @@ export function LiveCalendar({
     <div className="dashboard-panel">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="eyebrow">BİRLİKTE ÖĞRENELİM</p>
-          <h2 className="section-title !text-xl">Canlı Derslerim takvimi</h2>
+          <p className="eyebrow">{L("BİRLİKTE ÖĞRENELİM", "LET'S LEARN TOGETHER")}</p>
+          <h2 className="section-title !text-xl">{L("Canlı Derslerim takvimi", "My live lessons calendar")}</h2>
           <p className="mt-2 text-xs text-[color:var(--muted)]">
-            Kayıtlı olduğunuz gruplar · Türkiye saati (Europe/Istanbul)
+            {L("Kayıtlı olduğunuz gruplar · Türkiye saati (Europe/Istanbul)", "Your groups · Turkey time (Europe/Istanbul)")}
           </p>
         </div>
         <div className="flex items-center gap-1">
           <button
             className="ghost-button px-3"
             onClick={() => change(-1)}
-            aria-label="Önceki ay"
+            aria-label={L("Önceki ay", "Previous month")}
           >
             <ChevronLeft size={18} />
           </button>
@@ -60,12 +64,12 @@ export function LiveCalendar({
             className="ghost-button text-xs"
             onClick={() => setMonth(current.slice(0, 7))}
           >
-            Bu ay
+            {L("Bu ay", "This month")}
           </button>
           <button
             className="ghost-button px-3"
             onClick={() => change(1)}
-            aria-label="Sonraki ay"
+            aria-label={L("Sonraki ay", "Next month")}
           >
             <ChevronRight size={18} />
           </button>
@@ -74,7 +78,7 @@ export function LiveCalendar({
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_1fr]">
         <div>
           <h3 aria-live="polite" className="mb-4 text-sm font-bold capitalize">
-            {new Intl.DateTimeFormat("tr-TR", {
+            {new Intl.DateTimeFormat(intlLocale(locale), {
               month: "long",
               year: "numeric",
               timeZone: "UTC",
@@ -82,11 +86,11 @@ export function LiveCalendar({
           </h3>
           <table className="w-full table-fixed text-center text-xs">
             <caption className="sr-only">
-              Canlı ders günleri, Türkiye saati
+              {L("Canlı ders günleri, Türkiye saati", "Live lesson days, Turkey time")}
             </caption>
             <thead>
               <tr>
-                {["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].map((d) => (
+                {(locale === "en" ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]).map((d) => (
                   <th
                     key={d}
                     scope="col"
@@ -142,7 +146,7 @@ export function LiveCalendar({
                     className="focus-ring block rounded-xl border border-[color:var(--border)] p-4 transition hover:border-[color:var(--accent)]"
                   >
                     <p className="text-xs font-bold text-[color:var(--accent-strong)]">
-                      {new Intl.DateTimeFormat("tr-TR", {
+                      {new Intl.DateTimeFormat(intlLocale(locale), {
                         day: "numeric",
                         month: "long",
                         hour: "2-digit",
@@ -165,10 +169,9 @@ export function LiveCalendar({
                 className="mx-auto mb-4 text-[color:var(--accent)]"
                 aria-hidden="true"
               />
-              <p className="text-sm font-bold">Bu ay için yaklaşan ders yok.</p>
+              <p className="text-sm font-bold">{L("Bu ay için yaklaşan ders yok.", "No upcoming lessons this month.")}</p>
               <p className="mt-3 text-xs leading-6 text-[color:var(--muted)]">
-                Grubunuza ders eklendiğinde burada görünür. Diğer ayları da
-                inceleyebilirsiniz.
+                {L("Grubunuza ders eklendiğinde burada görünür. Diğer ayları da inceleyebilirsiniz.", "Lessons appear here when they are added to your group. You can also look at other months.")}
               </p>
             </div>
           )}

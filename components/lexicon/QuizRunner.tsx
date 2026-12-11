@@ -4,8 +4,11 @@ import Link from "next/link";
 import { ArrowRight, Check, RotateCcw, Trophy, X } from "lucide-react";
 import { saveTestAction } from "@/app/actions/lexicon";
 import { PASS_RATIO, type QuizQuestion } from "@/lib/vocabulary/quiz";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const KIND_LABEL = { MEANING: "Bu kelimenin anlamı ne?", WORD: "Bu anlamın İngilizcesi hangisi?", BLANK: "Boşluğa hangi kelime gelir?" } as const;
+const KIND_LABEL_EN = { MEANING: "What does this word mean?", WORD: "Which English word has this meaning?", BLANK: "Which word fills the blank?" } as const;
 const LETTERS = ["A", "B", "C", "D"];
 
 /** One question at a time with instant feedback; the score is saved when the test ends. */
@@ -18,6 +21,8 @@ export function QuizRunner({ level, setNumber, questions, words, deckHref, nextH
   nextHref: string | null;
   levelHref: string;
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [wrong, setWrong] = useState<string[]>([]);
@@ -47,7 +52,7 @@ export function QuizRunner({ level, setNumber, questions, words, deckHref, nextH
       <div className="lex-pop mx-auto max-w-xl rounded-[1.75rem] bg-[color:var(--night)] p-8 text-center text-white">
         <Trophy size={40} className="mx-auto text-[color:var(--gold)]" aria-hidden="true" />
         <p className="mt-3 text-5xl font-bold">{score} / {questions.length}</p>
-        <p className="mt-2 text-white/80">{passed ? "Tebrikler, bu seti geçtin!" : `Seti geçmek için en az %${Math.round(PASS_RATIO * 100)} gerekiyor. Yanlışlarını çalışıp tekrar dene.`}</p>
+        <p className="mt-2 text-white/80">{passed ? L("Tebrikler, bu seti geçtin!", "Well done, you passed this set!") : L(`Seti geçmek için en az %${Math.round(PASS_RATIO * 100)} gerekiyor. Yanlışlarını çalışıp tekrar dene.`, `You need at least ${Math.round(PASS_RATIO * 100)}% to pass the set. Study your mistakes and try again.`)}</p>
         {wrong.length ? (
           <ul className="mt-6 space-y-2 text-left">
             {wrong.map((id) => (
@@ -57,10 +62,10 @@ export function QuizRunner({ level, setNumber, questions, words, deckHref, nextH
         ) : null}
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
           {passed && nextHref ? <Link href={nextHref} className="primary-button">Sonraki set <ArrowRight size={18} aria-hidden="true" /></Link> : null}
-          <Link href={deckHref} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/30 px-5 text-sm font-bold hover:bg-white/10">Kartlara dön</Link>
+          <Link href={deckHref} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/30 px-5 text-sm font-bold hover:bg-white/10">{L("Kartlara dön", "Back to the cards")}</Link>
           <button type="button" onClick={() => location.reload()} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/30 px-5 text-sm font-bold hover:bg-white/10"><RotateCcw size={16} aria-hidden="true" /> Testi tekrarla</button>
         </div>
-        <Link href={levelHref} className="mt-5 inline-block text-sm font-semibold text-white/70 underline">Setlere dön</Link>
+        <Link href={levelHref} className="mt-5 inline-block text-sm font-semibold text-white/70 underline">{L("Setlere dön", "Back to the sets")}</Link>
       </div>
     );
   }
@@ -74,10 +79,10 @@ export function QuizRunner({ level, setNumber, questions, words, deckHref, nextH
       <progress className="learning-progress mt-2 w-full" value={i + (picked !== null ? 1 : 0)} max={questions.length} aria-hidden="true" />
 
       <div key={i} className="lex-in-right mt-6 rounded-[1.75rem] border-2 border-[color:var(--accent)] bg-[color:var(--surface)] p-6">
-        <p className="text-xs font-bold uppercase tracking-widest text-[color:var(--accent-strong)]">{KIND_LABEL[q.kind]}</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-[color:var(--accent-strong)]">{(locale === "en" ? KIND_LABEL_EN : KIND_LABEL)[q.kind]}</p>
         <p lang={q.kind === "WORD" ? "tr" : "en"} className={`mt-3 font-bold leading-snug ${q.kind === "BLANK" ? "text-xl" : "text-3xl"}`}>{q.prompt}</p>
         {q.hint ? <p className="mt-2 text-sm text-[color:var(--muted)]">{q.hint}</p> : null}
-        <div className="mt-6 grid gap-3" role="radiogroup" aria-label="Seçenekler">
+        <div className="mt-6 grid gap-3" role="radiogroup" aria-label={L("Seçenekler", "Options")}>
           {q.options.map((option, n) => {
             const isAnswer = picked !== null && n === q.answer;
             const isWrongPick = picked === n && n !== q.answer;
@@ -106,7 +111,7 @@ export function QuizRunner({ level, setNumber, questions, words, deckHref, nextH
         ) : null}
       </div>
       <button type="button" className="primary-button mt-5 w-full" onClick={next} disabled={picked === null}>
-        {i + 1 < questions.length ? "Sonraki soru" : "Sonucu gör"} <ArrowRight size={18} aria-hidden="true" />
+        {i + 1 < questions.length ? L("Sonraki soru", "Next question") : L("Sonucu gör", "See the result")} <ArrowRight size={18} aria-hidden="true" />
       </button>
     </div>
   );

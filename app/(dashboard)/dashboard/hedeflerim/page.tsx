@@ -5,10 +5,16 @@ import { getStudyGoalHistory, listTopicsForActiveExamGoal, syncStudyGoalStatuses
 import { markStudyGoalReachedFormAction } from "@/app/actions/study-goals";
 import { StudyGoalDialog } from "@/components/dashboard/StudyGoalDialog";
 import { ReportFailureForm } from "@/components/dashboard/ReportFailureForm";
-import { PERIOD_LABEL } from "@/lib/study-goal-periods";
+import { PERIOD_LABEL, PERIOD_LABEL_EN } from "@/lib/study-goal-periods";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Hedef Geçmişim" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Hedef Geçmişim", "Goal History") };
+}
 
+const SECTION_EN: Record<string, string> = { gunluk: "Daily goals", haftalik: "Weekly goals", aylik: "Monthly goals", ulasilan: "Reached goals", basarisiz: "Missed goals" };
 const SECTIONS = [
   { key: "gunluk", label: "Günlük Hedefler" },
   { key: "haftalik", label: "Haftalık Hedefler" },
@@ -19,24 +25,27 @@ const SECTIONS = [
 type SectionKey = (typeof SECTIONS)[number]["key"];
 
 const STATUS_LABEL: Record<string, string> = { ACTIVE: "Devam ediyor", REACHED: "Ulaşıldı", FAILED: "Başarısız" };
+const STATUS_LABEL_EN: Record<string, string> = { ACTIVE: "In progress", REACHED: "Reached", FAILED: "Missed" };
 const STATUS_STYLE: Record<string, string> = {
   ACTIVE: "bg-blue-50 text-blue-700",
   REACHED: "bg-emerald-50 text-emerald-700",
   FAILED: "bg-rose-50 text-rose-700",
 };
 
-const dateTR = (d: Date) => d.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" });
+const dateTR = (d: Date, locale: "tr" | "en" = "tr") => d.toLocaleDateString(locale === "en" ? "en-GB" : "tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" });
 
 type GoalItem = { id: string; kind: string; quantity: number | null; label: string | null; examTopic: { name: string; examType: { name: string } } | null };
 
-function describeGoalItem(item: GoalItem) {
-  if (item.kind === "TOPIC") return item.examTopic ? `${item.examTopic.name} · ${item.examTopic.examType.name}` : "Konu";
-  if (item.kind === "PRACTICE") return `${item.quantity} pratik soru seti`;
-  if (item.kind === "MOCK_EXAM") return `${item.quantity} deneme`;
-  return item.label ?? "Özel hedef";
+function describeGoalItem(item: GoalItem, en = false) {
+  if (item.kind === "TOPIC") return item.examTopic ? `${item.examTopic.name} · ${item.examTopic.examType.name}` : en ? "Topic" : "Konu";
+  if (item.kind === "PRACTICE") return en ? `${item.quantity} practice question sets` : `${item.quantity} pratik soru seti`;
+  if (item.kind === "MOCK_EXAM") return en ? `${item.quantity} mocks` : `${item.quantity} deneme`;
+  return item.label ?? (en ? "Custom goal" : "Özel hedef");
 }
 
 export default async function StudyGoalHistoryPage({ searchParams }: { searchParams: Promise<{ bolum?: string }> }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
   const { bolum } = await searchParams;
@@ -65,13 +74,13 @@ export default async function StudyGoalHistoryPage({ searchParams }: { searchPar
     <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="eyebrow">Çalışma Hedefleri</p>
-          <h1 className="page-title">Hedef Geçmişim</h1>
+          <p className="eyebrow">{L("Çalışma Hedefleri", "Study goals")}</p>
+          <h1 className="page-title">{L("Hedef Geçmişim", "Goal history")}</h1>
         </div>
-        <StudyGoalDialog topics={topics} triggerLabel="Yeni hedef belirle" triggerClassName="primary-button" />
+        <StudyGoalDialog topics={topics} triggerLabel={L("Yeni hedef belirle", "Set a new goal")} triggerClassName="primary-button" />
       </div>
 
-      <nav aria-label="Hedef bölümleri" className="mt-6 flex flex-wrap gap-2">
+      <nav aria-label={L("Hedef bölümleri", "Goal sections")} className="mt-6 flex flex-wrap gap-2">
         {SECTIONS.map((s) => (
           <Link
             key={s.key}
@@ -81,13 +90,13 @@ export default async function StudyGoalHistoryPage({ searchParams }: { searchPar
               s.key === active ? "border-[color:var(--brand)] bg-[color:var(--brand)] text-white" : "border-[color:var(--border-strong)] bg-white text-slate-600 hover:border-[color:var(--brand)]"
             }`}
           >
-            {s.label} <span className="ml-1.5 opacity-75">({counts[s.key]})</span>
+            {locale === "en" ? SECTION_EN[s.key] : s.label} <span className="ml-1.5 opacity-75">({counts[s.key]})</span>
           </Link>
         ))}
       </nav>
 
       <section className="dashboard-panel mt-6" aria-labelledby="goal-section">
-        <h2 id="goal-section" className="section-title !text-lg">{SECTIONS.find((s) => s.key === active)!.label}</h2>
+        <h2 id="goal-section" className="section-title !text-lg">{locale === "en" ? SECTION_EN[active] : SECTIONS.find((s) => s.key === active)!.label}</h2>
 
         {filtered.length ? (
           <ul className="mt-4 space-y-4">
@@ -95,19 +104,19 @@ export default async function StudyGoalHistoryPage({ searchParams }: { searchPar
               <li key={goal.id} className="rounded-2xl border border-[color:var(--border)] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-bold text-[color:var(--muted)]">
-                    {PERIOD_LABEL[goal.period]} hedef · {dateTR(goal.periodStart)} – {dateTR(goal.periodEnd)}
+                    {(locale === "en" ? PERIOD_LABEL_EN : PERIOD_LABEL)[goal.period]} {L("hedef", "goal")} · {dateTR(goal.periodStart, locale)} – {dateTR(goal.periodEnd, locale)}
                   </span>
-                  <span className={`rounded-full px-3 py-1 text-xs font-black ${STATUS_STYLE[goal.status]}`}>{STATUS_LABEL[goal.status]}</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-black ${STATUS_STYLE[goal.status]}`}>{(locale === "en" ? STATUS_LABEL_EN : STATUS_LABEL)[goal.status]}</span>
                 </div>
                 <ul className="mt-3 space-y-1.5">
                   {goal.items.map((item) => (
-                    <li key={item.id} className="text-sm font-semibold">• {describeGoalItem(item)}</li>
+                    <li key={item.id} className="text-sm font-semibold">• {describeGoalItem(item, locale === "en")}</li>
                   ))}
                 </ul>
 
                 {goal.status === "ACTIVE" ? (
                   <form action={markStudyGoalReachedFormAction.bind(null, goal.id)} className="mt-3">
-                    <button type="submit" className="secondary-button text-xs">Hedefe Ulaştım</button>
+                    <button type="submit" className="secondary-button text-xs">{L("Hedefe Ulaştım", "I reached the goal")}</button>
                   </form>
                 ) : null}
 
@@ -122,7 +131,7 @@ export default async function StudyGoalHistoryPage({ searchParams }: { searchPar
             ))}
           </ul>
         ) : (
-          <p className="mt-4 text-sm text-[color:var(--muted)]">Bu bölümde henüz bir hedef yok.</p>
+          <p className="mt-4 text-sm text-[color:var(--muted)]">{L("Bu bölümde henüz bir hedef yok.", "No goals in this section yet.")}</p>
         )}
       </section>
     </main>

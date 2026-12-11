@@ -4,12 +4,19 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Check, ListChecks } from "lucide-react";
 import { getAuthContext } from "@/server/auth/context";
 import { setsOverview } from "@/server/services/lexicon.service";
-import { levelInfo, type LexiconLevelCode } from "@/lib/vocabulary/levels";
+import { LEXICON_LEVEL_EN, levelInfo, type LexiconLevelCode } from "@/lib/vocabulary/levels";
 import { levelWords } from "@/lib/vocabulary/content";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Kelime Motoru – setler" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Kelime Motoru – setler", "Word Engine – sets") };
+}
 
 export default async function LexiconLevelPage({ params }: { params: Promise<{ level: string }> }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { level } = await params;
   const info = levelInfo(level);
   const user = await getAuthContext();
@@ -21,9 +28,9 @@ export default async function LexiconLevelPage({ params }: { params: Promise<{ l
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <Link href="/dashboard/kelime-motoru" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--muted)]"><ArrowLeft size={16} aria-hidden="true" /> Seviyeler</Link>
-      <p className="eyebrow mt-4">{code} · {info.name}</p>
+      <p className="eyebrow mt-4">{code} · {locale === "en" ? LEXICON_LEVEL_EN[info.code].name : info.name}</p>
       <h1 className="page-title">{sets.length} set, {levelWords(code).length} kelime</h1>
-      <p className="page-copy">Her sette 20 kelime var. Kartları çalış, ardından testi çöz; en az %70 ile set geçilmiş sayılır.</p>
+      <p className="page-copy">{L("Her sette 20 kelime var. Kartları çalış, ardından testi çöz; en az %70 ile set geçilmiş sayılır.", "Each set has 20 words. Study the cards, then take the test; you pass the set with at least 70%.")}</p>
       <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {sets.map((s) => (
           <li key={s.n} className={`dashboard-panel !p-4 ${s.passed ? "!border-emerald-300" : ""}`}>

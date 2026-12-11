@@ -5,9 +5,14 @@ import { getAuthContext } from "@/server/auth/context";
 import { getActiveGoal } from "@/server/services/diagnostic-goals.service";
 import { getWritingAllowance, listWritingFeedback, writingFeedbackConfigured } from "@/server/services/writing-feedback.service";
 import { WritingFeedbackForm } from "@/components/writing/WritingFeedbackForm";
-import { WRITING_FEEDBACK_KINDS, isWritingKind, type WritingKindKey } from "@/lib/writing-feedback";
+import { isWritingKind, writingKind, type WritingKindKey } from "@/lib/writing-feedback";
+import { intlLocale, t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Yazma ve Çeviri Geri Bildirimi" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Yazma ve Çeviri Geri Bildirimi", "Writing and Translation Feedback") };
+}
 // Grading runs inside the form's server action; Haiku usually answers in well under a minute.
 export const maxDuration = 120;
 
@@ -22,6 +27,8 @@ const DEFAULT_KIND: Record<string, WritingKindKey> = {
 };
 
 export default async function WritingFeedbackPage() {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
   const [goal, allowance, history] = await Promise.all([getActiveGoal(user.id), getWritingAllowance(user), listWritingFeedback(user.id)]);
@@ -30,38 +37,38 @@ export default async function WritingFeedbackPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
       <p className="eyebrow">Yapay zekâ destekli</p>
-      <h1 className="page-title">Yazma ve Çeviri Geri Bildirimi</h1>
+      <h1 className="page-title">{L("Yazma ve Çeviri Geri Bildirimi", "Writing and Translation Feedback")}</h1>
       <p className="page-copy">
-        IELTS, TOEFL veya PTE yazma cevabını ya da YDS/YÖKDİL çeviri denemeni yapıştır. Tahmini puanını, kriter kriter yorumları, hatalarının düzeltilmiş hâlini ve Türkçe açıklamalarını saniyeler içinde gör.
+        {L("IELTS, TOEFL veya PTE yazma cevabını ya da YDS/YÖKDİL çeviri denemeni yapıştır. Tahmini puanını, kriter kriter yorumları, hatalarının düzeltilmiş hâlini ve Türkçe açıklamalarını saniyeler içinde gör.", "Paste your IELTS, TOEFL or PTE writing answer, or your YDS/YÖKDİL translation attempt. See your estimated score, criterion-by-criterion comments, corrected mistakes and explanations in Turkish within seconds.")}
       </p>
       <p className="mt-3 text-xs leading-5 text-[color:var(--muted)]">
-        Puanlar yapay zekâ tarafından verilen tahminlerdir; resmî sınav sonucu değildir. Metnin yalnızca değerlendirme için kullanılır ve hesabında saklanır.
+        {L("Puanlar yapay zekâ tarafından verilen tahminlerdir; resmî sınav sonucu değildir. Metnin yalnızca değerlendirme için kullanılır ve hesabında saklanır.", "Scores are AI estimates, not official exam results. Your text is used only for the assessment and is stored in your account.")}
       </p>
 
       {writingFeedbackConfigured() ? (
         <WritingFeedbackForm defaultKind={defaultKind} remaining={allowance.remaining} unlimited={allowance.unlimited} />
       ) : (
         <div className="learning-empty mt-6">
-          <p className="font-bold">Yazma geri bildirimi şu anda kullanılamıyor.</p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[color:var(--muted)]">Kısa süre içinde yeniden açılacak.</p>
+          <p className="font-bold">{L("Yazma geri bildirimi şu anda kullanılamıyor.", "Writing feedback isn't available right now.")}</p>
+          <p className="mx-auto mt-2 max-w-md text-sm text-[color:var(--muted)]">{L("Kısa süre içinde yeniden açılacak.", "It will be back shortly.")}</p>
         </div>
       )}
 
       {!allowance.unlimited ? (
         <p className="mt-3 text-sm text-[color:var(--muted)]">
-          {allowance.limit > 0 ? `Aylık hakkın: ${allowance.limit} değerlendirme (bu ay ${allowance.used} kullandın).` : "Yazma kontrolü planına dahil değil: Pro planında ayda 2, Premium planında sınırsız."} Daha fazlası için{" "}
-          <Link href="/planlar" className="font-bold text-[color:var(--accent-strong)] underline">planlara göz at</Link>.
+          {allowance.limit > 0 ? L(`Aylık hakkın: ${allowance.limit} değerlendirme (bu ay ${allowance.used} kullandın).`, `Your monthly allowance: ${allowance.limit} assessments (you used ${allowance.used} this month).`) : L("Yazma kontrolü planına dahil değil: Pro planında ayda 2, Premium planında sınırsız.", "Writing checks aren't in your plan: Pro has 2 a month, Premium is unlimited.")} {L("Daha fazlası için", "For more,")}{" "}
+          <Link href="/planlar" className="font-bold text-[color:var(--accent-strong)] underline">{L("planlara göz at", "see the plans")}</Link>.
         </p>
       ) : null}
 
       <section className="mt-10">
-        <h2 className="section-title">Geçmiş değerlendirmelerin</h2>
+        <h2 className="section-title">{L("Geçmiş değerlendirmelerin", "Your past assessments")}</h2>
         {history.length === 0 ? (
-          <p className="mt-3 text-sm text-[color:var(--muted)]">Henüz bir değerlendirme yok. İlk cevabını yukarıdan gönder.</p>
+          <p className="mt-3 text-sm text-[color:var(--muted)]">{L("Henüz bir değerlendirme yok. İlk cevabını yukarıdan gönder.", "No assessments yet. Send your first answer above.")}</p>
         ) : (
           <ul className="mt-4 space-y-3">
             {history.map((h) => {
-              const kind = isWritingKind(h.kind) ? WRITING_FEEDBACK_KINDS[h.kind] : null;
+              const kind = isWritingKind(h.kind) ? writingKind(h.kind, locale) : null;
               const score = h.status === "DONE" && h.result && typeof h.result === "object" && "overallScore" in h.result ? (h.result as { overallScore: number }).overallScore : null;
               return (
                 <li key={h.id}>
@@ -72,8 +79,8 @@ export default async function WritingFeedbackPage() {
                       <span className="block truncate text-sm text-[color:var(--muted)]">{h.answer.slice(0, 90)}</span>
                     </span>
                     <span className="shrink-0 text-right text-sm">
-                      {score !== null ? <span className="block text-lg font-extrabold text-[color:var(--accent-strong)]">{score}</span> : <span className="block font-bold text-[color:var(--muted)]">{h.status === "FAILED" ? "Tamamlanamadı" : "Bekliyor"}</span>}
-                      <span className="block text-xs text-[color:var(--muted)]">{h.createdAt.toLocaleDateString("tr-TR", { day: "numeric", month: "short" })}</span>
+                      {score !== null ? <span className="block text-lg font-extrabold text-[color:var(--accent-strong)]">{score}</span> : <span className="block font-bold text-[color:var(--muted)]">{h.status === "FAILED" ? L("Tamamlanamadı", "Couldn't finish") : L("Bekliyor", "Pending")}</span>}
+                      <span className="block text-xs text-[color:var(--muted)]">{h.createdAt.toLocaleDateString(intlLocale(locale), { day: "numeric", month: "short" })}</span>
                     </span>
                     <ChevronRight size={18} className="shrink-0 text-[color:var(--muted)]" aria-hidden="true" />
                   </Link>

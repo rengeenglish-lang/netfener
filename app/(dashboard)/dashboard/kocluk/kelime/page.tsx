@@ -5,8 +5,13 @@ import { dueVocab, hasSiteVocabulary, vocabSummary } from "@/server/services/coa
 import { AddCardForm, VocabReview } from "@/components/coaching/VocabReview";
 import { VocabBook } from "@/components/coaching/VocabBook";
 import { toBookCard } from "@/lib/coaching/vocab-book";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Kelime tekrarı" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Kelime tekrarı", "Vocabulary review") };
+}
 
 export default async function CoachingVocabPage() {
   const { user, profile, t } = await requireCoaching();

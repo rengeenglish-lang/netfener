@@ -5,8 +5,15 @@ import { getAuthContext } from "@/server/auth/context";
 import { listFavorites } from "@/server/services/favorites.service";
 import { favoriteToCartAction, removeFavoriteAction } from "@/app/actions/favorites";
 import { formatTRY } from "@/lib/pricing";
+import { intlLocale, t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Favorilerim" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Favorilerim", "My Favourites") };
+}
+
+const TYPE_LABEL_EN: Record<string, string> = { PLAN: "Plan", PREP_GROUP: "Live group lesson", MOCK_CAMP: "Question & mock camp", STUDY_PACKAGE: "Study package", TRANSLATION_SUPPORT: "Academic translation", BOOK: "Book" };
 
 const TYPE_LABEL: Record<string, string> = {
   PLAN: "Plan",
@@ -18,6 +25,8 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 export default async function FavoritesPage() {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
   const favorites = await listFavorites(user.id);
@@ -25,18 +34,18 @@ export default async function FavoritesPage() {
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-10 sm:px-6">
       <div>
-        <p className="eyebrow">Sonra bakmak için</p>
+        <p className="eyebrow">{L("Sonra bakmak için", "To look at later")}</p>
         <h1 className="page-title">Favorilerim</h1>
-        <p className="page-copy">Kalp ikonuyla kaydettiğin planlar, grup dersleri, paketler ve kitaplar burada.</p>
+        <p className="page-copy">{L("Kalp ikonuyla kaydettiğin planlar, grup dersleri, paketler ve kitaplar burada.", "Plans, group lessons, packages and books you saved with the heart icon are here.")}</p>
       </div>
       {favorites.length === 0 ? (
         <div className="learning-empty">
           <Heart size={32} className="mx-auto mb-4 text-rose-500" aria-hidden="true" />
-          <p className="font-bold">Henüz favorin yok.</p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[color:var(--muted)]">Beğendiğin ürünlerdeki kalp ikonuna dokunarak onları buraya kaydedebilirsin.</p>
+          <p className="font-bold">{L("Henüz favorin yok.", "No favourites yet.")}</p>
+          <p className="mx-auto mt-2 max-w-md text-sm text-[color:var(--muted)]">{L("Beğendiğin ürünlerdeki kalp ikonuna dokunarak onları buraya kaydedebilirsin.", "Tap the heart icon on products you like to save them here.")}</p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Link href="/planlar" className="primary-button">Planları incele</Link>
-            <Link href="/kaynaklar/e-kitaplar" className="secondary-button">Kaynaklar</Link>
+            <Link href="/planlar" className="primary-button">{L("Planları incele", "See the plans")}</Link>
+            <Link href="/kaynaklar/e-kitaplar" className="secondary-button">{L("Kaynaklar", "Resources")}</Link>
           </div>
         </div>
       ) : (
@@ -49,7 +58,7 @@ export default async function FavoritesPage() {
               <li key={product.id} className="dashboard-panel flex flex-col gap-3">
                 <div>
                   <span className="rounded-full bg-[color:var(--brand-soft)] px-3 py-1 text-[11px] font-black tracking-wide text-[color:var(--brand)]">
-                    {(TYPE_LABEL[product.category] ?? "Ürün").toLocaleUpperCase("tr-TR")}
+                    {((locale === "en" ? TYPE_LABEL_EN : TYPE_LABEL)[product.category] ?? L("Ürün", "Product")).toLocaleUpperCase(intlLocale(locale))}
                   </span>
                   <Link href={href} className="mt-2 block font-black hover:underline">{product.title}</Link>
                   {product.examType ? <p className="text-xs text-[color:var(--muted)]">{product.examType.name}</p> : null}
@@ -59,12 +68,12 @@ export default async function FavoritesPage() {
                   <p className="text-xl font-black text-[color:var(--brand)]">{formatTRY(sale)}</p>
                 </div>
                 {!product.isPublished ? (
-                  <p className="text-sm font-semibold text-rose-700">Bu ürün şu an satışta değil.</p>
+                  <p className="text-sm font-semibold text-rose-700">{L("Bu ürün şu an satışta değil.", "This product isn't on sale right now.")}</p>
                 ) : null}
                 <div className="mt-auto flex flex-wrap gap-2">
                   {product.isPublished ? (
                     product.category === "PREP_GROUP" ? (
-                      <Link href="/group-lessons" className="primary-button text-xs">Ders saati seç</Link>
+                      <Link href="/group-lessons" className="primary-button text-xs">{L("Ders saati seç", "Choose a lesson time")}</Link>
                     ) : (
                       <form action={favoriteToCartAction.bind(null, product.id)}>
                         <button type="submit" className="primary-button text-xs">
@@ -74,7 +83,7 @@ export default async function FavoritesPage() {
                     )
                   ) : null}
                   <form action={removeFavoriteAction.bind(null, product.id)}>
-                    <button type="submit" className="ghost-button text-xs">Kaldır</button>
+                    <button type="submit" className="ghost-button text-xs">{L("Kaldır", "Remove")}</button>
                   </form>
                 </div>
               </li>

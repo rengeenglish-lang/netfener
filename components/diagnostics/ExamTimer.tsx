@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { autoSubmitMockExamAction } from "@/app/actions/diagnostic-attempt";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 function formatRemaining(ms: number) {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
@@ -22,6 +24,8 @@ export function ExamTimer({
   startedAt: string;
   timeLimitMinutes: number;
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const deadline = useMemo(() => new Date(startedAt).getTime() + timeLimitMinutes * 60_000, [startedAt, timeLimitMinutes]);
   const [remaining, setRemaining] = useState(() => deadline - Date.now());
   const submittedRef = useRef(false);
@@ -48,7 +52,7 @@ export function ExamTimer({
       aria-live="polite"
       className={`text-center text-sm font-black tracking-wide ${urgent ? "text-rose-600" : "text-slate-600"}`}
     >
-      Kalan süre: {formatRemaining(remaining)}
+      {L("Kalan süre", "Time left")}: {formatRemaining(remaining)}
     </p>
   );
 }
