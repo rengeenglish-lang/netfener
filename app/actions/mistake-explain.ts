@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { getAuthContext } from "@/server/auth/context";
 import { explainMistake, MistakeExplainError } from "@/server/services/mistake-explain.service";
@@ -10,11 +11,11 @@ export type ExplainActionResult =
 
 export async function explainMistakeAction(responseId: string): Promise<ExplainActionResult> {
   const user = await getAuthContext();
-  if (!user) return { status: "error", message: "Oturumun kapanmış. Lütfen tekrar giriş yap." };
+  if (!user) return { status: "error", message: await localizeMessage("Oturumun kapanmış. Lütfen tekrar giriş yap.")};
   try {
     const { result, remaining } = await explainMistake(user, responseId);
     return { status: "done", result, remaining };
   } catch (error) {
-    return { status: "error", message: error instanceof MistakeExplainError ? error.message : "Açıklama oluşturulamadı. Tekrar dene." };
+    return { status: "error", message: await localizeMessage(error instanceof MistakeExplainError ? error.message : "Açıklama oluşturulamadı. Tekrar dene.")};
   }
 }

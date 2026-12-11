@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
@@ -12,13 +13,13 @@ export async function submitWritingFeedbackAction(_prev: WritingFeedbackFormStat
   if (!user) redirect("/sign-in?callbackUrl=/dashboard/yazma-geri-bildirim");
 
   const parsed = validateWritingInput({ kind: formData.get("kind"), taskPrompt: formData.get("taskPrompt"), answer: formData.get("answer") });
-  if (!parsed.ok) return { status: "error", message: parsed.error };
+  if (!parsed.ok) return { status: "error", message: await localizeMessage(parsed.error)};
 
   let id: string;
   try {
     id = await gradeWriting(user, parsed.input);
   } catch (error) {
-    return { status: "error", message: error instanceof WritingFeedbackError ? error.message : "Değerlendirme tamamlanamadı. Tekrar dene." };
+    return { status: "error", message: await localizeMessage(error instanceof WritingFeedbackError ? error.message : "Değerlendirme tamamlanamadı. Tekrar dene.")};
   }
   redirect(`/dashboard/yazma-geri-bildirim/${id}`);
 }

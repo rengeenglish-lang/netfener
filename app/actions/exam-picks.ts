@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -20,7 +21,7 @@ export type ExamAddResult =
 export async function addExamAction(code: string, open?: string): Promise<ExamAddResult> {
   const user = await getAuthContext();
   if (!user) return { status: "signIn", href: `/register?next=${encodeURIComponent("/exams")}` };
-  if (!isInterestCode(code)) return { status: "error", message: "Sınav bulunamadı." };
+  if (!isInterestCode(code)) return { status: "error", message: await localizeMessage("Sınav bulunamadı.")};
   if (!(await hasChosenPlan(user))) return { status: "choosePlan", href: CHOOSE_PLAN_HREF };
   const decision = await addExam(user, code);
   if (decision.kind === "one-exam") return { status: "one-exam", current: decision.current };
@@ -32,7 +33,7 @@ export async function addExamAction(code: string, open?: string): Promise<ExamAd
 export async function replaceExamAction(code: string, open?: string): Promise<ExamAddResult> {
   const user = await getAuthContext();
   if (!user) return { status: "signIn", href: `/sign-in?next=${encodeURIComponent("/exams")}` };
-  if (!isInterestCode(code)) return { status: "error", message: "Sınav bulunamadı." };
+  if (!isInterestCode(code)) return { status: "error", message: await localizeMessage("Sınav bulunamadı.")};
   if (!(await hasChosenPlan(user))) return { status: "choosePlan", href: CHOOSE_PLAN_HREF };
   await replaceExam(user.id, code);
   revalidatePath("/", "layout");

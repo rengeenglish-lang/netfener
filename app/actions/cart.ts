@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -74,13 +75,13 @@ export type CouponFormState = { status: "idle" | "error"; message?: string };
 /** Applies a coupon in the cart so the discounted total is visible before checkout; the code is carried into the checkout form. */
 export async function applyCartCouponAction(_state: CouponFormState, formData: FormData): Promise<CouponFormState> {
   const code = String(formData.get("couponCode") ?? "").trim().toUpperCase();
-  if (!code) return { status: "error", message: "Lütfen bir kupon kodu gir." };
+  if (!code) return { status: "error", message: await localizeMessage("Lütfen bir kupon kodu gir.")};
   const userId = await currentUserId();
   const cart = await findCart(userId);
   const subtotal = (cart?.items ?? []).reduce((sum, i) => sum + Number(i.product.salePrice) * i.quantity, 0);
   const lines = (cart?.items ?? []).map((i) => ({ category: i.product.category, unitPrice: Number(i.product.salePrice), quantity: i.quantity }));
   const result = await validateCouponForOrder(code, subtotal, userId, lines);
-  if (!result.ok) return { status: "error", message: result.message };
+  if (!result.ok) return { status: "error", message: await localizeMessage(result.message)};
   (await cookies()).set(CART_COUPON_COOKIE, result.coupon.code, { httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 7, path: "/" });
   refreshCart();
   return { status: "idle" };

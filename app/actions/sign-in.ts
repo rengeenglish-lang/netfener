@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { safeNextPath } from "@/lib/availability";
 import { AuthError } from "next-auth";
@@ -22,7 +23,7 @@ export async function signInAction(_prev: SignInFormState, formData: FormData): 
     });
     return { status: "idle" };
   } catch (error) {
-    if (error instanceof AuthError) return { status: "error", message: "E-posta veya şifre hatalı. Daha önce Google ile giriş yaptıysanız “Google ile giriş yap” düğmesini kullanın." };
+    if (error instanceof AuthError) return { status: "error", message: await localizeMessage("E-posta veya şifre hatalı. Daha önce Google ile giriş yaptıysanız “Google ile giriş yap” düğmesini kullanın.")};
     throw error;
   }
 }

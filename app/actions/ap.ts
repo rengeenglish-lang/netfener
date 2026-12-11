@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -89,12 +90,12 @@ type RunnerResult = { ok: true; state: RunnerState } | { ok: false; message: str
 
 async function runner(attemptId: string, step?: (user: NonNullable<Awaited<ReturnType<typeof getAuthContext>>>) => Promise<unknown>): Promise<RunnerResult> {
   const user = await getAuthContext();
-  if (!user) return { ok: false, message: "Your session has ended; please sign in again." };
+  if (!user) return { ok: false, message: await localizeMessage("Your session has ended; please sign in again.")};
   try {
     if (step) await step(user);
     return { ok: true, state: await runnerState(user, attemptId) };
   } catch (e) {
-    return { ok: false, message: message(e) };
+    return { ok: false, message: await localizeMessage(message(e))};
   }
 }
 
@@ -105,12 +106,12 @@ export async function apRunnerStateAction(attemptId: string) {
 /** Autosave from the exam screen (also the offline queue on reconnect). */
 export async function apSaveAction(attemptId: string, answers: AnswerInput[]): Promise<{ ok: boolean; message?: string }> {
   const user = await getAuthContext();
-  if (!user) return { ok: false, message: "Your session has ended; please sign in again." };
+  if (!user) return { ok: false, message: await localizeMessage("Your session has ended; please sign in again.")};
   try {
     await saveAnswers(user, attemptId, Array.isArray(answers) ? answers.slice(0, 200) : []);
     return { ok: true };
   } catch (e) {
-    return { ok: false, message: message(e) };
+    return { ok: false, message: await localizeMessage(message(e))};
   }
 }
 

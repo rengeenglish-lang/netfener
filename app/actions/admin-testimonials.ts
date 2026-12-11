@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -20,7 +21,7 @@ export async function createTestimonialAction(_prev: AdminFormState, formData: F
   try {
     await createTestimonial(formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/testimonials");
   redirect("/admin/testimonials");
@@ -31,7 +32,7 @@ export async function updateTestimonialAction(id: string, _prev: AdminFormState,
   try {
     await updateTestimonial(id, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/testimonials");
   redirect("/admin/testimonials");

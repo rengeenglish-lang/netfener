@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -22,7 +23,7 @@ export async function createTopicAction(examSlug: string, examTypeId: string, _p
     const topic = await createTopic(examTypeId, formDataToObject(formData));
     topicId = topic.id;
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath(`/admin/konu-anlatim/${examSlug}`);
   redirect(`/admin/konu-anlatim/${examSlug}/${topicId}`);
@@ -33,12 +34,12 @@ export async function updateTopicAction(examSlug: string, topicId: string, _prev
   try {
     await updateTopic(topicId, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath(`/admin/konu-anlatim/${examSlug}`);
   revalidatePath(`/admin/konu-anlatim/${examSlug}/${topicId}`);
   revalidatePath("/konu-anlatim");
-  return { status: "idle", message: "Kaydedildi." };
+  return { status: "idle", message: await localizeMessage("Kaydedildi.")};
 }
 
 export async function deleteTopicAction(examSlug: string, topicId: string) {
@@ -61,11 +62,11 @@ export async function updateLessonAction(examSlug: string, topicId: string, less
   try {
     await updateLesson(lessonId, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath(`/admin/konu-anlatim/${examSlug}/${topicId}`);
   revalidatePath("/konu-anlatim");
-  return { status: "idle", message: "Kaydedildi." };
+  return { status: "idle", message: await localizeMessage("Kaydedildi.")};
 }
 
 export async function deleteLessonAction(examSlug: string, topicId: string, lessonId: string) {

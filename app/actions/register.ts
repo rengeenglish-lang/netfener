@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { safeNextPath } from "@/lib/availability";
 import { redirect } from "next/navigation";
@@ -23,17 +24,17 @@ export async function registerAction(_prev: RegisterFormState, formData: FormDat
     phone: formData.get("phone") || undefined,
     password: formData.get("password"),
   });
-  if (!parsed.success) return { status: "error", message: "Lütfen bilgilerini kontrol et." };
-  if (formData.get("terms") !== "on") return { status: "error", message: "Devam etmek için Üyelik Sözleşmesi'ni kabul etmelisin." };
+  if (!parsed.success) return { status: "error", message: await localizeMessage("Lütfen bilgilerini kontrol et.")};
+  if (formData.get("terms") !== "on") return { status: "error", message: await localizeMessage("Devam etmek için Üyelik Sözleşmesi'ni kabul etmelisin.")};
   // Teachers sign up like everyone else and also file an application; an admin approves it.
   const asTeacher = formData.get("accountType") === "teacher";
   const teacher = asTeacher ? teacherApplicationInput({ institution: formData.get("institution"), subjects: formData.getAll("subject"), other: formData.get("otherSubject"), note: formData.get("note") }) : null;
-  if (asTeacher && !teacher) return { status: "error", message: "Öğretmen kaydı için kurumunu yaz ve öğrettiğin en az bir ders veya sınavı seç." };
+  if (asTeacher && !teacher) return { status: "error", message: await localizeMessage("Öğretmen kaydı için kurumunu yaz ve öğrettiğin en az bir ders veya sınavı seç.")};
 
 
   const email = parsed.data.email.trim().toLowerCase();
   const existing = await db.user.findUnique({ where: { email } });
-  if (existing) return { status: "error", message: "Bu e-posta adresi zaten kayıtlı." };
+  if (existing) return { status: "error", message: await localizeMessage("Bu e-posta adresi zaten kayıtlı.")};
 
   const password = await hashPassword(parsed.data.password);
   const user = await db.user.create({

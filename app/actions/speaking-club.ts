@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { forbidden, redirect } from "next/navigation";
@@ -30,11 +31,11 @@ export async function saveSpeakingClubRoomsAction(_prev: RoomsFormState, form: F
       note: String(form.get("note") ?? ""),
     });
   } catch (e) {
-    return { status: "error", message: e instanceof Error ? e.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(e instanceof Error ? e.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/speaking-club");
   revalidatePath("/dashboard", "layout");
-  return { status: "success", message: "Speaking Club odaları kaydedildi." };
+  return { status: "success", message: await localizeMessage("Speaking Club odaları kaydedildi.")};
 }
 
 /** Speaking Club: accept the conditions, including recording and social-media sharing (required to join). */

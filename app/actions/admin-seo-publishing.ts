@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
 import { StudioError } from "@/server/services/seo/studio.service";
@@ -60,7 +61,7 @@ export async function publishingAction(
       revalidatePath(`/blog/${slug}`);
       revalidatePath("/sitemap.xml");
     }
-    return { ok: true, message: MESSAGES[mode] };
+    return { ok: true, message: await localizeMessage(MESSAGES[mode])};
   } catch (e) {
     return feedback(e);
   }

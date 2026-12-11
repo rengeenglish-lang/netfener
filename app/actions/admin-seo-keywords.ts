@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
 import { importSeoKeywords, saveSeoKeyword } from "@/server/services/seo/keywords.service";
@@ -17,7 +18,7 @@ export async function saveKeywordAction(
     revalidatePath("/admin/seo", "layout");
     return {
       ok: true,
-      message: "Anahtar kelime kaydedildi.",
+      message: await localizeMessage("Anahtar kelime kaydedildi."),
       revision: saved.revision,
     };
   } catch (error) {
@@ -46,8 +47,8 @@ export async function importKeywordsAction(_: KeywordState, form: FormData): Pro
     const { created, skipped } = await importSeoKeywords(actor.id, String(form.get("keywords") || ""));
     revalidatePath("/admin/seo", "layout");
     const detail = skipped.slice(0, 5).map((s) => `satır ${s.line}: ${s.message}`).join("; ");
-    return { ok: true, message: `${created} anahtar kelime eklendi${skipped.length ? `, ${skipped.length} satır atlandı (${detail}${skipped.length > 5 ? "; …" : ""})` : "."}` };
+    return { ok: true, message: await localizeMessage(`${created} anahtar kelime eklendi${skipped.length ? `, ${skipped.length} satır atlandı (${detail}${skipped.length > 5 ? "; …" : ""})` : "."}`)};
   } catch (error) {
-    return { ok: false, message: error instanceof Error && error.message.startsWith("Çok sık") ? error.message : "İçe aktarılamadı. Yönetici oturumunu ve satır biçimini kontrol edin." };
+    return { ok: false, message: await localizeMessage(error instanceof Error && error.message.startsWith("Çok sık") ? error.message : "İçe aktarılamadı. Yönetici oturumunu ve satır biçimini kontrol edin.")};
   }
 }

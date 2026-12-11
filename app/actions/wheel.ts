@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { headers } from "next/headers";
 import { z } from "zod";
@@ -25,15 +26,15 @@ export async function wheelStatusAction(): Promise<boolean> {
 
 export async function enterWheelAction(input: { email: string; consent: boolean }): Promise<WheelResult> {
   const locale = await getLocale();
-  if (!(await getWheelEnabled())) return { status: "error", message: t(locale, "Çark şu anda kapalı.", "The wheel is closed at the moment.") };
+  if (!(await getWheelEnabled())) return { status: "error", message: await localizeMessage(t(locale, "Çark şu anda kapalı.", "The wheel is closed at the moment."))};
   const parsed = schemaFor(locale).safeParse(input);
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? t(locale, "Bilgileri kontrol et.", "Check your details.") };
+  if (!parsed.success) return { status: "error", message: await localizeMessage(parsed.error.issues[0]?.message ?? t(locale, "Bilgileri kontrol et.", "Check your details."))};
   try {
     const { prizeIndex } = await enterWheel(parsed.data.email, await requestIp());
     return { status: "success", prizeIndex };
   } catch (error) {
-    if (error instanceof WheelError) return { status: "error", message: t(locale, error.message, "This email address or this connection has already spun the wheel.") };
+    if (error instanceof WheelError) return { status: "error", message: await localizeMessage(t(locale, error.message, "This email address or this connection has already spun the wheel."))};
     console.error("[wheel] enter failed", error);
-    return { status: "error", message: t(locale, "Bir sorun oluştu. Lütfen tekrar dene.", "Something went wrong. Please try again.") };
+    return { status: "error", message: await localizeMessage(t(locale, "Bir sorun oluştu. Lütfen tekrar dene.", "Something went wrong. Please try again."))};
   }
 }

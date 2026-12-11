@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { notify, notifyAdmins, withdrawNotification } from "@/server/services/notifications.service";
 import { formatTRY } from "@/lib/pricing";
@@ -25,15 +26,15 @@ export type CheckoutFormState = { status: "idle" | "error"; message?: string };
 export async function placeOrderAction(_prev: CheckoutFormState, formData: FormData): Promise<CheckoutFormState> {
   const session = await auth();
   const cart = await getOrCreateCart(session?.user?.id);
-  if (cart.items.length === 0) return { status: "error" as const, message: "Sepetiniz boş." };
+  if (cart.items.length === 0) return { status: "error" as const, message: await localizeMessage("Sepetiniz boş.")};
   if (!session?.user?.id && cart.items.some((item) => findNetfenerEdition(item.product.slug))) {
-    return { status: "error", message: "E-kitap satın almak için lütfen giriş yapın veya üye olun." };
+    return { status: "error", message: await localizeMessage("E-kitap satın almak için lütfen giriş yapın veya üye olun.")};
   }
   // Same checks the cart page shows (unpublished product, full group time, plan below the one the
   // student holds, already-owned item...) — enforced here too, and always at today's prices.
   await refreshCartPrices(cart);
   const { issues, blocking } = await inspectCart(cart, await getAuthContext());
-  if (blocking) return { status: "error" as const, message: issues.find((i) => i.level === "error")!.message };
+  if (blocking) return { status: "error" as const, message: await localizeMessage(issues.find((i) => i.level === "error")!.message)};
 
   let checkoutConsent;
   try {
@@ -44,24 +45,24 @@ export async function placeOrderAction(_prev: CheckoutFormState, formData: FormD
       deliveries: deliveries.map((item) => ({ ...item, liveStartsAt: item.liveStartsAt?.toISOString() ?? null })),
       documents: ["mesafeli-satis-sozlesmesi", "on-bilgilendirme-formu", "iade-politikasi"].map((key) => ({ key, title: legal.documents[key].title, body: legal.documents[key].body, sections: legal.documents[key].sections ?? [], draft: legal.documents[key].draft !== false })),
     };
-  } catch (error) { return { status: "error", message: error instanceof Error ? error.message : "Sipariş onaylarını kontrol edin." }; }
+  } catch (error) { return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Sipariş onaylarını kontrol edin.")}; }
 
   const blocked = await db.product.count({ where: { id: { in: cart.items.map((item) => item.productId) }, OR: [{ isPublished: false }, { course: { curriculumKey: { not: null } } }, { slug: "platform-premium-subscription" }] } });
-  if (blocked) return { status: "error", message: "Sepetinizde satışa uygun olmayan ürün var. Programlar için üyelik ödeme akışını kullanın." };
+  if (blocked) return { status: "error", message: await localizeMessage("Sepetinizde satışa uygun olmayan ürün var. Programlar için üyelik ödeme akışını kullanın.")};
 
   let guest: { guestName: string; guestEmail: string; guestPhone: string } | null = null;
   if (!session?.user?.id) {
     // Plans and group lessons attach to a student account (Canlı Derslerim, plan access), which
     // a guest order has nowhere to deliver to.
     if (cart.items.some((item) => item.product.category === "PLAN" || item.product.category === "PREP_GROUP")) {
-      return { status: "error" as const, message: "Plan ve canlı grup dersi satın almak için lütfen önce giriş yapın veya üye olun." };
+      return { status: "error" as const, message: await localizeMessage("Plan ve canlı grup dersi satın almak için lütfen önce giriş yapın veya üye olun.")};
     }
     const parsed = guestCheckoutSchema.safeParse({
       guestName: formData.get("guestName"),
       guestEmail: formData.get("guestEmail"),
       guestPhone: formData.get("guestPhone"),
     });
-    if (!parsed.success) return { status: "error" as const, message: "Lütfen bilgilerinizi kontrol edin." };
+    if (!parsed.success) return { status: "error" as const, message: await localizeMessage("Lütfen bilgilerinizi kontrol edin.")};
     guest = parsed.data;
   }
 
@@ -79,7 +80,7 @@ export async function placeOrderAction(_prev: CheckoutFormState, formData: FormD
       name: text("shipName"), phone: text("shipPhone"), line1: text("shipLine1"), line2: text("shipLine2"),
       district: text("shipDistrict"), city: text("shipCity"), postalCode: text("shipPostalCode"), note: text("shipNote"),
     });
-    if (!parsed.success) return { status: "error" as const, message: "Basılı kitabın gönderileceği adresi eksiksiz doldurun." };
+    if (!parsed.success) return { status: "error" as const, message: await localizeMessage("Basılı kitabın gönderileceği adresi eksiksiz doldurun.")};
     shippingAddress = parsed.data;
   }
 
@@ -91,7 +92,7 @@ export async function placeOrderAction(_prev: CheckoutFormState, formData: FormD
   if (rawCouponCode) {
     const lines = cart.items.map((item) => ({ category: item.product.category, unitPrice: Number(item.unitPriceSnapshot), quantity: item.quantity }));
     const result = await validateCouponForOrder(rawCouponCode, subtotal, session?.user?.id, lines);
-    if (!result.ok) return { status: "error" as const, message: result.message };
+    if (!result.ok) return { status: "error" as const, message: await localizeMessage(result.message)};
     discountTotal = result.discount;
     appliedCouponId = result.coupon.id;
     couponCode = result.coupon.code;

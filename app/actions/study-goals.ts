@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
@@ -15,11 +16,11 @@ export type StudyGoalActionResult = { status: "success" | "error"; message?: str
 
 export async function createStudyGoalAction(period: StudyGoalPeriodKind, items: StudyGoalItemInput[]): Promise<StudyGoalActionResult> {
   const user = await getAuthContext();
-  if (!user) return { status: "error", message: "Giriş yapmalısınız." };
+  if (!user) return { status: "error", message: await localizeMessage("Giriş yapmalısınız.")};
   try {
     await createStudyGoal(user.id, { period, items });
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Hedef kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Hedef kaydedilemedi.")};
   }
   revalidatePath("/dashboard/hedeflerim");
   revalidatePath("/dashboard/progress");
@@ -28,7 +29,7 @@ export async function createStudyGoalAction(period: StudyGoalPeriodKind, items: 
 
 export async function markStudyGoalReachedAction(goalId: string): Promise<StudyGoalActionResult> {
   const user = await getAuthContext();
-  if (!user) return { status: "error", message: "Giriş yapmalısınız." };
+  if (!user) return { status: "error", message: await localizeMessage("Giriş yapmalısınız.")};
   await markStudyGoalReached(user.id, goalId);
   revalidatePath("/dashboard/hedeflerim");
   revalidatePath("/dashboard/progress");
@@ -42,11 +43,11 @@ export async function markStudyGoalReachedFormAction(goalId: string): Promise<vo
 
 export async function reportStudyGoalFailureAction(goalId: string, reason: string): Promise<StudyGoalActionResult> {
   const user = await getAuthContext();
-  if (!user) return { status: "error", message: "Giriş yapmalısınız." };
+  if (!user) return { status: "error", message: await localizeMessage("Giriş yapmalısınız.")};
   try {
     await reportStudyGoalFailureReason(user.id, { goalId, reason });
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/dashboard/hedeflerim");
   revalidatePath("/dashboard/progress");

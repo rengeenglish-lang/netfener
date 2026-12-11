@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
@@ -15,9 +16,9 @@ async function requireAdmin() {
 const text = (formData: FormData, name: string, max = 300) => String(formData.get(name) ?? "").trim().slice(0, max);
 
 export async function saveInvoiceSettingsAction(_prev: InvoiceActionState, formData: FormData): Promise<InvoiceActionState> {
-  if (!(await requireAdmin())) return { status: "error", message: "Yönetici oturumu gerekli." };
+  if (!(await requireAdmin())) return { status: "error", message: await localizeMessage("Yönetici oturumu gerekli.")};
   const taxRate = Number(text(formData, "taxRate", 6).replace(",", "."));
-  if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate >= 100) return { status: "error", message: "Vergi oranı 0 ile 99 arasında olmalı." };
+  if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate >= 100) return { status: "error", message: await localizeMessage("Vergi oranı 0 ile 99 arasında olmalı.")};
   await saveInvoiceSettings(
     {
       name: text(formData, "name", 160),
@@ -32,7 +33,7 @@ export async function saveInvoiceSettingsAction(_prev: InvoiceActionState, formD
     taxRate,
   );
   revalidatePath("/admin/faturalar");
-  return { status: "success", message: "Fatura bilgileri kaydedildi. Yeni faturalarda kullanılacak." };
+  return { status: "success", message: await localizeMessage("Fatura bilgileri kaydedildi. Yeni faturalarda kullanılacak.")};
 }
 
 export async function backfillInvoicesAction(): Promise<void> {

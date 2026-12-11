@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
 import { saveApprovedLinks, saveClusters } from "@/server/services/seo/planning.service";
@@ -13,8 +14,8 @@ export async function savePlanningAction(_: { ok: boolean; message: string }, fo
     else if (form.get("mode") === "clusters") await saveClusters(actor.id, input);
     else throw new Error("Invalid mode");
     revalidatePath("/admin/seo", "layout");
-    return { ok: true, message: "Kaydedildi. Yazı yayınlanmadı." };
+    return { ok: true, message: await localizeMessage("Kaydedildi. Yazı yayınlanmadı.")};
   } catch {
-    return { ok: false, message: "Kaydedilemedi. Sayfayı yenileyin; tekrar eden veya artık yayında olmayan sayfaları kaldırın ve alanları kontrol edin." };
+    return { ok: false, message: await localizeMessage("Kaydedilemedi. Sayfayı yenileyin; tekrar eden veya artık yayında olmayan sayfaları kaldırın ve alanları kontrol edin.")};
   }
 }

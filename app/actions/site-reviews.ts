@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { forbidden, redirect } from "next/navigation";
@@ -17,11 +18,11 @@ export type ReviewUploadResult = { ok: true; key: string; url: string } | { ok: 
 /** Step 1 of a video review: a signed URL the browser uploads the file to (straight to R2). */
 export async function requestReviewUploadAction(contentType: string, size: number): Promise<ReviewUploadResult> {
   const user = await getAuthContext();
-  if (!user) return { ok: false, message: "Oturum açman gerekiyor." };
+  if (!user) return { ok: false, message: await localizeMessage("Oturum açman gerekiyor.")};
   try {
     return { ok: true, ...(await createReviewVideoUpload(user.id, contentType, size)) };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "Yükleme başlatılamadı." };
+    return { ok: false, message: await localizeMessage(e instanceof Error ? e.message : "Yükleme başlatılamadı.")};
   }
 }
 
@@ -29,7 +30,7 @@ export type SiteReviewFormState = { status: "idle" | "success" | "error"; messag
 
 export async function submitSiteReviewAction(_prev: SiteReviewFormState, form: FormData): Promise<SiteReviewFormState> {
   const user = await getAuthContext();
-  if (!user) return { status: "error", message: "Oturum açman gerekiyor." };
+  if (!user) return { status: "error", message: await localizeMessage("Oturum açman gerekiyor.")};
   try {
     const result = await submitSiteReview(user, {
       kind: form.get("kind") === "VIDEO" ? "VIDEO" : "TEXT",
@@ -51,10 +52,10 @@ export async function submitSiteReviewAction(_prev: SiteReviewFormState, form: F
       status: "success", couponCode: result.coupon?.code, percent: result.percent,
       ebookUnlocked: Boolean(result.ebookReward?.unlockedAt),
       trialEndsAt: result.ebookReward?.trialSubscription?.expiresAt.toISOString(),
-      message: result.ebookReward?.unlockedAt ? "Yorumun alındı. Kampanya süresince tüm e-kitap PDF’lerin açıldı; 7 günlük dijital deneme hakkın hesabına tanımlandı." : `Yorumun alındı ve incelemeye gönderildi.${result.rewardMessage ? ` (${result.rewardMessage})` : ""}`,
+      message: await localizeMessage(result.ebookReward?.unlockedAt ? "Yorumun alındı. Kampanya süresince tüm e-kitap PDF’lerin açıldı; 7 günlük dijital deneme hakkın hesabına tanımlandı." : `Yorumun alındı ve incelemeye gönderildi.${result.rewardMessage ? ` (${result.rewardMessage})` : ""}`),
     };
   } catch (e) {
-    return { status: "error", message: e instanceof Error ? e.message : "Yorum gönderilemedi." };
+    return { status: "error", message: await localizeMessage(e instanceof Error ? e.message : "Yorum gönderilemedi.")};
   }
 }
 

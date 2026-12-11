@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -24,9 +25,9 @@ export async function submitPracticeExamAction(
   try {
     await createSubmission(enrollmentId, { title: formData.get("title"), studentAnswer: formData.get("studentAnswer") });
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Gönderilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Gönderilemedi.")};
   }
 
   revalidatePath(`/dashboard/courses/${courseId}`);
-  return { status: "success", message: "Deneme sınavınız gönderildi. Öğretmeniniz en kısa sürede geri bildirim yapacak." };
+  return { status: "success", message: await localizeMessage("Deneme sınavınız gönderildi. Öğretmeniniz en kısa sürede geri bildirim yapacak.")};
 }

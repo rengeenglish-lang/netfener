@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -23,13 +24,13 @@ function slugify(value: string) {
 export async function createResourceAction(_state: ResourceFormState, formData: FormData): Promise<ResourceFormState> {
   await requireStaff();
   const parsed = schema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Lütfen alanları kontrol edin." };
+  if (!parsed.success) return { status: "error", message: await localizeMessage(parsed.error.issues[0]?.message ?? "Lütfen alanları kontrol edin.")};
   const { title, description, fileUrl, examTypeId, kind } = parsed.data;
   await db.freeResource.create({
     data: { title, description: description || null, fileUrl, examTypeId, kind, slug: `${slugify(title)}-${crypto.randomUUID().slice(0, 6)}` },
   });
   revalidatePath("/admin/kaynaklar");
-  return { status: "success", message: "Kaynak eklendi." };
+  return { status: "success", message: await localizeMessage("Kaynak eklendi.")};
 }
 
 export async function deleteResourceAction(id: string) {
