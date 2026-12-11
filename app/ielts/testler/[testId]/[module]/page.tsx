@@ -8,14 +8,18 @@ import { ExamScreen } from "@/components/exam/ExamScreen";
 import { speakingReviewAvailable } from "@/server/services/ielts-speaking.service";
 import { IELTS_TESTS, MODULE_META, findIeltsTest, ieltsTestHref } from "@/content/ielts-tests/registry";
 import type { IeltsModuleId } from "@/content/ielts-tests/types";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ testId: string; module: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { testId, module } = await params;
   const test = findIeltsTest(testId);
   const name = MODULE_META[module as IeltsModuleId]?.name;
-  return test && name ? { title: `${test.title} — ${name}`, robots: { index: false } } : { title: "Test bulunamadı" };
+  return test && name ? { title: `${test.title} — ${name}`, robots: { index: false } } : { title: L("Test bulunamadı", "Test not found") };
 }
 
 export default async function IeltsTestPage({ params }: Props) {

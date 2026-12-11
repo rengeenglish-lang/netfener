@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { CATEGORY_LABELS, POS_TR, type DictEntry } from "@/lib/dictionary";
+import { CATEGORY_LABELS, CATEGORY_LABELS_EN, POS_TR, type DictEntry } from "@/lib/dictionary";
 import { termSlug } from "@/lib/dictionary/text";
 import { Pronounce } from "@/components/dictionary/Pronounce";
 import { AddToMyWords } from "@/components/dictionary/AddToMyWords";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 const href = (term: string) => `/sozluk/${encodeURIComponent(termSlug(term))}`;
 
@@ -32,7 +34,7 @@ function TurkishLinks({ tr }: { tr: string }) {
  * Tureng-style result table: # · Kategori · İngilizce · Türkçe, one row per meaning, with the
  * example sentence, usage tip and the academic synonym folded under each row.
  */
-export function ResultTable({
+export async function ResultTable({
   title,
   rows,
   direction,
@@ -47,6 +49,8 @@ export function ResultTable({
   learning: Set<string>;
   start?: number;
 }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   if (!rows.length) return null;
   return (
     <section className="mt-8">
@@ -57,8 +61,8 @@ export function ResultTable({
             <tr>
               <th scope="col" className="w-10 px-3 py-2.5">#</th>
               <th scope="col" className="hidden w-32 px-3 py-2.5 sm:table-cell">Kategori</th>
-              <th scope="col" className="px-3 py-2.5">{direction === "en-tr" ? "İngilizce" : "Türkçe"}</th>
-              <th scope="col" className="px-3 py-2.5">{direction === "en-tr" ? "Türkçe" : "İngilizce"}</th>
+              <th scope="col" className="px-3 py-2.5">{direction === "en-tr" ? L("İngilizce", "English") : L("Türkçe", "Turkish")}</th>
+              <th scope="col" className="px-3 py-2.5">{direction === "en-tr" ? L("Türkçe", "Turkish") : L("İngilizce", "English")}</th>
             </tr>
           </thead>
           <tbody>
@@ -77,25 +81,25 @@ export function ResultTable({
               const tr = (
                 <div>
                   <TurkishLinks tr={e.tr} />
-                  {e.syn ? <p className="mt-1 text-xs text-[color:var(--muted)]">Akademik karşılığı: <Link href={href(e.syn)} className="font-bold text-[color:var(--accent)]">{e.syn}</Link></p> : null}
+                  {e.syn ? <p className="mt-1 text-xs text-[color:var(--muted)]">{L("Akademik karşılığı:", "Academic equivalent:")} <Link href={href(e.syn)} className="font-bold text-[color:var(--accent)]">{e.syn}</Link></p> : null}
                 </div>
               );
               return (
                 <tr key={e.id} className="border-t border-[color:var(--border)] align-top odd:bg-white even:bg-slate-50/70">
                   <td className="px-3 py-3 text-xs font-bold text-[color:var(--muted)]">{start + i}</td>
-                  <td className="hidden px-3 py-3 text-xs font-bold text-[color:var(--muted)] sm:table-cell">{CATEGORY_LABELS[e.category]}</td>
+                  <td className="hidden px-3 py-3 text-xs font-bold text-[color:var(--muted)] sm:table-cell">{(locale === "en" ? CATEGORY_LABELS_EN : CATEGORY_LABELS)[e.category]}</td>
                   <td className="px-3 py-3 [overflow-wrap:anywhere]">
-                    <span className="mb-1 block text-[10px] font-black uppercase text-[color:var(--muted)] sm:hidden">{CATEGORY_LABELS[e.category]}</span>
+                    <span className="mb-1 block text-[10px] font-black uppercase text-[color:var(--muted)] sm:hidden">{(locale === "en" ? CATEGORY_LABELS_EN : CATEGORY_LABELS)[e.category]}</span>
                     {direction === "en-tr" ? en : tr}
                   </td>
                   <td className="px-3 py-3 [overflow-wrap:anywhere]">
                     {direction === "en-tr" ? tr : en}
                     {e.exampleEn ? (
                       <details className="mt-2 text-xs">
-                        <summary className="cursor-pointer font-bold text-[color:var(--accent)]">Örnek cümle</summary>
+                        <summary className="cursor-pointer font-bold text-[color:var(--accent)]">{L("Örnek cümle", "Example sentence")}</summary>
                         <p className="mt-1 italic">{e.exampleEn}</p>
                         {e.exampleTr ? <p className="mt-0.5 text-[color:var(--muted)]">{e.exampleTr}</p> : null}
-                        {e.tip ? <p className="mt-1 rounded-lg bg-amber-50 px-2 py-1 text-amber-900">İpucu: {e.tip}</p> : null}
+                        {e.tip ? <p className="mt-1 rounded-lg bg-amber-50 px-2 py-1 text-amber-900">{L("İpucu:", "Tip:")} {e.tip}</p> : null}
                       </details>
                     ) : null}
                   </td>

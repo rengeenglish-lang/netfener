@@ -25,3 +25,29 @@ export const SITE_PAGES: SitePage[] = [
   { href: "/blog", title: "Blog", snippet: "Sınav stratejileri ve çalışma ipuçları", keywords: "blog yazı makale ipucu" },
   { href: "/yardim", title: "Yardım", snippet: "Sık sorulan sorular ve destek", keywords: "yardım destek sss soru iletişim" },
 ];
+
+/** English titles and snippets for the pages above, by href, for the site in English. */
+export const SITE_PAGES_EN: Record<string, { title: string; snippet: string }> = {
+  "/exams": { title: "Exams", snippet: "YDS, YÖKDİL, IELTS, TOEFL and PTE exam pages" },
+  "/exams/yds": { title: "YDS", snippet: "YDS lessons, practice, mocks and resources" },
+  "/exams/yokdil-sosyal-bilimler": { title: "YÖKDİL Social Sciences", snippet: "YÖKDİL preparation for social sciences" },
+  "/exams/yokdil-saglik-bilimleri": { title: "YÖKDİL Health Sciences", snippet: "YÖKDİL preparation for health sciences" },
+  "/exams/yokdil-fen-bilimleri": { title: "YÖKDİL Natural Sciences", snippet: "YÖKDİL preparation for natural sciences" },
+  "/exams/ielts": { title: "IELTS", snippet: "IELTS Reading, Listening, Writing and Speaking" },
+  "/exams/toefl": { title: "TOEFL", snippet: "TOEFL iBT preparation" },
+  "/exams/pte": { title: "PTE", snippet: "PTE Academic preparation" },
+  "/denemeler": { title: "Mocks", snippet: "YDS and YÖKDİL online mock exams, 80 questions, 180 minutes" },
+  "/konu-anlatim": { title: "Lessons", snippet: "Lessons topic by topic for your exam" },
+  "/planlar": { title: "Plans", snippet: "Pro and Premium plans" },
+  "/group-lessons": { title: "Group lessons", snippet: "Live preparation groups" },
+  "/kocluk": { title: "Coaching", snippet: "Free exam coaching" },
+  "/kaynaklar/e-kitaplar": { title: "E-books", snippet: "Netfener e-books and free previews" },
+  "/tools/free-resources": { title: "Free resources", snippet: "Free word lists for YDS and YÖKDİL" },
+  "/sozluk": { title: "Dictionary", snippet: "English–Turkish dictionary with example sentences" },
+  "/thesaurus": { title: "Thesaurus", snippet: "Synonyms and antonyms" },
+  "/tools/exam-calendar": { title: "Exam calendar", snippet: "YDS and YÖKDİL exam, application and result dates" },
+  "/tools/score-calculator": { title: "Score calculator", snippet: "YDS and YÖKDİL score calculator" },
+  "/seviye-tespit": { title: "Level test", snippet: "Measure your level and see where to start" },
+  "/blog": { title: "Blog", snippet: "Exam strategies and study tips" },
+  "/yardim": { title: "Help", snippet: "Frequently asked questions and support" },
+};

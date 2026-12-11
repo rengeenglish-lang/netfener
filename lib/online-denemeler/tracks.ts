@@ -34,6 +34,9 @@ export const DENEME_BASE_PATH = "/dashboard/yds-denemeleri";
 /** Ücretsiz plan: the first deneme of every track (YDS and each YÖKDİL field) is open to every member. */
 export const FREE_YDS_DENEME_COUNT = 1;
 export const FREE_DENEME_COPY = "İlk deneme ücretsiz";
+export const FREE_DENEME_COPY_EN = "First mock free";
+/** English names for the tracks, for the site in English. */
+export const TRACK_NAME_EN: Record<string, string> = { yds: "YDS", "yokdil-sosyal-bilimler": "YÖKDİL Social Sciences", "yokdil-saglik-bilimleri": "YÖKDİL Health Sciences", "yokdil-fen-bilimleri": "YÖKDİL Natural Sciences" };
 
 export function isFreeDeneme(no: number): boolean {
   const s = splitDenemeNo(no);
@@ -58,8 +61,9 @@ export function splitDenemeNo(no: number): { track: Track; local: number } | nul
 export const denemeNo = (track: Track, local: number) => track.base + local;
 
 /** "YÖKDİL Sağlık Denemesi 3" */
-export function denemeTitle(no: number) {
+export function denemeTitle(no: number, locale: "tr" | "en" = "tr") {
   const s = splitDenemeNo(no);
+  if (locale === "en") return s ? `${TRACK_NAME_EN[s.track.slug] ?? s.track.name} Mock ${s.local}` : `Mock ${no}`;
   return s ? `${s.track.name} Denemesi ${s.local}` : `Deneme ${no}`;
 }
 

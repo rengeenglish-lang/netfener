@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { BookOpen, Headphones, PenLine } from "lucide-react";
-import { CAMBRIDGE_SLOTS, CAMBRIDGE_TESTS, LEVELS, cambridgeTestHref, listeningPending, taskItems } from "@/content/cambridge-tests/registry";
+import { CAMBRIDGE_SLOTS, CAMBRIDGE_TESTS, LEVELS, LEVEL_EN, cambridgeTestHref, listeningPending, taskItems } from "@/content/cambridge-tests/registry";
 import { EsolAddButton } from "@/components/esol/EsolAddButton";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type Level = (typeof LEVELS)[number];
 
@@ -14,7 +16,9 @@ const levelSlots = (level: Level["id"]) => {
 };
 
 /** One ESOL level: its header, the "Ekle" button for the whole set, and a card per test. */
-export function LevelTests({ lv, added }: { lv: Level; /** This level is already on the student's account. */ added: boolean }) {
+export async function LevelTests({ lv, added }: { lv: Level; /** This level is already on the student's account. */ added: boolean }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   return (
   <section id={lv.id} className="mt-10 scroll-mt-24">
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -22,11 +26,11 @@ export function LevelTests({ lv, added }: { lv: Level; /** This level is already
         <span className="flex h-14 w-14 items-center justify-center rounded-2xl text-3xl" style={{ background: `${lv.colour}22` }} aria-hidden="true">{lv.e}</span>
         <div>
           <h2 className="text-2xl font-black text-[color:var(--foreground)]" lang="en">{lv.name}</h2>
-          <p className="text-sm font-bold text-[color:var(--muted)]">{lv.cefr} · {lv.age}</p>
+          <p className="text-sm font-bold text-[color:var(--muted)]">{lv.cefr} · {locale === "en" ? LEVEL_EN[lv.id].age : lv.age}</p>
         </div>
       </div>
       <div className="flex max-w-xl flex-col items-start gap-2 sm:items-end">
-        <p className="text-sm text-[color:var(--muted)] sm:text-right">{lv.blurb}</p>
+        <p className="text-sm text-[color:var(--muted)] sm:text-right">{locale === "en" ? LEVEL_EN[lv.id].blurb : lv.blurb}</p>
         <EsolAddButton level={lv.id} name={lv.name} colour={lv.colour} added={added} />
       </div>
     </div>
@@ -53,7 +57,7 @@ export function LevelTests({ lv, added }: { lv: Level; /** This level is already
                     <li className="flex flex-wrap items-center gap-x-2 text-[color:var(--muted)]">
                       <Headphones size={15} aria-hidden="true" />
                       <span className="font-bold">Listening</span>
-                      <span lang="tr">· Yakında</span>
+                      <span>· {L("Yakında", "Coming soon")}</span>
                     </li>
                   ) : null}
                 </ul>
@@ -67,7 +71,7 @@ export function LevelTests({ lv, added }: { lv: Level; /** This level is already
               </>
             ) : (
               <p className="mt-3 text-sm font-bold text-[color:var(--muted)]">
-                {no === releasedCount(lv.id) + 1 && CAMBRIDGE_SLOTS[lv.id] - releasedCount(lv.id) > 1 ? `Test ${no}–${CAMBRIDGE_SLOTS[lv.id]} yakında` : "Yakında"}
+                {no === releasedCount(lv.id) + 1 && CAMBRIDGE_SLOTS[lv.id] - releasedCount(lv.id) > 1 ? L(`Test ${no}–${CAMBRIDGE_SLOTS[lv.id]} yakında`, `Tests ${no}–${CAMBRIDGE_SLOTS[lv.id]} coming soon`) : L("Yakında", "Coming soon")}
               </p>
             )}
           </article>

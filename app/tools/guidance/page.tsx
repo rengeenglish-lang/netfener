@@ -6,8 +6,13 @@ import { ProductGrid } from "@/components/catalog/ProductGrid";
 import { auth } from "@/auth";
 import { favoriteProductIds } from "@/server/services/favorites.service";
 import type { ProductLevel } from "@/lib/generated/prisma/enums";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Rehberlik Aracı" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Rehberlik Aracı", "Guidance Tool") };
+}
 
 const GOAL_LEVELS: Record<string, ProductLevel[]> = {
   BEGINNER: ["BEGINNER_TO_ADVANCED", "JUNIOR"],
@@ -26,6 +31,8 @@ function fetchRecommended(examTypeId: string, levels: ProductLevel[]) {
 type Props = { searchParams: Promise<{ exam?: string; goal?: string }> };
 
 export default async function GuidancePage({ searchParams }: Props) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const favoriteIds = await favoriteProductIds((await auth())?.user?.id);
   const { exam: examId, goal } = await searchParams;
   const exams = await listExamTypes();
@@ -37,12 +44,12 @@ export default async function GuidancePage({ searchParams }: Props) {
   return (
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
       <PageHero>
-        <p className="eyebrow">Faydalı Araçlar</p>
+        <p className="eyebrow">{L("Faydalı Araçlar", "Useful Tools")}</p>
         <h1 className="page-title">
-          YDS ve YÖKDİL&apos;e Hazırlananlar İçin Öneriler
+          {L("YDS ve YÖKDİL&apos;e Hazırlananlar İçin Öneriler", "Recommendations for YDS and YÖKDİL Candidates")}
         </h1>
         <p className="page-copy">
-          Sınavını ve hedefini seç, sana en uygun paketi önerelim.
+          {L("Sınavını ve hedefini seç, sana en uygun paketi önerelim.", "Choose your exam and goal and we will suggest the package that suits you best.")}
         </p>
       </PageHero>
       <form
@@ -51,7 +58,7 @@ export default async function GuidancePage({ searchParams }: Props) {
       >
         <div>
           <label className="label" htmlFor="exam">
-            Sınavın
+            {L("Sınavın", "Your exam")}
           </label>
           <select
             id="exam"
@@ -61,7 +68,7 @@ export default async function GuidancePage({ searchParams }: Props) {
             className="auth-input"
           >
             <option value="" disabled>
-              Seç
+              {L("Seç", "Choose")}
             </option>
             {exams.map((exam) => (
               <option key={exam.id} value={exam.id}>
@@ -72,7 +79,7 @@ export default async function GuidancePage({ searchParams }: Props) {
         </div>
         <div>
           <label className="label" htmlFor="goal">
-            Hedefin
+            {L("Hedefin", "Your goal")}
           </label>
           <select
             id="goal"
@@ -82,23 +89,23 @@ export default async function GuidancePage({ searchParams }: Props) {
             className="auth-input"
           >
             <option value="" disabled>
-              Seç
+              {L("Seç", "Choose")}
             </option>
-            <option value="BEGINNER">Sıfırdan başlıyorum</option>
-            <option value="ADVANCED">Puanımı artırmak istiyorum</option>
+            <option value="BEGINNER">{L("Sıfırdan başlıyorum", "I’m starting from zero")}</option>
+            <option value="ADVANCED">{L("Puanımı artırmak istiyorum", "I want to raise my score")}</option>
           </select>
         </div>
         <button type="submit" className="primary-button">
-          Önerileri Göster
+          {L("Önerileri Göster", "Show recommendations")}
         </button>
       </form>
 
       {examId && goal ? (
         <div className="mt-10">
-          <p className="eyebrow mb-4">Size Önerilen Paketler</p>
+          <p className="eyebrow mb-4">{L("Size Önerilen Paketler", "Packages for you")}</p>
           <ProductGrid favoriteIds={favoriteIds}
             products={recommended}
-            emptyLabel="Bu kriterlere uygun bir paket bulunamadı. Tüm paketlere göz atabilirsin."
+            emptyLabel={L("Bu kriterlere uygun bir paket bulunamadı. Tüm paketlere göz atabilirsin.", "No package matches these criteria. You can browse all packages.")}
           />
         </div>
       ) : null}

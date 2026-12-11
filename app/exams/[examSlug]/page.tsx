@@ -7,6 +7,7 @@ import { getSubsiteExam, getExamTopicsWithProgress, skillProgress } from "@/serv
 import { subsiteHref, isYokdil } from "@/lib/exam-subsite";
 import { FeatureCard, ProgressBar, SectionLabel, SkillTile, SubsiteCard } from "@/components/exams/subsite/SubsiteUi";
 import { t } from "@/lib/i18n";
+import { skillText } from "@/lib/exam-subsite";
 import { STAT_EN } from "@/lib/exam-landing";
 import { getLocale } from "@/lib/i18n-server";
 
@@ -61,8 +62,8 @@ export default async function ExamHomePage({ params }: Props) {
             <SubsiteCard href={`${subsiteHref(exam.slug, "konular")}?beceri=${s.key}`} className="flex h-full items-center gap-4">
               <SkillTile skillKey={s.key} color={exam.color} />
               <div className="min-w-0 flex-1">
-                <p className="font-bold">{s.title}</p>
-                <p className="text-sm text-[color:var(--muted)]">{s.topics ? `${s.topics} konu · ${s.lessons} ders` : s.copy}</p>
+                <p className="font-bold">{skillText(s, locale).title}</p>
+                <p className="text-sm text-[color:var(--muted)]">{s.topics ? L(`${s.topics} konu · ${s.lessons} ders`, `${s.topics} topics · ${s.lessons} lessons`) : skillText(s, locale).copy}</p>
                 {user && s.lessons ? <ProgressBar percent={s.percent} label={L("İlerleme", "Progress")} /> : null}
               </div>
             </SubsiteCard>

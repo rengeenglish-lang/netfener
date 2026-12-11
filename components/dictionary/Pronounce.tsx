@@ -2,9 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 import { Volume2 } from "lucide-react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 /** US / UK pronunciation with the browser's own voices (free, nothing leaves the device). */
 export function Pronounce({ text, compact = false }: { text: string; compact?: boolean }) {
+  const locale = useLocale();
   const supported = useSyncExternalStore(
     () => () => {},
     () => "speechSynthesis" in window,
@@ -28,7 +30,7 @@ export function Pronounce({ text, compact = false }: { text: string; compact?: b
           key={lang}
           type="button"
           onClick={() => say(lang)}
-          aria-label={`${text}: ${lang === "en-US" ? "Amerikan" : "İngiliz"} telaffuzu`}
+          aria-label={locale === "en" ? `${text}: ${lang === "en-US" ? "American" : "British"} pronunciation` : `${text}: ${lang === "en-US" ? "Amerikan" : "İngiliz"} telaffuzu`}
           className={`inline-flex items-center gap-1 rounded-full border border-[color:var(--border)] bg-white font-bold text-[color:var(--accent)] hover:bg-[color:var(--brand-soft)] ${compact ? "px-1.5 py-0.5 text-[10px]" : "px-2.5 py-1 text-xs"}`}
         >
           <Volume2 size={compact ? 11 : 14} aria-hidden="true" />

@@ -20,18 +20,23 @@ import { ExamFrame } from "@/components/exams/subsite/ExamFrame";
 import { ExamPickerDropdown } from "@/components/topics/ExamPickerDropdown";
 import { canOpenExam } from "@/lib/exam-interests";
 import { OutsideInterestsNotice } from "@/components/exam-interests/OutsideInterestsNotice";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Konu Anlatım" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Konu Anlatım", "Lessons") };
+}
 
 /** The seven subject buttons, in the order the brief lists them. */
 const SUBJECTS = [
-  { slug: "ielts", name: "IELTS", copy: "Reading, Listening, Writing ve Speaking" },
-  { slug: "toefl", name: "TOEFL", copy: "Güncel iBT formatının tüm bölümleri" },
-  { slug: "pte", name: "PTE", copy: "Speaking, Writing, Reading ve Listening görevleri" },
-  { slug: "yds", name: "YDS", copy: "Kelime, gramer, çeviri ve paragraf" },
-  { slug: "yokdil-sosyal-bilimler", name: "YÖKDİL Sosyal Bilimler", copy: "Sosyal bilimler metinleriyle gramer ve okuma" },
-  { slug: "yokdil-saglik-bilimleri", name: "YÖKDİL Sağlık Bilimleri", copy: "Sağlık bilimleri metinleriyle gramer ve okuma" },
-  { slug: "yokdil-fen-bilimleri", name: "YÖKDİL Fen Bilimleri", copy: "Fen bilimleri metinleriyle gramer ve okuma" },
+  { slug: "ielts", name: "IELTS", copy: "Reading, Listening, Writing ve Speaking", nameEn: "IELTS", copyEn: "Reading, Listening, Writing and Speaking" },
+  { slug: "toefl", name: "TOEFL", copy: "Güncel iBT formatının tüm bölümleri", nameEn: "TOEFL", copyEn: "Every section of the current iBT format" },
+  { slug: "pte", name: "PTE", copy: "Speaking, Writing, Reading ve Listening görevleri", nameEn: "PTE", copyEn: "Speaking, Writing, Reading and Listening tasks" },
+  { slug: "yds", name: "YDS", copy: "Kelime, gramer, çeviri ve paragraf", nameEn: "YDS", copyEn: "Vocabulary, grammar, translation and reading" },
+  { slug: "yokdil-sosyal-bilimler", name: "YÖKDİL Sosyal Bilimler", copy: "Sosyal bilimler metinleriyle gramer ve okuma", nameEn: "YÖKDİL Social Sciences", copyEn: "Grammar and reading with social science texts" },
+  { slug: "yokdil-saglik-bilimleri", name: "YÖKDİL Sağlık Bilimleri", copy: "Sağlık bilimleri metinleriyle gramer ve okuma", nameEn: "YÖKDİL Health Sciences", copyEn: "Grammar and reading with health science texts" },
+  { slug: "yokdil-fen-bilimleri", name: "YÖKDİL Fen Bilimleri", copy: "Fen bilimleri metinleriyle gramer ve okuma", nameEn: "YÖKDİL Natural Sciences", copyEn: "Grammar and reading with science texts" },
 ] as const;
 
 function formatWeightPercent(questionCount: number, totalQuestions: number) {
@@ -44,6 +49,8 @@ function formatWeightPercent(questionCount: number, totalQuestions: number) {
 type Props = { searchParams: Promise<{ exam?: string; topic?: string }> };
 
 export default async function TopicsIndexPage({ searchParams }: Props) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { exam, topic: topicSlug } = await searchParams;
   const user = await getAuthContext();
   const access = await getPlanAccess(user);
@@ -56,10 +63,10 @@ export default async function TopicsIndexPage({ searchParams }: Props) {
     return (
       <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
         <PageHero>
-          <p className="eyebrow">Konu Anlatım</p>
-          <h1 className="page-title">Sınavına konu konu, sıfırdan hazırlan</h1>
+          <p className="eyebrow">{L("Konu Anlatım", "Lessons")}</p>
+          <h1 className="page-title">{L("Sınavına konu konu, sıfırdan hazırlan", "Prepare for your exam topic by topic, from scratch")}</h1>
           <p className="page-copy !text-lg !font-semibold">
-            Bir sınav seç ve içeriği aç. Her sınavın ilk konusu ücretsiz önizlemedir; tüm konulara erişim planına dahildir.
+            {L("Bir sınav seç ve içeriği aç. Her sınavın ilk konusu ücretsiz önizlemedir; tüm konulara erişim planına dahildir.", "Choose an exam and open its content. The first topic of each exam is a free preview; access to all topics is in your plan.")}
           </p>
         </PageHero>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -69,19 +76,19 @@ export default async function TopicsIndexPage({ searchParams }: Props) {
               href={`/konu-anlatim?exam=${subject.slug}`}
               className="group flex flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_12px_35px_rgb(var(--shadow-rgb)/.07)] transition hover:-translate-y-1 hover:border-blue-300"
             >
-              <h2 className="text-xl font-black text-slate-900">{subject.name}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{subject.copy}</p>
+              <h2 className="text-xl font-black text-slate-900">{L(subject.name, subject.nameEn)}</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{L(subject.copy, subject.copyEn)}</p>
               <span className="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-[color:var(--accent)] px-3.5 py-1.5 text-xs font-bold text-white transition group-hover:bg-[color:var(--accent-strong)]">
                 {hasAccess ? null : <Lock size={13} aria-hidden="true" />}
-                İçeriği Aç <ArrowRight size={14} aria-hidden="true" />
+                {L("İçeriği Aç", "Open the content")} <ArrowRight size={14} aria-hidden="true" />
               </span>
             </Link>
           ))}
         </div>
         {!hasAccess ? (
           <p className="mt-8 text-center text-sm text-slate-600">
-            Tüm konu anlatımlarına erişim Pro ve Premium planlarına dahildir.{" "}
-            <Link href="/planlar" className="font-bold text-[color:var(--accent-strong)] underline">Planları incele</Link>
+            {L("Tüm konu anlatımlarına erişim Pro ve Premium planlarına dahildir.", "Access to all lessons is included in the Pro and Premium plans.")}{" "}
+            <Link href="/planlar" className="font-bold text-[color:var(--accent-strong)] underline">{L("Planları incele", "See the plans")}</Link>
           </p>
         ) : null}
       </main>
@@ -130,14 +137,13 @@ export default async function TopicsIndexPage({ searchParams }: Props) {
     <main className="inner-page mx-auto w-full max-w-[1680px] px-4 py-14 sm:px-6 lg:px-8">
       <PageHero>
         <p className="eyebrow">
-          Konu Anlatım
+          {L("Konu Anlatım", "Lessons")}
         </p>
         <h1 className="page-title">
-          Sınavına konu konu, sıfırdan hazırlan
+          {L("Sınavına konu konu, sıfırdan hazırlan", "Prepare for your exam topic by topic, from scratch")}
         </h1>
         <p className="page-copy !text-lg !font-semibold">
-          Her konunun sınavda kaç soru olarak karşına çıktığını gör,
-          dersleri sırayla tamamla.
+          {L("Her konunun sınavda kaç soru olarak karşına çıktığını gör, dersleri sırayla tamamla.", "See how many exam questions each topic brings and complete the lessons in order.")}
         </p>
       </PageHero>
       <div className="mt-5 flex justify-end">
@@ -152,11 +158,10 @@ export default async function TopicsIndexPage({ searchParams }: Props) {
       {topics.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center">
           <p className="font-bold text-slate-900">
-            {activeExam?.name ?? "Bu sınav"} için konu anlatımları yakında
-            burada olacak
+            {L(`${activeExam?.name ?? "Bu sınav"} için konu anlatımları yakında burada olacak`, `Lessons for ${activeExam?.name ?? "this exam"} will be here soon`)}
           </p>
           <p className="mt-2 text-sm text-slate-500">
-            <Link href="/konu-anlatim" className="underline">Diğer sınavların</Link> konu anlatımlarını inceleyebilirsin.
+            {locale === "en" ? <>You can browse <Link href="/konu-anlatim" className="underline">other exams’</Link> lessons.</> : <><Link href="/konu-anlatim" className="underline">Diğer sınavların</Link> konu anlatımlarını inceleyebilirsin.</>}
           </p>
         </div>
       ) : (
@@ -164,22 +169,22 @@ export default async function TopicsIndexPage({ searchParams }: Props) {
           <details className="relative mt-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_35px_rgb(var(--shadow-rgb)/.07)] sm:p-6">
             <summary className="cursor-pointer list-none">
               <span className="text-lg font-extrabold tracking-[-.01em] text-slate-900">
-                {activeExam?.name} Soru Dağılımı
+                {L(`${activeExam?.name} Soru Dağılımı`, `${activeExam?.name} Question Distribution`)}
               </span>
               <span className="ml-2 text-sm font-semibold text-slate-500">
-                (görmek için tıkla)
+                {L("(görmek için tıkla)", "(click to see)")}
               </span>
             </summary>
             <p className="mt-3 text-xs font-semibold text-slate-500 sm:hidden">
-              ← Tüm sütunları görmek için tabloyu yana kaydırın →
+              {L("← Tüm sütunları görmek için tabloyu yana kaydırın →", "← Scroll the table sideways to see every column →")}
             </p>
             <table className="dashboard-table mt-4">
               <thead>
                 <tr>
-                  <th>Konu Adı</th>
-                  <th className="text-right">Soru Sayısı</th>
-                  <th className="text-right">Ağırlık (%)</th>
-                  <th className="text-right">Konu Sayısı</th>
+                  <th>{L("Konu Adı", "Topic")}</th>
+                  <th className="text-right">{L("Soru Sayısı", "Questions")}</th>
+                  <th className="text-right">{L("Ağırlık (%)", "Weight (%)")}</th>
+                  <th className="text-right">{L("Konu Sayısı", "Topics")}</th>
                 </tr>
               </thead>
               <tbody>

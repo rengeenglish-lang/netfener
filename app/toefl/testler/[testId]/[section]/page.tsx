@@ -7,15 +7,19 @@ import { IeltsSpeakingRunner } from "@/components/ielts/IeltsSpeakingRunner";
 import { ExamScreen } from "@/components/exam/ExamScreen";
 import { SECTION_META, findToeflTest, toeflSpeakingModule, toeflTestHref } from "@/content/toefl-tests/registry";
 import type { ToeflSectionId } from "@/content/toefl-tests/types";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ testId: string; section: string }> };
 
 const isSection = (s: string): s is ToeflSectionId => s in SECTION_META;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { testId, section } = await params;
   const test = findToeflTest(testId);
-  return test && isSection(section) ? { title: `${test.title} — ${SECTION_META[section].name}`, robots: { index: false } } : { title: "Test bulunamadı" };
+  return test && isSection(section) ? { title: `${test.title} — ${SECTION_META[section].name}`, robots: { index: false } } : { title: L("Test bulunamadı", "Test not found") };
 }
 
 export default async function ToeflTestPage({ params }: Props) {

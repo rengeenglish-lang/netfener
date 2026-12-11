@@ -30,6 +30,9 @@ export const IELTS_LIBRARY: { track: IeltsTrack; name: string; slots: number }[]
   { track: "general", name: "General Training", slots: 8 },
 ];
 
+/** English for MODULE_META[...].fullQuestions, for the site in English. */
+export const FULL_QUESTIONS_EN: Record<string, string> = { "40 soru · 4 bölüm": "40 questions · 4 parts", "40 soru · 3 metin": "40 questions · 3 texts", "2 görev": "2 tasks", "3 bölüm": "3 parts" };
+
 export const MODULE_META: Record<IeltsModuleId, { name: string; fullMinutes: number; fullQuestions: string }> = {
   listening: { name: "Listening", fullMinutes: 30, fullQuestions: "40 soru · 4 bölüm" },
   reading: { name: "Reading", fullMinutes: 60, fullQuestions: "40 soru · 3 metin" },

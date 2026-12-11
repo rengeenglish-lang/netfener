@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 type Row = {
   id: string;
@@ -12,6 +14,8 @@ type Row = {
 type ExamGroup = { id: string; name: string; solid: string; rows: Row[] };
 
 export function ScoreCalculatorForm({ exams }: { exams: ExamGroup[] }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [examId, setExamId] = useState(exams[0]?.id ?? "");
   const [correct, setCorrect] = useState<string>("");
 
@@ -54,7 +58,7 @@ export function ScoreCalculatorForm({ exams }: { exams: ExamGroup[] }) {
       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end">
         <div className="sm:flex-1">
           <label className="label" htmlFor="correct-count">
-            Doğru Cevap Sayısı (0-100)
+            {L("Doğru Cevap Sayısı (0-100)", "Number of correct answers (0–100)")}
           </label>
           <input
             id="correct-count"
@@ -63,7 +67,7 @@ export function ScoreCalculatorForm({ exams }: { exams: ExamGroup[] }) {
             max={100}
             value={correct}
             onChange={(event) => setCorrect(event.target.value)}
-            placeholder="Örn. 72"
+            placeholder={L("Örn. 72", "e.g. 72")}
             className="auth-input"
           />
         </div>
@@ -87,7 +91,7 @@ export function ScoreCalculatorForm({ exams }: { exams: ExamGroup[] }) {
           </div>
         ) : (
           <p className="mt-6 text-sm font-semibold text-[color:var(--danger)]">
-            Lütfen 0-100 arasında geçerli bir doğru sayısı gir.
+            {L("Lütfen 0-100 arasında geçerli bir doğru sayısı gir.", "Please enter a valid number of correct answers from 0 to 100.")}
           </p>
         )
       ) : null}
@@ -96,13 +100,13 @@ export function ScoreCalculatorForm({ exams }: { exams: ExamGroup[] }) {
         className="overflow-x-auto"
         tabIndex={0}
         role="region"
-        aria-label="Tabloyu yatay kaydırın"
+        aria-label={L("Tabloyu yatay kaydırın", "Scroll the table sideways")}
       >
         <table className="dashboard-table mt-8">
           <thead>
             <tr>
-              <th>Doğru Sayısı</th>
-              <th>Tahmini Sonuç</th>
+              <th>{L("Doğru Sayısı", "Correct answers")}</th>
+              <th>{L("Tahmini Sonuç", "Estimated result")}</th>
               <th>Not</th>
             </tr>
           </thead>

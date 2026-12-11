@@ -56,6 +56,30 @@ const QUESTION_TYPES: { key: string; title: string; copy: string; keywords: stri
   { key: "anlam-butunlugu", title: "Anlam bütünlüğü", copy: "Akışı bozan cümleyi bulma", keywords: ["bütünlüğ"] },
   { key: "strateji", title: "Stratejiler", copy: "Süre yönetimi ve çözüm taktikleri", keywords: ["strateji"] },
 ];
+/** English titles and descriptions for the skill areas above, by key, for the site in English. */
+const SKILL_EN: Record<string, { title: string; copy: string }> = {
+  reading: { title: "Reading", copy: "Reading tasks and question types" },
+  listening: { title: "Listening", copy: "Listening tasks and note-taking" },
+  writing: { title: "Writing", copy: "Writing tasks and assessment" },
+  speaking: { title: "Speaking", copy: "Speaking tasks and practice" },
+  kelime: { title: "Vocabulary", copy: "Vocabulary, idiom and phrasal verb questions" },
+  "dil-bilgisi": { title: "Grammar", copy: "Tense, structure, conjunction and preposition questions" },
+  "cloze-test": { title: "Cloze test", copy: "Filling gaps in a paragraph" },
+  "cumle-tamamlama": { title: "Sentence completion", copy: "Completing a half sentence correctly" },
+  ceviri: { title: "Translation", copy: "English ↔ Turkish translation questions" },
+  paragraf: { title: "Reading", copy: "Reading comprehension questions" },
+  "paragraf-tamamlama": { title: "Paragraph completion", copy: "Filling the gap in a paragraph" },
+  diyalog: { title: "Dialogue completion", copy: "Continuing a conversation sensibly" },
+  "yakin-anlam": { title: "Closest meaning", copy: "Finding the sentence closest in meaning" },
+  "anlam-butunlugu": { title: "Irrelevant sentence", copy: "Finding the sentence that breaks the flow" },
+  strateji: { title: "Strategies", copy: "Time management and solving tactics" },
+};
+
+/** A skill area's title and description in the site language. */
+export function skillText(skill: { key: string; title: string; copy: string }, locale: "tr" | "en") {
+  return locale === "en" ? SKILL_EN[skill.key] ?? { title: skill.title, copy: skill.copy } : { title: skill.title, copy: skill.copy };
+}
+
 /** Order in which question types are tried (most specific first); display order stays exam order. */
 const MATCH_ORDER = ["paragraf-tamamlama", "cumle-tamamlama", "diyalog", "yakin-anlam", "anlam-butunlugu", "cloze-test", "ceviri", "strateji", "kelime", "paragraf", "dil-bilgisi"];
 
