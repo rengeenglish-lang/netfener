@@ -17,6 +17,7 @@ import {
   parseSections,
   questionsFromCsv,
   scoreChoice,
+  sectionsFromCsv,
   totalMinutes,
   type ApSection,
 } from "@/lib/ap";
@@ -693,6 +694,38 @@ export async function importQuestionsCsv(user: ApViewer, mockId: string, csv: st
     }
   });
   return { added: questions.length, errors: [] as string[] };
+}
+
+/**
+ * A whole draft mock from one CSV: its sections come from the section numbers in the file (see
+ * sectionsFromCsv) and every question is added with it. Nothing is created if any line has a problem.
+ */
+export async function createMockFromCsv(user: ApViewer, input: { subjectId: string; title: string; csv: string }) {
+  need(isTeacher(user) || isAdmin(user));
+  const title = input.title.trim().slice(0, 200);
+  need(title, "A mock title is required.");
+  const subject = await db.apSubject.findUnique({ where: { id: input.subjectId } });
+  need(subject, "Choose a subject.");
+  const shaped = sectionsFromCsv(input.csv);
+  if (shaped.errors.length) return { mockId: null, added: 0, errors: shaped.errors };
+  const { questions, errors } = questionsFromCsv(input.csv, shaped.sections.length);
+  if (errors.length) return { mockId: null, added: 0, errors };
+  if (!questions.length) return { mockId: null, added: 0, errors: ["The file has no questions."] };
+  const mock = await db.$transaction(async (tx) => {
+    const created = await tx.apMock.create({
+      data: { subjectId: subject.id, ownerTeacherId: user.id, title, sections: shaped.sections, timeLimitMinutes: totalMinutes(shaped.sections), calculator: false, scratchNotes: false, breakMinutes: cleanBreak(undefined) },
+    });
+    const next = new Map<number, number>();
+    await tx.apMockQuestion.createMany({
+      data: questions.map((q) => {
+        const order = next.get(q.section) ?? 0;
+        next.set(q.section, order + 1);
+        return { mockId: created.id, section: q.section, type: q.type, prompt: q.prompt, stimulus: q.stimulus, choices: q.type === "MCQ" ? q.choices : Prisma.DbNull, answerKey: q.answerKey, rubric: q.rubric, marks: q.marks, wordLimit: q.wordLimit, order };
+      }),
+    });
+    return created;
+  });
+  return { mockId: mock.id, added: questions.length, errors: [] as string[] };
 }
 
 // ---------------------------------------------------------------------------------------------

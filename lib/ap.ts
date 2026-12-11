@@ -176,6 +176,78 @@ export function questionsFromCsv(text: string, sectionCount: number): { question
   return { questions, errors };
 }
 
+/** Optional columns for a mock made straight from a CSV: each section's name and time (first non-empty value wins). */
+export const CSV_SECTION_COLUMNS = ["sectionTitle", "sectionMinutes"] as const;
+
+/** A starter file teachers can download and fill in. */
+export const CSV_TEMPLATE = [
+  [...CSV_HEADER, ...CSV_SECTION_COLUMNS].join(","),
+  '1,MCQ,"Which number is prime?",4,6,7,9,,C,1,,,,Section I: Multiple choice,45',
+  '1,MCQ,"What is 3 × 4?",7,12,14,,,B,1,,,,,',
+  '2,FRQ,"Explain your method in full.",,,,,,,6,250,"3 marks for the method, 3 for the answer",,Section II: Free response,60',
+].join("\n") + "\n";
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+export const MAX_CSV_SECTIONS = 10;
+
+/**
+ * Sections for a mock made from a CSV alone: one per section number used in the file. The name and
+ * time come from the optional sectionTitle and sectionMinutes columns; without them the name follows
+ * the question types and the time is a starting estimate (1.5 minutes per multiple-choice question,
+ * 15 per written one) the teacher can change on the mock's page.
+ */
+export function sectionsFromCsv(text: string): { sections: ApSection[]; errors: string[] } {
+  const rows = parseCsv(text);
+  if (!rows.length) return { sections: [], errors: ["The file is empty."] };
+  const header = rows[0].map((h) => h.trim().toLowerCase());
+  const col = (name: string) => header.indexOf(name.toLowerCase());
+  if (col("section") < 0) return { sections: [], errors: ['The header row has no "section" column.'] };
+  const get = (r: string[], name: string) => {
+    const i = col(name);
+    return i >= 0 ? (r[i] ?? "").trim() : "";
+  };
+  const errors: string[] = [];
+  const found = new Map<number, { title: string; minutes: number | null; mcq: number; frq: number }>();
+  rows.slice(1).forEach((r, idx) => {
+    const n = Number(get(r, "section"));
+    if (!Number.isInteger(n) || n < 1 || n > MAX_CSV_SECTIONS) return errors.push(`Line ${idx + 2}: section must be a whole number from 1 to ${MAX_CSV_SECTIONS}.`);
+    const s = found.get(n) ?? { title: "", minutes: null, mcq: 0, frq: 0 };
+    if (get(r, "type").toUpperCase() === "FRQ") s.frq += 1;
+    else s.mcq += 1;
+    if (!s.title) s.title = get(r, "sectionTitle").slice(0, 120);
+    const m = get(r, "sectionMinutes");
+    if (m && s.minutes === null) {
+      const minutes = Number(m);
+      if (!Number.isInteger(minutes) || minutes < 1 || minutes > 600) errors.push(`Line ${idx + 2}: sectionMinutes must be a whole number from 1 to 600.`);
+      else s.minutes = minutes;
+    }
+    found.set(n, s);
+  });
+  if (errors.length) return { sections: [], errors };
+  if (!found.size) return { sections: [], errors: ["The file has no questions."] };
+  const count = Math.max(...found.keys());
+  const sections: ApSection[] = [];
+  for (let n = 1; n <= count; n++) {
+    const s = found.get(n);
+    if (!s) {
+      errors.push(`Section ${n} has no questions; number the sections 1, 2, 3… without gaps.`);
+      continue;
+    }
+    const kind = s.frq && !s.mcq ? "Free response" : s.mcq && !s.frq ? "Multiple choice" : "Mixed";
+    sections.push({
+      title: s.title || `Section ${ROMAN[n - 1]}: ${kind}`,
+      directions: "",
+      minutes: s.minutes ?? Math.min(600, Math.max(5, Math.ceil(s.mcq * 1.5 + s.frq * 15))),
+    });
+  }
+  return errors.length ? { sections: [], errors } : { sections, errors };
+}
+
+/** A mock title from an uploaded file's name: "unit-3_practice.csv" → "unit 3 practice". */
+export function titleFromFileName(name: string) {
+  return name.replace(/\.[^.]*$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+}
+
 export function formatClock(ms: number) {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const h = Math.floor(total / 3600);

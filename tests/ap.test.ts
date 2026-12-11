@@ -84,3 +84,22 @@ test("rich text: code blocks keep their lines", async () => {
   assert.deepEqual(parseRich("Run this:\n```\nx ← 5\n    DISPLAY(x)\n```\nWhat shows?"), [{ text: "Run this:\n" }, { text: "x ← 5\n    DISPLAY(x)", block: true }, { text: "\nWhat shows?" }]);
   assert.equal(plainText("a ```b``` c"), "a b c");
 });
+
+test("a CSV alone gives the mock its sections", async () => {
+  const { sectionsFromCsv, titleFromFileName, CSV_TEMPLATE } = await import("@/lib/ap");
+  const csv = "section,type,prompt,choiceA,choiceB,sectionTitle,sectionMinutes\n1,MCQ,Q1,x,y,,\n1,MCQ,Q2,x,y,,\n2,FRQ,W,,,Essays,50\n";
+  const { sections, errors } = sectionsFromCsv(csv);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(sections, [
+    { title: "Section I: Multiple choice", directions: "", minutes: 5 },
+    { title: "Essays", directions: "", minutes: 50 },
+  ]);
+  assert.match(sectionsFromCsv("section,type,prompt\n1,MCQ,a\n3,FRQ,b\n").errors[0], /Section 2 has no questions/);
+  assert.match(sectionsFromCsv("section,type,prompt,sectionMinutes\n1,FRQ,a,0\n").errors[0], /Line 2/);
+  assert.match(sectionsFromCsv("type,prompt\nMCQ,a\n").errors[0], /"section"/);
+  const template = sectionsFromCsv(CSV_TEMPLATE);
+  assert.deepEqual(template.errors, []);
+  assert.equal(template.sections.length, 2);
+  assert.deepEqual(questionsFromCsv(CSV_TEMPLATE, 2).errors, []);
+  assert.equal(titleFromFileName("unit-3_practice.csv"), "unit 3 practice");
+});
