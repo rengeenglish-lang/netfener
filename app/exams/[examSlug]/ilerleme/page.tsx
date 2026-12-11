@@ -7,6 +7,7 @@ import { getSubsiteExam, getExamTopicsWithProgress, skillProgress } from "@/serv
 import { subsiteHref } from "@/lib/exam-subsite";
 import { EmptyState, ProgressBar, SkillTile, SubsiteCard, SubsiteHeader, SectionLabel } from "@/components/exams/subsite/SubsiteUi";
 import { t } from "@/lib/i18n";
+import { skillText } from "@/lib/exam-subsite";
 import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ examSlug: string }> };
@@ -54,7 +55,7 @@ export default async function ExamProgressPage({ params }: Props) {
             <SubsiteCard className="flex items-center gap-4">
               <SkillTile skillKey={s.key} color={exam.color} size={44} />
               <div className="min-w-0 flex-1">
-                <p className="font-bold">{s.title}</p>
+                <p className="font-bold">{skillText(s, locale).title}</p>
                 {s.lessons ? <ProgressBar percent={s.percent} label={L(`${s.completed}/${s.lessons} ders`, `${s.completed}/${s.lessons} lessons`)} /> : <p className="text-sm text-[color:var(--muted)]">{L("Bu beceride henüz ders yok.", "No lessons in this skill yet.")}</p>}
               </div>
             </SubsiteCard>

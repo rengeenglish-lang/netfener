@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { termSlug } from "@/lib/dictionary/text";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 type Suggestion = { term: string; lang: "en" | "tr" };
 
@@ -27,6 +29,8 @@ export function rememberSearch(term: string) {
 
 /** Tureng-style search: type English or Turkish, pick a suggestion or press Enter. */
 export function SearchBox({ initial = "", autoFocus = false }: { initial?: string; autoFocus?: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const router = useRouter();
   const listId = useId();
   const [q, setQ] = useState(initial);
@@ -73,7 +77,7 @@ export function SearchBox({ initial = "", autoFocus = false }: { initial?: strin
       }}
       className="relative w-full"
     >
-      <label htmlFor={`${listId}-input`} className="sr-only">İngilizce veya Türkçe kelime ara</label>
+      <label htmlFor={`${listId}-input`} className="sr-only">{L("İngilizce veya Türkçe kelime ara", "Search an English or Turkish word")}</label>
       <div className="flex items-center gap-2 rounded-2xl border-2 border-[color:var(--brand)] bg-white px-4 py-2 shadow-sm focus-within:ring-4 focus-within:ring-[color:var(--brand-soft)]">
         <Search size={20} className="shrink-0 text-[color:var(--muted)]" aria-hidden="true" />
         <input
@@ -90,7 +94,7 @@ export function SearchBox({ initial = "", autoFocus = false }: { initial?: strin
           autoFocus={autoFocus}
           maxLength={80}
           value={q}
-          placeholder="Kelime ya da ifade yaz: carry out, teşhis, hypothesis…"
+          placeholder={L("Kelime ya da ifade yaz: carry out, teşhis, hypothesis…", "Type a word or phrase: carry out, teşhis, hypothesis…")}
           onChange={(e) => {
             setQ(e.target.value);
             setOpen(true);
@@ -120,7 +124,7 @@ export function SearchBox({ initial = "", autoFocus = false }: { initial?: strin
       </div>
       {open && shown.length > 0 ? (
         <ul id={listId} role="listbox" className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-[color:var(--border)] bg-white shadow-lg">
-          {!q.trim() ? <li className="px-4 pt-3 text-xs font-black uppercase tracking-wide text-[color:var(--muted)]">Son aramaların</li> : null}
+          {!q.trim() ? <li className="px-4 pt-3 text-xs font-black uppercase tracking-wide text-[color:var(--muted)]">{L("Son aramaların", "Your recent searches")}</li> : null}
           {shown.map((s, i) => (
             <li
               key={`${s.lang}-${s.term}`}

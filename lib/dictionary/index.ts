@@ -20,6 +20,16 @@ import { editDistance, fold, headwordKey, lemmaCandidates, normalise, turkishTer
 
 export type DictCategory = "GENERAL" | "PHRASE" | "PHRASAL" | DomainCode;
 
+export const CATEGORY_LABELS_EN: Record<DictCategory, string> = {
+  GENERAL: "General",
+  PHRASE: "Phrase",
+  PHRASAL: "Phrasal Verb",
+  HEALTH: "Health",
+  SCIENCE: "Science",
+  SOCIAL: "Social Sciences",
+  ACADEMIC: "Academic",
+};
+
 export const CATEGORY_LABELS: Record<DictCategory, string> = {
   GENERAL: "Genel",
   PHRASE: "Kalıp",

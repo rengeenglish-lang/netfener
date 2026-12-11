@@ -291,6 +291,15 @@ export const LEVELS: { id: CambridgeLevel; name: string; cefr: string; age: stri
   { id: "preliminary", name: "B1 Preliminary (PET)", cefr: "B1", age: "12 yaş ve üzeri", colour: "#ef4444", e: "🎓", blurb: "Altı bölümlük Reading ve iki görevli Writing: e-posta ile makale ya da hikâye." },
 ];
 
+/** English age range and description for each level, for the site in English. */
+export const LEVEL_EN: Record<CambridgeLevel, { age: string; blurb: string }> = {
+  starters: { age: "ages 7–8", blurb: "The first exam: yes–no with pictures, spelling words letter by letter and short answers." },
+  movers: { age: "ages 8–11", blurb: "Finding words from definitions, dialogues, story gaps and writing sentences about a picture." },
+  flyers: { age: "ages 9–12", blurb: "Longer stories, information texts and writing a short story from three pictures." },
+  key: { age: "ages 11 and up", blurb: "Short notices, matching, a long text, two kinds of gap fill, an email and a picture story." },
+  preliminary: { age: "ages 12 and up", blurb: "Six-part Reading and two-task Writing: an email plus an article or a story." },
+};
+
 export const levelMeta = (id: CambridgeLevel) => LEVELS.find((l) => l.id === id)!;
 
 export function findCambridgeTest(id: string) {

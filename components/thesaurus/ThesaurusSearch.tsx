@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, LoaderCircle, Search, Volume2 } from "lucide-react";
 import { lemmaCandidates, termSlug } from "@/lib/dictionary/text";
 import { normaliseThesaurusQuery, WORDNET_BASE_URL, wordNetShard } from "@/lib/thesaurus/text";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 type WordNetSense = {
   p: "noun" | "verb" | "adjective" | "adverb";
@@ -38,6 +40,8 @@ function hrefFor(word: string) {
 }
 
 export function ThesaurusSearch({ initialQuery = "" }: { initialQuery?: string }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const router = useRouter();
   const [input, setInput] = useState(initialQuery);
   const [result, setResult] = useState<{ word: string; senses: WordNetSense[] } | null>(null);
@@ -99,7 +103,7 @@ export function ThesaurusSearch({ initialQuery = "" }: { initialQuery?: string }
         }}
         className="mx-auto mt-8 max-w-3xl"
       >
-        <label htmlFor="thesaurus-query" className="sr-only">İngilizce kelime ara</label>
+        <label htmlFor="thesaurus-query" className="sr-only">{L("İngilizce kelime ara", "Search an English word")}</label>
         <div className="flex items-center gap-2 rounded-2xl border-2 border-[color:var(--brand)] bg-white px-4 py-2 shadow-sm focus-within:ring-4 focus-within:ring-[color:var(--brand-soft)]">
           <Search size={21} className="shrink-0 text-[color:var(--muted)]" aria-hidden="true" />
           <input
@@ -107,7 +111,7 @@ export function ThesaurusSearch({ initialQuery = "" }: { initialQuery?: string }
             type="search"
             value={input}
             onChange={(event) => setInput(event.target.value)}
-            placeholder="İngilizce kelime yaz: important, study, improve…"
+            placeholder={L("İngilizce kelime yaz: important, study, improve…", "Type an English word: important, study, improve…")}
             autoCapitalize="off"
             autoComplete="off"
             spellCheck={false}
@@ -120,7 +124,7 @@ export function ThesaurusSearch({ initialQuery = "" }: { initialQuery?: string }
 
       {loading ? (
         <div className="mt-14 flex items-center justify-center gap-3 text-sm font-bold text-[color:var(--muted)]" role="status">
-          <LoaderCircle className="animate-spin" size={22} aria-hidden="true" /> WordNet aranıyor…
+          <LoaderCircle className="animate-spin" size={22} aria-hidden="true" /> {L("WordNet aranıyor…", "Searching WordNet…")}
         </div>
       ) : null}
 
@@ -128,25 +132,25 @@ export function ThesaurusSearch({ initialQuery = "" }: { initialQuery?: string }
         <section className="mt-10" aria-live="polite">
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[color:var(--border)] pb-5">
             <div>
-              <p className="eyebrow">Arama sonucu</p>
+              <p className="eyebrow">{L("Arama sonucu", "Search result")}</p>
               <h2 className="mt-1 text-4xl font-black tracking-tight">{result.word}</h2>
               {result.word !== normaliseThesaurusQuery(initialQuery) ? (
-                <p className="mt-1 text-sm text-[color:var(--muted)]">Kelimenin sözlük biçimi gösteriliyor.</p>
+                <p className="mt-1 text-sm text-[color:var(--muted)]">{L("Kelimenin sözlük biçimi gösteriliyor.", "Showing the word’s dictionary form.")}</p>
               ) : null}
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => speak(result.word)} className="secondary-button !min-h-10 !px-4 !py-2">
-                <Volume2 size={17} aria-hidden="true" /> Dinle
+                <Volume2 size={17} aria-hidden="true" /> {L("Dinle", "Listen")}
               </button>
               <Link href={`/sozluk/${encodeURIComponent(termSlug(result.word))}`} className="secondary-button !min-h-10 !px-4 !py-2">
-                <BookOpen size={17} aria-hidden="true" /> Türkçe anlamı
+                <BookOpen size={17} aria-hidden="true" /> {L("Türkçe anlamı", "Turkish meaning")}
               </Link>
             </div>
           </header>
 
           {topSynonyms.length ? (
             <div className="mt-6 rounded-2xl bg-[color:var(--brand-soft)] p-5">
-              <p className="text-xs font-black uppercase tracking-[.12em] text-[color:var(--brand)] dark:text-[color:var(--brand-ink)]">En yaygın eş anlamlılar</p>
+              <p className="text-xs font-black uppercase tracking-[.12em] text-[color:var(--brand)] dark:text-[color:var(--brand-ink)]">{L("En yaygın eş anlamlılar", "Most common synonyms")}</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {topSynonyms.map((word) => (
                   <li key={word}><Link href={hrefFor(word)} className="inline-flex rounded-full bg-[color:var(--surface)] px-3.5 py-1.5 text-sm font-bold text-[color:var(--foreground)] shadow-sm transition hover:text-[color:var(--brand)]">{word}</Link></li>
@@ -159,15 +163,15 @@ export function ThesaurusSearch({ initialQuery = "" }: { initialQuery?: string }
             {groups.map(([partOfSpeech, senses]) => (
               <section key={partOfSpeech} aria-labelledby={`pos-${partOfSpeech}`}>
                 <h3 id={`pos-${partOfSpeech}`} className="inline-flex rounded-full bg-[color:var(--brand-soft)] px-3 py-1 text-sm font-black text-[color:var(--brand)]">
-                  {POS_LABEL[partOfSpeech]}
+                  {locale === "en" ? partOfSpeech.charAt(0).toUpperCase() + partOfSpeech.slice(1) : POS_LABEL[partOfSpeech]}
                 </h3>
                 <ol className="mt-4 space-y-4">
                   {senses.map((sense, index) => (
                     <li key={`${partOfSpeech}-${sense.d}-${index}`} className="dashboard-panel">
                       <p className="text-sm leading-6 text-[color:var(--muted)]"><strong className="mr-2 text-[color:var(--foreground)]">{index + 1}.</strong>{sense.d}</p>
-                      {sense.s.length ? <WordLinks title="Eş anlamlılar" words={sense.s} tone="synonym" /> : null}
-                      {sense.a?.length ? <WordLinks title="Zıt anlamlılar" words={sense.a} tone="antonym" /> : null}
-                      {sense.r?.length ? <WordLinks title="İlgili kelimeler" words={sense.r} tone="related" /> : null}
+                      {sense.s.length ? <WordLinks title={L("Eş anlamlılar", "Synonyms")} words={sense.s} tone="synonym" /> : null}
+                      {sense.a?.length ? <WordLinks title={L("Zıt anlamlılar", "Antonyms")} words={sense.a} tone="antonym" /> : null}
+                      {sense.r?.length ? <WordLinks title={L("İlgili kelimeler", "Related words")} words={sense.r} tone="related" /> : null}
                       {sense.e?.length ? (
                         <div className="mt-4 border-l-4 border-[color:var(--border-strong)] pl-4">
                           {sense.e.map((example) => <p key={example} className="mt-1 text-sm italic text-[color:var(--muted)]">“{example}”</p>)}
@@ -184,10 +188,10 @@ export function ThesaurusSearch({ initialQuery = "" }: { initialQuery?: string }
 
       {!loading && searched && !result ? (
         <section className="mx-auto mt-12 max-w-3xl rounded-2xl border border-dashed border-[color:var(--border-strong)] p-6 text-center" aria-live="polite">
-          <h2 className="text-xl font-black">Bu kelime için WordNet sonucu bulunamadı</h2>
-          <p className="mt-2 text-sm text-[color:var(--muted)]">Yazımı kontrol et veya kelimenin yalın İngilizce biçimini dene.</p>
+          <h2 className="text-xl font-black">{L("Bu kelime için WordNet sonucu bulunamadı", "No WordNet result for this word")}</h2>
+          <p className="mt-2 text-sm text-[color:var(--muted)]">{L("Yazımı kontrol et veya kelimenin yalın İngilizce biçimini dene.", "Check the spelling or try the word’s base English form.")}</p>
           <Link href={`/sozluk/${encodeURIComponent(termSlug(initialQuery))}`} className="mt-5 inline-flex items-center gap-2 font-bold text-[color:var(--accent)]">
-            Netfener Sözlük&apos;te ara <ArrowRight size={17} aria-hidden="true" />
+            {L("Netfener Sözlük’te ara", "Search Netfener Dictionary")} <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </section>
       ) : null}

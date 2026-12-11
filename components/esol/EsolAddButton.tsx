@@ -8,6 +8,8 @@ import { addEsolLevelAction, moveToNextEsolLevelAction, switchToEsolLevelAction,
 import { LEVELS } from "@/content/cambridge-tests/registry";
 import { KIDS_HOME } from "@/lib/kids";
 import type { CambridgeLevel } from "@/content/cambridge-tests/types";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const levelName = (id: CambridgeLevel) => LEVELS.find((l) => l.id === id)?.name ?? id;
 
@@ -16,6 +18,8 @@ const levelName = (id: CambridgeLevel) => LEVELS.find((l) => l.id === id)?.name 
  * level, so adding a second one opens a pop-up offering the next level instead.
  */
 export function EsolAddButton({ level, name, colour, added }: { level: CambridgeLevel; name: string; colour: string; added: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const router = useRouter();
   const [pending, start] = useTransition();
   const [choice, setChoice] = useState<Extract<EsolAddResult, { status: "one-level" }> | null>(null);
@@ -40,8 +44,8 @@ export function EsolAddButton({ level, name, colour, added }: { level: Cambridge
 
   if (added) {
     return (
-      <Link href={KIDS_HOME} aria-label={`${name}: Çocuk Alanı’nda aç`} className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white" style={{ background: colour }}>
-        <Check size={16} aria-hidden="true" /> Eklendi · Aç <ArrowRight size={16} aria-hidden="true" />
+      <Link href={KIDS_HOME} aria-label={L(`${name}: Çocuk Alanı’nda aç`, `${name}: open in the Kids’ Area`)} className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white" style={{ background: colour }}>
+        <Check size={16} aria-hidden="true" /> {L("Eklendi · Aç", "Added · Open")} <ArrowRight size={16} aria-hidden="true" />
       </Link>
     );
   }
@@ -51,30 +55,30 @@ export function EsolAddButton({ level, name, colour, added }: { level: Cambridge
       <button
         type="button"
         disabled={pending}
-        aria-label={`${name}: tüm testleri ekle`}
+        aria-label={L(`${name}: tüm testleri ekle`, `${name}: add all tests`)}
         onClick={() => start(async () => { setError(null); handle(await addEsolLevelAction(level)); })}
         className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white transition hover:brightness-95 disabled:opacity-60"
         style={{ background: colour }}
       >
-        <Plus size={16} aria-hidden="true" /> {pending ? "Ekleniyor…" : "Ekle"}
+        <Plus size={16} aria-hidden="true" /> {pending ? L("Ekleniyor…", "Adding…") : L("Ekle", "Add")}
       </button>
       {error ? <span role="alert" className="mt-1 block text-xs font-semibold text-[color:var(--danger)]">{error}</span> : null}
 
       {swap ? (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4" onClick={() => setSwap(null)}>
           <section role="dialog" aria-modal="true" aria-labelledby="esol-swap-title" className="w-full max-w-md rounded-3xl bg-[color:var(--surface)] p-6 text-left shadow-[0_24px_60px_rgba(15,23,42,.35)] sm:p-8" onClick={(e) => e.stopPropagation()}>
-            <h2 id="esol-swap-title" className="text-xl font-black text-[color:var(--foreground)]">Sınavını ESOL ile değiştirmek ister misin?</h2>
+            <h2 id="esol-swap-title" className="text-xl font-black text-[color:var(--foreground)]">{L("Sınavını ESOL ile değiştirmek ister misin?", "Switch your exam to ESOL?")}</h2>
             <p className="mt-3 text-sm leading-6 text-[color:var(--muted)]">
-              Gold olmadan bir sınav takip edebilirsin. Şu an <b>{swap.current}</b> sınavındasın. <b>{name}</b> eklersen sınavın ESOL olur; önceki sonuçların raporlarında kalır.
+              {locale === "en" ? <>Without Gold you can follow one exam. You are on <b>{swap.current}</b> now. If you add <b>{name}</b>, your exam becomes ESOL; your earlier results stay in your reports.</> : <>Gold olmadan bir sınav takip edebilirsin. Şu an <b>{swap.current}</b> sınavındasın. <b>{name}</b> eklersen sınavın ESOL olur; önceki sonuçların raporlarında kalır.</>}
             </p>
             <div className="mt-6 flex flex-col gap-2 sm:flex-row">
               <button type="button" disabled={pending} onClick={() => start(async () => handle(await switchToEsolLevelAction(swap.level)))} className="primary-button flex-1 justify-center">
-                {pending ? "Değiştiriliyor…" : "Evet, değiştir"}
+                {pending ? L("Değiştiriliyor…", "Switching…") : L("Evet, değiştir", "Yes, switch")}
               </button>
-              <button type="button" onClick={() => setSwap(null)} className="secondary-button flex-1 justify-center">Hayır</button>
+              <button type="button" onClick={() => setSwap(null)} className="secondary-button flex-1 justify-center">{L("Hayır", "No")}</button>
             </div>
             <Link href="/planlar#aile" className="mt-4 flex items-center justify-center gap-2 text-sm font-bold text-[color:var(--brand)] underline">
-              <Users size={16} aria-hidden="true" /> Gold ile birden fazla sınav ekle
+              <Users size={16} aria-hidden="true" /> {L("Gold ile birden fazla sınav ekle", "Add more than one exam with Gold")}
             </Link>
           </section>
         </div>
@@ -84,29 +88,28 @@ export function EsolAddButton({ level, name, colour, added }: { level: Cambridge
           <section role="dialog" aria-modal="true" aria-labelledby="esol-next-title" className="w-full max-w-md rounded-3xl bg-[color:var(--surface)] p-6 text-left shadow-[0_24px_60px_rgba(15,23,42,.35)] sm:p-8" onClick={(e) => e.stopPropagation()}>
             {choice.next ? (
               <>
-                <h2 id="esol-next-title" className="text-xl font-black text-[color:var(--foreground)]">Bir sonraki seviyeye geçmek ister misin?</h2>
+                <h2 id="esol-next-title" className="text-xl font-black text-[color:var(--foreground)]">{L("Bir sonraki seviyeye geçmek ister misin?", "Move to the next level?")}</h2>
                 <p className="mt-3 text-sm leading-6 text-[color:var(--muted)]">
-                  Gold olmadan hesabında aynı anda bir ESOL seviyesi olabilir. Şu an <b>{levelName(choice.current)}</b> seviyesindesin.
-                  <b> {levelName(choice.next)}</b> seviyesine geçersen Çocuk Alanı’nda yeni seviyenin testleri açılır; önceki sonuçların ve kalkanların raporlarında kalır.
+                  {locale === "en" ? <>Without Gold your account can have one ESOL level at a time. You are on <b>{levelName(choice.current)}</b> now. If you move to <b>{levelName(choice.next)}</b>, the new level’s tests open in the Kids’ Area; your earlier results and shields stay in your reports.</> : <>Gold olmadan hesabında aynı anda bir ESOL seviyesi olabilir. Şu an <b>{levelName(choice.current)}</b> seviyesindesin. <b> {levelName(choice.next)}</b> seviyesine geçersen Çocuk Alanı’nda yeni seviyenin testleri açılır; önceki sonuçların ve kalkanların raporlarında kalır.</>}
                 </p>
                 <div className="mt-6 flex flex-col gap-2 sm:flex-row">
                   <button ref={yesRef} type="button" disabled={pending} onClick={() => start(async () => handle(await moveToNextEsolLevelAction()))} className="primary-button flex-1 justify-center">
-                    {pending ? "Ekleniyor…" : `Evet, ${levelName(choice.next)} ekle`}
+                    {pending ? L("Ekleniyor…", "Adding…") : L(`Evet, ${levelName(choice.next)} ekle`, `Yes, add ${levelName(choice.next)}`)}
                   </button>
-                  <button type="button" onClick={() => setChoice(null)} className="secondary-button flex-1 justify-center">Hayır</button>
+                  <button type="button" onClick={() => setChoice(null)} className="secondary-button flex-1 justify-center">{L("Hayır", "No")}</button>
                 </div>
               </>
             ) : (
               <>
-                <h2 id="esol-next-title" className="text-xl font-black text-[color:var(--foreground)]">En üst seviyedesin</h2>
+                <h2 id="esol-next-title" className="text-xl font-black text-[color:var(--foreground)]">{L("En üst seviyedesin", "You are on the top level")}</h2>
                 <p className="mt-3 text-sm leading-6 text-[color:var(--muted)]">
-                  Hesabında <b>{levelName(choice.current)}</b> var; bu, ESOL’ün son seviyesi. Gold olmadan aynı anda bir seviye takip edilebilir.
+                  {locale === "en" ? <>Your account has <b>{levelName(choice.current)}</b>, ESOL’s last level. Without Gold you can follow one level at a time.</> : <>Hesabında <b>{levelName(choice.current)}</b> var; bu, ESOL’ün son seviyesi. Gold olmadan aynı anda bir seviye takip edilebilir.</>}
                 </p>
-                <button ref={yesRef} type="button" onClick={() => setChoice(null)} className="primary-button mt-6 w-full justify-center">Tamam</button>
+                <button ref={yesRef} type="button" onClick={() => setChoice(null)} className="primary-button mt-6 w-full justify-center">{L("Tamam", "OK")}</button>
               </>
             )}
             <Link href="/planlar#aile" className="mt-4 flex items-center justify-center gap-2 text-sm font-bold text-[color:var(--brand)] underline">
-              <Users size={16} aria-hidden="true" /> Gold ile birden fazla seviye ekle
+              <Users size={16} aria-hidden="true" /> {L("Gold ile birden fazla seviye ekle", "Add more than one level with Gold")}
             </Link>
           </section>
         </div>

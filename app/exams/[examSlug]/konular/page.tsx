@@ -8,6 +8,7 @@ import { subsiteHref } from "@/lib/exam-subsite";
 import { konuAnlatimHref } from "@/lib/konu-links";
 import { EmptyState, ProgressBar, SkillTile, SubsiteCard, SubsiteHeader } from "@/components/exams/subsite/SubsiteUi";
 import { t } from "@/lib/i18n";
+import { skillText } from "@/lib/exam-subsite";
 import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ examSlug: string }>; searchParams: Promise<{ beceri?: string }> };
@@ -45,8 +46,8 @@ export default async function ExamTopicsPage({ params, searchParams }: Props) {
                 <SubsiteCard href={`${base}?beceri=${s.key}`} className="flex h-full items-center gap-4">
                   <SkillTile skillKey={s.key} color={exam.color} />
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold">{s.title}</p>
-                    <p className="text-sm text-[color:var(--muted)]">{s.topics ? `${s.topics} konu · ${s.lessons} ders` : s.copy}</p>
+                    <p className="font-bold">{skillText(s, locale).title}</p>
+                    <p className="text-sm text-[color:var(--muted)]">{s.topics ? L(`${s.topics} konu · ${s.lessons} ders`, `${s.topics} topics · ${s.lessons} lessons`) : skillText(s, locale).copy}</p>
                     {user && s.lessons ? <ProgressBar percent={s.percent} label={L("İlerleme", "Progress")} /> : null}
                   </div>
                 </SubsiteCard>
@@ -68,7 +69,7 @@ export default async function ExamTopicsPage({ params, searchParams }: Props) {
       </Link>
       <div className="mb-6 flex items-center gap-4 [&>header]:mb-0">
         <SkillTile skillKey={skill.key} color={exam.color} size={60} />
-        <SubsiteHeader eyebrow={L(`${exam.name} · Konu anlatımı`, `${exam.name} · Lessons`)} title={skill.title} copy={L(`${topics.length} konu · ${skill.lessons} ders`, `${topics.length} topics · ${skill.lessons} lessons`)} />
+        <SubsiteHeader eyebrow={L(`${exam.name} · Konu anlatımı`, `${exam.name} · Lessons`)} title={skillText(skill, locale).title} copy={L(`${topics.length} konu · ${skill.lessons} ders`, `${topics.length} topics · ${skill.lessons} lessons`)} />
       </div>
       {topics.length ? (
         <ol className="grid gap-4">

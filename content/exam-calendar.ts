@@ -55,12 +55,13 @@ export function splitCalendar(todayKey: string, exams = EXAM_CALENDAR) {
 }
 
 /** What a student can still do today: apply, apply late, wait for the exam, or wait for results. */
-export function examStatus(e: CalendarExam, todayKey: string) {
-  if (e.applicationStart && todayKey < e.applicationStart) return "Başvurular yakında";
-  if (e.applicationEnd && todayKey <= e.applicationEnd) return "Başvurular açık";
-  if (e.lateApplication && todayKey <= e.lateApplication) return "Geç başvuru";
-  if (todayKey < e.examDate) return "Sınav yaklaşıyor";
-  if (todayKey === e.examDate) return "Bugün";
-  if (e.resultDate && todayKey < e.resultDate) return "Sonuç bekleniyor";
-  return "Tamamlandı";
+export function examStatus(e: CalendarExam, todayKey: string, locale: "tr" | "en" = "tr") {
+  const L = (tr: string, en: string) => (locale === "en" ? en : tr);
+  if (e.applicationStart && todayKey < e.applicationStart) return L("Başvurular yakında", "Applications soon");
+  if (e.applicationEnd && todayKey <= e.applicationEnd) return L("Başvurular açık", "Applications open");
+  if (e.lateApplication && todayKey <= e.lateApplication) return L("Geç başvuru", "Late application");
+  if (todayKey < e.examDate) return L("Sınav yaklaşıyor", "Exam coming up");
+  if (todayKey === e.examDate) return L("Bugün", "Today");
+  if (e.resultDate && todayKey < e.resultDate) return L("Sonuç bekleniyor", "Awaiting results");
+  return L("Tamamlandı", "Completed");
 }
