@@ -15,18 +15,23 @@ import { PaletteSwitcher } from "@/components/theme/PaletteSwitcher";
 import { getAuthContext } from "@/server/auth/context";
 import { examCountdownBar } from "@/server/services/exam-interests.service";
 import { ExamCountdownBar } from "@/components/exam-interests/ExamCountdownBar";
+import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { getLocale } from "@/lib/i18n-server";
+import { t, type Locale } from "@/lib/i18n";
 
 
 // Sınavlar opens the exam cards (/exams), each with an Ekle button; no dropdown.
-const NAV_LINKS = [
-  { href: "/exams", label: "Sınavlar" },
-  { href: "/kaynaklar/e-kitaplar", label: "E-kitaplar" },
-  { href: "/group-lessons", label: "Grup Dersleri" },
-  { href: "/planlar", label: "Planlar" },
-  { href: "/kocluk", label: "Koçluk" },
+const navLinks = (locale: Locale) => [
+  { href: "/exams", label: t(locale, "Sınavlar", "Exams") },
+  { href: "/kaynaklar/e-kitaplar", label: t(locale, "E-kitaplar", "E-books") },
+  { href: "/group-lessons", label: t(locale, "Grup Dersleri", "Group Lessons") },
+  { href: "/planlar", label: t(locale, "Planlar", "Plans") },
+  { href: "/kocluk", label: t(locale, "Koçluk", "Coaching") },
 ];
 
 export async function Navbar() {
+  const locale = await getLocale();
+  const NAV_LINKS = navLinks(locale);
   const session = await auth();
   const userId = session?.user?.id;
   const cartCount = await cartItemCount(userId).catch(() => 0);
@@ -41,7 +46,7 @@ export async function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex h-[76px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex shrink-0 items-center" aria-label="Netfener ana sayfa">
+        <Link href="/" className="flex shrink-0 items-center" aria-label={t(locale, "Netfener ana sayfa", "Netfener home")}>
           <Logo size={40} />
         </Link>
         <nav className="hidden items-center gap-4 xl:flex xl:gap-[18px] 2xl:gap-6">
@@ -60,29 +65,30 @@ export async function Navbar() {
           {session?.user ? (
             <form action={signOutAction}>
               <button type="submit" className="secondary-button !min-h-8 whitespace-nowrap !px-4 !py-1">
-                <LogOut size={15} aria-hidden="true" /> Çıkış Yap
+                <LogOut size={15} aria-hidden="true" /> {t(locale, "Çıkış Yap", "Sign out")}
               </button>
             </form>
           ) : (
             <Link href="/sign-in" className="primary-button !min-h-8 whitespace-nowrap !px-4 !py-1">
-              <LogIn size={15} aria-hidden="true" /> Giriş Yap
+              <LogIn size={15} aria-hidden="true" /> {t(locale, "Giriş Yap", "Sign in")}
             </Link>
           )}
           <div className="flex items-center gap-0.5 [&_.ghost-button]:!min-h-8 [&_.ghost-button]:!py-1 [&_.ghost-button]:!px-2 [&_button.h-10]:!h-8 [&_button.h-10]:!w-8">
+            <LanguageSwitch className="mr-1" />
             <PaletteSwitcher />
             <ThemeToggle />
-            <Link href="/ara" className="ghost-button" aria-label="Sitede ara">
+            <Link href="/ara" className="ghost-button" aria-label={t(locale, "Sitede ara", "Search the site")}>
               <Search size={17} aria-hidden="true" />
             </Link>
             {session?.user ? (
-              <Link href="/dashboard" className="ghost-button" aria-label="Hesabım" title="Hesabım">
+              <Link href="/dashboard" className="ghost-button" aria-label={t(locale, "Hesabım", "My account")} title={t(locale, "Hesabım", "My account")}>
                 <UserRound size={17} aria-hidden="true" />
               </Link>
             ) : null}
             <Link
               href="/dashboard/favoriler"
               className="ghost-button relative"
-              aria-label={favoriteCount ? `Favorilerim (${favoriteCount} ürün)` : "Favorilerim"}
+              aria-label={favoriteCount ? t(locale, `Favorilerim (${favoriteCount} ürün)`, `My favourites (${favoriteCount} items)`) : t(locale, "Favorilerim", "My favourites")}
             >
               <Heart size={17} aria-hidden="true" />
               {favoriteCount ? (
@@ -94,10 +100,10 @@ export async function Navbar() {
             <Link
               href="/cart"
               className="ghost-button relative gap-1.5 whitespace-nowrap"
-              aria-label={cartCount ? `Sepet (${cartCount} ürün)` : "Sepet"}
+              aria-label={cartCount ? t(locale, `Sepet (${cartCount} ürün)`, `Cart (${cartCount} items)`) : t(locale, "Sepet", "Cart")}
             >
               <ShoppingCart size={17} aria-hidden="true" />
-              Sepet
+              {t(locale, "Sepet", "Cart")}
               {cartCount ? (
                 <span className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-[color:var(--accent)] px-1 text-[10px] font-semibold leading-4 text-white">
                   {cartCount}
@@ -107,7 +113,8 @@ export async function Navbar() {
           </div>
         </div>
         <div className="flex items-center gap-1 xl:hidden">
-          <Link href="/ara" className="ghost-button px-2" aria-label="Sitede ara">
+          <LanguageSwitch />
+          <Link href="/ara" className="ghost-button px-2" aria-label={t(locale, "Sitede ara", "Search the site")}>
             <Search size={18} aria-hidden="true" />
           </Link>
           <PaletteSwitcher />

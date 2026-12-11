@@ -22,6 +22,7 @@ on:
       - 'components/exams/**'
       - 'components/marketing/**'
       - 'content/help-faq.ts'
+      - 'content/help-faq.en.ts'
       - 'lib/home-faq.ts'
       - 'auth.ts'
       - 'app/(auth)/**'

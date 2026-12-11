@@ -6,6 +6,8 @@ import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { useCookieConsent } from "@/components/consent/cookie-consent-store";
 import { enterWheelAction, wheelStatusAction } from "@/app/actions/wheel";
 import { WHEEL_PRIZES } from "@/lib/wheel-prizes";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { t } from "@/lib/i18n";
 
 const SEEN_KEY = "netfener-wheel-seen";
 const SHOW_AFTER_MS = 8000;
@@ -42,6 +44,7 @@ function slicePath(index: number) {
 }
 
 export function SpinWheelPopup() {
+  const locale = useLocale();
   const consent = useCookieConsent();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -116,13 +119,13 @@ export function SpinWheelPopup() {
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 p-4" role="presentation" onClick={(e) => { if (e.target === e.currentTarget && !spinning) close(); }}>
       <section role="dialog" aria-modal="true" aria-labelledby="wheel-title" className="relative grid w-full max-w-3xl gap-6 rounded-3xl bg-white p-6 shadow-[0_24px_60px_rgba(15,23,42,.35)] sm:p-8 md:grid-cols-2">
-        <button type="button" onClick={close} disabled={spinning} aria-label="Kapat" className="absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-full text-2xl text-slate-500 transition hover:bg-slate-100 disabled:opacity-40">
+        <button type="button" onClick={close} disabled={spinning} aria-label={t(locale, "Kapat", "Close")} className="absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-full text-2xl text-slate-500 transition hover:bg-slate-100 disabled:opacity-40">
           ×
         </button>
 
         <div className="relative mx-auto aspect-square w-full max-w-[300px]">
           <div aria-hidden="true" className="absolute left-1/2 top-0 z-10 -translate-x-1/2" style={{ width: 0, height: 0, borderLeft: "12px solid transparent", borderRight: "12px solid transparent", borderTop: "24px solid #0f172a" }} />
-          <svg viewBox="0 0 200 200" role="img" aria-label="Şans çarkı" className="size-full" style={{ transform: `rotate(${rotation}deg)`, transition: `transform ${SPIN_MS}ms cubic-bezier(.17,.67,.12,.99)` }}>
+          <svg viewBox="0 0 200 200" role="img" aria-label={t(locale, "Şans çarkı", "Prize wheel")} className="size-full" style={{ transform: `rotate(${rotation}deg)`, transition: `transform ${SPIN_MS}ms cubic-bezier(.17,.67,.12,.99)` }}>
             {WHEEL_PRIZES.map((p, i) => {
               const center = (i + 0.5) * SEGMENT;
               const [lx, ly] = point(center, 62);
@@ -130,7 +133,7 @@ export function SpinWheelPopup() {
                 <g key={p.id}>
                   <path d={slicePath(i)} fill={p.color} stroke="#ffffff" strokeWidth="1" />
                   <text x={lx} y={ly} transform={`rotate(${center - 90} ${lx} ${ly})`} textAnchor="middle" dominantBaseline="middle" fill="#ffffff" fontSize="10" fontWeight="700">
-                    {p.label}
+                    {t(locale, p.label, p.labelEn)}
                   </text>
                 </g>
               );
@@ -143,22 +146,22 @@ export function SpinWheelPopup() {
         <div className="flex flex-col justify-center">
           {winner === null ? (
             <>
-              <h2 id="wheel-title" className="text-2xl font-extrabold leading-tight text-slate-900">Çarkı çevir, ödülünü kap</h2>
+              <h2 id="wheel-title" className="text-2xl font-extrabold leading-tight text-slate-900">{t(locale, "Çarkı çevir, ödülünü kap", "Spin the wheel, grab your prize")}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                E-posta adresini gir, çarkı bir kez çevir. Her e-posta adresi çarkı yalnızca bir kez çevirebilir.
+                {t(locale, "E-posta adresini gir, çarkı bir kez çevir. Her e-posta adresi çarkı yalnızca bir kez çevirebilir.", "Enter your email address and spin the wheel once. Each email address can spin only once.")}
               </p>
 
               {hasSpun ? (
-                <p role="status" className="mt-6 text-base font-bold text-slate-800">Çark dönüyor…</p>
+                <p role="status" className="mt-6 text-base font-bold text-slate-800">{t(locale, "Çark dönüyor…", "The wheel is spinning…")}</p>
               ) : (
                 <form onSubmit={submit} className="mt-5 space-y-3" noValidate>
                   <label className="block text-sm font-semibold text-slate-800">
-                    E-posta
+                    {t(locale, "E-posta", "Email")}
                     <input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="ornek@eposta.com"
+                      placeholder={t(locale, "ornek@eposta.com", "you@example.com")}
                       autoComplete="email"
                       className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base font-normal outline-none focus:border-[color:var(--accent)]"
                     />
@@ -166,12 +169,16 @@ export function SpinWheelPopup() {
                   <label className="flex items-start gap-2 text-xs leading-5 text-slate-600">
                     <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" />
                     <span>
-                      Kampanya e-postaları almak ve <Link href="/legal/aydinlatma-metni" className="font-semibold underline">Aydınlatma Metni</Link> kapsamında kişisel verilerimin işlenmesini onaylıyorum.
+                      {locale === "en" ? (
+                        <>I agree to receive campaign emails and to the processing of my personal data under the <Link href="/legal/aydinlatma-metni" className="font-semibold underline">Privacy Notice</Link> (in Turkish).</>
+                      ) : (
+                        <>Kampanya e-postaları almak ve <Link href="/legal/aydinlatma-metni" className="font-semibold underline">Aydınlatma Metni</Link> kapsamında kişisel verilerimin işlenmesini onaylıyorum.</>
+                      )}
                     </span>
                   </label>
                   {error ? <p role="alert" className="text-sm font-semibold text-red-600">{error}</p> : null}
                   <button type="submit" disabled={pending} className="w-full rounded-lg bg-[color:var(--accent)] py-3 text-base font-extrabold text-white transition hover:bg-[color:var(--accent-strong)] disabled:opacity-60">
-                    {pending ? "Kontrol ediliyor…" : "Çarkı çevir"}
+                    {pending ? t(locale, "Kontrol ediliyor…", "Checking…") : t(locale, "Çarkı çevir", "Spin the wheel")}
                   </button>
                 </form>
               )}
@@ -180,9 +187,9 @@ export function SpinWheelPopup() {
             <>
               <h2 id="wheel-title" className="text-2xl font-extrabold leading-tight text-slate-900">Tebrikler!</h2>
               <p className="mt-3 text-lg text-slate-800">
-                Kazandığın ödül: <span className="font-extrabold">{prize?.title}</span>
+                {t(locale, "Kazandığın ödül:", "Your prize:")} <span className="font-extrabold">{prize ? t(locale, prize.title, prize.titleEn) : null}</span>
               </p>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Ödülünün ayrıntılarını e-posta adresine göndereceğiz.</p>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{t(locale, "Ödülünün ayrıntılarını e-posta adresine göndereceğiz.", "We will send the details of your prize to your email address.")}</p>
               <button type="button" onClick={close} className="mt-6 w-full rounded-lg bg-[color:var(--accent)] py-3 text-base font-extrabold text-white transition hover:bg-[color:var(--accent-strong)]">
                 Tamam
               </button>

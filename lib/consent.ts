@@ -26,11 +26,11 @@ export const COOKIE_CONSENT_VERSION = 1;
 export type CookieChoices = { functional: boolean; analytics: boolean; marketing: boolean };
 export type CookieConsent = CookieChoices & { v: number; at: string };
 
-export const COOKIE_CATEGORIES: { key: keyof CookieChoices | "necessary"; title: string; description: string }[] = [
-  { key: "necessary", title: "Zorunlu çerezler", description: "Oturum açma, sepet, ödeme güvenliği ve çerez tercihinin kendisi. Site bunlar olmadan çalışmaz; her zaman açıktır." },
-  { key: "functional", title: "İşlevsel çerezler", description: "Canlı destek sohbeti (Tawk.to). Kapalıyken sohbet penceresi yüklenmez; bize e-postayla ulaşabilirsin." },
-  { key: "analytics", title: "Analitik çerezler", description: "Site kullanımını ölçen araçlar. Netfener şu anda üçüncü taraf analitik aracı kullanmıyor; eklenirse yalnızca bu izinle çalışır." },
-  { key: "marketing", title: "Pazarlama çerezleri", description: "Reklam ve yeniden pazarlama araçları. Şu anda kullanılmıyor; eklenirse yalnızca bu izinle çalışır." },
+export const COOKIE_CATEGORIES: { key: keyof CookieChoices | "necessary"; title: string; description: string; titleEn: string; descriptionEn: string }[] = [
+  { key: "necessary", title: "Zorunlu çerezler", description: "Oturum açma, sepet, ödeme güvenliği, site dili ve çerez tercihinin kendisi. Site bunlar olmadan çalışmaz; her zaman açıktır.", titleEn: "Essential cookies", descriptionEn: "Sign-in, cart, payment security, site language and the cookie choice itself. The site does not work without them; always on." },
+  { key: "functional", title: "İşlevsel çerezler", description: "Canlı destek sohbeti (Tawk.to). Kapalıyken sohbet penceresi yüklenmez; bize e-postayla ulaşabilirsin.", titleEn: "Functional cookies", descriptionEn: "Live support chat (Tawk.to). When off, the chat window does not load; you can reach us by email." },
+  { key: "analytics", title: "Analitik çerezler", description: "Site kullanımını ölçen araçlar. Netfener şu anda üçüncü taraf analitik aracı kullanmıyor; eklenirse yalnızca bu izinle çalışır.", titleEn: "Analytics cookies", descriptionEn: "Tools that measure how the site is used. Netfener does not use third-party analytics at the moment; if added, they run only with this permission." },
+  { key: "marketing", title: "Pazarlama çerezleri", description: "Reklam ve yeniden pazarlama araçları. Şu anda kullanılmıyor; eklenirse yalnızca bu izinle çalışır.", titleEn: "Marketing cookies", descriptionEn: "Advertising and remarketing tools. Not used at the moment; if added, they run only with this permission." },
 ];
 
 export function parseCookieConsent(raw: string | undefined | null): CookieConsent | null {

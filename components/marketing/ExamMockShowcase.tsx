@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { t } from "@/lib/i18n";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -18,15 +20,17 @@ type ExamId = "yds" | "yokdil" | "ielts" | "toefl" | "cambridge";
 const LETTERS = ["A", "B", "C", "D", "E"];
 
 export function ExamMockShowcase({ counts }: { counts: MockCounts }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const yokdil = counts.yokdil.sosyal + counts.yokdil.saglik + counts.yokdil.fen;
   const ielts = counts.ielts.academic + counts.ielts.general;
   const cambridge = counts.cambridge.reduce((s, l) => s + l.count, 0);
   const exams: { id: ExamId; name: string; total: number; unit: string; detail: string; format: string; href: string }[] = [
-    { id: "yds", name: "YDS", total: counts.yds, unit: "deneme", detail: "Her deneme 80 soru · 180 dakika", format: "Elektronik sınav görünümü ve optik cevap kâğıdı", href: "/denemeler?sinav=yds" },
-    { id: "yokdil", name: "YÖKDİL", total: yokdil, unit: "deneme", detail: `Sosyal ${counts.yokdil.sosyal} · Sağlık ${counts.yokdil.saglik} · Fen ${counts.yokdil.fen}`, format: "Alanına göre 80 soruluk deneme, optik cevap kâğıdıyla", href: "/denemeler?sinav=yokdil-sosyal-bilimler" },
-    { id: "ielts", name: "IELTS", total: ielts, unit: "tam test", detail: `Academic ${counts.ielts.academic} · General Training ${counts.ielts.general}`, format: "Bilgisayarda IELTS ekranı: metin solda, sorular sağda", href: "/ielts/testler" },
-    { id: "toefl", name: "TOEFL", total: counts.toefl, unit: "tam test", detail: "Reading, Listening, Writing ve Speaking", format: "2026 TOEFL iBT formatında, uyarlanabilir bölümlerle", href: "/toefl/testler" },
-    { id: "cambridge", name: "Cambridge", total: cambridge, unit: "test", detail: counts.cambridge.map((l) => `${l.level} ${l.count}`).join(" · "), format: "Starters'tan Preliminary'ye beş seviye", href: "/esol" },
+    { id: "yds", name: "YDS", total: counts.yds, unit: L("deneme", "mocks"), detail: L("Her deneme 80 soru · 180 dakika", "Each mock: 80 questions · 180 minutes"), format: L("Elektronik sınav görünümü ve optik cevap kâğıdı", "Electronic exam screen and optical answer sheet"), href: "/denemeler?sinav=yds" },
+    { id: "yokdil", name: "YÖKDİL", total: yokdil, unit: L("deneme", "mocks"), detail: L(`Sosyal ${counts.yokdil.sosyal} · Sağlık ${counts.yokdil.saglik} · Fen ${counts.yokdil.fen}`, `Social ${counts.yokdil.sosyal} · Health ${counts.yokdil.saglik} · Science ${counts.yokdil.fen}`), format: L("Alanına göre 80 soruluk deneme, optik cevap kâğıdıyla", "80-question mocks for your field, with an optical answer sheet"), href: "/denemeler?sinav=yokdil-sosyal-bilimler" },
+    { id: "ielts", name: "IELTS", total: ielts, unit: L("tam test", "full tests"), detail: `Academic ${counts.ielts.academic} · General Training ${counts.ielts.general}`, format: L("Bilgisayarda IELTS ekranı: metin solda, sorular sağda", "Computer-delivered IELTS screen: text on the left, questions on the right"), href: "/ielts/testler" },
+    { id: "toefl", name: "TOEFL", total: counts.toefl, unit: L("tam test", "full tests"), detail: L("Reading, Listening, Writing ve Speaking", "Reading, Listening, Writing and Speaking"), format: L("2026 TOEFL iBT formatında, uyarlanabilir bölümlerle", "In the 2026 TOEFL iBT format, with adaptive sections"), href: "/toefl/testler" },
+    { id: "cambridge", name: "Cambridge", total: cambridge, unit: L("test", "tests"), detail: counts.cambridge.map((l) => `${l.level} ${l.count}`).join(" · "), format: L("Starters'tan Preliminary'ye beş seviye", "Five levels, from Starters to Preliminary"), href: "/esol" },
   ];
   const [active, setActive] = useState<ExamId>("yds");
   const exam = exams.find((e) => e.id === active)!;
@@ -35,7 +39,7 @@ export function ExamMockShowcase({ counts }: { counts: MockCounts }) {
     <div className="overflow-hidden rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] text-[color:var(--foreground)] shadow-[var(--shadow-sm)]">
       <div className="flex items-start justify-between gap-3 border-b border-[color:var(--border)] bg-[color:var(--canvas)] px-5 py-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-[color:var(--muted)]">Deneme sınavı ekranı</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-[color:var(--muted)]">{L("Deneme sınavı ekranı", "Mock exam screen")}</p>
           <p className="mt-1 text-sm font-semibold" style={{ color: "var(--brand-ink)" }}>{exam.name} · {exam.format}</p>
         </div>
         <p className="shrink-0 text-right">
@@ -44,7 +48,7 @@ export function ExamMockShowcase({ counts }: { counts: MockCounts }) {
         </p>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto border-b border-[color:var(--border)] px-5 py-3" role="tablist" aria-label="Sınav seç">
+      <div className="flex gap-2 overflow-x-auto border-b border-[color:var(--border)] px-5 py-3" role="tablist" aria-label={L("Sınav seç", "Choose an exam")}>
         {exams.map((e) => (
           <button
             key={e.id}
@@ -82,9 +86,9 @@ export function ExamMockShowcase({ counts }: { counts: MockCounts }) {
         </div>
         {active === "yokdil" ? (
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold">
-            <Link className="underline underline-offset-2" href="/denemeler?sinav=yokdil-sosyal-bilimler">Sosyal Bilimler</Link>
-            <Link className="underline underline-offset-2" href="/denemeler?sinav=yokdil-saglik-bilimleri">Sağlık Bilimleri</Link>
-            <Link className="underline underline-offset-2" href="/denemeler?sinav=yokdil-fen-bilimleri">Fen Bilimleri</Link>
+            <Link className="underline underline-offset-2" href="/denemeler?sinav=yokdil-sosyal-bilimler">{L("Sosyal Bilimler", "Social Sciences")}</Link>
+            <Link className="underline underline-offset-2" href="/denemeler?sinav=yokdil-saglik-bilimleri">{L("Sağlık Bilimleri", "Health Sciences")}</Link>
+            <Link className="underline underline-offset-2" href="/denemeler?sinav=yokdil-fen-bilimleri">{L("Fen Bilimleri", "Natural Sciences")}</Link>
           </p>
         ) : null}
       </div>

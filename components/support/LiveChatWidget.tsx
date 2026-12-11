@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { t } from "@/lib/i18n";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { isApPath } from "@/lib/ap";
@@ -78,24 +80,25 @@ export function LiveChatWidget() {
  * set up, and asks for the functional-cookie permission when the visitor hasn't given it.
  */
 export function OpenLiveChatButton({ fallbackEmail, className }: { fallbackEmail: string; className?: string }) {
+  const locale = useLocale();
   const allowed = useCookieConsent()?.functional === true;
   if (isLiveChatConfigured && !allowed) {
     return (
-      <button type="button" className={className} onClick={openCookiePreferences} title="Canlı destek, işlevsel çerezlere izin verildiğinde açılır.">
-        Canlı destek için çerez izni ver
+      <button type="button" className={className} onClick={openCookiePreferences} title={t(locale, "Canlı destek, işlevsel çerezlere izin verildiğinde açılır.", "Live support opens once functional cookies are allowed.")}>
+        {t(locale, "Canlı destek için çerez izni ver", "Allow cookies for live support")}
       </button>
     );
   }
   if (!isLiveChatConfigured) {
     return (
       <a href={`mailto:${fallbackEmail}`} className={className}>
-        E-posta ile yaz
+        {t(locale, "E-posta ile yaz", "Write by email")}
       </a>
     );
   }
   return (
     <button type="button" className={className} onClick={() => window.Tawk_API?.maximize?.()}>
-      Canlı destekle konuş
+      {t(locale, "Canlı destekle konuş", "Chat with live support")}
     </button>
   );
 }
