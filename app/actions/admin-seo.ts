@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
 import {
@@ -45,7 +46,7 @@ export async function saveSeoSettingsAction(
     revalidatePath("/admin/seo", "layout");
     return {
       status: "success",
-      message: "Ayarlar kaydedildi. Makale üretimi ve otomatik yayın, Otomasyon sayfasındaki anahtarlara bağlıdır.",
+      message: await localizeMessage("Ayarlar kaydedildi. Makale üretimi ve otomatik yayın, Otomasyon sayfasındaki anahtarlara bağlıdır."),
       revision: saved.revision,
     };
   } catch (error) {
@@ -58,7 +59,7 @@ export async function refreshSeoInventoryAction(): Promise<SeoActionState> {
     revalidatePath("/admin/seo", "layout");
     return {
       status: "success",
-      message: `${result.count} içerik kaydı güncellendi. Kaynak sayfalar değiştirilmedi.`,
+      message: await localizeMessage(`${result.count} içerik kaydı güncellendi. Kaynak sayfalar değiştirilmedi.`),
     };
   } catch (error) {
     return feedback(error);
@@ -70,7 +71,7 @@ export async function pauseSeoAction(): Promise<SeoActionState> {
     revalidatePath("/admin/seo", "layout");
     return {
       status: "success",
-      message: "Autopilot duraklatıldı. İçerikler korundu.",
+      message: await localizeMessage("Autopilot duraklatıldı. İçerikler korundu."),
     };
   } catch (error) {
     return feedback(error);

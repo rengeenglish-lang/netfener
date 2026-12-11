@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -12,11 +13,11 @@ export async function upsertReviewAction(productId: string, _prev: ReviewFormSta
   if (!user) redirect("/sign-in");
   const rating = Number(formData.get("rating"));
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return { status: "error", message: "1 ile 5 arasında bir puan seçin." };
+    return { status: "error", message: await localizeMessage("1 ile 5 arasında bir puan seçin.")};
   }
   await upsertReview(user.id, productId, { rating, comment: String(formData.get("comment") ?? "") });
   revalidatePath("/dashboard/reviews");
-  return { status: "idle", message: "Yorumunuz kaydedildi." };
+  return { status: "idle", message: await localizeMessage("Yorumunuz kaydedildi.")};
 }
 
 export async function deleteReviewAction(id: string) {

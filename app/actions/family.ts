@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -15,7 +16,7 @@ export async function addFamilyMemberAction(_: FamilyFormState, formData: FormDa
   const user = await getAuthContext();
   if (!user) redirect(`/sign-in?next=${encodeURIComponent(FAMILY_HOME)}`);
   const result = await addFamilyMember(user.id, formData.get("name"));
-  if (!result.ok) return { status: "error", message: result.message };
+  if (!result.ok) return { status: "error", message: await localizeMessage(result.message)};
   revalidatePath(FAMILY_HOME);
   revalidatePath("/dashboard");
   return { status: "idle" };

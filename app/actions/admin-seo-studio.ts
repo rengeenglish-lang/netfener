@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
 import {
@@ -35,7 +36,7 @@ export async function createSeoDraftAction(
   try {
     const result = await createSeoDraft(await actor(), form.get("keywordId"));
     refresh();
-    return { ok: true, message: "Brief çalışma alanı hazır.", id: result.id };
+    return { ok: true, message: await localizeMessage("Brief çalışma alanı hazır."), id: result.id };
   } catch (e) {
     return feedback(e);
   }

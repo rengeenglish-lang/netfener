@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
 import { setAutomation } from "@/server/services/seo/automation.service";
@@ -51,6 +52,6 @@ export async function automationAction(_: AutomationActionState, form: FormData)
     revalidatePath("/admin/seo", "layout");
     return { ok: true, message };
   } catch (e) {
-    return { ok: false, message: e instanceof Error && KNOWN.some((k) => e.message.startsWith(k)) ? e.message : "İşlem tamamlanamadı. Sayfayı yenileyip tekrar deneyin." };
+    return { ok: false, message: await localizeMessage(e instanceof Error && KNOWN.some((k) => e.message.startsWith(k)) ? e.message : "İşlem tamamlanamadı. Sayfayı yenileyip tekrar deneyin.")};
   }
 }

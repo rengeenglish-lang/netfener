@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -19,7 +20,7 @@ export async function createDiagnosticTopicAction(_prev: AdminFormState, formDat
     const topic = await createTopic(formDataToObject(formData));
     topicId = topic.id;
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/diagnostik/konular");
   redirect(`/admin/diagnostik/konular/${topicId}`);
@@ -30,11 +31,11 @@ export async function updateDiagnosticTopicAction(topicId: string, _prev: AdminF
   try {
     await updateTopic(topicId, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/diagnostik/konular");
   revalidatePath(`/admin/diagnostik/konular/${topicId}`);
-  return { status: "idle", message: "Kaydedildi." };
+  return { status: "idle", message: await localizeMessage("Kaydedildi.")};
 }
 
 export async function deactivateDiagnosticTopicAction(topicId: string) {

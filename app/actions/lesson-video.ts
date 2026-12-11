@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
@@ -25,7 +26,7 @@ async function attempt<T>(fn: () => Promise<T>): Promise<Result<T>> {
     await staffOnly();
     return { ok: true, ...(await fn()) };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "İşlem başarısız." };
+    return { ok: false, message: await localizeMessage(e instanceof Error ? e.message : "İşlem başarısız.")};
   }
 }
 

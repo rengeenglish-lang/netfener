@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -19,7 +20,7 @@ export async function createCouponAction(_prev: AdminFormState, formData: FormDa
   try {
     await createCoupon(formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/coupons");
   redirect("/admin/coupons");
@@ -30,7 +31,7 @@ export async function updateCouponAction(id: string, _prev: AdminFormState, form
   try {
     await updateCoupon(id, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/coupons");
   redirect("/admin/coupons");

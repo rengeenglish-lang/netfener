@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/server/db";
@@ -10,7 +11,7 @@ export type ProfileFormState = { status: "idle" | "error" | "success"; message?:
 
 export async function updateProfileAction(_prev: ProfileFormState, formData: FormData): Promise<ProfileFormState> {
   const user = await getAuthContext();
-  if (!user) return { status: "error", message: "Oturum bulunamadı." };
+  if (!user) return { status: "error", message: await localizeMessage("Oturum bulunamadı.")};
 
   const parsed = updateProfileSchema.safeParse({
     name: formData.get("name"),
@@ -20,7 +21,7 @@ export async function updateProfileAction(_prev: ProfileFormState, formData: For
     occupation: formData.get("occupation"),
     educationLevel: formData.get("educationLevel"),
   });
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Lütfen bilgilerinizi kontrol edin." };
+  if (!parsed.success) return { status: "error", message: await localizeMessage(parsed.error.issues[0]?.message ?? "Lütfen bilgilerinizi kontrol edin.")};
 
   await db.user.update({
     where: { id: user.id },
@@ -35,27 +36,27 @@ export async function updateProfileAction(_prev: ProfileFormState, formData: For
   });
 
   revalidatePath("/dashboard/profile");
-  return { status: "success", message: "Bilgileriniz güncellendi." };
+  return { status: "success", message: await localizeMessage("Bilgileriniz güncellendi.")};
 }
 
 export async function changePasswordAction(_prev: ProfileFormState, formData: FormData): Promise<ProfileFormState> {
   const user = await getAuthContext();
-  if (!user) return { status: "error", message: "Oturum bulunamadı." };
+  if (!user) return { status: "error", message: await localizeMessage("Oturum bulunamadı.")};
 
   const parsed = changePasswordSchema.safeParse({
     currentPassword: formData.get("currentPassword"),
     newPassword: formData.get("newPassword"),
     confirmPassword: formData.get("confirmPassword"),
   });
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Lütfen bilgilerinizi kontrol edin." };
+  if (!parsed.success) return { status: "error", message: await localizeMessage(parsed.error.issues[0]?.message ?? "Lütfen bilgilerinizi kontrol edin.")};
 
   const dbUser = await db.user.findUnique({ where: { id: user.id }, select: { password: true } });
   if (!dbUser?.password || !(await verifyPassword(parsed.data.currentPassword, dbUser.password))) {
-    return { status: "error", message: "Mevcut şifreniz hatalı." };
+    return { status: "error", message: await localizeMessage("Mevcut şifreniz hatalı.")};
   }
 
   const password = await hashPassword(parsed.data.newPassword);
   await db.user.update({ where: { id: user.id }, data: { password } });
 
-  return { status: "success", message: "Şifreniz güncellendi." };
+  return { status: "success", message: await localizeMessage("Şifreniz güncellendi.")};
 }

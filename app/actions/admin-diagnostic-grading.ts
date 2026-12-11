@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -11,7 +12,7 @@ export async function reviewDiagnosticResponseAction(id: string, _prev: AdminFor
   try {
     await reviewDiagnosticResponse(id, { teacherFeedback: formData.get("teacherFeedback"), score: formData.get("score") });
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/diagnostik/degerlendirmeler");
   revalidatePath(`/admin/diagnostik/degerlendirmeler/${id}`);

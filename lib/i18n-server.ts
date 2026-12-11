@@ -5,3 +5,12 @@ import { LOCALE_COOKIE, toLocale, type Locale } from "@/lib/i18n";
 export async function getLocale(): Promise<Locale> {
   return toLocale((await cookies()).get(LOCALE_COOKIE)?.value);
 }
+
+/** A message from a server action or service, in the visitor's language when an English version exists. */
+export async function localizeMessage<T extends string | null | undefined>(message: T): Promise<T> {
+  if (!message) return message;
+  const locale = await getLocale();
+  if (locale !== "en") return message;
+  const { MESSAGES_EN } = await import("@/lib/messages-en");
+  return (MESSAGES_EN[message] ?? message) as T;
+}

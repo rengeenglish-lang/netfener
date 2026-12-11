@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -32,7 +33,7 @@ export async function createProductAction(_prev: AdminFormState, formData: FormD
     const product = await createProduct(formDataToObject(formData));
     productId = product.id;
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/products");
   redirect(`/admin/products/${productId}`);
@@ -43,7 +44,7 @@ export async function updateProductAction(id: string, _prev: AdminFormState, for
   try {
     await updateProduct(id, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/products");
   revalidatePath(`/admin/products/${id}`);

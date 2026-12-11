@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -19,7 +20,7 @@ export async function setGoalAction(_prev: AdminFormState, formData: FormData): 
   try {
     await setActiveGoal(user.id, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Hedef kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Hedef kaydedilemedi.")};
   }
   await logEvent("goal_completed", user.id, { examTypeId: formData.get("examTypeId") });
   revalidatePath("/dashboard");

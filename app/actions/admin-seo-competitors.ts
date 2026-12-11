@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
 import {
@@ -42,6 +43,6 @@ export async function competitorAction(_: CompetitorState, form: FormData): Prom
     return { ok: true, message };
   } catch (e) {
     const known = e instanceof CompetitorError || (e instanceof Error && /^(Bu anahtar|Çok sık|Başka bir SEO|Yalnızca mevcut)/.test(e.message));
-    return { ok: false, message: known ? (e as Error).message : e instanceof Error && e.name === "ZodError" ? "Alanları kontrol edin." : "İşlem tamamlanamadı. Sayfayı yenileyip tekrar deneyin." };
+    return { ok: false, message: await localizeMessage(known ? (e as Error).message : e instanceof Error && e.name === "ZodError" ? "Alanları kontrol edin." : "İşlem tamamlanamadı. Sayfayı yenileyip tekrar deneyin.")};
   }
 }

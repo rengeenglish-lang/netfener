@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -52,21 +53,21 @@ export async function sendTeacherMessageAction(_state: MessageFormState, formDat
   const user = await getAuthContext();
   if (!user) redirect(`/sign-in?next=${encodeURIComponent("/dashboard/mesajlar")}`);
   const parsed = messageSchema.safeParse({ body: formData.get("body"), courseId: formData.get("courseId") || undefined });
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Mesaj gönderilemedi." };
+  if (!parsed.success) return { status: "error", message: await localizeMessage(parsed.error.issues[0]?.message ?? "Mesaj gönderilemedi.")};
   try {
     await sendTeacherMessage(user.id, parsed.data.body, parsed.data.courseId ?? null);
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Mesaj gönderilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Mesaj gönderilemedi.")};
   }
   revalidatePath("/dashboard/mesajlar");
-  return { status: "success", message: "Mesajın öğretmenine iletildi. Yanıt geldiğinde bildirim alacaksın." };
+  return { status: "success", message: await localizeMessage("Mesajın öğretmenine iletildi. Yanıt geldiğinde bildirim alacaksın.")};
 }
 
 export async function replyTeacherMessageAction(messageId: string, _state: MessageFormState, formData: FormData): Promise<MessageFormState> {
   const staff = await requireStaff();
   const reply = String(formData.get("reply") ?? "").trim();
-  if (reply.length < 2) return { status: "error", message: "Lütfen bir yanıt yazın." };
+  if (reply.length < 2) return { status: "error", message: await localizeMessage("Lütfen bir yanıt yazın.")};
   await replyToTeacherMessage(messageId, staff.id, reply.slice(0, 4000));
   revalidatePath("/admin/mesajlar");
-  return { status: "success", message: "Yanıt gönderildi." };
+  return { status: "success", message: await localizeMessage("Yanıt gönderildi.")};
 }

@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -26,7 +27,7 @@ function refresh() {
 export async function addEsolLevelAction(level: string): Promise<EsolAddResult> {
   const user = await getAuthContext();
   if (!user) return { status: "signIn", href: `/register?next=${encodeURIComponent("/esol")}` };
-  if (!isEsolLevel(level)) return { status: "error", message: "Seviye bulunamadı." };
+  if (!isEsolLevel(level)) return { status: "error", message: await localizeMessage("Seviye bulunamadı.")};
   if (!(await hasChosenPlan(user))) return { status: "choosePlan", href: CHOOSE_PLAN_HREF };
   const decision = await addEsolLevel(user, level);
   if (decision.kind === "one-level") return { status: "one-level", current: decision.current, next: decision.next };
@@ -41,7 +42,7 @@ export async function moveToNextEsolLevelAction(): Promise<EsolAddResult> {
   if (!user) return { status: "signIn", href: `/sign-in?next=${encodeURIComponent("/esol")}` };
   if (!(await hasChosenPlan(user))) return { status: "choosePlan", href: CHOOSE_PLAN_HREF };
   const next = await moveToNextEsolLevel(user.id);
-  if (!next) return { status: "error", message: "Bir sonraki seviye bulunamadı." };
+  if (!next) return { status: "error", message: await localizeMessage("Bir sonraki seviye bulunamadı.")};
   refresh();
   redirect(KIDS_HOME);
 }
@@ -50,7 +51,7 @@ export async function moveToNextEsolLevelAction(): Promise<EsolAddResult> {
 export async function switchToEsolLevelAction(level: string): Promise<EsolAddResult> {
   const user = await getAuthContext();
   if (!user) return { status: "signIn", href: `/sign-in?next=${encodeURIComponent("/esol")}` };
-  if (!isEsolLevel(level)) return { status: "error", message: "Seviye bulunamadı." };
+  if (!isEsolLevel(level)) return { status: "error", message: await localizeMessage("Seviye bulunamadı.")};
   if (!(await hasChosenPlan(user))) return { status: "choosePlan", href: CHOOSE_PLAN_HREF };
   await switchToEsolLevel(user.id, level);
   refresh();

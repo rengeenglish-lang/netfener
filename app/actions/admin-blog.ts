@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -17,7 +18,7 @@ export async function createBlogPostAction(_prev: AdminFormState, formData: Form
   try {
     await createBlogPost(user.id, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/blog");
   redirect("/admin/blog");
@@ -28,7 +29,7 @@ export async function updateBlogPostAction(id: string, _prev: AdminFormState, fo
   try {
     await updateBlogPost(id, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/blog");
   redirect("/admin/blog");
@@ -45,7 +46,7 @@ export async function createBlogCategoryAction(_prev: AdminFormState, formData: 
   try {
     await createBlogCategory(formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kategori eklenemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kategori eklenemedi.")};
   }
   revalidatePath("/admin/blog");
   return { status: "idle" };

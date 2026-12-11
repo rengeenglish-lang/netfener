@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -19,7 +20,7 @@ export async function createDiagnosticQuestionAction(_prev: AdminFormState, form
     const question = await createQuestion(formDataToObject(formData));
     questionId = question.id;
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/diagnostik/sorular");
   redirect(`/admin/diagnostik/sorular/${questionId}`);
@@ -30,11 +31,11 @@ export async function updateDiagnosticQuestionAction(questionId: string, _prev: 
   try {
     await updateQuestion(questionId, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : "Kaydedilemedi." };
+    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
   }
   revalidatePath("/admin/diagnostik/sorular");
   revalidatePath(`/admin/diagnostik/sorular/${questionId}`);
-  return { status: "idle", message: "Kaydedildi." };
+  return { status: "idle", message: await localizeMessage("Kaydedildi.")};
 }
 
 export async function deactivateDiagnosticQuestionAction(questionId: string) {

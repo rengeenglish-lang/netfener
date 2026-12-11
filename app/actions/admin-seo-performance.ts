@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
 import { MAX_CSV_BYTES } from "@/lib/seo/performance";
@@ -28,7 +29,7 @@ export async function performanceAction(
     revalidatePath("/admin/seo", "layout");
     return {
       ok: true,
-      message: `${result.rows} satır kaydedildi${result.dropped ? `, ${result.dropped} satır doğrulanamadığı için atlandı` : ""}${result.replaced ? " (aynı dönemin önceki anlık görüntüsü değiştirildi)" : ""}.`,
+      message: await localizeMessage(`${result.rows} satır kaydedildi${result.dropped ? `, ${result.dropped} satır doğrulanamadığı için atlandı` : ""}${result.replaced ? " (aynı dönemin önceki anlık görüntüsü değiştirildi)" : ""}.`),
     };
   } catch (e) {
     return {

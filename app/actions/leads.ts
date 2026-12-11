@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { z } from "zod";
 import { submitCallbackRequest } from "@/server/services/leads.service";
@@ -17,7 +18,7 @@ export async function submitCallbackFormAction(_prev: CallbackFormState, formDat
     phone: formData.get("phone"),
     examTypeId: formData.get("examTypeId") || undefined,
   });
-  if (!parsed.success) return { status: "error", message: "Lütfen adını ve telefon numaranı kontrol et." };
+  if (!parsed.success) return { status: "error", message: await localizeMessage("Lütfen adını ve telefon numaranı kontrol et.")};
   await submitCallbackRequest(parsed.data);
-  return { status: "success", message: "Talebin başarıyla gönderildi! Ekibimiz en kısa sürede seninle iletişime geçecek." };
+  return { status: "success", message: await localizeMessage("Talebin başarıyla gönderildi! Ekibimiz en kısa sürede seninle iletişime geçecek.")};
 }

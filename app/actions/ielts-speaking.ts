@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -19,11 +20,11 @@ export type SpeakingUploadResult = { ok: true; uploads: { key: string; url: stri
 /** Step 1 of sending a Speaking mock to a teacher: signed URLs the browser uploads each recording to. */
 export async function requestSpeakingUploadsAction(testId: string, files: { contentType: string; size: number }[]): Promise<SpeakingUploadResult> {
   const user = await getAuthContext();
-  if (!user) return { ok: false, message: "Öğretmene göndermek için giriş yapman gerekiyor." };
+  if (!user) return { ok: false, message: await localizeMessage("Öğretmene göndermek için giriş yapman gerekiyor.")};
   try {
     return { ok: true, uploads: await createSpeakingUploads(user.id, testId, files) };
   } catch (e) {
-    return { ok: false, message: message(e, "Yükleme başlatılamadı. Lütfen tekrar dene.") };
+    return { ok: false, message: await localizeMessage(message(e, "Yükleme başlatılamadı. Lütfen tekrar dene."))};
   }
 }
 
@@ -32,14 +33,14 @@ export type SpeakingSubmitResult = { ok: true; id: string } | { ok: false; messa
 /** Step 2: saves the uploaded recordings as a submission waiting for a teacher. */
 export async function submitSpeakingAction(testId: string, consent: boolean, recordings: { key: string; seconds: number }[]): Promise<SpeakingSubmitResult> {
   const user = await getAuthContext();
-  if (!user) return { ok: false, message: "Öğretmene göndermek için giriş yapman gerekiyor." };
+  if (!user) return { ok: false, message: await localizeMessage("Öğretmene göndermek için giriş yapman gerekiyor.")};
   try {
     const submission = await submitSpeaking(user, testId, { consent, recordings });
     revalidatePath("/dashboard/ielts-speaking");
     revalidatePath("/admin/ielts-speaking");
     return { ok: true, id: submission.id };
   } catch (e) {
-    return { ok: false, message: message(e, "Gönderilemedi. Lütfen tekrar dene.") };
+    return { ok: false, message: await localizeMessage(message(e, "Gönderilemedi. Lütfen tekrar dene."))};
   }
 }
 
@@ -51,7 +52,7 @@ export async function reviewSpeakingAction(id: string, _prev: AdminFormState, fo
       feedback: form.get("feedback"),
     });
   } catch (e) {
-    return { status: "error", message: message(e, "Kaydedilemedi.") };
+    return { status: "error", message: await localizeMessage(message(e, "Kaydedilemedi."))};
   }
   revalidatePath("/admin/ielts-speaking");
   revalidatePath(`/admin/ielts-speaking/${id}`);
