@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCheck, Upload } from "lucide-react";
+import { CheckCheck } from "lucide-react";
+import { CsvDropzone } from "@/components/ap/CsvDropzone";
 import { requireStaff } from "@/server/auth/context";
 import { listImages, listSubjects, mockForEditing } from "@/server/services/ap.service";
 import {
@@ -139,9 +140,8 @@ export default async function EditApMockPage({ params, searchParams }: { params:
           <details className="dashboard-panel">
             <summary className="cursor-pointer text-lg font-black">Upload questions from CSV</summary>
             <p className="mt-3 text-sm text-[color:var(--muted)]">The first row is the header: <code className="text-xs">{CSV_HEADER.join(",")}</code>. Sections start at 1; type is MCQ or FRQ; answer is A–E (leave it empty to enter it later). If any line has a problem, no questions are added.</p>
-            <form action={importCsvAction.bind(null, mock.id)} className="mt-3 flex flex-wrap items-center gap-3">
-              <input type="file" name="file" accept=".csv,text/csv" required aria-label="CSV file" className="text-sm" />
-              <button type="submit" className="ghost-button inline-flex items-center gap-1.5"><Upload size={16} aria-hidden="true" /> Upload</button>
+            <form action={importCsvAction.bind(null, mock.id)} className="mt-3">
+              <CsvDropzone autoSubmit hint="The questions are added as soon as you drop the file." />
             </form>
           </details>
         </>

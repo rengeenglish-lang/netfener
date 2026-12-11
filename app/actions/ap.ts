@@ -3,7 +3,7 @@ import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { AP_CATALOG, AP_HOME } from "@/lib/ap";
+import { AP_CATALOG, AP_HOME, titleFromFileName } from "@/lib/ap";
 import { getAuthContext } from "@/server/auth/context";
 import {
   ApError,
@@ -11,6 +11,7 @@ import {
   addQuestion,
   createMaterial,
   createMock,
+  createMockFromCsv,
   deleteMaterial,
   deleteImage,
   deleteQuestion,
@@ -176,6 +177,28 @@ export async function createMockAction(formData: FormData) {
   }
   if (error || !id) redirect(back(`${MOCKS}/yeni`, "hata", error ?? "Could not save."));
   redirect(back(`${MOCKS}/${id}`, "ok", "Mock created. Now add the questions."));
+}
+
+/** Drop a CSV, get a draft mock: sections and questions all come from the file. */
+export async function createMockFromCsvAction(formData: FormData) {
+  const user = await signedIn(MOCKS);
+  const file = formData.get("file");
+  let id: string | null = null;
+  let error: string | null = null;
+  let added = 0;
+  try {
+    if (!(file instanceof File) || !file.size) throw new ApError("Choose a CSV file.");
+    if (file.size > 1_000_000) throw new ApError("The file is larger than 1 MB.");
+    const result = await createMockFromCsv(user, { subjectId: str(formData, "subjectId"), title: str(formData, "title").trim() || titleFromFileName(file.name) || "New mock", csv: await file.text() });
+    if (result.errors.length) throw new ApError(result.errors.slice(0, 5).join(" "));
+    id = result.mockId;
+    added = result.added;
+  } catch (e) {
+    error = message(e);
+  }
+  if (error || !id) redirect(back(`${MOCKS}/yeni`, "hata", error ?? "Could not save."));
+  revalidatePath(MOCKS);
+  redirect(back(`${MOCKS}/${id}`, "ok", `Mock created with ${added} question(s). Check the section names and times under “Mock details and sections”, then try it and send it for approval.`));
 }
 
 /** Runs a teacher step and comes back to the mock page with a short message. */

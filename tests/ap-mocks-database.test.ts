@@ -9,6 +9,7 @@ import {
   attemptForMarking,
   createMaterial,
   createMock,
+  createMockFromCsv,
   finishSection,
   importQuestionsCsv,
   listMocksForStudent,
@@ -262,6 +263,25 @@ test("CSV import adds all questions or none", async () => {
   assert.equal(qs[0].prompt, "What is 2+2, roughly?");
   assert.equal(qs[0].answerKey, "A");
   assert.equal(qs[1].marks, 3);
+});
+
+test("a dropped CSV makes a whole draft mock, or nothing", async () => {
+  const [teacher, student] = await Promise.all([account("TEACHER"), account("STUDENT")]);
+  await assert.rejects(createMockFromCsv(student, { subjectId: CALC, title: "x", csv: "section,type,prompt\n1,FRQ,a\n" }));
+  const before = await db.apMock.count({ where: { ownerTeacherId: teacher.id } });
+  const bad = await createMockFromCsv(teacher, { subjectId: CALC, title: "Bad", csv: "section,type,prompt,choiceA\n1,MCQ,Q,x\n" });
+  assert.equal(bad.mockId, null);
+  assert.match(bad.errors[0], /Line 2/);
+  assert.equal(await db.apMock.count({ where: { ownerTeacherId: teacher.id } }), before, "nothing created");
+  const good = await createMockFromCsv(teacher, { subjectId: CALC, title: "Unit 3", csv: 'section,type,prompt,choiceA,choiceB,answer,sectionMinutes\n1,MCQ,"2+2, roughly?",4,5,A,30\n1,MCQ,Q2,x,y,,\n2,FRQ,Show work,,,,\n' });
+  assert.equal(good.added, 3);
+  const mock = await mockForEditing(teacher, good.mockId!);
+  assert.equal(mock.status, "DRAFT");
+  assert.equal(mock.title, "Unit 3");
+  assert.deepEqual(mock.sections.map((s) => [s.title, s.minutes]), [["Section I: Multiple choice", 30], ["Section II: Free response", 15]]);
+  assert.equal(mock.timeLimitMinutes, 45);
+  assert.deepEqual(mock.questions.map((q) => [q.section, q.order, q.type]), [[0, 0, "MCQ"], [0, 1, "MCQ"], [1, 0, "FRQ"]]);
+  assert.equal(mock.questions[0].answerKey, "A");
 });
 
 test("images: uploaded to a mock, shown only to its owner, admins and students who took it", async () => {
