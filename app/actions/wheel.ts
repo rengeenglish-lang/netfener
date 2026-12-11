@@ -4,10 +4,12 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { enterWheel, WheelError } from "@/server/services/wheel.service";
 import { getWheelEnabled } from "@/server/services/settings.service";
+import { getLocale } from "@/lib/i18n-server";
+import { t, type Locale } from "@/lib/i18n";
 
-const schema = z.object({
-  email: z.string().trim().toLowerCase().max(254).email("Geçerli bir e-posta adresi gir."),
-  consent: z.literal(true, { message: "Devam etmek için kutucuğu işaretlemelisin." }),
+const schemaFor = (locale: Locale) => z.object({
+  email: z.string().trim().toLowerCase().max(254).email(t(locale, "Geçerli bir e-posta adresi gir.", "Enter a valid email address.")),
+  consent: z.literal(true, { message: t(locale, "Devam etmek için kutucuğu işaretlemelisin.", "Tick the box to continue.") }),
 });
 
 export type WheelResult = { status: "success"; prizeIndex: number } | { status: "error"; message: string };
@@ -22,15 +24,16 @@ export async function wheelStatusAction(): Promise<boolean> {
 }
 
 export async function enterWheelAction(input: { email: string; consent: boolean }): Promise<WheelResult> {
-  if (!(await getWheelEnabled())) return { status: "error", message: "Çark şu anda kapalı." };
-  const parsed = schema.safeParse(input);
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Bilgileri kontrol et." };
+  const locale = await getLocale();
+  if (!(await getWheelEnabled())) return { status: "error", message: t(locale, "Çark şu anda kapalı.", "The wheel is closed at the moment.") };
+  const parsed = schemaFor(locale).safeParse(input);
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? t(locale, "Bilgileri kontrol et.", "Check your details.") };
   try {
     const { prizeIndex } = await enterWheel(parsed.data.email, await requestIp());
     return { status: "success", prizeIndex };
   } catch (error) {
-    if (error instanceof WheelError) return { status: "error", message: error.message };
+    if (error instanceof WheelError) return { status: "error", message: t(locale, error.message, "This email address or this connection has already spun the wheel.") };
     console.error("[wheel] enter failed", error);
-    return { status: "error", message: "Bir sorun oluştu. Lütfen tekrar dene." };
+    return { status: "error", message: t(locale, "Bir sorun oluştu. Lütfen tekrar dene.", "Something went wrong. Please try again.") };
   }
 }

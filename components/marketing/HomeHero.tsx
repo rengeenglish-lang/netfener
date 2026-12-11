@@ -3,6 +3,7 @@ import { Anton } from "next/font/google";
 import { GraduationCap, Headphones, Zap } from "lucide-react";
 import { EXAM_META } from "@/lib/exam-types";
 import styles from "./HomeHero.module.css";
+import { t, type Locale } from "@/lib/i18n";
 
 /** The same colours the exams have everywhere else on the site. */
 const g = (code: keyof typeof EXAM_META) => `linear-gradient(150deg, ${EXAM_META[code].from}, ${EXAM_META[code].to})`;
@@ -33,7 +34,7 @@ function ExamCard({ c, style }: { c: (typeof CARDS)[number]; style?: React.CSSPr
  * Homepage hero: a huge condensed headline with the exams fanned out like cards, a toggle and
  * glossy tiles around it. The pieces are decorative and drawn in CSS.
  */
-export function HomeHero({ levelTestHref }: { levelTestHref: string }) {
+export function HomeHero({ levelTestHref, locale = "tr" }: { levelTestHref: string; locale?: Locale }) {
   return (
     <section className={styles.hero} aria-labelledby="home-title">
       <div className={styles.deco} aria-hidden="true">
@@ -69,14 +70,14 @@ export function HomeHero({ levelTestHref }: { levelTestHref: string }) {
           ))}
         </div>
         <h1 id="home-title" className={`${styles.title} ${display.className}`}>
-          <span className={styles.line}>Sınava hazırlık</span>
-          <span className={`${styles.line} ${styles.l2}`}>hiç bu kadar</span>
-          <span className={`${styles.line} ${styles.hot}`}>kolay olmadı</span>
+          <span className={styles.line}>{t(locale, "Sınava hazırlık", "Exam prep")}</span>
+          <span className={`${styles.line} ${styles.l2}`}>{t(locale, "hiç bu kadar", "has never been")}</span>
+          <span className={`${styles.line} ${styles.hot}`}>{t(locale, "kolay olmadı", "this easy")}</span>
         </h1>
-        <p className={styles.copy}>IELTS, TOEFL, YDS, YÖKDİL, ESOL ve AP için konu anlatımları, deneme sınavları, canlı grup dersleri ve çalışma materyalleri: ilk dersten sınav gününe kadar tek platformda.</p>
+        <p className={styles.copy}>{t(locale, "IELTS, TOEFL, YDS, YÖKDİL, ESOL ve AP için konu anlatımları, deneme sınavları, canlı grup dersleri ve çalışma materyalleri: ilk dersten sınav gününe kadar tek platformda.", "Lessons, mock exams, live group lessons and study materials for IELTS, TOEFL, YDS, YÖKDİL, ESOL and AP: from the first lesson to exam day, on one platform.")}</p>
         <div className={styles.actions}>
-          <Link href="#sinavini-sec" className={styles.cta}>Sınavını seç</Link>
-          <Link href={levelTestHref} className={styles.secondary}>Ücretsiz seviye tespiti</Link>
+          <Link href="#sinavini-sec" className={styles.cta}>{t(locale, "Sınavını seç", "Choose your exam")}</Link>
+          <Link href={levelTestHref} className={styles.secondary}>{t(locale, "Ücretsiz seviye tespiti", "Free level test")}</Link>
         </div>
       </div>
     </section>

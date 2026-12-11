@@ -11,6 +11,13 @@ export const STATUS_LABELS: Record<AvailabilityStatus, string> = {
   CLOSED: "Kayıt kapalı",
   CANCELLED: "İptal edildi",
 };
+export const STATUS_LABELS_EN: Record<AvailabilityStatus, string> = {
+  AVAILABLE: "Places left",
+  ALMOST_FULL: "Almost full",
+  FULL: "Full",
+  CLOSED: "Enrolment closed",
+  CANCELLED: "Cancelled",
+};
 /**
  * Tiers are calibrated for the standard 10-seat capacity: 0-5 available (green), 6-8 almost full
  * (yellow), 9 still yellow but effectively urgent (1 spot left — SlotCard's remaining-count copy
@@ -91,23 +98,23 @@ export function weekRange(input?: string) {
     next: localDate(addDays(start, 7)),
   };
 }
-export function lessonTime(date: Date) {
-  return new Intl.DateTimeFormat("tr-TR", {
+export function lessonTime(date: Date, locale: "tr" | "en" = "tr") {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "tr-TR", {
     timeZone: LESSON_TIMEZONE,
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
 }
-export function lessonDate(date: Date) {
-  return new Intl.DateTimeFormat("tr-TR", {
+export function lessonDate(date: Date, locale: "tr" | "en" = "tr") {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "tr-TR", {
     timeZone: LESSON_TIMEZONE,
     weekday: "long",
     day: "numeric",
     month: "long",
   }).format(date);
 }
-export function lessonWeekday(date: Date) {
-  return new Intl.DateTimeFormat("tr-TR", {
+export function lessonWeekday(date: Date, locale: "tr" | "en" = "tr") {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "tr-TR", {
     timeZone: LESSON_TIMEZONE,
     weekday: "long",
   }).format(date);
@@ -135,10 +142,10 @@ export function matchesGroupExam(
   if (filter === "yds") return code === "YDS" || isMixedYdsYokdil(product);
   return code?.toLowerCase() === filter;
 }
-export function groupExamLabel(product: GroupExamProduct) {
+export function groupExamLabel(product: GroupExamProduct, locale: "tr" | "en" = "tr") {
   if (isMixedYdsYokdil(product)) return "YDS · YÖKDİL";
   if (product.examType?.code.startsWith("YOKDIL_")) return "YÖKDİL";
-  return product.examType?.name ?? "Genel İngilizce";
+  return product.examType?.name ?? (locale === "en" ? "General English" : "Genel İngilizce");
 }
 /** Validates a `?next=` redirect target is a same-origin internal path — never an absolute or protocol-relative URL. */
 export function safeNextPath(value: unknown): string | undefined {

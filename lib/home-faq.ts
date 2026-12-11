@@ -1,4 +1,5 @@
 import { HELP_FAQ } from "@/content/help-faq";
+import { helpFaq } from "@/content/help-faq.en";
 
 /** Questions shown on the homepage, looked up by their exact text in the Yardım Masası data so the answers stay single-sourced. */
 export const HOME_FAQ_QUESTIONS = [
@@ -16,6 +17,19 @@ export function homeFaqItems(source = HELP_FAQ, questions: readonly string[] = H
   return questions.flatMap((q) => {
     const hit = all.find((i) => i.q === q);
     return hit ? [hit] : [];
+  });
+}
+
+/** The homepage questions in the site language: the same questions, from the English help data when the site is in English. */
+export function homeFaqItemsFor(locale: "tr" | "en") {
+  if (locale !== "en") return homeFaqItems();
+  const english = helpFaq("en");
+  return HOME_FAQ_QUESTIONS.flatMap((q) => {
+    for (const [c, category] of HELP_FAQ.entries()) {
+      const i = category.items.findIndex((item) => item.q === q);
+      if (i >= 0) return english[c]?.items[i] ? [english[c].items[i]] : [];
+    }
+    return [];
   });
 }
 

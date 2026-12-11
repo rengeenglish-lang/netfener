@@ -11,6 +11,9 @@ import { CookieBanner } from "@/components/consent/CookieBanner";
 import { SpinWheelPopup } from "@/components/promo/SpinWheelPopup";
 import { getSiteUrl } from "@/server/env";
 import { OutsideExamScreen } from "@/components/exam/OutsideExamScreen";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { getLocale } from "@/lib/i18n-server";
+import { t } from "@/lib/i18n";
 
 // Inter (variable) with Latin Extended for Turkish characters (ğ, ş, ı, İ).
 const bodyFont = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
@@ -22,27 +25,32 @@ const bodyFont = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-body
  */
 const THEME_SCRIPT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}d.dataset.theme=t;var p=localStorage.getItem("palette");if(["blue","purple","orange","red","teal","cyan","indigo","pink","amber","slate","white","black"].indexOf(p)>=0)d.dataset.palette=p}catch(e){d.dataset.theme="light"}})()`;
 
-const title = "Netfener — IELTS, TOEFL, PTE, YDS ve YÖKDİL Online Dersler";
-const description = "Kayıtlı ve canlı derslerle IELTS, TOEFL, PTE, YDS ve YÖKDİL sınavlarına hazırlanın.";
 
 // No logo/banner image exists in the repo yet (public/ is empty), so Open Graph previews are
 // text-only for now — still a real improvement over no tags at all, but add an `images` entry
 // here once a real graphic exists.
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: { default: title, template: "%s | Netfener" },
-  description,
-  openGraph: { title, description, type: "website", locale: "tr_TR", siteName: "Netfener" },
-  twitter: { card: "summary", title, description },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const title = t(locale, "Netfener — IELTS, TOEFL, PTE, YDS ve YÖKDİL Online Dersler", "Netfener — Online IELTS, TOEFL, PTE, YDS and YÖKDİL Courses");
+  const description = t(locale, "Kayıtlı ve canlı derslerle IELTS, TOEFL, PTE, YDS ve YÖKDİL sınavlarına hazırlanın.", "Prepare for IELTS, TOEFL, PTE, YDS and YÖKDİL with recorded and live lessons.");
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: { default: title, template: "%s | Netfener" },
+    description,
+    openGraph: { title, description, type: "website", locale: t(locale, "tr_TR", "en_GB"), siteName: "Netfener" },
+    twitter: { card: "summary", title, description },
+  };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="tr" className={bodyFont.variable} suppressHydrationWarning>
+    <html lang={locale} className={bodyFont.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
+        <LocaleProvider locale={locale}>
         <OutsideExamScreen>
           <ChromeSwitch site={<Navbar />} ap={<ApNavbar />} />
         </OutsideExamScreen>
@@ -54,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SpinWheelPopup />
         </OutsideExamScreen>
         <CookieBanner />
+        </LocaleProvider>
       </body>
     </html>
   );

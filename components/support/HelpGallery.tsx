@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CalendarDays, ClipboardCheck, CreditCard, GraduationCap, LayoutGrid, Layers, RotateCcw, Search, UserRound, Wrench, X, type LucideIcon } from "lucide-react";
 import type { FaqCategory } from "@/content/help-faq";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { t } from "@/lib/i18n";
 
 const ICONS: Record<string, LucideIcon> = {
   hesap: UserRound,
@@ -37,6 +39,7 @@ const readHash = () => decodeURIComponent(window.location.hash.slice(1));
  * so nothing is hidden from search engines either.
  */
 export function HelpGallery({ categories }: { categories: FaqCategory[] }) {
+  const locale = useLocale();
   const [query, setQuery] = useState("");
   // The open section lives in the URL hash (#iadeler), so links to a section work. The server
   // snapshot is null: before hydration every section renders in full.
@@ -68,17 +71,17 @@ export function HelpGallery({ categories }: { categories: FaqCategory[] }) {
   return (
     <div className="mt-10">
       <label className="relative block">
-        <span className="sr-only">Sorularda ara</span>
+        <span className="sr-only">{t(locale, "Sorularda ara", "Search the questions")}</span>
         <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[color:var(--muted)]" aria-hidden="true" />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Sorunu yaz: şifre, iade, fatura, canlı ders…"
+          placeholder={t(locale, "Sorunu yaz: şifre, iade, fatura, canlı ders…", "Type your question: password, refund, invoice, live lesson…")}
           className="auth-input !pl-11"
         />
         {query ? (
-          <button type="button" onClick={() => setQuery("")} aria-label="Aramayı temizle" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[color:var(--muted)] hover:bg-slate-100">
+          <button type="button" onClick={() => setQuery("")} aria-label={t(locale, "Aramayı temizle", "Clear search")} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[color:var(--muted)] hover:bg-slate-100">
             <X size={16} />
           </button>
         ) : null}
@@ -86,7 +89,7 @@ export function HelpGallery({ categories }: { categories: FaqCategory[] }) {
 
       {q.length >= 2 ? (
         <section aria-live="polite" className="mt-6">
-          <h2 className="section-title !text-lg">{results.length ? `${results.length} sonuç` : "Sonuç bulunamadı"}</h2>
+          <h2 className="section-title !text-lg">{results.length ? t(locale, `${results.length} sonuç`, `${results.length} ${results.length === 1 ? "result" : "results"}`) : t(locale, "Sonuç bulunamadı", "No results")}</h2>
           {results.length ? (
             <div className="mt-4 space-y-3">
               {results.map((item) => (
@@ -94,12 +97,12 @@ export function HelpGallery({ categories }: { categories: FaqCategory[] }) {
               ))}
             </div>
           ) : (
-            <p className="mt-2 text-sm text-[color:var(--muted)]">Başka bir kelimeyle dene ya da yukarıdan canlı destekle bize yaz.</p>
+            <p className="mt-2 text-sm text-[color:var(--muted)]">{t(locale, "Başka bir kelimeyle dene ya da yukarıdan canlı destekle bize yaz.", "Try another word, or write to us through live support above.")}</p>
           )}
         </section>
       ) : (
         <>
-          <ul aria-label="SSS kategorileri" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul aria-label={t(locale, "SSS kategorileri", "FAQ sections")} className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((category) => {
               const Icon = ICONS[category.key] ?? LayoutGrid;
               const active = category.key === selected;
@@ -118,7 +121,7 @@ export function HelpGallery({ categories }: { categories: FaqCategory[] }) {
                       <span className="grid h-11 w-11 place-items-center rounded-xl bg-[color:var(--brand-soft)] text-[color:var(--accent-strong)]">
                         <Icon size={22} aria-hidden="true" />
                       </span>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{category.items.length} soru</span>
+                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{t(locale, `${category.items.length} soru`, `${category.items.length} questions`)}</span>
                     </span>
                     <span className="text-lg font-extrabold text-[color:var(--foreground)]">{category.title}</span>
                     <span className="min-w-0 space-y-1 text-sm text-[color:var(--muted)]">
@@ -126,7 +129,7 @@ export function HelpGallery({ categories }: { categories: FaqCategory[] }) {
                         <span key={item.q} className="block truncate">· {item.q}</span>
                       ))}
                     </span>
-                    <span className="mt-auto text-sm font-bold text-[color:var(--accent)]">Soruları gör →</span>
+                    <span className="mt-auto text-sm font-bold text-[color:var(--accent)]">{t(locale, "Soruları gör →", "See the questions →")}</span>
                   </a>
                 </li>
               );
@@ -170,6 +173,7 @@ function fromCard(card: DOMRect, panel: DOMRect) {
  * the card; the page behind doesn't scroll while it is open.
  */
 function CategoryPanel({ category, origin, onClose }: { category: FaqCategory; origin: React.RefObject<HTMLElement | null>; onClose: () => void }) {
+  const locale = useLocale();
   const panelRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -243,9 +247,9 @@ function CategoryPanel({ category, origin, onClose }: { category: FaqCategory; o
           </span>
           <div className="min-w-0 flex-1">
             <h2 id={`${category.key}-panel-title`} className="truncate text-xl font-extrabold">{category.title}</h2>
-            <p className="text-xs font-bold text-[color:var(--muted)]">{category.items.length} soru</p>
+            <p className="text-xs font-bold text-[color:var(--muted)]">{t(locale, `${category.items.length} soru`, `${category.items.length} questions`)}</p>
           </div>
-          <button ref={closeRef} type="button" onClick={close} aria-label="Kapat" className="rounded-full p-2 text-[color:var(--muted)] transition hover:bg-slate-100 hover:text-[color:var(--foreground)]">
+          <button ref={closeRef} type="button" onClick={close} aria-label={t(locale, "Kapat", "Close")} className="rounded-full p-2 text-[color:var(--muted)] transition hover:bg-slate-100 hover:text-[color:var(--foreground)]">
             <X size={20} />
           </button>
         </div>
