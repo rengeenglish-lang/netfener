@@ -10,15 +10,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
 import { RESOURCE_EXAMS, RESOURCE_TYPES } from "@/server/services/resources.service";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ tur: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { tur } = await params;
-  return { title: RESOURCE_TYPES.find((t) => t.slug === tur)?.label ?? "Kaynaklar" };
+  const found = RESOURCE_TYPES.find((t) => t.slug === tur);
+  return { title: found ? L(found.label, found.labelEn) : L("Kaynaklar", "Resources") };
 }
 
 export default async function ResourceTypePage({ params }: Props) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { tur } = await params;
   const type = RESOURCE_TYPES.find((t) => t.slug === tur);
   if (!type) notFound();
@@ -29,9 +36,9 @@ export default async function ResourceTypePage({ params }: Props) {
   return (
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
       <PageHero>
-        <p className="eyebrow">{type.label}</p>
-        <h1 className="page-title">{tur === "e-kitaplar" ? "Netfener E-Kitapları" : "Hangi sınavın kaynaklarını arıyorsun?"}</h1>
-        <p className="page-copy">{type.description}</p>
+        <p className="eyebrow">{L(type.label, type.labelEn)}</p>
+        <h1 className="page-title">{tur === "e-kitaplar" ? L("Netfener E-Kitapları", "Netfener E-books") : L("Hangi sınavın kaynaklarını arıyorsun?", "Which exam’s resources are you looking for?")}</h1>
+        <p className="page-copy">{L(type.description, type.descriptionEn)}</p>
       </PageHero>
       {tur === "e-kitaplar" ? <NetfenerEbooks signedIn={Boolean(user)} offers={offers} /> : null}
       {tur === "e-kitaplar" ? <EbookBundles offers={bundles} signedIn={Boolean(user)} /> : null}
@@ -39,7 +46,7 @@ export default async function ResourceTypePage({ params }: Props) {
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {RESOURCE_EXAMS.filter((exam) => canOpenExam(allowed, exam.slug)).map((exam) => (
           <Link key={exam.slug} href={`/kaynaklar/${type.slug}/${exam.slug}`} className="panel text-lg font-extrabold transition hover:-translate-y-1 hover:border-[color:var(--brand)]">
-            {exam.label}
+            {L(exam.label, exam.labelEn)}
           </Link>
         ))}
       </div>

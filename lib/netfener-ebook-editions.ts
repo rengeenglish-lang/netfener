@@ -8,6 +8,12 @@ import { FLAT_SHIPPING_TRY, formatTRY } from "@/lib/pricing";
 export const EBOOK_EDITIONS = ["online", "pdf", "print"] as const;
 export type EbookEdition = (typeof EBOOK_EDITIONS)[number];
 
+export const EDITION_COPY_EN: Record<EbookEdition, { label: string; note: string }> = {
+  online: { label: "Read online", note: "In the browser, turning pages. No download." },
+  pdf: { label: "Download PDF", note: "The full book, kept on your own device." },
+  print: { label: "Printed book", note: `Printed to order and delivered to your address within 2 weeks of payment approval. Includes online reading; PDF separate. Shipping ${formatTRY(FLAT_SHIPPING_TRY)}.` },
+};
+
 export const EDITION_COPY: Record<EbookEdition, { label: string; note: string }> = {
   online: { label: "Online oku", note: "Tarayıcıda, sayfa çevirerek. İndirme yok." },
   pdf: { label: "PDF indir", note: "Tam kitap, kendi cihazında saklanır." },

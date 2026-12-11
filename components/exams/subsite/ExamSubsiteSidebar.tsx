@@ -3,6 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BarChart3, BookOpen, ChevronDown, ClipboardList, Home, Library, Timer, Users, type LucideIcon } from "lucide-react";
 import { SUBSITE_SECTIONS, sectionForPath, subsiteHref, type SubsiteSectionKey } from "@/lib/exam-subsite";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const ICONS: Record<SubsiteSectionKey, LucideIcon> = {
   home: Home,
@@ -18,6 +20,8 @@ type Exam = { slug: string; name: string; color: string };
 
 /** Desktop sidebar for an exam subsite: exam switcher, YÖKDİL tracks, sections (active = solid pill). */
 export function ExamSubsiteSidebar({ exam, exams, tracks, hideSections = false }: { exam: Exam; exams: Exam[]; tracks: { slug: string; label: string }[]; hideSections?: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const pathname = usePathname();
   const current = sectionForPath(pathname, exam.slug) ?? "home";
   return (
@@ -27,7 +31,7 @@ export function ExamSubsiteSidebar({ exam, exams, tracks, hideSections = false }
           <span className="size-2.5 shrink-0 rounded-full" style={{ background: exam.color }} aria-hidden="true" />
           <span className="flex-1 truncate">{exam.name}</span>
           <ChevronDown size={16} aria-hidden="true" className="text-[color:var(--muted)] transition group-open:rotate-180" />
-          <span className="sr-only">: sınav değiştir</span>
+          <span className="sr-only">{L(": sınav değiştir", ": change exam")}</span>
         </summary>
         <ul className="absolute inset-x-0 top-full z-40 mt-2 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-1.5 shadow-[0_18px_40px_rgb(var(--shadow-rgb)/.16)]">
           {exams.map((e) => (
@@ -60,10 +64,10 @@ export function ExamSubsiteSidebar({ exam, exams, tracks, hideSections = false }
       ) : null}
 
       {hideSections ? (
-        <p className="px-1 text-sm text-[color:var(--muted)]">Çalışmak istediğin alanı seç.</p>
+        <p className="px-1 text-sm text-[color:var(--muted)]">{L("Çalışmak istediğin alanı seç.", "Choose the field you want to study.")}</p>
       ) : (
-        <nav aria-label={`${exam.name} bölümleri`}>
-          <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[.14em] text-[color:var(--muted)]">Menü</p>
+        <nav aria-label={L(`${exam.name} bölümleri`, `${exam.name} sections`)}>
+          <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[.14em] text-[color:var(--muted)]">{L("Menü", "Menu")}</p>
           <ul className="grid gap-1">
             {SUBSITE_SECTIONS.map((s) => {
               const on = current === s.key;
@@ -76,7 +80,7 @@ export function ExamSubsiteSidebar({ exam, exams, tracks, hideSections = false }
                     className={`flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-semibold transition ${on ? "bg-[color:var(--accent)] text-[color:var(--on-accent)] shadow-[0_6px_16px_-8px_rgb(var(--accent-rgb)/.7)]" : "text-[color:var(--muted)] hover:bg-[color:var(--canvas)] hover:text-[color:var(--foreground)]"}`}
                   >
                     <Icon size={18} aria-hidden="true" />
-                    {s.label}
+                    {L(s.label, s.labelEn)}
                   </Link>
                 </li>
               );

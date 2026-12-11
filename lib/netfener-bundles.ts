@@ -98,3 +98,13 @@ export function bundleBooks(bundle: NetfenerBundle) {
     .map((slug) => NETFENER_EBOOKS.find((book) => book.slug === slug))
     .filter((book): book is (typeof NETFENER_EBOOKS)[number] => Boolean(book));
 }
+
+/** English title, subtitle and description for each bundle, for the site in English. */
+export const BUNDLE_EN: Record<string, { title: string; subtitle: string; description: string }> = {
+  "set-paragraf-serisi": { title: "Reading Series", subtitle: "Paragrafın Işığını Yak 1 + 2", description: "The whole reading section: from core paragraph skills to comparing two texts and evaluating assumptions and arguments, in 20 units, 80 original texts and 400 questions." },
+  "set-yds-tam": { title: "Complete YDS Set", subtitle: "Grammar + Vocabulary + Reading", description: "The three pillars of YDS in one pack: the grammar book that shows sentence structure, 125 word families and the two-volume reading series." },
+  "set-yokdil-saglik": { title: "YÖKDİL Health Set", subtitle: "Field book + Vocabulary + Reading", description: "For health sciences candidates: the field’s own book, academic vocabulary work and the reading book that teaches decisions in paragraph questions." },
+  "set-yokdil-fen": { title: "YÖKDİL Science Set", subtitle: "Field book + Vocabulary + Reading", description: "For natural sciences candidates: the language of scientific texts, academic vocabulary work and deciding in reading questions." },
+  "set-yokdil-sosyal": { title: "YÖKDİL Social Set", subtitle: "Field book + Vocabulary + Reading", description: "For social sciences candidates: claims and evidence in social texts, academic vocabulary work and reading decisions." },
+  "set-yds-10-deneme": { title: "10 Original YDS Mocks", subtitle: "YDS Mocks Set 1 + Set 2", description: "10 full mocks in the YDS format and 800 original questions: both sets, with an answer sheet for each mock, answer keys and a Turkish solution for every question." },
+};

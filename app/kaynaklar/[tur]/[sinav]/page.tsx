@@ -13,17 +13,23 @@ import { PageHero } from "@/components/ui/PageHero";
 import { getAuthContext } from "@/server/auth/context";
 import { getPlanAccess } from "@/server/services/plans.service";
 import { RESOURCE_EXAMS, RESOURCE_TYPES, listResources } from "@/server/services/resources.service";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ tur: string; sinav: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { tur, sinav } = await params;
   const type = RESOURCE_TYPES.find((t) => t.slug === tur);
   const exam = RESOURCE_EXAMS.find((e) => e.slug === sinav);
-  return { title: type && exam ? `${exam.label} — ${type.label}` : "Kaynaklar" };
+  return { title: type && exam ? `${L(exam.label, exam.labelEn)} — ${L(type.label, type.labelEn)}` : L("Kaynaklar", "Resources") };
 }
 
 export default async function ResourceListPage({ params }: Props) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { tur, sinav } = await params;
   const type = RESOURCE_TYPES.find((t) => t.slug === tur);
   const exam = RESOURCE_EXAMS.find((e) => e.slug === sinav);
@@ -32,7 +38,7 @@ export default async function ResourceListPage({ params }: Props) {
   if (!canOpenExam(allowed, exam.slug)) {
     return (
       <main className="inner-page mx-auto w-full max-w-[1100px] px-4 py-14 sm:px-6 lg:px-8">
-        <OutsideInterestsNotice interests={interests} examName={exam.label.replace(" Kaynakları", "")} />
+        <OutsideInterestsNotice interests={interests} examName={L(exam.label, exam.labelEn).replace(" Kaynakları", "").replace(" Resources", "")} />
       </main>
     );
   }
@@ -50,22 +56,22 @@ export default async function ResourceListPage({ params }: Props) {
 
   return (
     <main className="inner-page mx-auto w-full max-w-[1100px] px-4 py-14 sm:px-6 lg:px-8">
-      <Link href={`/kaynaklar/${type.slug}`} className="ghost-button mb-4 -ml-4">← {type.label}</Link>
+      <Link href={`/kaynaklar/${type.slug}`} className="ghost-button mb-4 -ml-4">← {L(type.label, type.labelEn)}</Link>
       <PageHero>
-        <p className="eyebrow">{type.label}</p>
-        <h1 className="page-title">{exam.label}</h1>
+        <p className="eyebrow">{L(type.label, type.labelEn)}</p>
+        <h1 className="page-title">{L(exam.label, exam.labelEn)}</h1>
       </PageHero>
       {denemeSets ? <DenemeSetShowcase offer={bundleOffers["set-yds-10-deneme"]} /> : null}
       <NetfenerEbooks books={bundledBooks} signedIn={Boolean(user)} offers={offers} />
       {needsLogin ? (
         <div className="panel mt-8 text-center">
-          <p className="font-bold">Kayıtlı kaynaklarını görmek için giriş yap.</p>
-          <Link href={`/sign-in?next=${encodeURIComponent(`/kaynaklar/${type.slug}/${exam.slug}`)}`} className="primary-button mt-5">Giriş Yap</Link>
+          <p className="font-bold">{L("Kayıtlı kaynaklarını görmek için giriş yap.", "Sign in to see your saved resources.")}</p>
+          <Link href={`/sign-in?next=${encodeURIComponent(`/kaynaklar/${type.slug}/${exam.slug}`)}`} className="primary-button mt-5">{L("Giriş Yap", "Sign in")}</Link>
         </div>
       ) : items.length === 0 && bundledBooks.length > 0 ? null : items.length === 0 ? (
         <div className="panel mt-8 text-center">
-          <p className="font-bold">Bu bölüme {exam.label.replace(" Kaynakları", "")} için kaynak çok yakında eklenecek.</p>
-          <Link href="/kaynaklar/e-kitaplar" className="secondary-button mt-5">Diğer kaynaklara göz at</Link>
+          <p className="font-bold">{L(`Bu bölüme ${exam.label.replace(" Kaynakları", "")} için kaynak çok yakında eklenecek.`, `${exam.labelEn.replace(" Resources", "")} resources are coming to this section very soon.`)}</p>
+          <Link href="/kaynaklar/e-kitaplar" className="secondary-button mt-5">{L("Diğer kaynaklara göz at", "Browse other resources")}</Link>
         </div>
       ) : (
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -76,7 +82,7 @@ export default async function ResourceListPage({ params }: Props) {
               {item.description ? <p className="text-sm leading-6 text-[color:var(--muted)]">{item.description}</p> : null}
               <div className="mt-auto pt-2">
                 {item.href === "#" ? (
-                  <p className="text-sm text-[color:var(--muted)]">İndirme bağlantısı yakında eklenecek.</p>
+                  <p className="text-sm text-[color:var(--muted)]">{L("İndirme bağlantısı yakında eklenecek.", "The download link is coming soon.")}</p>
                 ) : item.external ? (
                   <a href={item.href} target="_blank" rel="noopener noreferrer" className="primary-button text-xs">{item.cta} ↗</a>
                 ) : (

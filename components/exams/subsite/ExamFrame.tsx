@@ -3,7 +3,8 @@ import { getAuthContext } from "@/server/auth/context";
 import { db } from "@/server/db";
 import { EXAM_META } from "@/lib/exam-types";
 import { PLATFORM_EXAMS } from "@/lib/platform";
-import { TRACK_LABELS, YOKDIL_CODES, isYokdil } from "@/lib/exam-subsite";
+import { TRACK_LABELS, TRACK_LABELS_EN, YOKDIL_CODES, isYokdil } from "@/lib/exam-subsite";
+import { getLocale } from "@/lib/i18n-server";
 import { ExamSubsiteBar } from "./ExamSubsiteBar";
 import { ExamSubsiteSidebar } from "./ExamSubsiteSidebar";
 
@@ -25,7 +26,8 @@ export async function loadSubsiteNav(where: { slug?: string; id?: string }) {
   };
 }
 async function yokdilTracks() {
-  return (await db.examType.findMany({ where: { code: { in: [...YOKDIL_CODES] }, active: true }, orderBy: { displayOrder: "asc" }, select: { slug: true, code: true } })).map((t) => ({ slug: t.slug, label: TRACK_LABELS[t.code as keyof typeof TRACK_LABELS] }));
+  const labels = (await getLocale()) === "en" ? TRACK_LABELS_EN : TRACK_LABELS;
+  return (await db.examType.findMany({ where: { code: { in: [...YOKDIL_CODES] }, active: true }, orderBy: { displayOrder: "asc" }, select: { slug: true, code: true } })).map((t) => ({ slug: t.slug, label: labels[t.code as keyof typeof TRACK_LABELS] }));
 }
 const EXAMS = PLATFORM_EXAMS.map((e) => ({ slug: e.slug, name: e.name, color: e.color }));
 

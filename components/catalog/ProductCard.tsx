@@ -6,12 +6,20 @@ import { formatTRY } from "@/lib/pricing";
 import { EXAM_META } from "@/lib/exam-types";
 import type { ExamCode } from "@/lib/generated/prisma/enums";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 const LEVEL_LABEL: Record<string, string> = {
   BEGINNER_TO_ADVANCED: "Başlangıçtan ileri seviyeye",
   INTERMEDIATE_ADVANCED: "Orta ve ileri seviye",
   JUNIOR: "Başlangıç",
   SENIOR: "İleri seviye",
+};
+const LEVEL_LABEL_EN: Record<string, string> = {
+  BEGINNER_TO_ADVANCED: "Beginner to advanced",
+  INTERMEDIATE_ADVANCED: "Intermediate and advanced",
+  JUNIOR: "Beginner",
+  SENIOR: "Advanced",
 };
 type ProductCardData = {
   id: string;
@@ -26,7 +34,9 @@ type ProductCardData = {
   examType: { name: string; code: ExamCode } | null;
 };
 
-export function ProductCard({ product, isFavorite = false }: { product: ProductCardData; isFavorite?: boolean }) {
+export async function ProductCard({ product, isFavorite = false }: { product: ProductCardData; isFavorite?: boolean }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const palette = product.examType
     ? EXAM_META[product.examType.code]
     : undefined;
@@ -51,13 +61,13 @@ export function ProductCard({ product, isFavorite = false }: { product: ProductC
         </div>
         <h3 className="font-extrabold">{product.title}</h3>
         <p className="mt-auto text-sm font-bold text-[color:var(--accent-strong)]">
-          {product.examType?.name ?? "İngilizce"}
+          {product.examType?.name ?? L("İngilizce", "English")}
         </p>
       </div>
       <div className="flex flex-1 flex-col gap-4 p-6">
         {product.level ? (
           <p className="text-xs font-semibold text-[color:var(--muted)]">
-            {LEVEL_LABEL[product.level] ?? product.level}
+            {(locale === "en" ? LEVEL_LABEL_EN : LEVEL_LABEL)[product.level] ?? product.level}
           </p>
         ) : null}
         {product.subtitle ? (
@@ -83,7 +93,7 @@ export function ProductCard({ product, isFavorite = false }: { product: ProductC
           />
         </div>
         <span className="primary-button w-full">
-          İçeriği incele <ArrowUpRight size={18} aria-hidden="true" />
+          {L("İçeriği incele", "See the contents")} <ArrowUpRight size={18} aria-hidden="true" />
         </span>
       </div>
     </Link>

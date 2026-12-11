@@ -7,15 +7,19 @@ import { ebookPageCount } from "@/server/services/ebook-pages.service";
 import { isEbookFreePromoActive } from "@/lib/netfener-ebook-promo";
 import { ebookLibraryHref } from "@/lib/ebook-library";
 import { FlipBook } from "@/components/reader/FlipBook";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 export const runtime = "nodejs";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const book = findNetfenerEbook((await params).slug);
   return {
-    title: book ? `${book.title} — Online oku` : "Kitap bulunamadı",
+    title: book ? L(`${book.title} — Online oku`, `${book.title} — Read online`) : L("Kitap bulunamadı", "Book not found"),
     // A reader only its buyer can open has nothing to offer a crawler.
     robots: { index: false, follow: false },
   };

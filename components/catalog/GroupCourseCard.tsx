@@ -5,13 +5,15 @@ import { discountPercent, formatTRY } from "@/lib/pricing";
 import { EXAM_META } from "@/lib/exam-types";
 import { displayFont } from "@/lib/display-font";
 import type { ExamCode } from "@/lib/generated/prisma/enums";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 export type GroupCategory = "PREP_GROUP" | "TRANSLATION_SUPPORT" | "MOCK_CAMP";
 
-export const GROUP_SECTIONS: { category: GroupCategory; title: string; word: string; blurb: string; icon: typeof GraduationCap }[] = [
-  { category: "PREP_GROUP", title: "Hazırlık Grupları", word: "Hazırlık", blurb: "Konu anlatımından sınav gününe, baştan sona hazırlık.", icon: GraduationCap },
-  { category: "TRANSLATION_SUPPORT", title: "Destekleyici Gruplar", word: "Destek", blurb: "Çeviri ve eksik konular için tamamlayıcı dersler.", icon: Languages },
-  { category: "MOCK_CAMP", title: "Soru & Deneme Grupları", word: "Soru & Deneme", blurb: "Bol soru, deneme sınavı ve ayrıntılı çözüm.", icon: ClipboardCheck },
+export const GROUP_SECTIONS: { category: GroupCategory; title: string; word: string; blurb: string; titleEn: string; wordEn: string; blurbEn: string; icon: typeof GraduationCap }[] = [
+  { category: "PREP_GROUP", title: "Hazırlık Grupları", word: "Hazırlık", blurb: "Konu anlatımından sınav gününe, baştan sona hazırlık.", titleEn: "Preparation Groups", wordEn: "Prep", blurbEn: "Full preparation, from lessons to exam day.", icon: GraduationCap },
+  { category: "TRANSLATION_SUPPORT", title: "Destekleyici Gruplar", word: "Destek", blurb: "Çeviri ve eksik konular için tamamlayıcı dersler.", titleEn: "Support Groups", wordEn: "Support", blurbEn: "Extra lessons for translation and the topics you are missing.", icon: Languages },
+  { category: "MOCK_CAMP", title: "Soru & Deneme Grupları", word: "Soru & Deneme", blurb: "Bol soru, deneme sınavı ve ayrıntılı çözüm.", titleEn: "Question & Mock Groups", wordEn: "Questions & Mocks", blurbEn: "Lots of questions, mock exams and detailed solutions.", icon: ClipboardCheck },
 ];
 
 const LEVEL_LABEL: Record<string, string> = {
@@ -19,6 +21,12 @@ const LEVEL_LABEL: Record<string, string> = {
   INTERMEDIATE_ADVANCED: "Orta ve İleri Seviye",
   JUNIOR: "Başlangıç",
   SENIOR: "İleri Seviye",
+};
+const LEVEL_LABEL_EN: Record<string, string> = {
+  BEGINNER_TO_ADVANCED: "Beginner to Advanced",
+  INTERMEDIATE_ADVANCED: "Intermediate and Advanced",
+  JUNIOR: "Beginner",
+  SENIOR: "Advanced",
 };
 
 export type GroupCourse = {
@@ -41,15 +49,17 @@ export type GroupCourse = {
  * below, the name and the price. A course's own poster image is used when it has one. Courses with
  * no exam take the site's green.
  */
-export function GroupCourseCard({ course }: { course: GroupCourse }) {
+export async function GroupCourseCard({ course }: { course: GroupCourse }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const section = GROUP_SECTIONS.find((s) => s.category === course.category) ?? GROUP_SECTIONS[0];
   const meta = course.examType ? EXAM_META[course.examType.code] : undefined;
   const from = meta?.from ?? "var(--brand)";
   const to = meta?.to ?? "var(--brand-strong)";
-  const label = meta?.shortLabel ?? course.examType?.name ?? "İngilizce";
+  const label = meta?.shortLabel ?? course.examType?.name ?? L("İngilizce", "English");
   const Icon = section.icon;
   const percent = discountPercent(String(course.basePrice), String(course.salePrice));
-  const level = course.level ? LEVEL_LABEL[course.level] ?? null : null;
+  const level = course.level ? (locale === "en" ? LEVEL_LABEL_EN : LEVEL_LABEL)[course.level] ?? null : null;
   return (
     <Link
       href={`/packages/${course.slug}`}
@@ -70,9 +80,9 @@ export function GroupCourseCard({ course }: { course: GroupCourse }) {
             <div className="relative flex h-full flex-col">
               <div className="flex items-start justify-between gap-3">
                 <span className="text-lg font-extrabold tracking-tight">{label}</span>
-                <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold backdrop-blur-sm ring-1 ring-white/30">{course.badgeLabel ?? "Kayıtlar açık"}</span>
+                <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold backdrop-blur-sm ring-1 ring-white/30">{course.badgeLabel ?? L("Kayıtlar açık", "Enrolment open")}</span>
               </div>
-              <p className={`${displayFont.className} mt-auto text-[clamp(30px,3vw,40px)] uppercase leading-[.95]`}>{section.word}</p>
+              <p className={`${displayFont.className} mt-auto text-[clamp(30px,3vw,40px)] uppercase leading-[.95]`}>{L(section.word, section.wordEn)}</p>
               {course.subtitle ? <p className="mt-1.5 line-clamp-2 max-w-[30ch] text-[13px] font-medium leading-snug text-white/85">{course.subtitle}</p> : null}
               <div className="mt-4 flex items-center justify-between gap-3">
                 {level ? <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold ring-1 ring-white/30 backdrop-blur-sm">{level}</span> : <span />}

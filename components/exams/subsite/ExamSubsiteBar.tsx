@@ -3,6 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BarChart3, BookOpen, ChevronDown, ClipboardList, Home, Library, Timer, Users, type LucideIcon } from "lucide-react";
 import { SUBSITE_SECTIONS, sectionForPath, subsiteHref, type SubsiteSectionKey } from "@/lib/exam-subsite";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const ICONS: Record<SubsiteSectionKey, LucideIcon> = {
   home: Home,
@@ -18,6 +20,8 @@ type Exam = { slug: string; name: string; color: string };
 
 /** Sticky subsite bar: exam switcher, YÖKDİL track switch and section navigation (active = solid pill). */
 export function ExamSubsiteBar({ exam, exams, tracks, hideSections = false, sharedOnly = false, wrapperClassName }: { exam: Exam; exams: Exam[]; tracks: { slug: string; label: string }[]; hideSections?: boolean; sharedOnly?: boolean; wrapperClassName?: string }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const pathname = usePathname();
   const current = sectionForPath(pathname, exam.slug);
   // On shared pages (dashboard, lesson reader) the bar only appears where the page belongs to an exam section.
@@ -30,7 +34,7 @@ export function ExamSubsiteBar({ exam, exams, tracks, hideSections = false, shar
             <span className="size-2.5 rounded-full" style={{ background: exam.color }} aria-hidden="true" />
             {exam.name}
             <ChevronDown size={16} aria-hidden="true" className="transition group-open:rotate-180" />
-            <span className="sr-only">: sınav değiştir</span>
+            <span className="sr-only">{L(": sınav değiştir", ": change exam")}</span>
           </summary>
           <ul className="absolute left-0 top-full z-40 mt-2 w-56 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-1.5 shadow-[0_18px_40px_rgb(var(--shadow-rgb)/.16)]">
             {exams.map((e) => (
@@ -43,7 +47,7 @@ export function ExamSubsiteBar({ exam, exams, tracks, hideSections = false, shar
             ))}
           </ul>
         </details>
-        {hideSections ? <p className="text-sm text-[color:var(--muted)]">Çalışmak istediğin alanı seç</p> : <nav aria-label={`${exam.name} bölümleri`} className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
+        {hideSections ? <p className="text-sm text-[color:var(--muted)]">{L("Çalışmak istediğin alanı seç", "Choose the field you want to study")}</p> : <nav aria-label={L(`${exam.name} bölümleri`, `${exam.name} sections`)} className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
           {SUBSITE_SECTIONS.map((s) => {
             const href = subsiteHref(exam.slug, s.key);
             const on = current === s.key;
@@ -56,7 +60,7 @@ export function ExamSubsiteBar({ exam, exams, tracks, hideSections = false, shar
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-2 text-sm font-semibold transition ${on ? "bg-[color:var(--accent)] text-[color:var(--on-accent)] shadow-[0_6px_16px_-8px_rgb(var(--accent-rgb)/.7)]" : "text-[color:var(--muted)] hover:bg-[color:var(--canvas)] hover:text-[color:var(--foreground)]"}`}
               >
                 <Icon size={16} aria-hidden="true" />
-                {s.label}
+                {L(s.label, s.labelEn)}
               </Link>
             );
           })}

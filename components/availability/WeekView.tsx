@@ -8,7 +8,9 @@ import {
 } from "@/lib/availability";
 import { SlotCard } from "./SlotCard";
 import type { GroupSlot } from "@/server/services/group-availability.service";
-export function WeekView({
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+export async function WeekView({
   week,
   slots,
   admin = false,
@@ -19,6 +21,8 @@ export function WeekView({
   admin?: boolean;
   exam?: GroupExamFilter;
 }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const range = weekRange(week),
     base = admin ? "/admin/group-availability" : "/group-lessons";
   const href = (target: string) =>
@@ -26,29 +30,29 @@ export function WeekView({
   return (
     <>
       <nav
-        aria-label="Hafta seçimi"
+        aria-label={L("Hafta seçimi", "Choose a week")}
         className="my-7 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
       >
         <Link
           className="order-2 min-h-11 rounded-lg px-3 py-3 text-sm font-bold hover:bg-slate-100 sm:order-1"
           href={href(range.previous)}
         >
-          ‹ Önceki hafta
+          {L("‹ Önceki hafta", "‹ Previous week")}
         </Link>
         <div className="order-1 text-center sm:order-2">
-          <p className="font-bold">Bu haftanın dersleri</p>
+          <p className="font-bold">{L("Bu haftanın dersleri", "This week’s lessons")}</p>
           <Link
             className="text-sm text-blue-700 underline"
             href={!admin && exam ? `${base}?exam=${exam}` : base}
           >
-            Bu hafta
+            {L("Bu hafta", "This week")}
           </Link>
         </div>
         <Link
           className="order-3 min-h-11 rounded-lg px-3 py-3 text-sm font-bold hover:bg-slate-100"
           href={href(range.next)}
         >
-          Sonraki hafta ›
+          {L("Sonraki hafta ›", "Next week ›")}
         </Link>
         {admin && (
           <form className="order-4 flex w-full flex-wrap items-end gap-2">
@@ -61,16 +65,16 @@ export function WeekView({
                 defaultValue={localDate(range.start)}
               />
             </label>
-            <button className="secondary-button">Haftayı göster</button>
+            <button className="secondary-button">{L("Haftayı göster", "Show the week")}</button>
           </form>
         )}
       </nav>
       <p className="mb-4 text-sm text-slate-500">
-        Tüm saatler Türkiye saatiyle (Europe/Istanbul).
+        {L("Tüm saatler Türkiye saatiyle (Europe/Istanbul).", "All times are Turkey time (Europe/Istanbul).")}
       </p>
       {!slots.length ? (
         <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-600">
-          Bu hafta planlanmış grup dersi yok. Sonraki haftaya göz atın.
+          {L("Bu hafta planlanmış grup dersi yok. Sonraki haftaya göz atın.", "No group lessons are scheduled this week. Take a look at next week.")}
         </div>
       ) : (
         <div className="grid items-start gap-7 md:grid-cols-2 xl:grid-cols-3">
@@ -82,10 +86,12 @@ export function WeekView({
                     ? lessonDate(
                         slots.find((s) => localDate(s.startsAt) === day)!
                           .startsAt,
+                        locale,
                       )
                     : lessonWeekday(
                         slots.find((s) => localDate(s.startsAt) === day)!
                           .startsAt,
+                        locale,
                       )}
                 </h2>
                 <div className="space-y-4">
@@ -97,6 +103,7 @@ export function WeekView({
                         slot={slot}
                         admin={admin}
                         weekdayOnly={!admin}
+                        locale={locale}
                       />
                     ))}
                 </div>
