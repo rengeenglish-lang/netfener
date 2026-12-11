@@ -5,8 +5,13 @@ import { safeNextPath } from "@/lib/availability";
 import { db } from "@/server/db";
 import { staffLandingPath, studentLandingPath } from "@/server/services/exam-subsite.service";
 import { recordRegistrationAttribution } from "@/server/services/seo/conversions.service";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Giriş tamamlanıyor", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Giriş tamamlanıyor", "Completing sign-in"), robots: { index: false, follow: false } };
+}
 
 /** Post-Google hop: records the article attribution for brand-new accounts, then sends the user on. */
 export default async function CompleteSignIn({ searchParams }: { searchParams: Promise<{ next?: string; src?: string }> }) {

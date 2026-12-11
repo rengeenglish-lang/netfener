@@ -11,18 +11,24 @@ import { favoriteProductIds } from "@/server/services/favorites.service";
 import { ModuleAccordion } from "@/components/course/ModuleAccordion";
 import { LiveSessionSchedule } from "@/components/course/LiveSessionSchedule";
 import { EXAM_META } from "@/lib/exam-types";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Paket Bulunamadı" };
-  const description = product.shortDescription ?? `${product.title} — Netfener'den sınav hazırlık paketi.`;
+  if (!product) return { title: L("Paket Bulunamadı", "Package not found") };
+  const description = locale === "en" ? `${product.title} — an exam preparation package from Netfener.` : product.shortDescription ?? `${product.title} — Netfener'den sınav hazırlık paketi.`;
   return { title: product.title, description, openGraph: { title: product.title, description, type: "website" } };
 }
 
 export default async function PackageDetailPage({ params }: Props) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
@@ -64,7 +70,7 @@ export default async function PackageDetailPage({ params }: Props) {
                 />
               ) : null}
               <div>
-                <p className="eyebrow mb-4">Ders İçeriği</p>
+                <p className="eyebrow mb-4">{L("Ders İçeriği", "Course content")}</p>
                 <ModuleAccordion modules={product.course.modules} />
               </div>
             </div>
@@ -94,7 +100,7 @@ export default async function PackageDetailPage({ params }: Props) {
           <p className="text-3xl font-extrabold text-[color:var(--foreground)]">
             {formatTRY(String(product.salePrice))}
           </p>
-          <p className="text-xs text-[color:var(--muted)]">KDV Dahildir</p>
+          <p className="text-xs text-[color:var(--muted)]">{L("KDV Dahildir", "VAT included")}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <AddToCartButton productId={product.id} />
             <FavoriteButton productId={product.id} initial={isFavorite} title={product.title} variant="full" />
@@ -104,13 +110,13 @@ export default async function PackageDetailPage({ params }: Props) {
               <li>
                 ✓{" "}
                 {product.course.deliveryFormat === "HYBRID"
-                  ? "Kayıtlı ders + canlı ders"
+                  ? L("Kayıtlı ders + canlı ders", "Recorded + live lessons")
                   : product.course.deliveryFormat === "LIVE_ONLY"
-                    ? "Sadece canlı ders"
-                    : "Sadece kayıtlı ders"}
+                    ? L("Sadece canlı ders", "Live lessons only")
+                    : L("Sadece kayıtlı ders", "Recorded lessons only")}
               </li>
-              <li>✓ Kendi hızınızda çalışma imkânı</li>
-              <li>✓ Sınav formatında denemeler</li>
+              <li>✓ {L("Kendi hızınızda çalışma imkânı", "Study at your own pace")}</li>
+              <li>✓ {L("Sınav formatında denemeler", "Mocks in the exam format")}</li>
             </ul>
           ) : null}
         </aside>

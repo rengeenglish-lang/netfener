@@ -6,12 +6,19 @@ import { formatTRY } from "@/lib/pricing";
 import { kdvIncludedIn, KDV_RATE_PERCENT } from "@/lib/tax";
 import { PrintButton } from "@/components/orders/PrintButton";
 import { Logo } from "@/components/brand/Logo";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Sipariş Makbuzu" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Sipariş Makbuzu", "Order receipt") };
+}
 
 type Props = { params: Promise<{ id: string }> };
 
 export default async function OrderReceiptPage({ params }: Props) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { id } = await params;
   const order = await db.order.findUnique({
     where: { id },
@@ -34,7 +41,7 @@ export default async function OrderReceiptPage({ params }: Props) {
     <main className="inner-page mx-auto w-full max-w-[700px] px-4 py-14 sm:px-6 lg:px-8 print:py-6">
       <div className="mb-6 flex items-center justify-between print:hidden">
         <div>
-          <p className="eyebrow">Sipariş Makbuzu</p>
+          <p className="eyebrow">{L("Sipariş Makbuzu", "Order receipt")}</p>
           <h1 className="page-title">Makbuz</h1>
         </div>
         <PrintButton />
@@ -45,11 +52,11 @@ export default async function OrderReceiptPage({ params }: Props) {
           <div>
             <Logo size={36} />
             <p className="text-xs text-[color:var(--muted)]">
-              IELTS · TOEFL · PTE · YDS · YÖKDİL Online Dersler
+              {L("IELTS · TOEFL · PTE · YDS · YÖKDİL Online Dersler", "IELTS · TOEFL · PTE · YDS · YÖKDİL Online Courses")}
             </p>
           </div>
           <div className="text-right text-xs text-[color:var(--muted)]">
-            <p>Sipariş No: {order.id}</p>
+            <p>{L("Sipariş No:", "Order no.:")} {order.id}</p>
             <p>{formatter.format(order.createdAt)}</p>
           </div>
         </div>
@@ -66,14 +73,14 @@ export default async function OrderReceiptPage({ params }: Props) {
           className="overflow-x-auto"
           tabIndex={0}
           role="region"
-          aria-label="Tabloyu yatay kaydırın"
+          aria-label={L("Tabloyu yatay kaydırın", "Scroll the table sideways")}
         >
           <table className="dashboard-table mt-6">
             <thead>
               <tr>
-                <th>Ürün</th>
-                <th>Adet</th>
-                <th>Tutar</th>
+                <th>{L("Ürün", "Item")}</th>
+                <th>{L("Adet", "Qty")}</th>
+                <th>{L("Tutar", "Amount")}</th>
               </tr>
             </thead>
             <tbody>
@@ -90,36 +97,35 @@ export default async function OrderReceiptPage({ params }: Props) {
 
         <div className="mt-4 space-y-1 border-t border-[color:var(--border)] pt-4 text-sm">
           <div className="flex justify-between text-[color:var(--muted)]">
-            <span>Ara Toplam</span>
+            <span>{L("Ara Toplam", "Subtotal")}</span>
             <span>{formatTRY(String(order.subtotal))}</span>
           </div>
           {Number(order.discountTotal) > 0 ? (
             <div className="flex justify-between font-semibold text-[color:var(--success)]">
               <span>
-                İndirim{order.couponCode ? ` (${order.couponCode})` : ""}
+                {L("İndirim", "Discount")}{order.couponCode ? ` (${order.couponCode})` : ""}
               </span>
               <span>-{formatTRY(String(order.discountTotal))}</span>
             </div>
           ) : null}
           {Number(order.shippingTotal) > 0 ? (
             <div className="flex justify-between text-[color:var(--muted)]">
-              <span>Kargo</span>
+              <span>{L("Kargo", "Shipping")}</span>
               <span>{formatTRY(String(order.shippingTotal))}</span>
             </div>
           ) : null}
           <div className="flex justify-between text-[color:var(--muted)]">
-            <span>KDV (%{KDV_RATE_PERCENT}, fiyata dahildir)</span>
+            <span>{L(`KDV (%${KDV_RATE_PERCENT}, fiyata dahildir)`, `VAT (${KDV_RATE_PERCENT}%, included in the price)`)}</span>
             <span>{formatTRY(kdvTotal)}</span>
           </div>
           <div className="flex justify-between border-t border-[color:var(--border)] pt-2 text-base font-extrabold text-[color:var(--foreground)]">
-            <span>Genel Toplam (KDV Dahil)</span>
+            <span>{L("Genel Toplam (KDV Dahil)", "Grand total (VAT included)")}</span>
             <span>{formatTRY(String(order.total))}</span>
           </div>
         </div>
 
         <p className="mt-6 text-center text-xs text-[color:var(--muted)]">
-          Bu sayfa sipariş özetidir; faturanız ödeme onaylandığında Siparişlerim sayfasından indirilebilir. Ödeme durumu:{" "}
-          {order.payment?.status === "SUCCEEDED" ? "Ödendi" : "Beklemede"}.
+          {L("Bu sayfa sipariş özetidir; faturanız ödeme onaylandığında Siparişlerim sayfasından indirilebilir. Ödeme durumu:", "This page is an order summary; your invoice can be downloaded from My Orders once payment is approved. Payment status:")}{" "}{order.payment?.status === "SUCCEEDED" ? L("Ödendi", "Paid") : L("Beklemede", "Pending")}.
         </p>
       </div>
     </main>
