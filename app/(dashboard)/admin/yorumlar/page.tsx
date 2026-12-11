@@ -8,8 +8,13 @@ import { listSiteReviewsForAdmin, reviewPromotionOn, videoUploadsAvailable } fro
 import { ReviewVideo } from "@/components/site-reviews/SiteReviewCard";
 import { PromotionToggle, ReviewModeration } from "@/components/site-reviews/AdminReviewActions";
 import { REWARD_PERCENT, TEXT_REWARD_MIN_CHARS, VIDEO_MAX_SECONDS } from "@/lib/site-reviews";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Yorumlar" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Yorumlar", "Reviews") };
+}
 
 const TABS = [
   { status: "PENDING", label: "Onay bekleyen" },

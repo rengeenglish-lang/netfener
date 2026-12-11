@@ -5,6 +5,8 @@ import { db } from "@/server/db";
 import { getQuestionForEdit } from "@/server/services/admin-diagnostic-questions.service";
 import { updateDiagnosticQuestionAction } from "@/app/actions/admin-diagnostic-questions";
 import { DiagnosticQuestionForm } from "@/components/admin/DiagnosticQuestionForm";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -32,4 +34,7 @@ export default async function EditDiagnosticQuestionPage({ params }: Props) {
   );
 }
 
-export const metadata: Metadata = { title: "Soruyu Düzenle" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Soruyu Düzenle", "Edit Question") };
+}

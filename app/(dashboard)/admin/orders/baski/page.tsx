@@ -2,8 +2,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { listPrintOrders } from "@/server/services/orders.service";
 import { isShippedProduct, formatShippingAddress, parseShippingAddress } from "@/lib/shipping";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Baskı Siparişleri" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Baskı Siparişleri", "Print Orders") };
+}
 
 /** The queue the print partner works from: paid orders with a book to print and post. */
 export default async function AdminPrintOrdersPage() {

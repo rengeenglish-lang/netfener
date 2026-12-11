@@ -1,9 +1,13 @@
 "use client";
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 /** Copies a ready-made Claude prompt to the clipboard. */
 export function CopyPromptButton({ text, label = "Prompt'u kopyala", primary = false }: { text: string; label?: string; primary?: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -20,7 +24,7 @@ export function CopyPromptButton({ text, label = "Prompt'u kopyala", primary = f
       }}
     >
       {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-      <span aria-live="polite">{copied ? "Kopyalandı" : label}</span>
+      <span aria-live="polite">{copied ? L("Kopyalandı", "Copied") : label}</span>
     </button>
   );
 }

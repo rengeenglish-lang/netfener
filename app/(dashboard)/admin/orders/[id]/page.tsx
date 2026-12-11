@@ -5,8 +5,13 @@ import { getOrderForAdmin } from "@/server/services/orders.service";
 import { markOrderPaidAction, markOrderCancelledAction, markOrderRefundedAction } from "@/app/actions/admin-orders";
 import { formatTRY } from "@/lib/pricing";
 import { formatShippingAddress, parseShippingAddress } from "@/lib/shipping";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Sipariş Detayı" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Sipariş Detayı", "Order Details") };
+}
 
 const STATUS_LABEL: Record<string, { label: string; className: string }> = {
   PENDING: { label: "Beklemede", className: "bg-slate-100 text-slate-600" },

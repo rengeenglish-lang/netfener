@@ -4,16 +4,20 @@ import type { Metadata } from "next";
 import { getTopicForEdit } from "@/server/services/admin-diagnostic-topics.service";
 import { updateDiagnosticTopicAction } from "@/app/actions/admin-diagnostic-topics";
 import { DiagnosticTopicForm } from "@/components/admin/DiagnosticTopicForm";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const topic = await getTopicForEdit(id);
-  return { title: topic ? topic.name : "Konuyu Düzenle" };
+  return { title: topic ? topic.name : t(await getLocale(), "Konuyu Düzenle", "Edit Topic") };
 }
 
 export default async function EditDiagnosticTopicPage({ params }: Props) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { id } = await params;
   const topic = await getTopicForEdit(id);
   if (!topic) notFound();
@@ -21,7 +25,7 @@ export default async function EditDiagnosticTopicPage({ params }: Props) {
   return (
     <div>
       <p className="eyebrow">
-        <Link href="/admin/diagnostik/konular" className="hover:underline">Seviye Tespit Konuları</Link> › {topic.name}
+        <Link href="/admin/diagnostik/konular" className="hover:underline">{L("Seviye Tespit Konuları", "Placement topics")}</Link> › {topic.name}
       </p>
       <h1 className="page-title">{topic.name}</h1>
       <div className="mt-8 max-w-2xl">

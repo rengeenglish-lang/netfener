@@ -6,8 +6,13 @@ import { listSuggestions } from "@/server/services/coaching/suggestions.service"
 import { SUGGESTION_KIND_LABEL, buildBatchPrompt, buildSuggestionPrompt } from "@/lib/coaching/suggestion-prompt";
 import { setSuggestionHandledAction } from "@/app/actions/admin-coaching";
 import { CopyPromptButton } from "@/components/admin/CopyPromptButton";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Gelen Koçluk Önerileri", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Gelen Koçluk Önerileri", "Coaching Suggestions"), robots: { index: false, follow: false } };
+}
 
 const KIND_STYLE: Record<string, string> = {
   SUGGESTION: "bg-emerald-50 text-emerald-900",

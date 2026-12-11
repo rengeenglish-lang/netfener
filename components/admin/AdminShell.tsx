@@ -61,16 +61,27 @@ import { StudentSidebar, type StudentSidebarInfo } from "@/components/dashboard/
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
-const DEFAULT_STUDENT_INFO: StudentSidebarInfo = {
+const defaultStudentInfo = (en: boolean): StudentSidebarInfo => ({
   firstName: null,
-  today: { eyebrow: "Bugün için", label: "Çalışmaya başla", href: "/dashboard/practice" },
+  today: en ? { eyebrow: "For today", label: "Start studying", href: "/dashboard/practice" } : { eyebrow: "Bugün için", label: "Çalışmaya başla", href: "/dashboard/practice" },
   steps: [],
-};
+});
 
 type Role = "STUDENT" | "TEACHER" | "ADMIN" | "SUPER_ADMIN";
 
 const NOTIFICATIONS_HREF = "/dashboard/notifications";
 /** Admin pages grouped by job; `adminOnly` pages are hidden from teachers. */
+/** English labels for the staff menu, keyed by group label and by link. */
+const STAFF_EN: Record<string, string> = {
+  GENEL: "GENERAL", "ÖĞRENCİLER": "STUDENTS", "KOÇLUK VE CANLI DERS": "COACHING AND LIVE LESSONS", "İÇERİK": "CONTENT", "SATIŞ": "SALES", PAZARLAMA: "MARKETING", AYARLAR: "SETTINGS",
+  "/admin": "Overview", "/admin/analitik": "Analytics", [NOTIFICATIONS_HREF]: "Notifications", "/admin/students": "Students", "/admin/ogretmen-basvurulari": "Teacher applications",
+  "/admin/mesajlar": "Student messages", "/admin/leads": "Incoming requests", "/admin/yorumlar": "Student reviews", "/admin/submissions": "Mock marking", "/admin/ielts-speaking": "IELTS Speaking marking",
+  "/admin/kocluk/oneriler": "Coaching suggestions", "/admin/group-availability": "Group availability", "/admin/konu-anlatim": "Topic lessons", "/admin/diagnostik/konular": "Placement: topics",
+  "/admin/diagnostik/sorular": "Placement: questions", "/admin/diagnostik/degerlendirmeler": "Placement: results", "/admin/kaynaklar": "Resources", "/admin/curricula": "250-hour programmes",
+  "/admin/orders": "Orders", "/admin/commerce": "Membership sales", "/admin/products": "Products", "/admin/coupons": "Coupons", "/admin/faturalar": "Invoices",
+  "/admin/testimonials": "Testimonials", "/admin/settings": "Payment settings", "/admin/legal": "Legal documents",
+};
+
 const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon: LucideIcon; adminOnly?: boolean }[] }[] = [
   {
     label: "GENEL",
@@ -217,7 +228,7 @@ function SidebarContent({
                     aria-expanded={open}
                     className="mb-1 flex w-full items-center justify-between rounded-md px-3 py-1 text-[10px] font-bold tracking-widest text-blue-200/80 transition hover:text-white"
                   >
-                    {group.label}
+                    {locale === "en" ? STAFF_EN[group.label] ?? group.label : group.label}
                     <ChevronDown size={14} aria-hidden="true" className={`transition-transform ${open ? "" : "-rotate-90"}`} />
                   </button>
                   {open ? (
@@ -231,7 +242,7 @@ function SidebarContent({
                           className={"dashboard-nav-item " + (active(href) ? "dashboard-nav-item-active" : "")}
                         >
                           <Icon size={17} aria-hidden="true" />
-                          {label}
+                          {locale === "en" ? STAFF_EN[href] ?? label : label}
                           <UnreadBadge href={href} count={unreadCount} />
                         </Link>
                       ))}
@@ -258,7 +269,7 @@ export function DashboardShell({
   role,
   examFamily = null,
   unreadCount = 0,
-  studentInfo = DEFAULT_STUDENT_INFO,
+  studentInfo: studentInfoProp,
   children,
 }: {
   role: Role;
@@ -269,6 +280,7 @@ export function DashboardShell({
 }) {
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
+  const studentInfo = studentInfoProp ?? defaultStudentInfo(locale === "en");
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const close = () => dialog.current?.close();
