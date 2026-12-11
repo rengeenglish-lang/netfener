@@ -46,6 +46,6 @@ export async function replyToTeacherMessage(messageId: string, staffId: string, 
     where: { id: messageId },
     data: { reply, repliedById: staffId, repliedAt: new Date() },
   });
-  await notify(message.studentId, { category: "MESSAGE", key: "message-replies", title: "Öğretmenin mesajını yanıtladı", body: reply.slice(0, 140), href: "/dashboard/mesajlar" });
+  await notify(message.studentId, { category: "MESSAGE", key: "message-replies", title: "Öğretmenin mesajını yanıtladı", body: reply.slice(0, 140), href: "/dashboard/mesajlar", en: { title: "Your teacher replied to your message", body: reply.slice(0, 140) } });
   return message;
 }

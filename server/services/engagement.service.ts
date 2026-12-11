@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/server/db";
 import { notify } from "@/server/services/notifications.service";
-import { BADGES, computeStreak, dayKey, earnedBadges, leaderboardName, weekStartKey, weeklyPoints, type BadgeStats, type WeeklyCounts } from "@/lib/engagement";
+import { BADGES, BADGE_EN, computeStreak, dayKey, earnedBadges, leaderboardName, weekStartKey, weeklyPoints, type BadgeStats, type WeeklyCounts } from "@/lib/engagement";
 
 /** Monday 00:00 in Istanbul (UTC+3 all year) as an instant. */
 const weekStartInstant = (now: Date) => new Date(`${weekStartKey(now)}T00:00:00+03:00`);
@@ -113,6 +113,10 @@ export async function syncEngagement(userId: string, now = new Date()) {
       title: fresh.length === 1 ? `Yeni rozet: ${first.emoji} ${first.title}` : `${fresh.length} yeni rozet kazandın!`,
       body: fresh.length === 1 ? first.description : fresh.map((k) => BADGES.find((b) => b.key === k)!.title).join(", "),
       href: "/dashboard/kocluk/basarilar",
+      en: {
+        title: fresh.length === 1 ? `New badge: ${first.emoji} ${BADGE_EN[first.key]?.[0] ?? first.title}` : `You earned ${fresh.length} new badges!`,
+        body: fresh.length === 1 ? BADGE_EN[first.key]?.[1] ?? first.description : fresh.map((k) => BADGE_EN[k]?.[0] ?? BADGES.find((b) => b.key === k)!.title).join(", "),
+      },
     });
   }
   const earned = await db.userBadge.findMany({ where: { userId }, select: { badgeKey: true, earnedAt: true } });

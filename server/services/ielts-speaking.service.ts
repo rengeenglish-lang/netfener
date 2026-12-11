@@ -105,6 +105,7 @@ export async function submitSpeaking(
       key: `ielts-speaking-new:${submission.id}`,
       title: "Yeni IELTS Speaking gönderimi",
       body: `${user.name} · ${title}`,
+      en: { title: "New IELTS Speaking submission", body: `${user.name} · ${title}` },
       href: `/admin/ielts-speaking/${submission.id}`,
     }).catch(() => null);
   }
@@ -164,6 +165,7 @@ export async function reviewSpeaking(id: string, reviewerId: string, input: { sc
     key: `ielts-speaking:${id}`,
     title: "IELTS Speaking değerlendirmen hazır",
     body: `Öğretmenin Speaking bandını ${overall.toFixed(1)} olarak değerlendirdi.`,
+    en: { title: "Your IELTS Speaking assessment is ready", body: `Your teacher gave your Speaking a band ${overall.toFixed(1)}.` },
     href: `/dashboard/ielts-speaking/${id}`,
   }).catch(() => null);
   return overall;

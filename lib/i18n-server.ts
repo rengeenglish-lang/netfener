@@ -6,6 +6,12 @@ export async function getLocale(): Promise<Locale> {
   return toLocale((await cookies()).get(LOCALE_COOKIE)?.value);
 }
 
+/** The language the visitor explicitly picked with the switch, or null if they never did. */
+export async function getChosenLocale(): Promise<Locale | null> {
+  const value = (await cookies()).get(LOCALE_COOKIE)?.value;
+  return value ? toLocale(value) : null;
+}
+
 /** A message from a server action or service, in the visitor's language when an English version exists. */
 export async function localizeMessage<T extends string | null | undefined>(message: T): Promise<T> {
   if (!message) return message;

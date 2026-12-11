@@ -65,7 +65,7 @@ export async function syncCertificates(userId: string) {
     try {
       const cert = await db.certificate.create({ data: { code: newCode(), userId, kind: t.kind, refKey: t.refKey, title: t.title, recipientName: user.name, lessonCount: t.total } });
       issued.push(cert);
-      await notify(userId, { category: "RESULT", key: `certificate:${cert.id}`, title: "Sertifikan hazır!", body: `${t.title} programını tamamladın. Sertifikanı indirip paylaşabilirsin.`, href: "/dashboard/sertifikalarim" });
+      await notify(userId, { category: "RESULT", key: `certificate:${cert.id}`, title: "Sertifikan hazır!", body: `${t.title} programını tamamladın. Sertifikanı indirip paylaşabilirsin.`, href: "/dashboard/sertifikalarim", en: { title: "Your certificate is ready!", body: `You completed the ${t.title} programme. You can download and share your certificate.` } });
     } catch (error) {
       if ((error as { code?: string }).code !== "P2002") throw error; // issued by a parallel request
     }

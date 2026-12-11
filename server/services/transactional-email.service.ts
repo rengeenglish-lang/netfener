@@ -20,7 +20,7 @@ const site = () => getSiteUrl().replace(/\/$/, "");
 async function loadOrder(orderId: string) {
   const order = await db.order.findUnique({
     where: { id: orderId },
-    include: { items: true, payment: true, user: { select: { name: true, email: true } } },
+    include: { items: true, payment: true, user: { select: { name: true, email: true, locale: true } } },
   });
   if (!order) return null;
   const to = order.user?.email ?? order.guestEmail;
@@ -38,7 +38,7 @@ async function loadOrder(orderId: string) {
 export async function sendOrderAwaitingTransfer(orderId: string) {
   const loaded = await loadOrder(orderId);
   if (!loaded || loaded.order.payment?.provider !== "MANUAL" || loaded.order.status !== "AWAITING_PAYMENT") return false;
-  const content = renderOrderAwaitingTransferEmail({ order: loaded.summary, paymentUrl: `${site()}/checkout/received?order=${orderId}`, siteUrl: site() });
+  const content = renderOrderAwaitingTransferEmail({ order: loaded.summary, paymentUrl: `${site()}/checkout/received?order=${orderId}`, siteUrl: site() }, emailLocale(loaded.order.user?.locale));
   return sendOnce(`order-awaiting:${orderId}`, "ORDER_AWAITING_TRANSFER", loaded.to, content);
 }
 
@@ -51,7 +51,7 @@ export async function sendOrderPaid(orderId: string) {
     viaTransfer: loaded.order.payment?.provider === "MANUAL",
     accessUrl: `${site()}${loaded.order.userId ? "/dashboard/orders" : "/kaynaklar/e-kitaplar"}`,
     siteUrl: site(),
-  });
+  }, emailLocale(loaded.order.user?.locale));
   return sendOnce(`order-paid:${orderId}`, "ORDER_PAID", loaded.to, content);
 }
 
@@ -83,10 +83,10 @@ async function sendSessionReminders(now: Date) {
       course: {
         select: {
           product: { select: { title: true } },
-          enrollments: { where: { status: "ACTIVE" }, select: { paidThrough: true, user: { select: { id: true, name: true, email: true, isActive: true } } } },
+          enrollments: { where: { status: "ACTIVE" }, select: { paidThrough: true, user: { select: { id: true, name: true, email: true, isActive: true, locale: true } } } },
         },
       },
-      bookings: { where: { status: "ACTIVE" }, select: { student: { select: { id: true, name: true, email: true, isActive: true } } } },
+      bookings: { where: { status: "ACTIVE" }, select: { student: { select: { id: true, name: true, email: true, isActive: true, locale: true } } } },
     },
   });
   const emailOn = emailConfigured();
@@ -95,7 +95,7 @@ async function sendSessionReminders(now: Date) {
     const untilStart = s.startsAt.getTime() - now.getTime();
     const soon = untilStart <= 2 * HOUR;
     if (!soon && untilStart < 12 * HOUR) continue; // between the two windows: nothing due yet
-    const students = new Map<string, { name: string; email: string }>();
+    const students = new Map<string, { name: string; email: string; locale: string }>();
     for (const e of s.course.enrollments) {
       if (e.user.isActive && billingState(e.paidThrough, now) !== "LOCKED") students.set(e.user.id, e.user);
     }
@@ -109,6 +109,7 @@ async function sendSessionReminders(now: Date) {
         title: soon ? `Dersin birazdan başlıyor: ${title}` : `Yarın dersin var: ${title}`,
         body: `${lessonTime(s.startsAt)} (Türkiye saati)`,
         href: "/dashboard/live-sessions",
+        en: { title: soon ? `Your lesson starts soon: ${title}` : `You have a lesson tomorrow: ${title}`, body: `${lessonTime(s.startsAt, "en")} (Turkey time)` },
       });
       if (noted) sent += 1;
       if (!emailOn) continue;
@@ -120,15 +121,17 @@ async function sendSessionReminders(now: Date) {
         // The join link only goes out in the last reminder, like the page that opens it 30 min before.
         meetingUrl: soon ? s.meetingUrl : null,
         siteUrl: site(),
-      });
+      }, emailLocale(student.locale));
       await sendOnce(`session-${window}:${s.id}:${userId}`, soon ? "SESSION_SOON" : "SESSION_DAY", student.email, content);
     }
   }
   return sent;
 }
 
-const lessonTime = (date: Date) =>
-  new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(date);
+const emailLocale = (value: string | null | undefined): "tr" | "en" => (value === "en" ? "en" : "tr");
+
+const lessonTime = (date: Date, locale: "tr" | "en" = "tr") =>
+  new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "tr-TR", { timeZone: "Europe/Istanbul", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(date);
 
 /**
  * One reminder per abandoned cart: a signed-in student's cart whose last addition was 3 h to 3 days
@@ -147,7 +150,7 @@ async function sendCartReminders(now: Date) {
     select: {
       id: true,
       updatedAt: true,
-      user: { select: { id: true, name: true, email: true, cartReminderOptOut: true } },
+      user: { select: { id: true, name: true, email: true, cartReminderOptOut: true, locale: true } },
       items: { select: { createdAt: true, unitPriceSnapshot: true, quantity: true, product: { select: { title: true } } } },
     },
     take: 200,
@@ -168,6 +171,7 @@ async function sendCartReminders(now: Date) {
       title: "Sepetinde seni bekleyenler var",
       body: count === 1 ? `${cart.items[0].product.title} hâlâ sepetinde.` : `${count} ürün hâlâ sepetinde.`,
       href: "/cart",
+      en: { title: "Items are waiting in your cart", body: count === 1 ? `${cart.items[0].product.title} is still in your cart.` : `${count} items are still in your cart.` },
     });
     if (noted) sent += 1;
     if (!CART_REMINDER_EMAIL || !emailConfigured() || !secret || cart.user.cartReminderOptOut) continue;
@@ -177,7 +181,7 @@ async function sendCartReminders(now: Date) {
       items: cart.items.map((i) => ({ title: i.product.title, price: Number(i.unitPriceSnapshot) * i.quantity })),
       siteUrl: site(),
       unsubscribeUrl,
-    });
+    }, emailLocale(cart.user.locale));
     await sendOnce(`cart:${cart.id}:${lastActivity.toISOString()}`, "CART_REMINDER", cart.user.email, content, { unsubscribeUrl });
   }
   return sent;

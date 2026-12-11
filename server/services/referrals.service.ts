@@ -67,6 +67,7 @@ export async function applyReferral(newUserId: string, code: unknown) {
     key: "referral-welcome",
     title: `Davet hediyen: %${REFERRAL_PERCENT} indirim`,
     body: `Kupon kodun: ${coupon.code}. İlk siparişinde sepette kullanabilirsin (${COUPON_DAYS} gün geçerli).`,
+    en: { title: `Your invitation gift: ${REFERRAL_PERCENT}% off`, body: `Your coupon code: ${coupon.code}. Use it in your cart on your first order (valid for ${COUPON_DAYS} days).` },
     href: "/dashboard/davet",
   });
   return coupon;
@@ -85,6 +86,7 @@ export async function rewardReferrer(orderId: string) {
     key: `referral-reward:${friend.id}`,
     title: `Davetin işe yaradı: %${REFERRAL_PERCENT} indirim kazandın!`,
     body: `${friend.name.split(/\s+/)[0]} ilk siparişini verdi. Kupon kodun: ${coupon.code} (${COUPON_DAYS} gün geçerli).`,
+    en: { title: `Your invite worked: you earned ${REFERRAL_PERCENT}% off!`, body: `${friend.name.split(/\s+/)[0]} placed their first order. Your coupon code: ${coupon.code} (valid for ${COUPON_DAYS} days).` },
     href: "/dashboard/davet",
   });
   return coupon;

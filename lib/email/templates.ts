@@ -20,6 +20,7 @@ type Frame = {
   /** Why the person got this email; shown small at the bottom. */
   footer: string;
   unsubscribe?: { label: string; href: string };
+  lang?: "tr" | "en";
 };
 
 function frame(f: Frame): { html: string; text: string } {
@@ -33,7 +34,7 @@ function frame(f: Frame): { html: string; text: string } {
     ? `<p style="margin:22px 0 18px"><a href="${esc(f.cta.href)}" style="display:inline-block;background:${GREEN};color:#ffffff;font-weight:700;font-size:15px;padding:12px 22px;border-radius:10px;text-decoration:none">${esc(f.cta.label)}</a></p>`
     : "";
   const unsubscribe = f.unsubscribe ? `<br><a href="${esc(f.unsubscribe.href)}" style="color:#55665c">${esc(f.unsubscribe.label)}</a>` : "";
-  const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(f.heading)}</title></head>
+  const html = `<!doctype html><html lang="${f.lang ?? "tr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(f.heading)}</title></head>
 <body style="margin:0;padding:0;background:#f6faf7;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6faf7"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #d8e8dd;border-radius:16px">
@@ -63,7 +64,7 @@ const ACCOUNT_FOOTER = "Bu e-postayı Netfener hesabınla ilgili bir işlem yap�
 const ORDER_FOOTER = "Bu e-postayı Netfener'de verdiğin sipariş için aldın.";
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
-export function renderBookWelcomeEmail(input: { name: string; title: string; verifyUrl: string; siteUrl: string }): EmailContent {
+function renderBookWelcomeEmailTr(input: { name: string; title: string; verifyUrl: string; siteUrl: string }): EmailContent {
   return { subject: `${input.title} — kitabın Netfener'de hazır`, ...frame({
     heading: `Kitabın hazır, ${firstName(input.name)}!`,
     intro: [`${input.title} hesabındaki Kitaplarım alanına kaydedildi.`, "Aşağıdaki bağlantı e-posta adresini doğrular, güvenli girişini tamamlar ve seni kitabının bulunduğu panele götürür."],
@@ -80,7 +81,7 @@ const when = (date: Date) =>
   new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(date);
 
 /** Sent right after registration: welcome plus the verification link, in one email. */
-export function renderWelcomeVerifyEmail(input: { name: string; verifyUrl: string; siteUrl: string }): EmailContent {
+function renderWelcomeVerifyEmailTr(input: { name: string; verifyUrl: string; siteUrl: string }): EmailContent {
   const subject = "Netfener'e hoş geldin — e-posta adresini doğrula";
   return {
     subject,
@@ -102,7 +103,7 @@ export function renderWelcomeVerifyEmail(input: { name: string; verifyUrl: strin
 }
 
 /** Sent when a student asks for a new verification link. */
-export function renderVerifyEmail(input: { name: string; verifyUrl: string; siteUrl: string }): EmailContent {
+function renderVerifyEmailTr(input: { name: string; verifyUrl: string; siteUrl: string }): EmailContent {
   const subject = "E-posta adresini doğrula";
   return {
     subject,
@@ -118,7 +119,7 @@ export function renderVerifyEmail(input: { name: string; verifyUrl: string; site
 }
 
 /** Sent after a first Google sign-in: the address is already verified by Google. */
-export function renderWelcomeEmail(input: { name: string; siteUrl: string }): EmailContent {
+function renderWelcomeEmailTr(input: { name: string; siteUrl: string }): EmailContent {
   const subject = "Netfener'e hoş geldin";
   return {
     subject,
@@ -135,7 +136,7 @@ export function renderWelcomeEmail(input: { name: string; siteUrl: string }): Em
   };
 }
 
-export function renderPasswordResetEmail(input: { name: string; resetUrl: string; siteUrl: string }): EmailContent {
+function renderPasswordResetEmailTr(input: { name: string; resetUrl: string; siteUrl: string }): EmailContent {
   const subject = "Netfener şifre sıfırlama";
   return {
     subject,
@@ -167,7 +168,7 @@ const itemRows = (o: OrderSummary) => [
 ];
 
 /** Havale/EFT order placed: how to pay. */
-export function renderOrderAwaitingTransferEmail(input: { order: OrderSummary; paymentUrl: string; siteUrl: string }): EmailContent {
+function renderOrderAwaitingTransferEmailTr(input: { order: OrderSummary; paymentUrl: string; siteUrl: string }): EmailContent {
   const o = input.order;
   const subject = `Siparişin alındı (#${orderNo(o.id)}) — havale bilgileri`;
   return {
@@ -189,7 +190,7 @@ export function renderOrderAwaitingTransferEmail(input: { order: OrderSummary; p
 }
 
 /** Payment confirmed (card capture or havale approved by staff). */
-export function renderOrderPaidEmail(input: { order: OrderSummary; viaTransfer: boolean; accessUrl: string; siteUrl: string }): EmailContent {
+function renderOrderPaidEmailTr(input: { order: OrderSummary; viaTransfer: boolean; accessUrl: string; siteUrl: string }): EmailContent {
   const o = input.order;
   const subject = input.viaTransfer ? `Havalen onaylandı — siparişin hazır (#${orderNo(o.id)})` : `Ödemen alındı — siparişin hazır (#${orderNo(o.id)})`;
   return {
@@ -207,7 +208,7 @@ export function renderOrderPaidEmail(input: { order: OrderSummary; viaTransfer: 
   };
 }
 
-export function renderSessionReminderEmail(input: {
+function renderSessionReminderEmailTr(input: {
   name: string;
   title: string;
   startsAt: Date;
@@ -229,7 +230,7 @@ export function renderSessionReminderEmail(input: {
   };
 }
 
-export function renderCartReminderEmail(input: { name: string; items: { title: string; price: number }[]; siteUrl: string; unsubscribeUrl: string }): EmailContent {
+function renderCartReminderEmailTr(input: { name: string; items: { title: string; price: number }[]; siteUrl: string; unsubscribeUrl: string }): EmailContent {
   const subject = "Sepetinde seni bekleyenler var";
   return {
     subject,
@@ -256,4 +257,165 @@ export function renderApMarkedEmail(input: { name: string; mockTitle: string; re
     footer: "You received this email because you took an AP practice mock on Netfener.",
   });
   return { subject: "Your AP mock has been marked", html, text };
+}
+
+/* ---------- English versions, used when the recipient's account language is English ---------- */
+const ACCOUNT_FOOTER_EN = "You received this email because of an action on your Netfener account.";
+const ORDER_FOOTER_EN = "You received this email because of an order you placed on Netfener.";
+const tlEn = (amount: number) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "TRY", minimumFractionDigits: 2 }).format(amount);
+const whenEn = (date: Date) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(date);
+const itemRowsEn = (o: OrderSummary) => [
+  ...o.items.map((i) => ({ label: i.quantity > 1 ? `${i.title} × ${i.quantity}` : i.title, value: tlEn(i.lineTotal) })),
+  { label: "Total", value: tlEn(o.total) },
+];
+
+function renderBookWelcomeEmailEn(input: { name: string; title: string; verifyUrl: string; siteUrl: string }): EmailContent {
+  return { subject: `${input.title} — your book is ready on Netfener`, ...frame({
+    heading: `Your book is ready, ${firstName(input.name)}!`,
+    intro: [`${input.title} was saved to My Books in your account.`, "The link below verifies your email address, completes your secure sign-in and takes you to the panel with your book."],
+    cta: { label: "Verify my email and open my book", href: input.verifyUrl },
+    outro: ["From your panel you can read online, download the PDF or look at paid printed copies.", "This link is valid for 30 minutes and can be used once. Don't share it with anyone. If you didn't do this, ignore this email."],
+    siteUrl: input.siteUrl, footer: ACCOUNT_FOOTER_EN, lang: "en",
+  }) };
+}
+
+function renderWelcomeVerifyEmailEn(input: { name: string; verifyUrl: string; siteUrl: string }): EmailContent {
+  return {
+    subject: "Welcome to Netfener — verify your email address",
+    ...frame({
+      heading: `Welcome, ${firstName(input.name)}!`,
+      intro: ["Your Netfener account was created. One last step: click the button below to confirm this email address is yours.", "Verification lets you get back into your account if you forget your password."],
+      cta: { label: "Verify my email address", href: input.verifyUrl },
+      outro: ["Our suggestion to start: take the Placement Test, then create your Free Coaching plan.", "This link is valid for 7 days. If you didn't create the account, you can ignore this email."],
+      siteUrl: input.siteUrl, footer: ACCOUNT_FOOTER_EN, lang: "en",
+    }),
+  };
+}
+
+function renderVerifyEmailEn(input: { name: string; verifyUrl: string; siteUrl: string }): EmailContent {
+  const subject = "Verify your email address";
+  return {
+    subject,
+    ...frame({
+      heading: subject,
+      intro: [`Hello ${firstName(input.name)}, click the button below to verify the email address of your Netfener account.`],
+      cta: { label: "Verify my email address", href: input.verifyUrl },
+      outro: ["This link is valid for 7 days. If you didn't ask for this, you can ignore this email."],
+      siteUrl: input.siteUrl, footer: ACCOUNT_FOOTER_EN, lang: "en",
+    }),
+  };
+}
+
+function renderWelcomeEmailEn(input: { name: string; siteUrl: string }): EmailContent {
+  return {
+    subject: "Welcome to Netfener",
+    ...frame({
+      heading: `Welcome, ${firstName(input.name)}!`,
+      intro: ["Your Netfener account is ready. To build a study plan for your exam, take the Placement Test, then get your weekly plan with Free Coaching."],
+      cta: { label: "Go to my study space", href: `${input.siteUrl}/dashboard` },
+      outro: ["If anything goes wrong, just reply to this email; it reaches our support team."],
+      siteUrl: input.siteUrl, footer: ACCOUNT_FOOTER_EN, lang: "en",
+    }),
+  };
+}
+
+function renderPasswordResetEmailEn(input: { name: string; resetUrl: string; siteUrl: string }): EmailContent {
+  return {
+    subject: "Netfener password reset",
+    ...frame({
+      heading: "Reset your password",
+      intro: [`Hello ${firstName(input.name)}, we received a request to reset your account password. Click the button below to set a new password.`],
+      cta: { label: "Set a new password", href: input.resetUrl },
+      outro: ["This link is valid for 1 hour and can be used only once.", "If you didn't ask for this, you can ignore this email; your password won't change."],
+      siteUrl: input.siteUrl, footer: ACCOUNT_FOOTER_EN, lang: "en",
+    }),
+  };
+}
+
+function renderOrderAwaitingTransferEmailEn(input: { order: OrderSummary; paymentUrl: string; siteUrl: string }): EmailContent {
+  const o = input.order;
+  return {
+    subject: `Your order was received (#${orderNo(o.id)}) — bank transfer details`,
+    ...frame({
+      heading: "Your order was received",
+      intro: [`Hello ${firstName(o.name)}, we received your order. Your access opens once you pay by bank transfer (havale/EFT).`, `IBAN: ${BANK_IBAN}`, `Write your order number in the description: ${orderNo(o.id)}`],
+      rows: itemRowsEn(o),
+      cta: { label: "See the payment details", href: input.paymentUrl },
+      outro: ["The recipient name is on the payment page. We'll email you again when your payment is verified."],
+      siteUrl: input.siteUrl, footer: ORDER_FOOTER_EN, lang: "en",
+    }),
+  };
+}
+
+function renderOrderPaidEmailEn(input: { order: OrderSummary; viaTransfer: boolean; accessUrl: string; siteUrl: string }): EmailContent {
+  const o = input.order;
+  return {
+    subject: input.viaTransfer ? `Your transfer was confirmed — your order is ready (#${orderNo(o.id)})` : `Payment received — your order is ready (#${orderNo(o.id)})`,
+    ...frame({
+      heading: input.viaTransfer ? "Your transfer was confirmed" : "Payment received",
+      intro: [`Hello ${firstName(o.name)}, ${input.viaTransfer ? "your bank transfer was verified" : "your payment was received"}. What you bought is ready in your account.`],
+      rows: itemRowsEn(o),
+      cta: { label: "Go to my purchases", href: input.accessUrl },
+      outro: ["You can see what you bought under My Orders in your account (purchase history).", "For printed book orders, shipping details are sent separately."],
+      siteUrl: input.siteUrl, footer: ORDER_FOOTER_EN, lang: "en",
+    }),
+  };
+}
+
+function renderSessionReminderEmailEn(input: { name: string; title: string; startsAt: Date; soon: boolean; meetingUrl: string | null; siteUrl: string }): EmailContent {
+  return {
+    subject: input.soon ? `Your lesson starts soon: ${input.title}` : `You have a lesson tomorrow: ${input.title}`,
+    ...frame({
+      heading: input.soon ? "Your lesson starts soon" : "Your upcoming lesson",
+      intro: [`Hello ${firstName(input.name)}, your ${input.title} lesson starts ${whenEn(input.startsAt)} (Turkey time).`],
+      cta: input.meetingUrl ? { label: "Join the lesson", href: input.meetingUrl } : { label: "Open my live lessons", href: `${input.siteUrl}/dashboard/live-sessions` },
+      outro: input.meetingUrl ? ["The link opens a few minutes before the lesson. You can also find it on the My Live Lessons page."] : [],
+      siteUrl: input.siteUrl, footer: "You received this email for a live lesson you're enrolled in.", lang: "en",
+    }),
+  };
+}
+
+function renderCartReminderEmailEn(input: { name: string; items: { title: string; price: number }[]; siteUrl: string; unsubscribeUrl: string }): EmailContent {
+  return {
+    subject: "Items are waiting in your cart",
+    ...frame({
+      heading: "Don't forget your cart",
+      intro: [`Hello ${firstName(input.name)}, the items you added to your cart are still waiting for you.`],
+      rows: input.items.slice(0, 6).map((i) => ({ label: i.title, value: tlEn(i.price) })),
+      cta: { label: "Go to my cart", href: `${input.siteUrl}/cart` },
+      outro: ["Having trouble? Reply to this email and we'll help."],
+      siteUrl: input.siteUrl, footer: "You received this email because you left items in your Netfener cart.", lang: "en",
+      unsubscribe: { label: "Turn off cart reminders", href: input.unsubscribeUrl },
+    }),
+  };
+}
+
+type EmailLocale = "tr" | "en";
+export function renderBookWelcomeEmail(input: Parameters<typeof renderBookWelcomeEmailTr>[0], locale: EmailLocale = "tr"): EmailContent {
+  return locale === "en" ? renderBookWelcomeEmailEn(input) : renderBookWelcomeEmailTr(input);
+}
+export function renderWelcomeVerifyEmail(input: Parameters<typeof renderWelcomeVerifyEmailTr>[0], locale: EmailLocale = "tr"): EmailContent {
+  return locale === "en" ? renderWelcomeVerifyEmailEn(input) : renderWelcomeVerifyEmailTr(input);
+}
+export function renderVerifyEmail(input: Parameters<typeof renderVerifyEmailTr>[0], locale: EmailLocale = "tr"): EmailContent {
+  return locale === "en" ? renderVerifyEmailEn(input) : renderVerifyEmailTr(input);
+}
+export function renderWelcomeEmail(input: Parameters<typeof renderWelcomeEmailTr>[0], locale: EmailLocale = "tr"): EmailContent {
+  return locale === "en" ? renderWelcomeEmailEn(input) : renderWelcomeEmailTr(input);
+}
+export function renderPasswordResetEmail(input: Parameters<typeof renderPasswordResetEmailTr>[0], locale: EmailLocale = "tr"): EmailContent {
+  return locale === "en" ? renderPasswordResetEmailEn(input) : renderPasswordResetEmailTr(input);
+}
+export function renderOrderAwaitingTransferEmail(input: Parameters<typeof renderOrderAwaitingTransferEmailTr>[0], locale: EmailLocale = "tr"): EmailContent {
+  return locale === "en" ? renderOrderAwaitingTransferEmailEn(input) : renderOrderAwaitingTransferEmailTr(input);
+}
+export function renderOrderPaidEmail(input: Parameters<typeof renderOrderPaidEmailTr>[0], locale: EmailLocale = "tr"): EmailContent {
+  return locale === "en" ? renderOrderPaidEmailEn(input) : renderOrderPaidEmailTr(input);
+}
+export function renderSessionReminderEmail(input: Parameters<typeof renderSessionReminderEmailTr>[0], locale: EmailLocale = "tr"): EmailContent {
+  return locale === "en" ? renderSessionReminderEmailEn(input) : renderSessionReminderEmailTr(input);
+}
+export function renderCartReminderEmail(input: Parameters<typeof renderCartReminderEmailTr>[0], locale: EmailLocale = "tr"): EmailContent {
+  return locale === "en" ? renderCartReminderEmailEn(input) : renderCartReminderEmailTr(input);
 }

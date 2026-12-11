@@ -125,7 +125,7 @@ export async function markOrderPaid(orderId: string, opts?: { providerRef?: stri
   await withdrawNotification(`admin-transfer:${orderId}`);
   if (result.userId) {
     // Replaces this order's "havale bekleniyor" note; a renewed group's "ödeme zamanı" note goes.
-    await notify(result.userId, { category: "PURCHASE", key: `order:${orderId}`, title: "Ödemeniz onaylandı", body: "Siparişiniz onaylandı, satın aldıklarınız hesabınızda hazır.", href: "/dashboard/orders" });
+    await notify(result.userId, { category: "PURCHASE", key: `order:${orderId}`, title: "Ödemeniz onaylandı", body: "Siparişiniz onaylandı, satın aldıklarınız hesabınızda hazır.", href: "/dashboard/orders", en: { title: "Your payment was confirmed", body: "Your order was confirmed and what you bought is ready in your account." } });
     for (const enrollmentId of result.renewed) await withdrawNotification(`renewal:${enrollmentId}`, result.userId);
     // "Gruba Katıl" purchases book their chosen group straight away, so it shows up in Canlı
     // Derslerim without a second confirmation step. A seat can fill up between checkout and a
@@ -140,6 +140,7 @@ export async function markOrderPaid(orderId: string, opts?: { providerRef?: stri
           title: "Grup dersi kaydınız tamamlanamadı",
           body: `${error instanceof Error ? error.message : "Seçtiğiniz grup artık müsait değil."} Ödemeniz geçerli; lütfen haftalık takvimden başka bir saat seçin.`,
           href: "/group-lessons",
+          en: { title: "Your group lesson booking couldn't be completed", body: `${error instanceof Error ? error.message : "The group you chose is no longer available."} Your payment is valid; please choose another time from the weekly calendar.` },
         });
       }
     }
@@ -168,7 +169,7 @@ export async function markOrderCancelled(orderId: string) {
   const updated = await db.order.update({ where: { id: orderId }, data: { status: "CANCELLED" } });
   await withdrawNotification(`admin-transfer:${orderId}`);
   if (order.userId) {
-    await notify(order.userId, { category: "PURCHASE", key: `order:${orderId}`, title: "Siparişiniz iptal edildi", href: "/dashboard/orders" });
+    await notify(order.userId, { category: "PURCHASE", key: `order:${orderId}`, title: "Siparişiniz iptal edildi", href: "/dashboard/orders", en: { title: "Your order was cancelled" } });
   }
   return updated;
 }
@@ -197,6 +198,6 @@ export async function markOrderRefunded(orderId: string) {
   const voided = await db.invoice.findUnique({ where: { orderId }, select: { id: true } });
   if (voided) await syncInvoiceToDrive(voided.id).catch(() => false);
   if (order.userId) {
-    await notify(order.userId, { category: "PURCHASE", key: `order:${orderId}`, title: "Siparişiniz iade edildi", href: "/dashboard/orders" });
+    await notify(order.userId, { category: "PURCHASE", key: `order:${orderId}`, title: "Siparişiniz iade edildi", href: "/dashboard/orders", en: { title: "Your order was refunded" } });
   }
 }

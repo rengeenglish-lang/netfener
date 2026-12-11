@@ -77,8 +77,8 @@ export async function decideTeacherApplication(viewer: Viewer, userId: string, a
     }
   });
   await notify(userId, approve
-    ? { title: "Öğretmen hesabın onaylandı", body: "Artık öğretmen panelini kullanabilirsin: AP denemeleri, değerlendirme ve raporlar.", href: "/admin/ap", category: "ACCOUNT", key: "teacher-application" }
-    : { title: "Öğretmen başvurun onaylanmadı", body: "Hesabın öğrenci hesabı olarak devam ediyor. Sorun için bize yazabilirsin.", href: TEACHER_APPLICATION_HREF, category: "ACCOUNT", key: "teacher-application" },
+    ? { title: "Öğretmen hesabın onaylandı", body: "Artık öğretmen panelini kullanabilirsin: AP denemeleri, değerlendirme ve raporlar.", href: "/admin/ap", category: "ACCOUNT", key: "teacher-application", en: { title: "Your teacher account was approved", body: "You can now use the teacher panel: AP mocks, marking and reports." } }
+    : { title: "Öğretmen başvurun onaylanmadı", body: "Hesabın öğrenci hesabı olarak devam ediyor. Sorun için bize yazabilirsin.", href: TEACHER_APPLICATION_HREF, category: "ACCOUNT", key: "teacher-application", en: { title: "Your teacher application wasn't approved", body: "Your account continues as a student account. Write to us if there's a problem." } },
   ).catch(() => undefined);
   return true;
 }

@@ -165,6 +165,7 @@ export async function submitSiteReview(user: { id: string; emailVerifiedAt: Date
       title: `Teşekkürler! %${result.percent} plan indirimin hazır`,
       body: `Kupon kodun: ${result.coupon.code} — ${REWARD_VALID_DAYS} gün içinde dilediğin bir planda kullanabilirsin. Yorumun incelendikten sonra yayınlanacak.`,
       href: "/planlar",
+      en: { title: `Thank you! Your ${result.percent}% plan discount is ready`, body: `Your coupon code: ${result.coupon.code} — use it on any plan within ${REWARD_VALID_DAYS} days. Your review will be published after it is checked.` },
     }).catch(() => null);
   }
   await notifyAdmins({ key: "admin-reviews", title: "Onay bekleyen yorum", body: `${displayName} yeni bir ${input.kind === "VIDEO" ? "video" : "yazılı"} yorum gönderdi.`, href: "/admin/yorumlar" }).catch(() => 0);
@@ -198,7 +199,7 @@ export async function approveSiteReview(id: string, adminId: string) {
   const review = await db.siteReview.update({ where: { id }, data: { status: "APPROVED", rejectReason: null, reviewedById: adminId, reviewedAt: new Date() } });
   // A reward withdrawn by an earlier rejection comes back if the review is approved after all.
   if (review.rewardCouponId) await db.coupon.updateMany({ where: { id: review.rewardCouponId, redemptionCount: 0 }, data: { isActive: true } });
-  await notify(review.userId, { category: "ACCOUNT", key: `review-status:${review.id}`, title: "Yorumun yayında 🎉", body: "Netfener hakkındaki yorumun onaylandı ve sitede yayınlandı. Teşekkürler!", href: "/yorumlar" }).catch(() => null);
+  await notify(review.userId, { category: "ACCOUNT", key: `review-status:${review.id}`, title: "Yorumun yayında 🎉", body: "Netfener hakkındaki yorumun onaylandı ve sitede yayınlandı. Teşekkürler!", href: "/yorumlar", en: { title: "Your review is live 🎉", body: "Your review of Netfener was approved and published on the site. Thank you!" } }).catch(() => null);
   return review;
 }
 
@@ -218,6 +219,7 @@ export async function rejectSiteReview(id: string, adminId: string, reason: stri
     title: "Yorumun yayınlanmadı",
     body: `${review.rejectReason ? `Neden: ${review.rejectReason}. ` : ""}${withdrawn ? "Bu yoruma bağlı indirim kuponu iptal edildi. " : ""}Yeni bir yorum gönderebilirsin.`,
     href: "/dashboard/reviews",
+    en: { title: "Your review wasn't published", body: `${review.rejectReason ? `Reason: ${review.rejectReason}. ` : ""}${withdrawn ? "The discount coupon linked to this review was cancelled. " : ""}You can send a new review.` },
   }).catch(() => null);
   return { review, withdrawn };
 }

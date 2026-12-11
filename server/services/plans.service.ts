@@ -168,6 +168,7 @@ export async function claimPerkForCourse(userId: string, courseId: string) {
     key: `plan-perk:${courseId}`,
     title: "Premium plan hakkın kullanıldı",
     body: "Canlı dersin 1 ay boyunca ücretsiz olarak Canlı Derslerim bölümünde.",
+    en: { title: "Your Premium plan perk was used", body: "Your live lesson is free for 1 month in My Live Lessons." },
     href: "/dashboard/live-sessions",
   });
   return perk;
