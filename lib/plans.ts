@@ -211,3 +211,101 @@ export function addMonths(date: Date, months: number): Date {
   result.setUTCDate(Math.min(day, lastDay));
   return result;
 }
+
+// ---------------------------------------------------------------------------------------------
+// English copy for the site in English (same shapes as the Turkish copy above)
+// ---------------------------------------------------------------------------------------------
+
+export const PLAN_NAMES_EN: Record<PlanTierCode, string> = { BASLANGIC: "Starter", CIRAK: "Pro", UZMAN: "Premium" };
+export const ANY_PLAN_NAMES_EN: Record<AnyPlanTier, string> = { ...PLAN_NAMES_EN, AILE: "Gold" };
+
+export const LIMIT_LABELS_EN: Record<LimitKey, string> = {
+  liveLessons: "live lesson",
+  speakingClub: "Speaking Club session",
+  writingChecks: "writing check",
+  speakingChecks: "speaking exam check",
+  ebooks: "e-book",
+};
+
+export const FAMILY_CARD_COPY_EN: typeof FAMILY_CARD_COPY = {
+  tagline: "For family and friends: everything in Premium, for each person",
+  bullets: [
+    "Everything in Premium, separately for each family member",
+    "As many family members as you like: priced per person",
+    "Each family member has their own dashboard and progress report",
+    "More than one exam (ESOL, IELTS, TOEFL, YDS, YÖKDİL)",
+    "4 live lessons and 4 Speaking Club sessions a month (per person)",
+    "Unlimited writing and speaking checks",
+    "2 e-books a month to read online for free",
+    "Monthly access",
+  ],
+};
+
+export const FREE_CARD_COPY_EN: typeof FREE_CARD_COPY = {
+  tagline: "For every member, for life",
+  bullets: [
+    "Lessons: the first topic of the exam you choose",
+    "The first mock of every exam",
+    "1 live lesson (held once 5 learners have joined)",
+    "1 Speaking Club session",
+    "Dictionary, Thesaurus and Vocabulary Engine",
+    "Free resources",
+    "Lifetime access",
+  ],
+};
+
+export const PLAN_CARD_COPY_EN: typeof PLAN_CARD_COPY = {
+  BASLANGIC: {
+    tagline: "To get started with lessons, practice and mocks",
+    bullets: [
+      "Lessons",
+      "Practice questions",
+      "10 mocks",
+      "Dictionary, Thesaurus and Vocabulary Engine",
+      "Progress report",
+      "You keep the free plan’s 1 live lesson and 1 Speaking Club session",
+      "Writing and speaking checks are not included",
+      "Monthly access",
+    ],
+  },
+  CIRAK: {
+    tagline: "For students who study regularly",
+    bullets: [
+      "Lessons, practice questions and every mock",
+      "Dictionary, Thesaurus and Vocabulary Engine",
+      "2 live lessons a month",
+      "2 Speaking Club sessions a month",
+      "2 writing checks a month",
+      "2 speaking exam checks with scoring a month",
+      "Progress report",
+      "Monthly access",
+    ],
+  },
+  UZMAN: {
+    tagline: "For those who want to reach their goal with live lessons",
+    bullets: [
+      "Lessons, practice questions and every mock",
+      "Dictionary, Thesaurus and Vocabulary Engine",
+      "4 live lessons a month",
+      "4 Speaking Club sessions a month",
+      "Unlimited writing checks",
+      "Unlimited speaking exam checks with scoring",
+      "2 e-books a month to read online for free (PDF and printed books are bought separately)",
+      "Progress report",
+      "Monthly access",
+    ],
+  },
+};
+
+export const PLAN_PERK_LABELS_EN: Record<PlanPerkCode, string> = {
+  SPEAKING_CLUB: "Speaking club (1 month)",
+  SYSTEMATIC_LIVE: "Systematic live lesson (1 month)",
+  ELECTIVE_LIVE: "Live lesson of your choice (1 month)",
+};
+
+/** The plan names and card copy in the site language. */
+export function planCopy(locale: "tr" | "en") {
+  return locale === "en"
+    ? { names: PLAN_NAMES_EN, anyNames: ANY_PLAN_NAMES_EN, limits: LIMIT_LABELS_EN, free: FREE_CARD_COPY_EN, cards: PLAN_CARD_COPY_EN, family: FAMILY_CARD_COPY_EN, perks: PLAN_PERK_LABELS_EN }
+    : { names: PLAN_NAMES, anyNames: ANY_PLAN_NAMES, limits: LIMIT_LABELS, free: FREE_CARD_COPY, cards: PLAN_CARD_COPY, family: FAMILY_CARD_COPY, perks: PLAN_PERK_LABELS as Record<PlanPerkCode, string> };
+}

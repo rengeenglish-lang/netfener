@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export type SubjectGroup = { label: string; options: string[] };
 
@@ -10,6 +12,8 @@ export type SubjectGroup = { label: string; options: string[] };
  * choices shown as removable chips. Each choice is sent as a "subject" form field.
  */
 export function SubjectPicker({ groups, defaultSelected = [], id = "subjects" }: { groups: SubjectGroup[]; defaultSelected?: string[]; id?: string }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [selected, setSelected] = useState<string[]>(defaultSelected);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -37,7 +41,7 @@ export function SubjectPicker({ groups, defaultSelected = [], id = "subjects" }:
               <span
                 role="button"
                 tabIndex={0}
-                aria-label={`${s} kaldır`}
+                aria-label={L(`${s} kaldır`, `Remove ${s}`)}
                 onClick={(e) => { e.stopPropagation(); toggle(s); }}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); toggle(s); } }}
                 className="rounded-full hover:bg-black/10"
@@ -47,7 +51,7 @@ export function SubjectPicker({ groups, defaultSelected = [], id = "subjects" }:
             </span>
           ))
         ) : (
-          <span className="text-[color:var(--muted)]">Ders veya sınav seç</span>
+          <span className="text-[color:var(--muted)]">{L("Ders veya sınav seç", "Choose subjects or exams")}</span>
         )}
         <ChevronDown size={16} aria-hidden="true" className={`ml-auto shrink-0 transition ${open ? "rotate-180" : ""}`} />
       </button>
@@ -55,7 +59,7 @@ export function SubjectPicker({ groups, defaultSelected = [], id = "subjects" }:
         <div id={`${id}-list`} className="mt-1 rounded-lg border border-[color:var(--border)] bg-[color:var(--surface)] p-2 shadow-lg">
           <label className="flex items-center gap-2 rounded-md border border-[color:var(--border)] px-2 py-1.5">
             <Search size={14} aria-hidden="true" className="text-[color:var(--muted)]" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ara (örn. Biology, IELTS)" aria-label="Ders veya sınav ara" className="w-full bg-transparent text-sm outline-none" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={L("Ara (örn. Biology, IELTS)", "Search (e.g. Biology, IELTS)")} aria-label={L("Ders veya sınav ara", "Search subjects or exams")} className="w-full bg-transparent text-sm outline-none" />
           </label>
           <div className="mt-2 max-h-64 overflow-auto pr-1">
             {shown.map((g) => (
@@ -73,10 +77,10 @@ export function SubjectPicker({ groups, defaultSelected = [], id = "subjects" }:
                 })}
               </fieldset>
             ))}
-            {shown.length ? null : <p className="px-2 py-3 text-sm text-[color:var(--muted)]">Sonuç yok. Listede yoksa aşağıdaki &ldquo;Diğer&rdquo; kutusuna yaz.</p>}
+            {shown.length ? null : <p className="px-2 py-3 text-sm text-[color:var(--muted)]">{L("Sonuç yok. Listede yoksa aşağıdaki “Diğer” kutusuna yaz.", "No results. If it is not in the list, write it in the “Other” box below.")}</p>}
           </div>
           <div className="mt-1 flex items-center justify-between border-t border-[color:var(--border)] pt-2 text-xs">
-            <span className="text-[color:var(--muted)]">{selected.length} seçildi</span>
+            <span className="text-[color:var(--muted)]">{L(`${selected.length} seçildi`, `${selected.length} selected`)}</span>
             <button type="button" onClick={() => setOpen(false)} className="rounded-full bg-[color:var(--brand)] px-3 py-1 font-bold text-white">Tamam</button>
           </div>
         </div>

@@ -10,9 +10,9 @@ export const MARKETING_CONSENT_TEXT =
   "Netfener'in kampanya, indirim, yeni içerik, sınav programı, ders ve hizmet duyurularını seçtiğim kanallardan göndermesine izin veriyorum. Bu onayı dilediğim zaman geri çekebilirim.";
 
 export const MARKETING_CHANNELS = [
-  { key: "marketingEmail", kind: "MARKETING_EMAIL", label: "E-posta almak istiyorum." },
-  { key: "marketingSms", kind: "MARKETING_SMS", label: "SMS almak istiyorum." },
-  { key: "marketingPhone", kind: "MARKETING_PHONE", label: "Telefonla aranmak istiyorum." },
+  { key: "marketingEmail", kind: "MARKETING_EMAIL", label: "E-posta almak istiyorum.", labelEn: "I want to receive emails." },
+  { key: "marketingSms", kind: "MARKETING_SMS", label: "SMS almak istiyorum.", labelEn: "I want to receive SMS." },
+  { key: "marketingPhone", kind: "MARKETING_PHONE", label: "Telefonla aranmak istiyorum.", labelEn: "I want to be called by phone." },
 ] as const;
 export type MarketingKey = (typeof MARKETING_CHANNELS)[number]["key"];
 

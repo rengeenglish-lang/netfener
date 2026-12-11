@@ -11,7 +11,10 @@ import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { favoriteProductIds } from "@/server/services/favorites.service";
 import { getAuthContext } from "@/server/auth/context";
 import { getPlanAccess } from "@/server/services/plans.service";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
+const FORMAT_LABEL_EN: Record<string, string> = { PDF: "Digital (PDF)", PRINT: "Printed", PRINT_AND_PDF: "Printed + Digital" };
 const FORMAT_LABEL: Record<string, string> = {
   PDF: "Dijital (PDF)",
   PRINT: "Basılı",
@@ -21,16 +24,20 @@ const FORMAT_LABEL: Record<string, string> = {
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { slug } = await params;
   const ebook = findNetfenerEdition(slug);
   if (ebook) redirect(`/kaynaklar/e-kitaplar/onizleme/${ebook.book.slug}`);
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Kitap Bulunamadı" };
-  const description = product.shortDescription ?? `${product.title} — Netfener'den sınav hazırlık kitabı.`;
+  if (!product) return { title: L("Kitap Bulunamadı", "Book not found") };
+  const description = locale === "en" ? `${product.title} — an exam preparation book from Netfener.` : product.shortDescription ?? `${product.title} — Netfener'den sınav hazırlık kitabı.`;
   return { title: product.title, description, openGraph: { title: product.title, description, type: "website" } };
 }
 
 export default async function BookDetailPage({ params }: Props) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { slug } = await params;
   const ebook = findNetfenerEdition(slug);
   if (ebook) redirect(`/kaynaklar/e-kitaplar/onizleme/${ebook.book.slug}`);
@@ -79,9 +86,9 @@ export default async function BookDetailPage({ params }: Props) {
           <div className="mt-5">
             {includedDownload ? (
               <>
-                <p className="mb-3 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">Bu e-kitap planına dahil.</p>
-                <a href={includedDownload} target="_blank" rel="noopener noreferrer" className="primary-button w-full sm:w-auto">E-kitabı indir</a>
-                {product.book.format !== "PDF" ? <p className="mt-4 text-xs text-slate-500">Basılı kopya için sepete ekleyebilirsin:</p> : null}
+                <p className="mb-3 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">{L("Bu e-kitap planına dahil.", "This e-book is included in your plan.")}</p>
+                <a href={includedDownload} target="_blank" rel="noopener noreferrer" className="primary-button w-full sm:w-auto">{L("E-kitabı indir", "Download the e-book")}</a>
+                {product.book.format !== "PDF" ? <p className="mt-4 text-xs text-slate-500">{L("Basılı kopya için sepete ekleyebilirsin:", "You can add a printed copy to your cart:")}</p> : null}
                 {product.book.format !== "PDF" ? <div className="mt-2"><AddToCartButton productId={product.id} /></div> : null}
               </>
             ) : (
@@ -92,7 +99,7 @@ export default async function BookDetailPage({ params }: Props) {
             </div>
           </div>
           <ul className="mt-6 space-y-2 text-sm text-slate-600">
-            <li>✓ Format: {FORMAT_LABEL[product.book.format]}</li>
+            <li>✓ Format: {(locale === "en" ? FORMAT_LABEL_EN : FORMAT_LABEL)[product.book.format]}</li>
             {product.book.pageCount ? (
               <li>✓ {product.book.pageCount} sayfa</li>
             ) : null}

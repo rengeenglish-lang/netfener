@@ -10,10 +10,17 @@ import { CART_COUPON_COOKIE } from "@/lib/cart";
 import { formatTRY } from "@/lib/pricing";
 import { shippingTotalFor } from "@/lib/shipping";
 import { CheckoutForm } from "@/components/cart/CheckoutForm";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Ödeme" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Ödeme", "Checkout") };
+}
 
 export default async function CheckoutPage() {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [session, legal] = await Promise.all([auth(), getPublishedLegalContent()]);
   const cart = await findCart(session?.user?.id);
   if (cart) await refreshCartPrices(cart);
@@ -31,17 +38,17 @@ export default async function CheckoutPage() {
   return (
     <main className="inner-page mx-auto w-full max-w-[900px] px-4 py-14 sm:px-6 lg:px-8">
       <PageHero>
-        <p className="eyebrow">Ödeme</p>
-        <h1 className="page-title">Siparişinizi Tamamlayın</h1>
+        <p className="eyebrow">{L("Ödeme", "Checkout")}</p>
+        <h1 className="page-title">{L("Siparişinizi Tamamlayın", "Complete your order")}</h1>
       </PageHero>
       <div className="panel mt-8 flex items-center justify-between">
         <span className="font-bold text-slate-600">
-          {items.length} ürün · <Link href="/cart" className="underline">Sepeti düzenle</Link>
+          {L(`${items.length} ürün`, `${items.length} items`)} · <Link href="/cart" className="underline">{L("Sepeti düzenle", "Edit cart")}</Link>
         </span>
         <div className="text-right">
           {shippingTotal > 0 ? (
             <p className="text-xs text-[color:var(--muted)]">
-              Ürünler {formatTRY(subtotal)} + kargo {formatTRY(shippingTotal)}
+              {L(`Ürünler ${formatTRY(subtotal)} + kargo ${formatTRY(shippingTotal)}`, `Items ${formatTRY(subtotal)} + shipping ${formatTRY(shippingTotal)}`)}
             </p>
           ) : null}
           <span className="text-xl font-black text-[color:var(--brand)]">
