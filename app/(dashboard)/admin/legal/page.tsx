@@ -3,7 +3,12 @@ import { forbidden, notFound, redirect } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
 import { getLegalEditor } from "@/server/services/legal-content.service";
 import { LegalContentEditor } from "@/components/admin/LegalContentEditor";
-export const metadata = { title: "Hukuki Belgeler", robots: { index: false, follow: false } };
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+export async function generateMetadata() {
+  const locale = await getLocale();
+  return { title: t(locale, "Hukuki Belgeler", "Legal Documents"), robots: { index: false, follow: false } };
+}
 export default async function AdminLegalPage({ searchParams }: { searchParams: Promise<{ document?: string }> }) {
   const actor = await getAuthContext();
   if (!actor) redirect("/sign-in");

@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { getRevenueSummary, getOrderStatusBreakdown, getWeakestTopicsPlatformWide, getTopProductsByRevenue } from "@/server/services/admin-analytics.service";
 import { formatTRY } from "@/lib/pricing";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Analitik" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Analitik", "Analytics") };
+}
 
 const STATUS_LABEL: Record<string, string> = {
   PENDING: "Beklemede",

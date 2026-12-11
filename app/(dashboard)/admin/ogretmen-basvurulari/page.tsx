@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { requireAdministrator } from "@/server/auth/context";
 import { listTeacherApplications } from "@/server/services/teacher-applications.service";
 import { decideTeacherApplicationAction } from "@/app/actions/teacher-applications";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Öğretmen başvuruları" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Öğretmen başvuruları", "Teacher applications") };
+}
 
 const STATUS = { PENDING: "Bekliyor", APPROVED: "Onaylandı", REJECTED: "Reddedildi" } as const;
 

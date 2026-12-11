@@ -5,6 +5,8 @@ import { createLessonAction, updateLessonAction, deleteLessonAction } from "@/ap
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
 import { LessonVideoUpload } from "@/components/admin/LessonVideoUpload";
 import { isStoredVideo } from "@/lib/lesson-video";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const initialState: AdminFormState = { status: "idle" };
 
@@ -19,22 +21,24 @@ type Lesson = {
 };
 
 function LessonFields({ lesson }: { lesson?: Lesson }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   return (
     <>
       <div>
-        <label className="label">Ders Başlığı</label>
+        <label className="label">{L("Ders Başlığı", "Lesson title")}</label>
         <input name="title" required defaultValue={lesson?.title} className="auth-input" />
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="label">Süre (dakika)</label>
+          <label className="label">{L("Süre (dakika)", "Duration (minutes)")}</label>
           <input name="durationMinutes" type="number" min={0} defaultValue={lesson?.durationMinutes ?? ""} className="auth-input" />
         </div>
         {isStoredVideo(lesson?.videoUrl) ? (
           <div>
             <label className="label">Video</label>
             <input type="hidden" name="videoUrl" value={lesson.videoUrl ?? ""} />
-            <p className="text-sm text-[color:var(--muted)]">Netfener deposundaki video kullanılıyor (aşağıdan değiştirebilirsiniz).</p>
+            <p className="text-sm text-[color:var(--muted)]">{L("Netfener deposundaki video kullanılıyor (aşağıdan değiştirebilirsiniz).", "Using the video in Netfener storage (you can change it below).")}</p>
           </div>
         ) : (
           <div>
@@ -44,19 +48,21 @@ function LessonFields({ lesson }: { lesson?: Lesson }) {
         )}
       </div>
       <div>
-        <label className="label">Ders İçeriği</label>
+        <label className="label">{L("Ders İçeriği", "Lesson content")}</label>
         <textarea name="contentBody" rows={8} defaultValue={lesson?.contentBody ?? ""} className="auth-input" />
       </div>
       <div>
-        <label className="label">Seviye Tespit Konuları (slug, virgülle ayırın)</label>
+        <label className="label">{L("Seviye Tespit Konuları (slug, virgülle ayırın)", "Placement topics (slugs, comma-separated)")}</label>
         <input name="diagnosticTopicSlugs" placeholder="edilgen-cati, zamanlar" className="auth-input" />
-        <p className="mt-1 text-xs text-[color:var(--muted)]">Bu ders, seçilen konularda zayıf çıkan öğrencilere önerilir.</p>
+        <p className="mt-1 text-xs text-[color:var(--muted)]">{L("Bu ders, seçilen konularda zayıf çıkan öğrencilere önerilir.", "This lesson is suggested to students who are weak in the chosen topics.")}</p>
       </div>
     </>
   );
 }
 
 function LessonEditor({ examSlug, topicId, lesson, uploadsAvailable }: { examSlug: string; topicId: string; lesson: Lesson; uploadsAvailable: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const boundUpdate = updateLessonAction.bind(null, examSlug, topicId, lesson.id);
   const [state, formAction, pending] = useActionState(boundUpdate, initialState);
 
@@ -72,17 +78,19 @@ function LessonEditor({ examSlug, topicId, lesson, uploadsAvailable }: { examSlu
         {state.status === "error" ? <p className="text-sm font-semibold text-[color:var(--danger)]">{state.message}</p> : null}
         {state.status === "idle" && state.message ? <p className="text-sm font-semibold text-[color:var(--success)]">{state.message}</p> : null}
         <div className="flex items-center justify-between gap-3">
-          <button type="submit" disabled={pending} className="secondary-button">{pending ? "Kaydediliyor…" : "Dersi Kaydet"}</button>
+          <button type="submit" disabled={pending} className="secondary-button">{pending ? L("Kaydediliyor…", "Saving…") : L("Dersi Kaydet", "Save lesson")}</button>
         </div>
       </form>
       <form action={deleteLessonAction.bind(null, examSlug, topicId, lesson.id)} className="mt-3 border-t border-[color:var(--border)] pt-3">
-        <button type="submit" className="text-xs font-bold text-[color:var(--danger)]">Dersi Sil</button>
+        <button type="submit" className="text-xs font-bold text-[color:var(--danger)]">{L("Dersi Sil", "Delete lesson")}</button>
       </form>
     </details>
   );
 }
 
 export function TopicLessonManager({ examSlug, topicId, lessons, uploadsAvailable = false }: { examSlug: string; topicId: string; lessons: Lesson[]; uploadsAvailable?: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const addAction = createLessonAction.bind(null, examSlug, topicId);
 
   return (
@@ -92,14 +100,14 @@ export function TopicLessonManager({ examSlug, topicId, lessons, uploadsAvailabl
         {lessons.map((lesson) => (
           <LessonEditor key={lesson.id} examSlug={examSlug} topicId={topicId} lesson={lesson} uploadsAvailable={uploadsAvailable} />
         ))}
-        {lessons.length === 0 ? <p className="text-sm text-slate-400">Henüz bu konuya ders eklenmedi.</p> : null}
+        {lessons.length === 0 ? <p className="text-sm text-slate-400">{L("Henüz bu konuya ders eklenmedi.", "No lessons added to this topic yet.")}</p> : null}
       </div>
 
       <details className="mt-4 rounded-2xl border border-dashed border-[color:var(--border-strong)] p-4">
         <summary className="cursor-pointer font-bold text-[color:var(--accent-strong)]">+ Yeni Ders Ekle</summary>
         <form action={addAction} className="mt-4 space-y-3">
           <LessonFields />
-          <button type="submit" className="primary-button">Ders Ekle</button>
+          <button type="submit" className="primary-button">{L("Ders Ekle", "Add lesson")}</button>
         </form>
       </details>
     </div>

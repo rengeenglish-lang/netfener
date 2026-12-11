@@ -9,8 +9,13 @@ import { InvoiceSettingsForm } from "@/components/admin/invoices/InvoiceSettings
 import { backfillInvoicesAction, disconnectDriveAction, setEtimsNumberAction, syncInvoiceAction, syncInvoicesAction } from "@/app/actions/admin-invoices";
 import { db } from "@/server/db";
 import { formatTRY } from "@/lib/pricing";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Faturalar" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Faturalar", "Invoices") };
+}
 
 const DRIVE_MESSAGES: Record<string, string> = {
   bagli: "Google Drive bağlandı. Bekleyen faturalar arşivleniyor.",

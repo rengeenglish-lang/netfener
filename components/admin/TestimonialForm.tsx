@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const initialState: AdminFormState = { status: "idle" };
 
@@ -26,24 +28,26 @@ export function TestimonialForm({
   testimonial: Testimonial;
   action: (state: AdminFormState, formData: FormData) => Promise<AdminFormState>;
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
     <form action={formAction} className="panel space-y-5">
       <div>
-        <label className="label" htmlFor="studentName">Öğrenci Adı</label>
+        <label className="label" htmlFor="studentName">{L("Öğrenci Adı", "Student name")}</label>
         <input id="studentName" name="studentName" required defaultValue={testimonial?.studentName} className="auth-input" />
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="examTypeId">Sınav</label>
+          <label className="label" htmlFor="examTypeId">{L("Sınav", "Exam")}</label>
           <select id="examTypeId" name="examTypeId" defaultValue={testimonial?.examTypeId ?? ""} className="auth-input">
             <option value="">—</option>
             {exams.map((exam) => <option key={exam.id} value={exam.id}>{exam.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="label" htmlFor="resultSummary">Sonuç (örn. YDS 92.5)</label>
+          <label className="label" htmlFor="resultSummary">{L("Sonuç (örn. YDS 92.5)", "Result (e.g. YDS 92.5)")}</label>
           <input id="resultSummary" name="resultSummary" defaultValue={testimonial?.resultSummary ?? ""} className="auth-input" />
         </div>
       </div>
@@ -53,7 +57,7 @@ export function TestimonialForm({
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
-          <label className="label" htmlFor="studentPhotoUrl">Fotoğraf URL (opsiyonel)</label>
+          <label className="label" htmlFor="studentPhotoUrl">{L("Fotoğraf URL (opsiyonel)", "Photo URL (optional)")}</label>
           <input id="studentPhotoUrl" name="studentPhotoUrl" defaultValue={testimonial?.studentPhotoUrl ?? ""} className="auth-input" />
         </div>
         <div>
@@ -61,20 +65,20 @@ export function TestimonialForm({
           <input id="rating" name="rating" type="number" min={1} max={5} defaultValue={testimonial?.rating ?? 5} className="auth-input" />
         </div>
         <div>
-          <label className="label" htmlFor="displayOrder">Sıralama</label>
+          <label className="label" htmlFor="displayOrder">{L("Sıralama", "Order")}</label>
           <input id="displayOrder" name="displayOrder" type="number" defaultValue={testimonial?.displayOrder ?? 0} className="auth-input" />
         </div>
       </div>
       <div className="flex flex-wrap gap-6">
         <label className="flex items-center gap-2 text-sm font-semibold text-[color:var(--foreground)]">
-          <input type="checkbox" name="isPublished" defaultChecked={testimonial?.isPublished ?? true} className="size-4" /> Yayında
+          <input type="checkbox" name="isPublished" defaultChecked={testimonial?.isPublished ?? true} className="size-4" /> {L("Yayında", "Published")}
         </label>
         <label className="flex items-center gap-2 text-sm font-semibold text-[color:var(--foreground)]">
-          <input type="checkbox" name="isFeatured" defaultChecked={testimonial?.isFeatured ?? false} className="size-4" /> Öne Çıkan
+          <input type="checkbox" name="isFeatured" defaultChecked={testimonial?.isFeatured ?? false} className="size-4" /> {L("Öne Çıkan", "Featured")}
         </label>
       </div>
       {state.status === "error" ? <p className="text-sm font-semibold text-[color:var(--danger)]">{state.message}</p> : null}
-      <button type="submit" disabled={pending} className="primary-button">{pending ? "Kaydediliyor…" : "Kaydet"}</button>
+      <button type="submit" disabled={pending} className="primary-button">{pending ? L("Kaydediliyor…", "Saving…") : L("Kaydet", "Save")}</button>
     </form>
   );
 }

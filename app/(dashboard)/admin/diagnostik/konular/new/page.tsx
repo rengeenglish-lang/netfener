@@ -2,8 +2,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { DiagnosticTopicForm } from "@/components/admin/DiagnosticTopicForm";
 import { createDiagnosticTopicAction } from "@/app/actions/admin-diagnostic-topics";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Yeni Konu" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Yeni Konu", "New Topic") };
+}
 
 export default function NewDiagnosticTopicPage() {
   return (

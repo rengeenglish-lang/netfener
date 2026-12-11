@@ -6,8 +6,13 @@ import { markOrderPaidAction } from "@/app/actions/admin-orders";
 import { manageCommercialOrder } from "@/app/actions/commercial-checkout";
 import { CommercialForm } from "@/components/checkout/CommercialForm";
 import { formatTRY } from "@/lib/pricing";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Siparişler" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Siparişler", "Orders") };
+}
 
 const STATUS_LABEL: Record<string, { label: string; className: string }> = {
   PENDING: { label: "Beklemede", className: "bg-slate-100 text-slate-600" },

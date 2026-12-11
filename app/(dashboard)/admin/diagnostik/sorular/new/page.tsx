@@ -3,8 +3,13 @@ import type { Metadata } from "next";
 import { db } from "@/server/db";
 import { DiagnosticQuestionForm } from "@/components/admin/DiagnosticQuestionForm";
 import { createDiagnosticQuestionAction } from "@/app/actions/admin-diagnostic-questions";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Yeni Soru" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Yeni Soru", "New Question") };
+}
 
 export default async function NewDiagnosticQuestionPage() {
   const exams = await db.examType.findMany({ orderBy: { displayOrder: "asc" } });

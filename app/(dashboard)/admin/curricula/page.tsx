@@ -3,8 +3,13 @@ import { requireAdministrator } from "@/server/auth/context";
 import { listCurriculaForAdmin } from "@/server/services/curriculum.service";
 import { ACTIVITY_TYPES, ACTIVITY_LABELS, approvedProgrammePlans } from "@/lib/curriculum";
 import { ImportCurriculumPlans } from "@/components/admin/ImportCurriculumPlans";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "250 Saatlik Programlar", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "250 Saatlik Programlar", "250-Hour Programmes"), robots: { index: false, follow: false } };
+}
 const hours = (minutes: number) => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 }).format(minutes / 60);
 
 export default async function CurriculaPage() {

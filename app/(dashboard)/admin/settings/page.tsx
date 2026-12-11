@@ -3,24 +3,31 @@ import { requireStaff } from "@/server/auth/context";
 import { getTryToUsdRate, getWheelEnabled } from "@/server/services/settings.service";
 import { TryUsdRateForm } from "@/components/admin/TryUsdRateForm";
 import { WheelToggleForm } from "@/components/admin/WheelToggleForm";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Ödeme Ayarları" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Ödeme Ayarları", "Payment Settings") };
+}
 
 export default async function AdminSettingsPage() {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   await requireStaff();
   const rate = await getTryToUsdRate();
   const wheelEnabled = await getWheelEnabled();
 
   return (
     <div>
-      <p className="eyebrow">Yönetim</p>
-      <h1 className="page-title">Ödeme Ayarları</h1>
-      <p className="page-copy">PayPal ödemeleri için kullanılan TL → USD dönüşüm kuru.</p>
+      <p className="eyebrow">{L("Yönetim", "Admin")}</p>
+      <h1 className="page-title">{L("Ödeme Ayarları", "Payment settings")}</h1>
+      <p className="page-copy">{L("PayPal ödemeleri için kullanılan TL → USD dönüşüm kuru.", "The TRY → USD exchange rate used for PayPal payments.")}</p>
       <div className="mt-8">
         <TryUsdRateForm currentRate={String(rate)} />
       </div>
-      <h2 className="page-title mt-12 !text-2xl">Çark (indirim popup’ı)</h2>
-      <p className="page-copy">Ziyaretçilere gösterilen çarkı açar veya kapatır.</p>
+      <h2 className="page-title mt-12 !text-2xl">{L("Çark (indirim popup’ı)", "Wheel (discount popup)")}</h2>
+      <p className="page-copy">{L("Ziyaretçilere gösterilen çarkı açar veya kapatır.", "Turns the wheel shown to visitors on or off.")}</p>
       <div className="mt-6">
         <WheelToggleForm initialEnabled={wheelEnabled} />
       </div>
