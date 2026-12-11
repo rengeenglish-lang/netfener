@@ -143,7 +143,7 @@ export async function placeOrderAction(_prev: CheckoutFormState, formData: FormD
   if (paymentMethod === "MANUAL") {
     await sendOrderAwaitingTransfer(order.id).catch(() => false);
     if (order.userId) {
-      await notify(order.userId, { category: "PURCHASE", key: `order:${order.id}`, title: "Siparişin alındı, havale bekleniyor", body: "Ödemen doğrulandığında erişimin açılır ve sana haber veririz.", href: `/checkout/received?order=${order.id}` }).catch(() => null);
+      await notify(order.userId, { category: "PURCHASE", key: `order:${order.id}`, title: "Siparişin alındı, havale bekleniyor", body: "Ödemen doğrulandığında erişimin açılır ve sana haber veririz.", href: `/checkout/received?order=${order.id}`, en: { title: "Your order was received; awaiting bank transfer", body: "Your access opens when your payment is verified, and we'll let you know." } }).catch(() => null);
     }
     await notifyAdmins({ key: `admin-transfer:${order.id}`, title: "Onay bekleyen havale", body: `${formatTRY(total)} tutarında yeni bir havale/EFT siparişi var.`, href: `/admin/orders/${order.id}` }).catch(() => 0);
   }

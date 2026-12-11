@@ -1,5 +1,5 @@
 "use server";
-import { localizeMessage } from "@/lib/i18n-server";
+import { getLocale, localizeMessage } from "@/lib/i18n-server";
 
 import { safeNextPath } from "@/lib/availability";
 import { redirect } from "next/navigation";
@@ -38,7 +38,7 @@ export async function registerAction(_prev: RegisterFormState, formData: FormDat
 
   const password = await hashPassword(parsed.data.password);
   const user = await db.user.create({
-    data: { name: parsed.data.name, email, phone: parsed.data.phone, password, role: "STUDENT" },
+    data: { name: parsed.data.name, email, phone: parsed.data.phone, password, role: "STUDENT", locale: await getLocale() },
   });
   if (teacher) await applyAsTeacher(user.id, teacher);
   const next = teacher ? TEACHER_APPLICATION_HREF : safeNextPath(formData.get("next"));

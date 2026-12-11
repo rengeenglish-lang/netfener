@@ -34,6 +34,7 @@ export async function syncBillingNotices(userId?: string) {
       title: "Canlı ders ödemenin zamanı geldi",
       body: `${enrollment.course.product.title} için bir aylık ödeme dönemin doldu. Derslerine kesintisiz devam etmek için 1 gün içinde ödemeni yap; aksi hâlde canlı ders erişimin durdurulur.`,
       href: "/dashboard/live-sessions",
+      en: { title: "Your live lesson payment is due", body: `Your monthly payment period for ${enrollment.course.product.title} has ended. Pay within 1 day to keep your lessons going; otherwise your live lesson access will be paused.` },
     });
   }
   return due.length;

@@ -25,17 +25,20 @@ async function findLiveToken(token: unknown, kind: AuthTokenKind) {
   return row;
 }
 
+
+const emailLocale = (value: string | null | undefined): "tr" | "en" => (value === "en" ? "en" : "tr");
 // ---------- verification + welcome ----------
 
 /** Right after a password sign-up: one email that welcomes and carries the verification link. */
-export async function sendWelcomeVerification(user: { id: string; email: string; name: string }, book?: NetfenerEbook) {
+export async function sendWelcomeVerification(user: { id: string; email: string; name: string; locale?: string | null }, book?: NetfenerEbook) {
+  const locale = emailLocale(user.locale);
   if (book) {
     const token = await issueToken(user.id, "BOOK_SIGNIN", BOOK_SIGNIN_TTL_MS);
-    return sendNow("BOOK_WELCOME", user.email, renderBookWelcomeEmail({ name: user.name, title: book.title, verifyUrl: `${site()}/kitap-dogrulama?t=${token}`, siteUrl: site() }));
+    return sendNow("BOOK_WELCOME", user.email, renderBookWelcomeEmail({ name: user.name, title: book.title, verifyUrl: `${site()}/kitap-dogrulama?t=${token}`, siteUrl: site() }, locale));
   }
   const token = await issueToken(user.id, "EMAIL_VERIFY", VERIFY_TTL_MS);
   const verifyUrl = `${site()}/api/email/verify?t=${token}`;
-  return sendNow("WELCOME_VERIFY", user.email, renderWelcomeVerifyEmail({ name: user.name, verifyUrl, siteUrl: site() }));
+  return sendNow("WELCOME_VERIFY", user.email, renderWelcomeVerifyEmail({ name: user.name, verifyUrl, siteUrl: site() }, locale));
 }
 
 /** Email scanners can GET the landing page without consuming this short-lived sign-in token. */
@@ -51,7 +54,7 @@ export async function consumeBookSigninToken(token: unknown) {
 }
 
 export async function resendBookSignin(rawEmail: string) {
-  const user = await db.user.findUnique({ where: { email: rawEmail.trim().toLowerCase() }, select: { id: true, name: true, email: true, isActive: true } });
+  const user = await db.user.findUnique({ where: { email: rawEmail.trim().toLowerCase() }, select: { id: true, name: true, email: true, isActive: true, locale: true } });
   if (!user?.isActive) return;
   const recent = await db.authToken.count({ where: { userId: user.id, kind: "BOOK_SIGNIN", createdAt: { gt: new Date(Date.now() - 3600000) } } });
   if (recent >= RESET_HOURLY_LIMIT) return;
@@ -62,14 +65,14 @@ export async function resendBookSignin(rawEmail: string) {
 
 /** "Doğrulama e-postasını tekrar gönder". Limited like resets so the button can't spam. */
 export async function resendVerification(userId: string): Promise<"sent" | "verified" | "limited" | "failed"> {
-  const user = await db.user.findUnique({ where: { id: userId }, select: { id: true, email: true, name: true, emailVerifiedAt: true } });
+  const user = await db.user.findUnique({ where: { id: userId }, select: { id: true, email: true, name: true, emailVerifiedAt: true, locale: true } });
   if (!user) return "failed";
   if (user.emailVerifiedAt) return "verified";
   const recent = await db.authToken.count({ where: { userId, kind: "EMAIL_VERIFY", createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } } });
   if (recent >= RESET_HOURLY_LIMIT) return "limited";
   const token = await issueToken(user.id, "EMAIL_VERIFY", VERIFY_TTL_MS);
   const verifyUrl = `${site()}/api/email/verify?t=${token}`;
-  return (await sendNow("VERIFY", user.email, renderVerifyEmail({ name: user.name, verifyUrl, siteUrl: site() }))) ? "sent" : "failed";
+  return (await sendNow("VERIFY", user.email, renderVerifyEmail({ name: user.name, verifyUrl, siteUrl: site() }, emailLocale(user.locale)))) ? "sent" : "failed";
 }
 
 /** Verification links may be opened by mail scanners first; that only verifies early, which is harmless. */
@@ -85,9 +88,9 @@ export async function verifyEmailToken(token: unknown) {
 
 /** First Google sign-in: Google already verified the address, so just say welcome. */
 export async function sendGoogleWelcome(userId: string) {
-  const user = await db.user.findUnique({ where: { id: userId }, select: { email: true, name: true } });
+  const user = await db.user.findUnique({ where: { id: userId }, select: { email: true, name: true, locale: true } });
   if (!user) return false;
-  return sendNow("WELCOME", user.email, renderWelcomeEmail({ name: user.name, siteUrl: site() }));
+  return sendNow("WELCOME", user.email, renderWelcomeEmail({ name: user.name, siteUrl: site() }, emailLocale(user.locale)));
 }
 
 // ---------- password reset ----------
@@ -98,13 +101,13 @@ export async function sendGoogleWelcome(userId: string) {
  */
 export async function requestPasswordReset(rawEmail: string) {
   const email = rawEmail.trim().toLowerCase();
-  const user = await db.user.findUnique({ where: { email }, select: { id: true, email: true, name: true, isActive: true } });
+  const user = await db.user.findUnique({ where: { email }, select: { id: true, email: true, name: true, isActive: true, locale: true } });
   if (!user?.isActive) return;
   const recent = await db.authToken.count({ where: { userId: user.id, kind: "PASSWORD_RESET", createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } } });
   if (recent >= RESET_HOURLY_LIMIT) return;
   const token = await issueToken(user.id, "PASSWORD_RESET", RESET_TTL_MS);
   const resetUrl = `${site()}/sifre-sifirla?t=${token}`;
-  await sendNow("PASSWORD_RESET", user.email, renderPasswordResetEmail({ name: user.name, resetUrl, siteUrl: site() }));
+  await sendNow("PASSWORD_RESET", user.email, renderPasswordResetEmail({ name: user.name, resetUrl, siteUrl: site() }, emailLocale(user.locale)));
 }
 
 export async function isResetTokenValid(token: unknown) {

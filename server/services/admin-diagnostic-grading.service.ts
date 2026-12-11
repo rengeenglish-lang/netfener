@@ -43,6 +43,7 @@ export async function reviewDiagnosticResponse(id: string, raw: Record<string, u
     title: "Yazma sorunuz değerlendirildi",
     body: input.score !== undefined && input.score !== "" ? `Puanınız: ${input.score}` : undefined,
     href: `/dashboard/sonuc/${response.attemptId}`,
+    en: { title: "Your writing answer was marked", body: input.score !== undefined && input.score !== "" ? `Your score: ${input.score}` : undefined },
   });
   return response;
 }

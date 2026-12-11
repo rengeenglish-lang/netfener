@@ -352,6 +352,8 @@ model User {
   birthDate          DateTime?
   occupation         String?
   educationLevel     String?
+  /// Site language for emails and notifications ("tr" or "en"); follows the TR/EN switch.
+  locale             String    @default("tr")
   role               UserRole  @default(STUDENT)
   image              String?
   isActive           Boolean   @default(true)

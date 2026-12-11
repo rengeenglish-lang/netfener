@@ -18,6 +18,8 @@ export type NotificationInput = {
    * text, back to unread and out of the archive, moved to the top) instead of adding another.
    */
   key?: string;
+  /** The same notification in English, used when the recipient's account language is English. */
+  en?: { title: string; body?: string | null };
 };
 
 type Client = Prisma.TransactionClient | typeof db;
@@ -27,7 +29,8 @@ type Client = Prisma.TransactionClient | typeof db;
  * phone/desktop if they turned push notifications on. Inside a transaction (`client` given) only
  * the in-app note is written; the caller pushes after commit with pushNotification().
  */
-export async function notify(userId: string, input: NotificationInput, client: Client = db) {
+export async function notify(userId: string, original: NotificationInput, client: Client = db) {
+  const input = await inRecipientLanguage(userId, original, client);
   const data = { title: input.title, body: input.body ?? null, href: input.href ?? null, category: input.category ?? "SYSTEM" };
   const note = input.key
     ? await client.notification.upsert({
@@ -44,6 +47,13 @@ export async function notify(userId: string, input: NotificationInput, client: C
  * Push delivery never delays or breaks the action that caused it: during a request it runs after
  * the response; elsewhere (cron, tests) it runs in the background.
  */
+/** Swaps in the English text when the recipient's account language is English. */
+async function inRecipientLanguage(userId: string, input: NotificationInput, client: Client = db): Promise<NotificationInput> {
+  if (!input.en) return input;
+  const user = await client.user.findUnique({ where: { id: userId }, select: { locale: true } }).catch(() => null);
+  return user?.locale === "en" ? { ...input, title: input.en.title, body: input.en.body ?? input.body } : input;
+}
+
 export function pushNotification(userId: string, input: NotificationInput) {
   const send = () => pushToUser(userId, { title: input.title, body: input.body, url: input.href, tag: input.key }).catch(() => 0);
   try {
