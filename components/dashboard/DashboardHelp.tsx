@@ -2,9 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 /** Activity stays in this browser. One offer per dashboard session. */
 export function DashboardHelp({ userKey, whatsappUrl, freeAccess = false }: { userKey: string; whatsappUrl: string; freeAccess?: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
   const lastActivity = useRef(0);
@@ -36,8 +40,8 @@ export function DashboardHelp({ userKey, whatsappUrl, freeAccess = false }: { us
   }, [pathname, storageKey]);
 
   return <dialog ref={dialog} aria-labelledby="dashboard-help-title" className="fixed inset-0 m-auto w-[min(92vw,440px)] rounded-3xl border border-slate-200 bg-white p-7 text-slate-900 shadow-2xl backdrop:bg-slate-950/40">
-    <h2 id="dashboard-help-title" className="text-xl font-semibold">Yardıma ihtiyacın var mı?</h2>
-    <p className="mt-3 text-sm leading-7 text-slate-600">Panelde aradığını bulmana yardımcı olabiliriz.{freeAccess ? " Ücretsiz erişimin boyunca WhatsApp üzerinden ücretsiz destek alabilirsin." : " WhatsApp üzerinden bize yazabilirsin."}</p>
-    <div className="mt-6 flex flex-wrap gap-3"><a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => dialog.current?.close()} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white">WhatsApp’tan yardım al</a><button type="button" onClick={() => dialog.current?.close()} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold">Şimdilik gerek yok</button></div>
+    <h2 id="dashboard-help-title" className="text-xl font-semibold">{L("Yardıma ihtiyacın var mı?", "Need help?")}</h2>
+    <p className="mt-3 text-sm leading-7 text-slate-600">{L("Panelde aradığını bulmana yardımcı olabiliriz.", "We can help you find what you are looking for.")}{freeAccess ? L(" Ücretsiz erişimin boyunca WhatsApp üzerinden ücretsiz destek alabilirsin.", " While your free access lasts, you get free support on WhatsApp.") : L(" WhatsApp üzerinden bize yazabilirsin.", " You can write to us on WhatsApp.")}</p>
+    <div className="mt-6 flex flex-wrap gap-3"><a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => dialog.current?.close()} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white">{L("WhatsApp’tan yardım al", "Get help on WhatsApp")}</a><button type="button" onClick={() => dialog.current?.close()} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold">{L("Şimdilik gerek yok", "Not now")}</button></div>
   </dialog>;
 }

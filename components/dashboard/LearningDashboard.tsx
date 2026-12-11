@@ -5,19 +5,21 @@ import { PrepJourney } from "./PrepJourney";
 import { TodayWidget } from "./TodayWidget";
 import { CoachingWidget } from "./CoachingWidget";
 import { SpeakingClubButton, type SpeakingClubInfo } from "./SpeakingClubButton";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type ResumeCourse = { id: string; nextLesson: { id: string; title: string } | null } | null;
 type NextLesson = { title: string; startsAt: string } | null;
 
-const QUICK_ACTIONS = [
-  { href: "/dashboard/books", label: "Kitaplarım", icon: BookOpen },
-  { href: "/dashboard/practice", label: "Pratik Sorular", icon: ClipboardList },
-  { href: "/dashboard/progress", label: "İlerlemeyi Gör", icon: TrendingUp },
-  { href: "/dashboard/cambridge-raporlarim", label: "Cambridge Raporlarım", icon: Shield },
-  { href: "/dashboard/lessons", label: "Derslerim", icon: BookOpen },
+const QUICK_ACTIONS = (L: (tr: string, en: string) => string) => [
+  { href: "/dashboard/books", label: L("Kitaplarım", "My books"), icon: BookOpen },
+  { href: "/dashboard/practice", label: L("Pratik Sorular", "Practice questions"), icon: ClipboardList },
+  { href: "/dashboard/progress", label: L("İlerlemeyi Gör", "See progress"), icon: TrendingUp },
+  { href: "/dashboard/cambridge-raporlarim", label: L("Cambridge Raporlarım", "My Cambridge reports"), icon: Shield },
+  { href: "/dashboard/lessons", label: L("Derslerim", "My courses"), icon: BookOpen },
 ];
 
-export function LearningDashboard({
+export async function LearningDashboard({
   name,
   userId,
   activeCourseCount,
@@ -36,16 +38,18 @@ export function LearningDashboard({
   nextLesson: NextLesson;
   speakingClub: SpeakingClubInfo;
 }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   return (
     <div className="space-y-7">
       <header className="learning-welcome">
         <div>
-          <p className="eyebrow">SİZİN ÖĞRENME YOLCULUĞUNUZ</p>
-          <h1 className="page-title">Merhaba, {name.split(" ")[0]}.</h1>
+          <p className="eyebrow">{L("SİZİN ÖĞRENME YOLCULUĞUNUZ", "YOUR LEARNING JOURNEY")}</p>
+          <h1 className="page-title">{L("Merhaba", "Hello")}, {name.split(" ")[0]}.</h1>
           <p className="mt-4 text-sm leading-7 text-blue-100">
             {resumeCourse
-              ? "Küçük adımlar, düzenli ilerleme. Çalışmanıza kaldığınız yerden devam edin."
-              : "Çalışma alanınıza hoş geldiniz. Konuları keşfedin, hedefinize uygun bir başlangıç yapın."}
+              ? L("Küçük adımlar, düzenli ilerleme. Çalışmanıza kaldığınız yerden devam edin.", "Small steps, steady progress. Pick up where you left off.")
+              : L("Çalışma alanınıza hoş geldiniz. Konuları keşfedin, hedefinize uygun bir başlangıç yapın.", "Welcome to your study space. Explore the topics and make a start that fits your goal.")}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">
@@ -54,7 +58,7 @@ export function LearningDashboard({
             href={resumeCourse?.nextLesson ? `/dashboard/courses/${resumeCourse.id}#lesson-${resumeCourse.nextLesson.id}` : "/konu-anlatim"}
             className="primary-button shrink-0"
           >
-            {resumeCourse ? "Çalışmaya devam et" : "Öğrenmeye başla"}
+            {resumeCourse ? L("Çalışmaya devam et", "Continue studying") : L("Öğrenmeye başla", "Start learning")}
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>
@@ -62,9 +66,9 @@ export function LearningDashboard({
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[
-          { value: activeCourseCount, label: "Aktif kurs", icon: BookOpen },
-          { value: completedLessonCount, label: "Tamamlanan ders", icon: CheckCircle2 },
-          { value: upcomingSessionCount, label: "Yaklaşan canlı ders", icon: CalendarDays },
+          { value: activeCourseCount, label: L("Aktif kurs", "Active courses"), icon: BookOpen },
+          { value: completedLessonCount, label: L("Tamamlanan ders", "Lessons completed"), icon: CheckCircle2 },
+          { value: upcomingSessionCount, label: L("Yaklaşan canlı ders", "Upcoming live lessons"), icon: CalendarDays },
         ].map(({ value, label, icon: Icon }) => (
           <div key={label} className="learning-stat">
             <div className="learning-icon">
@@ -85,9 +89,9 @@ export function LearningDashboard({
       {nextLesson ? (
         <Link href="/dashboard/live-sessions" className="dashboard-panel flex items-center justify-between gap-4 transition hover:border-[color:var(--accent)]">
           <div>
-            <p className="eyebrow">Yaklaşan Ders</p>
+            <p className="eyebrow">{L("Yaklaşan Ders", "Upcoming lesson")}</p>
             <p className="mt-1 text-sm font-bold text-[color:var(--foreground)]">
-              {lessonDate(new Date(nextLesson.startsAt))} · {lessonTime(new Date(nextLesson.startsAt))} — {nextLesson.title}
+              {lessonDate(new Date(nextLesson.startsAt), locale)} · {lessonTime(new Date(nextLesson.startsAt), locale)} — {nextLesson.title}
             </p>
           </div>
           <ArrowRight size={18} className="shrink-0 text-[color:var(--accent)]" aria-hidden="true" />
@@ -95,9 +99,9 @@ export function LearningDashboard({
       ) : null}
 
       <section aria-labelledby="quick-actions-title">
-        <p id="quick-actions-title" className="eyebrow">Hızlı Erişim</p>
+        <p id="quick-actions-title" className="eyebrow">{L("Hızlı Erişim", "Quick access")}</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          {QUICK_ACTIONS.map(({ href, label, icon: Icon }) => (
+          {QUICK_ACTIONS(L).map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}

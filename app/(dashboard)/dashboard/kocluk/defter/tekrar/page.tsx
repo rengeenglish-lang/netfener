@@ -3,8 +3,13 @@ import Link from "next/link";
 import { requireCoaching } from "@/server/services/coaching/context";
 import { countDueMistakes, lessonLinkFor, nextDueMistake } from "@/server/services/coaching/notebook.service";
 import { NotebookRetry } from "@/components/coaching/Notebook";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Hata defteri tekrarı" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Hata defteri tekrarı", "Mistake notebook review") };
+}
 
 export default async function NotebookRetryPage() {
   const { user, profile, t } = await requireCoaching();

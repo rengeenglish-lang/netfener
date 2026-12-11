@@ -35,10 +35,11 @@ export function creditSeconds(reported: number, lastPingAt: Date | null, now: Da
 }
 
 /** "1 sa 15 dk", "45 dk", "0 dk". */
-export function formatStudyMinutes(minutes: number) {
+export function formatStudyMinutes(minutes: number, locale: "tr" | "en" = "tr") {
   const m = Math.max(0, Math.round(minutes));
   const h = Math.floor(m / 60);
   const rest = m % 60;
-  if (!h) return `${rest} dk`;
-  return rest ? `${h} sa ${rest} dk` : `${h} sa`;
+  const [hu, mu] = locale === "en" ? ["h", "min"] : ["sa", "dk"];
+  if (!h) return `${rest} ${mu}`;
+  return rest ? `${h} ${hu} ${rest} ${mu}` : `${h} ${hu}`;
 }

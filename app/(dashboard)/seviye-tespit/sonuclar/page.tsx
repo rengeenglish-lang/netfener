@@ -5,27 +5,34 @@ import { getAuthContext } from "@/server/auth/context";
 import { getLevelTestHistory } from "@/server/services/diagnostic-results.service";
 import { SeverityBadge } from "@/components/diagnostics/SeverityBadge";
 import { CEFR_DESCRIPTIONS } from "@/lib/diagnostics/cefr";
+import { intlLocale, t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Seviye Tespit — Sonuçlar ve Analiz" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Seviye Tespit — Sonuçlar ve Analiz", "Placement Test — Results and Analysis") };
+}
 
 export default async function LevelTestResultsPage() {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
   const history = await getLevelTestHistory(user.id);
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
-      <Link href="/seviye-tespit" className="ghost-button mb-4 -ml-4">← Seviye Tespit</Link>
-      <p className="eyebrow">Sonuçlar ve Analiz</p>
-      <h1 className="page-title">Seviye tespit sonuçların</h1>
+      <Link href="/seviye-tespit" className="ghost-button mb-4 -ml-4">{L("← Seviye Tespit", "← Placement test")}</Link>
+      <p className="eyebrow">{L("Sonuçlar ve Analiz", "Results and analysis")}</p>
+      <h1 className="page-title">{L("Seviye tespit sonuçların", "Your placement results")}</h1>
       <p className="page-copy">
-        IELTS, TOEFL ve PTE sonuçlarında gösterilen CEFR seviyesi, doğru oranına göre hesaplanan yaklaşık bir göstergedir; resmî bir sınav sonucu değildir.
+        {L("IELTS, TOEFL ve PTE sonuçlarında gösterilen CEFR seviyesi, doğru oranına göre hesaplanan yaklaşık bir göstergedir; resmî bir sınav sonucu değildir.", "The CEFR level shown for IELTS, TOEFL and PTE results is a rough indicator based on your accuracy; it is not an official exam result.")}
       </p>
 
       {history.length === 0 ? (
         <div className="learning-empty mt-6">
-          <p className="font-bold">Henüz sonuçlanmış bir seviye tespit sınavın yok.</p>
-          <Link href="/seviye-tespit/yeni" className="primary-button mt-5">Yeni Test Başlat</Link>
+          <p className="font-bold">{L("Henüz sonuçlanmış bir seviye tespit sınavın yok.", "You have no finished placement tests yet.")}</p>
+          <Link href="/seviye-tespit/yeni" className="primary-button mt-5">{L("Yeni Test Başlat", "Start a new test")}</Link>
         </div>
       ) : (
         <div className="mt-6 space-y-5">
@@ -40,7 +47,7 @@ export default async function LevelTestResultsPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-extrabold">{a.examName}</h2>
-                    <p className="text-xs text-[color:var(--muted)]">{a.completedAt?.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })} · {a.correct}/{a.total} doğru</p>
+                    <p className="text-xs text-[color:var(--muted)]">{a.completedAt?.toLocaleDateString(intlLocale(locale), { timeZone: "Europe/Istanbul" })} · {a.correct}/{a.total} {L("doğru", "correct")}</p>
                   </div>
                   <div className="text-right">
                     {a.cefr ? (
@@ -50,7 +57,7 @@ export default async function LevelTestResultsPage() {
                     {delta !== null ? (
                       <p className={`mt-1 inline-flex items-center gap-1 text-xs font-bold ${delta >= 0 ? "text-emerald-700" : "text-rose-700"}`}>
                         {delta >= 0 ? <TrendingUp size={14} aria-hidden="true" /> : <TrendingDown size={14} aria-hidden="true" />}
-                        {delta >= 0 ? "+" : ""}{delta} puan (önceki teste göre)
+                        {delta >= 0 ? "+" : ""}{delta} {L("puan (önceki teste göre)", "points (vs. previous test)")}
                       </p>
                     ) : null}
                   </div>
@@ -58,7 +65,7 @@ export default async function LevelTestResultsPage() {
                 {a.cefr ? <p className="mt-3 text-sm text-[color:var(--muted)]">{CEFR_DESCRIPTIONS[a.cefr]}</p> : null}
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-[color:var(--muted)]">Geliştirilmesi gerekenler</p>
+                    <p className="text-xs font-bold uppercase tracking-wide text-[color:var(--muted)]">{L("Geliştirilmesi gerekenler", "To improve")}</p>
                     {weakest.length ? (
                       <ul className="mt-2 space-y-2">
                         {weakest.map((r) => (
@@ -73,7 +80,7 @@ export default async function LevelTestResultsPage() {
                     )}
                   </div>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-[color:var(--muted)]">Güçlü yönlerin</p>
+                    <p className="text-xs font-bold uppercase tracking-wide text-[color:var(--muted)]">{L("Güçlü yönlerin", "Your strengths")}</p>
                     {strongest.length ? (
                       <ul className="mt-2 space-y-2 text-sm">
                         {strongest.map((r) => (
@@ -84,11 +91,11 @@ export default async function LevelTestResultsPage() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-2 text-sm text-[color:var(--muted)]">Henüz güçlü çıkan bir konu yok.</p>
+                      <p className="mt-2 text-sm text-[color:var(--muted)]">{L("Henüz güçlü çıkan bir konu yok.", "No strong topics yet.")}</p>
                     )}
                   </div>
                 </div>
-                <Link href={`/dashboard/sonuc/${a.id}`} className="secondary-button mt-5 text-xs">Detaylı sonucu gör</Link>
+                <Link href={`/dashboard/sonuc/${a.id}`} className="secondary-button mt-5 text-xs">{L("Detaylı sonucu gör", "See the detailed result")}</Link>
               </article>
             );
           })}

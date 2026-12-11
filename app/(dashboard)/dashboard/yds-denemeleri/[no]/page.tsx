@@ -6,8 +6,10 @@ import { getPlanAccess, remainingMockExamStarts } from "@/server/services/plans.
 import { findOpenAttempt } from "@/server/services/online-deneme.service";
 import { startOnlineDenemeAction } from "@/app/actions/online-deneme";
 import { hasDeneme, releasedCount } from "@/lib/online-denemeler/catalog";
-import { denemeTitle, isFreeDeneme, listHref, splitDenemeNo } from "@/lib/online-denemeler/tracks";
+import { TRACK_NAME_EN, denemeTitle, isFreeDeneme, listHref, splitDenemeNo } from "@/lib/online-denemeler/tracks";
 import { ModePicker } from "@/components/online-deneme/ModePicker";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 function minutesUntil(deadline: Date) {
   return Math.max(0, Math.floor((deadline.getTime() - Date.now()) / 60_000));
@@ -15,10 +17,12 @@ function minutesUntil(deadline: Date) {
 
 export async function generateMetadata({ params }: { params: Promise<{ no: string }> }): Promise<Metadata> {
   const { no } = await params;
-  return { title: denemeTitle(Number(no) || 0) };
+  return { title: denemeTitle(Number(no) || 0, await getLocale()) };
 }
 
 export default async function DenemeStartPage({ params }: { params: Promise<{ no: string }> }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { no: raw } = await params;
   const no = Number(raw);
   const split = splitDenemeNo(no);
@@ -36,21 +40,21 @@ export default async function DenemeStartPage({ params }: { params: Promise<{ no
   return (
     <main className="mx-auto w-full max-w-5xl space-y-7 px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={listHref(track)} className="text-sm font-bold text-[color:var(--accent-strong)]">← Deneme listesi</Link>
-        <span className="text-sm font-bold text-[color:var(--muted)]">Online {track.name} Denemesi · {local} / {releasedCount(track)}</span>
+        <Link href={listHref(track)} className="text-sm font-bold text-[color:var(--accent-strong)]">{L("← Deneme listesi", "← Mock list")}</Link>
+        <span className="text-sm font-bold text-[color:var(--muted)]">{locale === "en" ? `Online ${TRACK_NAME_EN[track.slug] ?? track.name} Mock` : `Online ${track.name} Denemesi`} · {local} / {releasedCount(track)}</span>
       </div>
 
       <section className="flex flex-wrap items-end justify-between gap-6 rounded-3xl bg-[color:var(--night)] p-8 text-white sm:p-10">
         <div className="min-w-0">
-          <p className="text-xs font-extrabold tracking-[0.22em] text-white/70">{track.short.toLocaleUpperCase("tr")} · TAM DENEME</p>
-          <h1 className="mt-2 font-serif text-5xl font-semibold">Deneme {local}</h1>
-          <p className="mt-2 text-white/80">80 soru · 180 dakika · Her doğru 1,25 puan, yanlış götürmez</p>
+          <p className="text-xs font-extrabold tracking-[0.22em] text-white/70">{track.short.toLocaleUpperCase("tr")} · {L("TAM DENEME", "FULL MOCK")}</p>
+          <h1 className="mt-2 font-serif text-5xl font-semibold">{L("Deneme", "Mock")} {local}</h1>
+          <p className="mt-2 text-white/80">{L("80 soru · 180 dakika · Her doğru 1,25 puan, yanlış götürmez", "80 questions · 180 minutes · 1.25 points per correct answer, no penalty for wrong ones")}</p>
         </div>
         <div className="flex flex-wrap gap-3">
           {[
-            ["80", "soru"],
-            ["180 dk", "tek oturum"],
-            ["Anında", "puan ve çözümler"],
+            ["80", L("soru", "questions")],
+            [L("180 dk", "180 min"), L("tek oturum", "one sitting")],
+            [L("Anında", "Instant"), L("puan ve çözümler", "score and solutions")],
           ].map(([big, small]) => (
             <div key={small} className="min-w-28 rounded-2xl border border-white/20 px-5 py-3">
               <p className="text-2xl font-black">{big}</p>
@@ -65,32 +69,32 @@ export default async function DenemeStartPage({ params }: { params: Promise<{ no
         <ModePicker initial={open?.mode ?? "KLASIK"} />
 
         <div className="rounded-2xl border border-[color:var(--gold)] bg-[color:var(--gold-soft)] p-5 text-sm leading-7 text-[color:var(--foreground)]">
-          <p className="font-extrabold">Başlamadan önce</p>
+          <p className="font-extrabold">{L("Başlamadan önce", "Before you start")}</p>
           <ul className="mt-1 list-disc pl-5">
-            <li>Süre başladığında durdurulamaz. Sayfayı kapatsan da sayaç sunucuda işlemeye devam eder.</li>
-            <li>180 dakika dolduğunda deneme kilitlenir: o ana kadar işaretlediğin cevaplar puanlanır, yeni cevap verilemez.</li>
-            <li>Her cevap işaretlediğin anda kaydedilir. Puanın ve her sorunun çözümü bitirdiğin anda açılır.</li>
+            <li>{L("Süre başladığında durdurulamaz. Sayfayı kapatsan da sayaç sunucuda işlemeye devam eder.", "Once the timer starts it can't be paused. Even if you close the page, the timer keeps running on the server.")}</li>
+            <li>{L("180 dakika dolduğunda deneme kilitlenir: o ana kadar işaretlediğin cevaplar puanlanır, yeni cevap verilemez.", "When 180 minutes are up the mock locks: the answers you marked until then are scored and no new answers can be given.")}</li>
+            <li>{L("Her cevap işaretlediğin anda kaydedilir. Puanın ve her sorunun çözümü bitirdiğin anda açılır.", "Each answer is saved as soon as you mark it. Your score and every solution open as soon as you finish.")}</li>
           </ul>
         </div>
 
         {blocked ? (
           <div className="dashboard-panel flex flex-wrap items-center justify-between gap-4">
             <p className="page-copy">
-              {access.can("MOCK_EXAMS") ? "Bu plan dönemindeki deneme hakkının tamamını kullandın." : "İlk deneme ücretsiz; diğer denemeler Deneme Sınavı planlarına dahildir."}
+              {access.can("MOCK_EXAMS") ? L("Bu plan dönemindeki deneme hakkının tamamını kullandın.", "You have used all the mocks in this plan period.") : L("İlk deneme ücretsiz; diğer denemeler Deneme Sınavı planlarına dahildir.", "The first mock is free; the others are included in the Mock Exam plans.")}
             </p>
-            <Link href="/dashboard/mock-exam#planlar" className="primary-button">Planları gör</Link>
+            <Link href="/dashboard/mock-exam#planlar" className="primary-button">{L("Planları gör", "See plans")}</Link>
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-4">
             <button type="submit" className="primary-button px-7 py-4 text-base">
-              {open ? "Denemeye devam et" : "Denemeyi başlat"}
+              {open ? L("Denemeye devam et", "Continue the mock") : L("Denemeyi başlat", "Start the mock")}
             </button>
             <span className="text-sm text-[color:var(--muted)]">
               {open
-                ? `Bu denemede ${minutesLeft} dakikan kaldı.`
+                ? L(`Bu denemede ${minutesLeft} dakikan kaldı.`, `You have ${minutesLeft} minutes left in this mock.`)
                 : remaining !== null
-                  ? `Başlattığın anda 180:00 geri sayımı başlar. Bu dönemde ${remaining} deneme hakkın var.`
-                  : "Başlattığın anda 180:00 geri sayımı başlar."}
+                  ? L(`Başlattığın anda 180:00 geri sayımı başlar. Bu dönemde ${remaining} deneme hakkın var.`, `The 180:00 countdown starts as soon as you begin. You have ${remaining} mocks left this period.`)
+                  : L("Başlattığın anda 180:00 geri sayımı başlar.", "The 180:00 countdown starts as soon as you begin.")}
             </span>
           </div>
         )}

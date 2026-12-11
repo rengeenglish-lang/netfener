@@ -9,8 +9,13 @@ import { dayLabel } from "@/server/services/coaching/views";
 import { dayKey } from "@/lib/coaching/time";
 import { paginateByDay } from "@/lib/coaching/book";
 import type { CoachingCopy } from "@/lib/coaching/i18n";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Kişisel hata defteri" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Kişisel hata defteri", "Personal mistake notebook") };
+}
 
 const ENTRIES_PER_PAGE = 5;
 const WRITING_SHOWN = 3;

@@ -8,8 +8,13 @@ import { pick } from "@/lib/coaching/i18n";
 import { SKILL_LABELS, type SkillKey } from "@/lib/coaching/exams";
 import { dayLabel } from "@/server/services/coaching/views";
 import { dayKey } from "@/lib/coaching/time";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Sınav performansı" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Sınav performansı", "Exam performance") };
+}
 
 const QUESTION_TYPE_LABEL: Record<string, { tr: string; en: string }> = {
   MCQ: { tr: "Çoktan seçmeli", en: "Multiple choice" },

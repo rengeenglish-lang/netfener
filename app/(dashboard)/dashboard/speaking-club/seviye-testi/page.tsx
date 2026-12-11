@@ -4,22 +4,27 @@ import { getAuthContext } from "@/server/auth/context";
 import { PLACEMENT_QUESTIONS } from "@/content/english-placement";
 import { submitPlacementAction } from "@/app/actions/speaking-club";
 import { CLUB_GROUPS } from "@/lib/speaking-club";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Genel İngilizce Seviye Testi" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Genel İngilizce Seviye Testi", "General English Level Test") };
+}
 
 /** 30 questions on one page; only prompts and options reach the browser, grading is server-side. */
 export default async function PlacementTestPage() {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-10 sm:px-6">
       <div>
         <p className="eyebrow">Speaking Club</p>
-        <h1 className="page-title">Genel İngilizce Seviye Testi</h1>
+        <h1 className="page-title">{L("Genel İngilizce Seviye Testi", "General English Level Test")}</h1>
         <p className="page-copy">
-          Bu test, Speaking Club&apos;da <strong>seninle aynı seviyedeki öğrencilerle aynı gruba</strong> yerleşmen için var.
-          Sonucuna göre {CLUB_GROUPS.map((g) => g.name).join(", ")} gruplarından birine katılırsın. Not verilmez, sınav değildir —
-          bilmediğin soruyu boş bırakman en doğrusudur. 30 soru, yaklaşık 10 dakika.
+          {locale === "en" ? <>This test places you in Speaking Club <strong>in a group with students at your level</strong>. Depending on your result you join one of the {CLUB_GROUPS.map((g) => g.name).join(", ")} groups. It isn&apos;t graded and isn&apos;t an exam — it&apos;s best to leave questions you don&apos;t know blank. 30 questions, about 10 minutes.</> : <>Bu test, Speaking Club&apos;da <strong>seninle aynı seviyedeki öğrencilerle aynı gruba</strong> yerleşmen için var. Sonucuna göre {CLUB_GROUPS.map((g) => g.name).join(", ")} gruplarından birine katılırsın. Not verilmez, sınav değildir — bilmediğin soruyu boş bırakman en doğrusudur. 30 soru, yaklaşık 10 dakika.</>}
         </p>
       </div>
       <form action={submitPlacementAction} className="space-y-4">
@@ -39,8 +44,8 @@ export default async function PlacementTestPage() {
           </fieldset>
         ))}
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" className="primary-button">Testi bitir ve grubumu göster</button>
-          <Link href="/dashboard/speaking-club" className="ghost-button">Vazgeç</Link>
+          <button type="submit" className="primary-button">{L("Testi bitir ve grubumu göster", "Finish the test and show my group")}</button>
+          <Link href="/dashboard/speaking-club" className="ghost-button">{L("Vazgeç", "Cancel")}</Link>
         </div>
       </form>
     </div>

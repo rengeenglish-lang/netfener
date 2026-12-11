@@ -3,6 +3,8 @@
 import { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Clock, MinusCircle, XCircle } from "lucide-react";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 type Counts = { correct: number; wrong: number; pending: number; blank: number };
 type Section = { key: string; label: string; counts: Counts };
@@ -24,10 +26,10 @@ type Slice = {
  */
 const SKILL_COLORS: Record<string, string> = { grammar: "#2a78d6", reading: "#eb6834", listening: "#1baf7a", speaking: "#eda100", writing: "#e87ba4" };
 const OUTCOMES = [
-  { key: "correct", label: "Doğru", color: "#0ca30c", icon: CheckCircle2 },
-  { key: "wrong", label: "Yanlış", color: "#d03b3b", icon: XCircle },
-  { key: "pending", label: "Değerlendirmede", color: "#fab219", icon: Clock },
-  { key: "blank", label: "Boş", color: "#b4b2a9", icon: MinusCircle },
+  { key: "correct", label: "Doğru", labelEn: "Correct", color: "#0ca30c", icon: CheckCircle2 },
+  { key: "wrong", label: "Yanlış", labelEn: "Wrong", color: "#d03b3b", icon: XCircle },
+  { key: "pending", label: "Değerlendirmede", labelEn: "Being marked", color: "#fab219", icon: Clock },
+  { key: "blank", label: "Boş", labelEn: "Blank", color: "#b4b2a9", icon: MinusCircle },
 ] as const;
 
 const SIZE = 240;
@@ -49,6 +51,9 @@ const pct = (value: number, total: number) => (total ? Math.round((value / total
 const accuracy = (c: Counts) => (c.correct + c.wrong ? Math.round((c.correct / (c.correct + c.wrong)) * 100) : null);
 
 export function ProgressDonut({ sections }: { sections: Section[] }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
+  const en = locale === "en";
   const [view, setView] = useState<"skill" | "result">("skill");
   const [selected, setSelected] = useState<string | null>(null);
   const [hover, setHover] = useState<{ key: string; x: number; y: number } | null>(null);
@@ -67,12 +72,14 @@ export function ProgressDonut({ sections }: { sections: Section[] }) {
             color: SKILL_COLORS[s.key] ?? "#898781",
             detail: {
               lines: [
-                `${total} soru · ${s.counts.correct} doğru · ${s.counts.wrong} yanlış${s.counts.blank ? ` · ${s.counts.blank} boş` : ""}${s.counts.pending ? ` · ${s.counts.pending} değerlendirmede` : ""}`,
-                acc === null ? "Henüz puanlanmış soru yok." : `Doğruluk oranın: %${acc}`,
+                en
+                  ? `${total} questions · ${s.counts.correct} correct · ${s.counts.wrong} wrong${s.counts.blank ? ` · ${s.counts.blank} blank` : ""}${s.counts.pending ? ` · ${s.counts.pending} being marked` : ""}`
+                  : `${total} soru · ${s.counts.correct} doğru · ${s.counts.wrong} yanlış${s.counts.blank ? ` · ${s.counts.blank} boş` : ""}${s.counts.pending ? ` · ${s.counts.pending} değerlendirmede` : ""}`,
+                acc === null ? (en ? "No marked questions yet." : "Henüz puanlanmış soru yok.") : en ? `Your accuracy: ${acc}%` : `Doğruluk oranın: %${acc}`,
               ],
               actions: [
-                { href: `/dashboard/practice?bolum=${s.key}`, label: `${s.label} pratiği yap` },
-                ...(s.counts.wrong ? [{ href: "/dashboard/hatalarim", label: "Yanlışlarımı gör" }] : []),
+                { href: `/dashboard/practice?bolum=${s.key}`, label: en ? `Practise ${s.label}` : `${s.label} pratiği yap` },
+                ...(s.counts.wrong ? [{ href: "/dashboard/hatalarim", label: en ? "See my wrong answers" : "Yanlışlarımı gör" }] : []),
               ],
             },
           };
@@ -84,15 +91,15 @@ export function ProgressDonut({ sections }: { sections: Section[] }) {
       const bySkill = sections.filter((s) => s.counts[o.key] > 0).map((s) => `${s.label}: ${s.counts[o.key]}`);
       const actions =
         o.key === "wrong"
-          ? [{ href: "/dashboard/hatalarim", label: "Hatalarım'a git" }]
+          ? [{ href: "/dashboard/hatalarim", label: en ? "Go to My Mistakes" : "Hatalarım'a git" }]
           : o.key === "blank"
-            ? [{ href: "/dashboard/practice", label: "Pratik yap" }]
+            ? [{ href: "/dashboard/practice", label: en ? "Practise" : "Pratik yap" }]
             : o.key === "pending"
-              ? [{ href: "/dashboard/progress?bolum=odevler", label: "Değerlendirmeleri gör" }]
-              : [{ href: "/dashboard/mock-exam", label: "Deneme çöz" }];
-      return { key: o.key, label: o.label, value, color: o.color, icon: o.icon, detail: { lines: [bySkill.join(" · ") || "—"], actions } };
+              ? [{ href: "/dashboard/progress?bolum=odevler", label: en ? "See marking" : "Değerlendirmeleri gör" }]
+              : [{ href: "/dashboard/mock-exam", label: en ? "Take a mock" : "Deneme çöz" }];
+      return { key: o.key, label: en ? o.labelEn : o.label, value, color: o.color, icon: o.icon, detail: { lines: [bySkill.join(" · ") || "—"], actions } };
     }).filter((s) => s.value > 0);
-  }, [view, sections]);
+  }, [view, sections, en]);
 
   const total = slices.reduce((n, s) => n + s.value, 0);
   const active = slices.find((s) => s.key === selected) ?? null;
@@ -111,8 +118,8 @@ export function ProgressDonut({ sections }: { sections: Section[] }) {
   return (
     <div className="rounded-2xl border border-[color:var(--border)] bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 id={titleId} className="font-extrabold">Çözdüğün sorular</h3>
-        <div role="group" aria-label="Grafik görünümü" className="flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+        <h3 id={titleId} className="font-extrabold">{L("Çözdüğün sorular", "Questions you solved")}</h3>
+        <div role="group" aria-label={L("Grafik görünümü", "Chart view")} className="flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
           {(["skill", "result"] as const).map((v) => (
             <button
               key={v}
@@ -121,7 +128,7 @@ export function ProgressDonut({ sections }: { sections: Section[] }) {
               onClick={() => switchView(v)}
               className={`rounded-lg px-3 py-1.5 transition ${view === v ? "bg-white text-[color:var(--brand)] shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
             >
-              {v === "skill" ? "Becerilere göre" : "Sonuca göre"}
+              {v === "skill" ? L("Becerilere göre", "By skill") : L("Sonuca göre", "By result")}
             </button>
           ))}
         </div>
@@ -129,8 +136,8 @@ export function ProgressDonut({ sections }: { sections: Section[] }) {
 
       {total === 0 ? (
         <p className="mt-4 text-sm text-[color:var(--muted)]">
-          Henüz soru çözmedin. Seviye tespit, deneme veya pratik sorular çözdükçe grafik burada oluşur.{" "}
-          <Link href="/seviye-tespit/yeni" className="font-bold underline">Seviye testine başla</Link>
+          {L("Henüz soru çözmedin. Seviye tespit, deneme veya pratik sorular çözdükçe grafik burada oluşur.", "You haven't solved any questions yet. The chart builds up here as you take placement tests, mocks and practice questions.")}{" "}
+          <Link href="/seviye-tespit/yeni" className="font-bold underline">{L("Seviye testine başla", "Start the level test")}</Link>
         </p>
       ) : (
         <div className="mt-4 grid items-center gap-6 md:grid-cols-[240px_minmax(0,1fr)]">
@@ -157,7 +164,7 @@ export function ProgressDonut({ sections }: { sections: Section[] }) {
                     role="button"
                     tabIndex={0}
                     aria-pressed={isActive}
-                    aria-label={`${slice.label}: ${slice.value} soru, yüzde ${pct(slice.value, total)}`}
+                    aria-label={en ? `${slice.label}: ${slice.value} questions, ${pct(slice.value, total)} percent` : `${slice.label}: ${slice.value} soru, yüzde ${pct(slice.value, total)}`}
                     className="cursor-pointer outline-none transition-opacity focus-visible:opacity-80"
                     onClick={() => setSelected(isActive ? null : slice.key)}
                     onKeyDown={(e) => {
@@ -195,9 +202,9 @@ export function ProgressDonut({ sections }: { sections: Section[] }) {
           <div className="min-w-0">
             {/* Legend + table view in one: always visible, every value in text. */}
             <table className="w-full text-sm">
-              <caption className="sr-only">Çözülen soruların dağılımı</caption>
+              <caption className="sr-only">{L("Çözülen soruların dağılımı", "Breakdown of solved questions")}</caption>
               <thead className="sr-only">
-                <tr><th scope="col">Kategori</th><th scope="col">Soru</th><th scope="col">Yüzde</th></tr>
+                <tr><th scope="col">{L("Kategori", "Category")}</th><th scope="col">{L("Soru", "Questions")}</th><th scope="col">{L("Yüzde", "Percent")}</th></tr>
               </thead>
               <tbody>
                 {slices.map((s) => {
@@ -234,7 +241,7 @@ export function ProgressDonut({ sections }: { sections: Section[] }) {
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-[color:var(--muted)]">Ayrıntıları görmek için grafikte veya listede bir dilime tıkla.</p>
+                <p className="text-xs text-[color:var(--muted)]">{L("Ayrıntıları görmek için grafikte veya listede bir dilime tıkla.", "Click a slice in the chart or list to see details.")}</p>
               )}
             </div>
           </div>

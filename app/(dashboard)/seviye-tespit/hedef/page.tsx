@@ -5,10 +5,17 @@ import { GoalWizard } from "@/components/diagnostics/GoalWizard";
 import { logEvent } from "@/lib/diagnostics/analytics";
 import { viewerExamAccess } from "@/server/services/exam-access";
 import { canOpenExam } from "@/lib/exam-interests";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Hedefini Belirle" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Hedefini Belirle", "Set Your Goal") };
+}
 
 export default async function GoalPage() {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
   const { allowed } = await viewerExamAccess();
@@ -19,8 +26,8 @@ export default async function GoalPage() {
     <main className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
       <div className="mb-8 text-center">
         <p className="eyebrow">Hedefini Belirle</p>
-        <h1 className="page-title">Hazırlandığın sınavı ve hedefini belirleyelim.</h1>
-        <p className="page-copy mt-3">Bu bilgiler, sana özel çalışma planını oluşturmamız için kullanılır.</p>
+        <h1 className="page-title">{L("Hazırlandığın sınavı ve hedefini belirleyelim.", "Let's set your exam and your goal.")}</h1>
+        <p className="page-copy mt-3">{L("Bu bilgiler, sana özel çalışma planını oluşturmamız için kullanılır.", "We use this to build a study plan for you.")}</p>
       </div>
       <GoalWizard exams={exams.map((e) => ({ id: e.id, code: e.code, name: e.name }))} />
     </main>

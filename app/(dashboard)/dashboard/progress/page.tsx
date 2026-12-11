@@ -15,42 +15,49 @@ import { getPlanAccess } from "@/server/services/plans.service";
 import { listVisits } from "@/server/services/visits.service";
 import { SeverityBadge } from "@/components/diagnostics/SeverityBadge";
 import { konuAnlatimHref } from "@/lib/konu-links";
-import { PLAN_NAMES } from "@/lib/plans";
+import { PLAN_NAMES, PLAN_NAMES_EN } from "@/lib/plans";
 import { getStudyGoalFailureReports } from "@/server/services/study-goals.service";
-import { PERIOD_LABEL } from "@/lib/study-goal-periods";
+import { PERIOD_LABEL, PERIOD_LABEL_EN } from "@/lib/study-goal-periods";
+import { intlLocale, t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "İlerleme Raporu" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "İlerleme Raporu", "Progress Report") };
+}
 
 const SECTIONS = [
-  { key: "genel", label: "Genel İlerleme", icon: LayoutDashboard },
-  { key: "konular", label: "Tamamlanan Konular", icon: CheckCircle2 },
-  { key: "okunan", label: "Okunan Konu Anlatımları", icon: BookOpen },
-  { key: "odevler", label: "Tamamlanan Ödevler", icon: FileCheck2 },
-  { key: "seviye", label: "Çözülen Seviye Tespit Sınavları", icon: ClipboardCheck },
-  { key: "denemeler", label: "Çözülen Denemeler", icon: Timer },
-  { key: "pratik", label: "Çözülen Pratik Sorular", icon: ListChecks },
-  { key: "materyaller", label: "Alınan Ek Materyaller", icon: Package },
-  { key: "ziyaret", label: "Site Ziyaret Sıklığı", icon: CalendarDays },
-  { key: "hedefler", label: "Kaçırılan Hedefler", icon: Target },
+  { key: "genel", label: "Genel İlerleme", labelEn: "Overall progress", icon: LayoutDashboard },
+  { key: "konular", label: "Tamamlanan Konular", labelEn: "Completed topics", icon: CheckCircle2 },
+  { key: "okunan", label: "Okunan Konu Anlatımları", labelEn: "Topic lessons read", icon: BookOpen },
+  { key: "odevler", label: "Tamamlanan Ödevler", labelEn: "Completed assignments", icon: FileCheck2 },
+  { key: "seviye", label: "Çözülen Seviye Tespit Sınavları", labelEn: "Placement tests taken", icon: ClipboardCheck },
+  { key: "denemeler", label: "Çözülen Denemeler", labelEn: "Mocks taken", icon: Timer },
+  { key: "pratik", label: "Çözülen Pratik Sorular", labelEn: "Practice questions solved", icon: ListChecks },
+  { key: "materyaller", label: "Alınan Ek Materyaller", labelEn: "Extra materials", icon: Package },
+  { key: "ziyaret", label: "Site Ziyaret Sıklığı", labelEn: "Site visits", icon: CalendarDays },
+  { key: "hedefler", label: "Kaçırılan Hedefler", labelEn: "Missed goals", icon: Target },
 ] as const;
 type SectionKey = (typeof SECTIONS)[number]["key"];
 
 /** Sidebar groups, in the order a student reads their report. */
-const SECTION_GROUPS: { label: string | null; keys: SectionKey[] }[] = [
+const SECTION_GROUPS: { label: string | null; labelEn?: string; keys: SectionKey[] }[] = [
   { label: null, keys: ["genel"] },
-  { label: "Öğrendiklerim", keys: ["konular", "okunan", "odevler"] },
-  { label: "Sınavlar ve sorular", keys: ["seviye", "denemeler", "pratik"] },
-  { label: "Düzen ve hedefler", keys: ["ziyaret", "hedefler", "materyaller"] },
+  { label: "Öğrendiklerim", labelEn: "What I learned", keys: ["konular", "okunan", "odevler"] },
+  { label: "Sınavlar ve sorular", labelEn: "Tests and questions", keys: ["seviye", "denemeler", "pratik"] },
+  { label: "Düzen ve hedefler", labelEn: "Routine and goals", keys: ["ziyaret", "hedefler", "materyaller"] },
 ];
 const sectionOf = (key: SectionKey) => SECTIONS.find((s) => s.key === key)!;
 
-const dateTR = (d: Date | null | undefined) => (d ? d.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" }) : "—");
+const dateTR = (d: Date | null | undefined, locale: "tr" | "en" = "tr") => (d ? d.toLocaleDateString(locale === "en" ? "en-GB" : "tr-TR", { timeZone: "Europe/Istanbul" }) : "—");
 
 function Empty({ children }: { children: React.ReactNode }) {
   return <p className="mt-4 text-sm text-[color:var(--muted)]">{children}</p>;
 }
 
 export default async function ProgressReportPage({ searchParams }: { searchParams: Promise<{ bolum?: string }> }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
   const { bolum } = await searchParams;
@@ -110,12 +117,12 @@ export default async function ProgressReportPage({ searchParams }: { searchParam
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <p className="eyebrow">{goal?.examType.name ?? "Tüm çalışmaların"}</p>
-      <h1 className="page-title">İlerleme Raporu</h1>
+      <p className="eyebrow">{goal?.examType.name ?? L("Tüm çalışmaların", "All your work")}</p>
+      <h1 className="page-title">{L("İlerleme Raporu", "Progress Report")}</h1>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_272px]">
         {/* Phones and tablets: one swipeable row of sections above the report. */}
-        <nav aria-label="Rapor bölümleri" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
+        <nav aria-label={L("Rapor bölümleri", "Report sections")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
           {SECTIONS.map((s) => (
             <Link
               key={s.key}
@@ -125,34 +132,34 @@ export default async function ProgressReportPage({ searchParams }: { searchParam
                 s.key === active ? "border-[color:var(--brand)] bg-[color:var(--brand)] text-white" : "border-[color:var(--border-strong)] bg-[color:var(--surface)] text-slate-600 hover:border-[color:var(--brand)]"
               }`}
             >
-              {s.label}
+              {locale === "en" ? s.labelEn : s.label}
               {counts[s.key] !== null ? <span className="ml-1.5 opacity-75">({counts[s.key]})</span> : null}
             </Link>
           ))}
         </nav>
 
       <section className="dashboard-panel min-w-0" aria-labelledby="report-section">
-        <h2 id="report-section" className="section-title !text-lg">{SECTIONS.find((s) => s.key === active)!.label}</h2>
-        {active === "genel" ? <GeneralSection userId={user.id} goal={goal} roadmap={roadmap} planLabel={access.plan ? `${PLAN_NAMES[access.plan.tier]} · ${dateTR(access.plan.expiresAt)} tarihine kadar` : "Aktif plan yok"} counts={counts} /> : null}
+        <h2 id="report-section" className="section-title !text-lg">{locale === "en" ? SECTIONS.find((s) => s.key === active)!.labelEn : SECTIONS.find((s) => s.key === active)!.label}</h2>
+        {active === "genel" ? <GeneralSection userId={user.id} goal={goal} roadmap={roadmap} planLabel={access.plan ? (locale === "en" ? `${PLAN_NAMES_EN[access.plan.tier]} · until ${dateTR(access.plan.expiresAt, locale)}` : `${PLAN_NAMES[access.plan.tier]} · ${dateTR(access.plan.expiresAt, locale)} tarihine kadar`) : L("Aktif plan yok", "No active plan")} counts={counts} /> : null}
 
         {active === "konular" ? (
           completedKonu.length + completedRoadmap.length ? (
             <ul className="mt-4 divide-y divide-[color:var(--border)]">
               {completedKonu.map((t) => (
                 <li key={`${t.examSlug}-${t.slug}`} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                  <span><strong>{t.name}</strong> <span className="text-[color:var(--muted)]">· {t.examName} konu anlatımı</span></span>
+                  <span><strong>{t.name}</strong> <span className="text-[color:var(--muted)]">· {t.examName} {L("konu anlatımı", "topic lesson")}</span></span>
                   <Link href={konuAnlatimHref(t.examSlug, t.slug)} className="ghost-button text-xs">Tekrar et</Link>
                 </li>
               ))}
               {completedRoadmap.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                  <span><strong>{r.topic.name}</strong> <span className="text-[color:var(--muted)]">· hazırlık planı konusu</span></span>
-                  <span className="text-xs text-[color:var(--muted)]">{dateTR(r.completedAt)}</span>
+                  <span><strong>{r.topic.name}</strong> <span className="text-[color:var(--muted)]">· {L("hazırlık planı konusu", "study plan topic")}</span></span>
+                  <span className="text-xs text-[color:var(--muted)]">{dateTR(r.completedAt, locale)}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>Henüz tamamladığın bir konu yok. Bir konunun tüm derslerini bitirdiğinde veya hazırlık planındaki bir konunun kontrol testini geçtiğinde burada görünür.</Empty>
+            <Empty>{L("Henüz tamamladığın bir konu yok. Bir konunun tüm derslerini bitirdiğinde veya hazırlık planındaki bir konunun kontrol testini geçtiğinde burada görünür.", "No completed topics yet. A topic appears here when you finish all its lessons or pass its check test in your study plan.")}</Empty>
           )
         ) : null}
 
@@ -164,16 +171,16 @@ export default async function ProgressReportPage({ searchParams }: { searchParam
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong>{s.title}</strong>
                     <span className={`rounded-full px-3 py-1 text-xs font-black ${s.status === "REVIEWED" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
-                      {s.status === "REVIEWED" ? `Değerlendirildi${s.score !== null ? ` · ${String(s.score)} puan` : ""}` : "Değerlendirme bekliyor"}
+                      {s.status === "REVIEWED" ? `${L("Değerlendirildi", "Marked")}${s.score !== null ? ` · ${String(s.score)} ${L("puan", "points")}` : ""}` : L("Değerlendirme bekliyor", "Awaiting marking")}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[color:var(--muted)]">{s.enrollment.course.product.title} · Teslim: {dateTR(s.submittedAt)}{s.reviewedAt ? ` · Değerlendirme: ${dateTR(s.reviewedAt)}` : ""}</p>
+                  <p className="mt-1 text-xs text-[color:var(--muted)]">{s.enrollment.course.product.title} · {L("Teslim", "Submitted")}: {dateTR(s.submittedAt, locale)}{s.reviewedAt ? ` · ${L("Değerlendirme", "Marked")}: ${dateTR(s.reviewedAt, locale)}` : ""}</p>
                   {s.teacherFeedback ? <p className="mt-2 rounded-xl bg-[color:var(--brand-soft)] p-3">{s.teacherFeedback}</p> : null}
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>Henüz teslim ettiğin bir ödev yok. Ödevler, kayıtlı olduğun kursların sayfalarından teslim edilir.</Empty>
+            <Empty>{L("Henüz teslim ettiğin bir ödev yok. Ödevler, kayıtlı olduğun kursların sayfalarından teslim edilir.", "You haven't handed in any assignments yet. Assignments are submitted from the pages of the courses you're enrolled in.")}</Empty>
           )
         ) : null}
 
@@ -182,16 +189,16 @@ export default async function ProgressReportPage({ searchParams }: { searchParam
             <ul className="mt-4 divide-y divide-[color:var(--border)]">
               {levelTests.map((a) => (
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                  <span><strong>{a.examName}</strong> <span className="text-[color:var(--muted)]">· {dateTR(a.completedAt)} · {a.correct}/{a.total} doğru</span></span>
+                  <span><strong>{a.examName}</strong> <span className="text-[color:var(--muted)]">· {dateTR(a.completedAt, locale)} · {a.correct}/{a.total} {L("doğru", "correct")}</span></span>
                   <span className="flex items-center gap-3">
                     <strong className="text-[color:var(--accent-strong)]">{a.cefr ? `${a.cefr} · ` : ""}%{a.percentage}</strong>
-                    <Link href={`/dashboard/sonuc/${a.id}`} className="ghost-button text-xs">Görüntüle</Link>
+                    <Link href={`/dashboard/sonuc/${a.id}`} className="ghost-button text-xs">{L("Görüntüle", "View")}</Link>
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>Henüz seviye tespit sınavı çözmedin. <Link href="/seviye-tespit/yeni" className="font-bold underline">Yeni test başlat</Link></Empty>
+            <Empty>{L("Henüz seviye tespit sınavı çözmedin.", "You haven't taken a placement test yet.")} <Link href="/seviye-tespit/yeni" className="font-bold underline">{L("Yeni test başlat", "Start a new test")}</Link></Empty>
           )
         ) : null}
 
@@ -202,20 +209,20 @@ export default async function ProgressReportPage({ searchParams }: { searchParam
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                   <span>
                     <strong>
-                      {a.kind === "MOCK_EXAM" ? `Deneme ${a.mockSetNumber ?? ""}` : a.kind === "MASTERY_CHECK" ? "Konu Kontrolü" : "Pratik"}
+                      {a.kind === "MOCK_EXAM" ? `${L("Deneme", "Mock")} ${a.mockSetNumber ?? ""}` : a.kind === "MASTERY_CHECK" ? L("Konu Kontrolü", "Topic check") : L("Pratik", "Practice")}
                       {a.topicName ? ` · ${a.topicName}` : a.kind === "PRACTICE" ? " · Karma" : ""}
                     </strong>{" "}
-                    <span className="text-[color:var(--muted)]">· {a.examName} · {dateTR(a.completedAt)} · {a.correct}/{a.total} doğru</span>
+                    <span className="text-[color:var(--muted)]">· {a.examName} · {dateTR(a.completedAt, locale)} · {a.correct}/{a.total} {L("doğru", "correct")}</span>
                   </span>
                   <span className="flex items-center gap-3">
                     <strong className="text-[color:var(--accent-strong)]">%{a.percentage}</strong>
-                    <Link href={`/dashboard/sonuc/${a.id}`} className="ghost-button text-xs">Görüntüle</Link>
+                    <Link href={`/dashboard/sonuc/${a.id}`} className="ghost-button text-xs">{L("Görüntüle", "View")}</Link>
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>{active === "denemeler" ? "Henüz deneme sınavı çözmedin." : "Henüz pratik soru çözmedin."}</Empty>
+            <Empty>{active === "denemeler" ? L("Henüz deneme sınavı çözmedin.", "You haven't taken a mock exam yet.") : L("Henüz pratik soru çözmedin.", "You haven't solved any practice questions yet.")}</Empty>
           )
         ) : null}
 
@@ -228,12 +235,12 @@ export default async function ProgressReportPage({ searchParams }: { searchParam
                     <strong>{p.topicLesson.title}</strong>{" "}
                     <span className="text-[color:var(--muted)]">· {p.topicLesson.topic.examType.name} · {p.topicLesson.topic.name}</span>
                   </span>
-                  <span className="text-xs text-[color:var(--muted)]">{dateTR(p.completedAt)}</span>
+                  <span className="text-xs text-[color:var(--muted)]">{dateTR(p.completedAt, locale)}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>Henüz tamamlandı olarak işaretlediğin bir konu anlatımı yok.</Empty>
+            <Empty>{L("Henüz tamamlandı olarak işaretlediğin bir konu anlatımı yok.", "You haven't marked any topic lessons as completed yet.")}</Empty>
           )
         ) : null}
 
@@ -242,23 +249,23 @@ export default async function ProgressReportPage({ searchParams }: { searchParam
             <ul className="mt-4 divide-y divide-[color:var(--border)]">
               {materials.map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                  <span><strong>{m.titleSnapshot}</strong> <span className="text-[color:var(--muted)]">· satın alındı {dateTR(m.order.createdAt)}</span></span>
+                  <span><strong>{m.titleSnapshot}</strong> <span className="text-[color:var(--muted)]">· {L("satın alındı", "bought")} {dateTR(m.order.createdAt, locale)}</span></span>
                   {m.product.book?.digitalFileUrl ? (
-                    <a href={m.product.book.digitalFileUrl} target="_blank" rel="noopener noreferrer" className="ghost-button text-xs">İndir</a>
+                    <a href={m.product.book.digitalFileUrl} target="_blank" rel="noopener noreferrer" className="ghost-button text-xs">{L("İndir", "Download")}</a>
                   ) : (
-                    <Link href={`/books/${m.product.slug}`} className="ghost-button text-xs">Görüntüle</Link>
+                    <Link href={`/books/${m.product.slug}`} className="ghost-button text-xs">{L("Görüntüle", "View")}</Link>
                   )}
                 </li>
               ))}
               {includedBooks.map((b) => (
                 <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                  <span><strong>{b.title}</strong> <span className="text-[color:var(--muted)]">· {b.examType?.name ?? "Genel"} · planına dahil e-kitap</span></span>
-                  <a href={b.book!.digitalFileUrl!} target="_blank" rel="noopener noreferrer" className="ghost-button text-xs">İndir</a>
+                  <span><strong>{b.title}</strong> <span className="text-[color:var(--muted)]">· {b.examType?.name ?? L("Genel", "General")} · {L("planına dahil e-kitap", "e-book included in your plan")}</span></span>
+                  <a href={b.book!.digitalFileUrl!} target="_blank" rel="noopener noreferrer" className="ghost-button text-xs">{L("İndir", "Download")}</a>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>Henüz aldığın bir ek materyal yok. <Link href="/kaynaklar/e-kitaplar" className="font-bold underline">Kaynaklara göz at</Link></Empty>
+            <Empty>{L("Henüz aldığın bir ek materyal yok.", "You have no extra materials yet.")} <Link href="/kaynaklar/e-kitaplar" className="font-bold underline">{L("Kaynaklara göz at", "Browse resources")}</Link></Empty>
           )
         ) : null}
 
@@ -267,23 +274,23 @@ export default async function ProgressReportPage({ searchParams }: { searchParam
         {active === "hedefler" ? (
           <div className="mt-4">
             <p className="text-sm text-[color:var(--muted)]">
-              Süresi dolmuş ve sebebini belirttiğin çalışma hedefleri. Tüm hedeflerini <Link href="/dashboard/hedeflerim" className="font-bold underline">Hedef Geçmişim</Link> sayfasından yönetebilirsin.
+              {locale === "en" ? <>Study goals that expired and that you gave a reason for. Manage all your goals on the <Link href="/dashboard/hedeflerim" className="font-bold underline">Goal History</Link> page.</> : <>Süresi dolmuş ve sebebini belirttiğin çalışma hedefleri. Tüm hedeflerini <Link href="/dashboard/hedeflerim" className="font-bold underline">Hedef Geçmişim</Link> sayfasından yönetebilirsin.</>}
             </p>
             {failedGoals.length ? (
               <ul className="mt-4 divide-y divide-[color:var(--border)]">
                 {failedGoals.map((g) => (
                   <li key={g.id} className="py-3 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <strong>{PERIOD_LABEL[g.period]} hedef</strong>
-                      <span className="text-xs text-[color:var(--muted)]">{dateTR(g.periodStart)} – {dateTR(g.periodEnd)}</span>
+                      <strong>{(locale === "en" ? PERIOD_LABEL_EN : PERIOD_LABEL)[g.period]} {L("hedef", "goal")}</strong>
+                      <span className="text-xs text-[color:var(--muted)]">{dateTR(g.periodStart, locale)} – {dateTR(g.periodEnd, locale)}</span>
                     </div>
-                    <p className="mt-1 text-[color:var(--muted)]">{g.items.map((it) => (it.kind === "TOPIC" ? it.examTopic?.name : it.kind === "PRACTICE" ? `${it.quantity} pratik seti` : it.kind === "MOCK_EXAM" ? `${it.quantity} deneme` : it.label)).filter(Boolean).join(", ")}</p>
-                    <p className="mt-2 rounded-xl bg-rose-50 p-3 text-rose-800"><strong>Sebep:</strong> {g.failureReason}</p>
+                    <p className="mt-1 text-[color:var(--muted)]">{g.items.map((it) => (it.kind === "TOPIC" ? it.examTopic?.name : it.kind === "PRACTICE" ? L(`${it.quantity} pratik seti`, `${it.quantity} practice sets`) : it.kind === "MOCK_EXAM" ? L(`${it.quantity} deneme`, `${it.quantity} mocks`) : it.label)).filter(Boolean).join(", ")}</p>
+                    <p className="mt-2 rounded-xl bg-rose-50 p-3 text-rose-800"><strong>{L("Sebep", "Reason")}:</strong> {g.failureReason}</p>
                   </li>
                 ))}
               </ul>
             ) : (
-              <Empty>Henüz sebebini belirttiğin kaçırılan bir hedef yok.</Empty>
+              <Empty>{L("Henüz sebebini belirttiğin kaçırılan bir hedef yok.", "No missed goals with a reason yet.")}</Empty>
             )}
           </div>
         ) : null}
@@ -291,10 +298,10 @@ export default async function ProgressReportPage({ searchParams }: { searchParam
 
         {/* Desktop: a right sidebar, grouped, that stays in view while the report scrolls. */}
         <aside className="hidden lg:block">
-          <nav aria-label="Rapor bölümleri" className="dashboard-panel sticky top-24 !p-3">
+          <nav aria-label={L("Rapor bölümleri", "Report sections")} className="dashboard-panel sticky top-24 !p-3">
             {SECTION_GROUPS.map((group) => (
               <div key={group.label ?? "genel"} className={group.label ? "mt-3 border-t border-[color:var(--border)] pt-3" : ""}>
-                {group.label ? <p className="px-3 pb-1.5 text-[11px] font-black uppercase tracking-wide text-[color:var(--muted)]">{group.label}</p> : null}
+                {group.label ? <p className="px-3 pb-1.5 text-[11px] font-black uppercase tracking-wide text-[color:var(--muted)]">{locale === "en" ? group.labelEn : group.label}</p> : null}
                 <ul className="space-y-0.5">
                   {group.keys.map((key) => {
                     const s = sectionOf(key);
@@ -311,7 +318,7 @@ export default async function ProgressReportPage({ searchParams }: { searchParam
                           }`}
                         >
                           <Icon size={17} aria-hidden="true" className="shrink-0" />
-                          <span className="min-w-0 flex-1 leading-5">{s.label}</span>
+                          <span className="min-w-0 flex-1 leading-5">{locale === "en" ? s.labelEn : s.label}</span>
                           {n !== null ? (
                             <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black ${on ? "bg-white/20 text-white" : n ? "bg-[color:var(--brand-soft)] text-[color:var(--accent-strong)]" : "bg-slate-100 text-slate-500"}`}>{n}</span>
                           ) : null}
@@ -342,6 +349,8 @@ async function GeneralSection({
   planLabel: string;
   counts: Record<SectionKey, number | null>;
 }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [responses, todayItem, breakdown] = await Promise.all([
     db.diagnosticResponse.findMany({ where: { attempt: { userId } }, select: { isCorrect: true, answeredAt: true } }),
     goal ? getTodayItem(userId, goal.id) : null,
@@ -358,32 +367,32 @@ async function GeneralSection({
     accuracy: overallAccuracy,
     answered: totalAnswered,
     activities: [
-      { label: "Okunan Konu Anlatımı", value: counts.okunan ?? 0 },
-      { label: "Seviye Tespit", value: counts.seviye ?? 0 },
-      { label: "Deneme", value: counts.denemeler ?? 0 },
-      { label: "Pratik Seti", value: counts.pratik ?? 0 },
-      { label: "Değerlendirilen Ödev", value: counts.odevler ?? 0 },
+      { label: L("Okunan Konu Anlatımı", "Topic lessons read"), value: counts.okunan ?? 0 },
+      { label: L("Seviye Tespit", "Placement tests"), value: counts.seviye ?? 0 },
+      { label: L("Deneme", "Mocks"), value: counts.denemeler ?? 0 },
+      { label: L("Pratik Seti", "Practice sets"), value: counts.pratik ?? 0 },
+      { label: L("Değerlendirilen Ödev", "Assignments marked"), value: counts.odevler ?? 0 },
     ],
-    weeks: weeklyAnswers(responses),
+    weeks: weeklyAnswers(responses, locale),
   };
 
   return (
     <div className="mt-4 space-y-6">
-      <p className="text-sm text-[color:var(--muted)]">Planın: <strong className="text-[color:var(--foreground)]">{planLabel}</strong></p>
+      <p className="text-sm text-[color:var(--muted)]">{L("Planın", "Your plan")}: <strong className="text-[color:var(--foreground)]">{planLabel}</strong></p>
       <ProgressDonut sections={PRACTICE_SECTIONS.map((s) => ({ key: s.key, label: s.label, counts: breakdown[s.key] }))} />
       <ReportView
         data={reportData}
         numbers={
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {[
-                { value: goal ? `%${overallProgress}` : "—", label: "Hazırlık Planı İlerlemesi" },
-                { value: totalAnswered, label: "Çözülen Soru" },
-                { value: `%${overallAccuracy}`, label: "Ortalama Doğruluk" },
-                { value: counts.okunan ?? 0, label: "Okunan Konu Anlatımı" },
-                { value: counts.seviye ?? 0, label: "Seviye Tespit" },
-                { value: counts.denemeler ?? 0, label: "Deneme" },
-                { value: counts.pratik ?? 0, label: "Pratik Seti" },
-                { value: counts.odevler ?? 0, label: "Değerlendirilen Ödev" },
+                { value: goal ? `%${overallProgress}` : "—", label: L("Hazırlık Planı İlerlemesi", "Study plan progress") },
+                { value: totalAnswered, label: L("Çözülen Soru", "Questions solved") },
+                { value: `%${overallAccuracy}`, label: L("Ortalama Doğruluk", "Average accuracy") },
+                { value: counts.okunan ?? 0, label: L("Okunan Konu Anlatımı", "Topic lessons read") },
+                { value: counts.seviye ?? 0, label: L("Seviye Tespit", "Placement tests") },
+                { value: counts.denemeler ?? 0, label: L("Deneme", "Mocks") },
+                { value: counts.pratik ?? 0, label: L("Pratik Seti", "Practice sets") },
+                { value: counts.odevler ?? 0, label: L("Değerlendirilen Ödev", "Assignments marked") },
               ].map((stat) => (
                 <div key={stat.label} className="learning-stat">
                   <div>
@@ -397,19 +406,19 @@ async function GeneralSection({
       />
       {!goal ? (
         <p className="text-sm">
-          Kişisel hazırlık planını görmek için <Link href="/seviye-tespit/hedef" className="font-bold underline">hedefini belirle</Link>.
+          {locale === "en" ? <>To see your personal study plan, <Link href="/seviye-tespit/hedef" className="font-bold underline">set your goal</Link>.</> : <>Kişisel hazırlık planını görmek için <Link href="/seviye-tespit/hedef" className="font-bold underline">hedefini belirle</Link>.</>}
         </p>
       ) : null}
       {todayItem ? (
         <div className="rounded-2xl border-2 border-[color:var(--brand)] p-5">
-          <p className="eyebrow">Önerilen Sıradaki Adım</p>
+          <p className="eyebrow">{L("Önerilen Sıradaki Adım", "Suggested next step")}</p>
           <p className="mt-1 text-xl font-extrabold">{todayItem.topic.name}</p>
-          <Link href="/dashboard/plan" className="primary-button mt-4">Devam Et</Link>
+          <Link href="/dashboard/plan" className="primary-button mt-4">{L("Devam Et", "Continue")}</Link>
         </div>
       ) : null}
       {weakTopics.length ? (
         <div>
-          <p className="font-bold">Geliştirilmesi Gereken Konular</p>
+          <p className="font-bold">{L("Geliştirilmesi Gereken Konular", "Topics to improve")}</p>
           <ul className="mt-2 divide-y divide-[color:var(--border)]">
             {weakTopics.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -427,7 +436,7 @@ async function GeneralSection({
 const WEEKS_SHOWN = 8;
 
 /** Answered questions per Istanbul week (Monday start), oldest → newest, the last WEEKS_SHOWN weeks. */
-function weeklyAnswers(responses: { isCorrect: boolean | null; answeredAt: Date }[]): WeekPoint[] {
+function weeklyAnswers(responses: { isCorrect: boolean | null; answeredAt: Date }[], locale: "tr" | "en" = "tr"): WeekPoint[] {
   const thisWeek = weekStartKey(new Date());
   const shift = (key: string, days: number) => {
     const d = new Date(`${key}T12:00:00Z`);
@@ -443,7 +452,7 @@ function weeklyAnswers(responses: { isCorrect: boolean | null; answeredAt: Date 
     if (r.isCorrect) bucket.correct += 1;
     else bucket.wrong += 1;
   }
-  const fmt = (key: string, opts: Intl.DateTimeFormatOptions) => new Date(`${key}T12:00:00Z`).toLocaleDateString("tr-TR", { timeZone: "UTC", ...opts });
+  const fmt = (key: string, opts: Intl.DateTimeFormatOptions) => new Date(`${key}T12:00:00Z`).toLocaleDateString(intlLocale(locale), { timeZone: "UTC", ...opts });
   return starts.map((k, i) => ({
     day: fmt(k, { day: "numeric" }),
     month: i === 0 || k.slice(5, 7) !== starts[i - 1].slice(5, 7) ? fmt(k, { month: "short" }) : null,
@@ -453,6 +462,8 @@ function weeklyAnswers(responses: { isCorrect: boolean | null; answeredAt: Date 
 }
 
 async function VisitSection({ userId }: { userId: string }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const since = new Date();
   since.setUTCDate(since.getUTCDate() - 180);
   const visits = await listVisits(userId, since);
@@ -479,17 +490,17 @@ async function VisitSection({ userId }: { userId: string }) {
   return (
     <div className="mt-4 space-y-6">
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <div className="learning-stat"><div><strong>{activeDays30}</strong><span>Son 30 günde aktif gün</span></div></div>
-        <div className="learning-stat"><div><strong>{visits.length}</strong><span>Son 6 ayda aktif gün</span></div></div>
-        <div className="learning-stat"><div><strong>{visits.reduce((n, v) => n + v.pageViews, 0)}</strong><span>Son 6 ayda sayfa görüntüleme</span></div></div>
+        <div className="learning-stat"><div><strong>{activeDays30}</strong><span>{L("Son 30 günde aktif gün", "Active days in the last 30 days")}</span></div></div>
+        <div className="learning-stat"><div><strong>{visits.length}</strong><span>{L("Son 6 ayda aktif gün", "Active days in the last 6 months")}</span></div></div>
+        <div className="learning-stat"><div><strong>{visits.reduce((n, v) => n + v.pageViews, 0)}</strong><span>{L("Son 6 ayda sayfa görüntüleme", "Page views in the last 6 months")}</span></div></div>
       </div>
       <div>
-        <p className="text-sm font-bold">Son 30 gün</p>
-        <div className="mt-3 flex h-28 items-end gap-1" role="img" aria-label={`Son 30 günde ${activeDays30} gün siteyi ziyaret ettin`}>
+        <p className="text-sm font-bold">{L("Son 30 gün", "Last 30 days")}</p>
+        <div className="mt-3 flex h-28 items-end gap-1" role="img" aria-label={L(`Son 30 günde ${activeDays30} gün siteyi ziyaret ettin`, `You visited the site on ${activeDays30} of the last 30 days`)}>
           {last30.map((d) => (
             <div
               key={d.key}
-              title={`${d.date.toLocaleDateString("tr-TR", { timeZone: "UTC", day: "numeric", month: "long" })}: ${d.views} sayfa`}
+              title={`${d.date.toLocaleDateString(intlLocale(locale), { timeZone: "UTC", day: "numeric", month: "long" })}: ${d.views} ${L("sayfa", "pages")}`}
               className={`flex-1 rounded-t ${d.views ? "bg-[color:var(--accent)]" : "bg-slate-100"}`}
               style={{ height: `${d.views ? Math.max(12, (d.views / max) * 100) : 6}%` }}
             />
@@ -497,17 +508,17 @@ async function VisitSection({ userId }: { userId: string }) {
         </div>
       </div>
       <div className="space-y-2">
-        <p className="text-sm font-bold">Tarihe göre ziyaretler</p>
-        {months.size === 0 ? <Empty>Henüz kayıtlı ziyaret yok.</Empty> : null}
+        <p className="text-sm font-bold">{L("Tarihe göre ziyaretler", "Visits by date")}</p>
+        {months.size === 0 ? <Empty>{L("Henüz kayıtlı ziyaret yok.", "No recorded visits yet.")}</Empty> : null}
         {[...months.entries()].map(([month, rows], i) => (
           <details key={month} open={i === 0} className="rounded-xl border border-[color:var(--border)] p-3">
             <summary className="cursor-pointer text-sm font-bold">
-              {new Date(`${month}-01T00:00:00Z`).toLocaleDateString("tr-TR", { timeZone: "UTC", month: "long", year: "numeric" })} · {rows.length} gün
+              {new Date(`${month}-01T00:00:00Z`).toLocaleDateString(intlLocale(locale), { timeZone: "UTC", month: "long", year: "numeric" })} · {rows.length} {L("gün", "days")}
             </summary>
             <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
               {rows.map((v) => (
                 <li key={v.id} className="flex justify-between rounded-lg bg-slate-50 px-3 py-2">
-                  <span>{v.day.toLocaleDateString("tr-TR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "long" })}</span>
+                  <span>{v.day.toLocaleDateString(intlLocale(locale), { timeZone: "UTC", weekday: "short", day: "numeric", month: "long" })}</span>
                   <span className="font-bold">{v.pageViews} sayfa</span>
                 </li>
               ))}

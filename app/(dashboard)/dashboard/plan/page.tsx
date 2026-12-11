@@ -7,10 +7,17 @@ import { getRoadmap } from "@/server/services/study-roadmap.service";
 import { recommendationsForTopics } from "@/lib/diagnostics/recommendations";
 import { RoadmapItemCard } from "@/components/diagnostics/RoadmapItemCard";
 import { TopicHistoryList, type TopicHistoryEntry } from "@/components/diagnostics/TopicHistoryList";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Hazırlık Planım" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Hazırlık Planım", "My Study Plan") };
+}
 
 export default async function StudyPlanPage() {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
 
@@ -18,7 +25,7 @@ export default async function StudyPlanPage() {
   if (!goal) {
     return (
       <main className="mx-auto w-full max-w-2xl px-4 py-14 text-center sm:px-6">
-        <p className="page-copy">Henüz bir hedefin yok.</p>
+        <p className="page-copy">{L("Henüz bir hedefin yok.", "You don't have a goal yet.")}</p>
         <Link href="/seviye-tespit/hedef" className="primary-button mx-auto mt-5 inline-flex">Hedefini Belirle</Link>
       </main>
     );
@@ -43,12 +50,12 @@ export default async function StudyPlanPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
       <div className="mb-8">
-        <p className="eyebrow">Sana Özel Hazırlık Planı</p>
-        <h1 className="page-title">{goal.examType.name} Hazırlık Planın</h1>
+        <p className="eyebrow">{L("Sana Özel Hazırlık Planı", "Your personal study plan")}</p>
+        <h1 className="page-title">{locale === "en" ? `Your ${goal.examType.name} study plan` : `${goal.examType.name} Hazırlık Planın`}</h1>
       </div>
 
       {roadmap.length === 0 ? (
-        <p className="page-copy">Belirgin bir eksiğin görünmüyor — mevcut kaynaklarla çalışmaya devam edebilirsin.</p>
+        <p className="page-copy">{L("Belirgin bir eksiğin görünmüyor — mevcut kaynaklarla çalışmaya devam edebilirsin.", "No clear gaps — you can keep studying with the current resources.")}</p>
       ) : (
         <div className="space-y-3">
           {roadmap.map((item) => (
@@ -58,7 +65,7 @@ export default async function StudyPlanPage() {
       )}
 
       <section className="dashboard-panel mt-10">
-        <h2 className="section-title !text-lg">Gelişim Geçmişin</h2>
+        <h2 className="section-title !text-lg">{L("Gelişim Geçmişin", "Your progress history")}</h2>
         <div className="mt-4">
           <TopicHistoryList entries={[...historyByTopic.values()]} />
         </div>

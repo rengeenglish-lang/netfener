@@ -10,12 +10,19 @@ import { LearnModuleAccordion } from "@/components/course/LearnModuleAccordion";
 import { LiveSessionSchedule } from "@/components/course/LiveSessionSchedule";
 import { PracticeSubmissionPanel } from "@/components/course/PracticeSubmissionPanel";
 import { billingState } from "@/lib/billing";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ courseId: string }> };
 
-export const metadata: Metadata = { title: "Dersim" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Dersim", "My Course") };
+}
 
 export default async function CourseLearningPage({ params }: Props) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { courseId } = await params;
   const user = await getAuthContext();
   if (!user) notFound();
@@ -46,24 +53,23 @@ export default async function CourseLearningPage({ params }: Props) {
   return (
     <div>
       <Link href="/dashboard" className="ghost-button mb-4">
-        ← Çalışma alanıma dön
+        {L("← Çalışma alanıma dön", "← Back to my study space")}
       </Link>
       <PageHero>
-        <p className="eyebrow">ÖĞRENME YOLUNUZ</p>
+        <p className="eyebrow">{L("ÖĞRENME YOLUNUZ", "YOUR LEARNING PATH")}</p>
         <h1 className="page-title">{enrollment.course.product.title}</h1>
         <p className="page-copy">
-          Derslerinizi takip edin, öğrendiklerinizi uygulayın ve ilerlemenizi
-          kaydedin.
+          {L("Derslerinizi takip edin, öğrendiklerinizi uygulayın ve ilerlemenizi kaydedin.", "Follow your lessons, practise what you learn and track your progress.")}
         </p>
       </PageHero>
 
       <div className="panel mt-6">
         <div className="flex items-center justify-between gap-4">
           <p className="text-sm font-bold text-[color:var(--foreground)]">
-            İlerleme
+            {L("İlerleme", "Progress")}
           </p>
           <p className="text-sm font-bold text-[color:var(--accent-strong)]">
-            {progress.completed}/{totalLessons} ders — %{percent}
+            {progress.completed}/{totalLessons} {L("ders", "lessons")} — %{percent}
           </p>
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-[color:var(--canvas)]">
@@ -77,7 +83,7 @@ export default async function CourseLearningPage({ params }: Props) {
       <div className="mt-8 space-y-6">
         {liveLocked ? (
           <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-4 text-sm font-semibold text-rose-800">
-            Aylık ödemen yapılmadığı için canlı ders bağlantıları kapalı. <Link href="/dashboard/live-sessions" className="underline">Canlı Derslerim</Link> sayfasından ödemeni yaparak devam edebilirsin.
+            {locale === "en" ? <>Live lesson links are closed because your monthly payment hasn&apos;t been made. Pay on the <Link href="/dashboard/live-sessions" className="underline">My Live Lessons</Link> page to continue.</> : <>Aylık ödemen yapılmadığı için canlı ders bağlantıları kapalı. <Link href="/dashboard/live-sessions" className="underline">Canlı Derslerim</Link> sayfasından ödemeni yaparak devam edebilirsin.</>}
           </p>
         ) : null}
         {liveSessions.length > 0 ? (
@@ -88,7 +94,7 @@ export default async function CourseLearningPage({ params }: Props) {
           />
         ) : null}
         <div>
-          <p className="eyebrow mb-4">Ders İçeriği</p>
+          <p className="eyebrow mb-4">{L("Ders İçeriği", "Course content")}</p>
           <LearnModuleAccordion
             courseId={courseId}
             enrollmentId={enrollment.id}

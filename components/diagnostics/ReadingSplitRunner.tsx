@@ -1,8 +1,10 @@
 import { answerAndAdvanceAction } from "@/app/actions/diagnostic-attempt";
 import { ExamTimer } from "@/components/diagnostics/ExamTimer";
 import { displayOptions } from "@/lib/diagnostics/option-order";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export function ReadingSplitRunner({
+export async function ReadingSplitRunner({
   attemptId,
   passageText,
   question,
@@ -27,6 +29,8 @@ export function ReadingSplitRunner({
   startedAt?: string;
   timeLimitMinutes?: number;
 }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const options = Array.isArray(question.options) ? (question.options as string[]) : [];
   const boundAction = answerAndAdvanceAction.bind(null, attemptId);
 
@@ -34,7 +38,7 @@ export function ReadingSplitRunner({
     <div className="mx-auto w-full max-w-6xl space-y-4">
       {startedAt && timeLimitMinutes ? <ExamTimer attemptId={attemptId} startedAt={startedAt} timeLimitMinutes={timeLimitMinutes} /> : null}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wide text-[color:var(--muted)]">
-        <span>Parça {passageNumber} / {totalPassages}</span>
+        <span>{L("Parça", "Passage")} {passageNumber} / {totalPassages}</span>
         <span>Soru {globalIndex + 1} / {globalTotal}</span>
       </div>
       <div className="grid overflow-hidden rounded-2xl border border-[color:var(--border)] bg-white shadow-[0_1px_2px_rgba(15,23,42,.06),0_20px_40px_rgba(15,23,42,.08)] md:grid-cols-2">
@@ -45,9 +49,9 @@ export function ReadingSplitRunner({
         <form action={boundAction} className="flex flex-col gap-5 p-6">
           <div>
             <div className="mb-2 flex items-center justify-between text-xs font-bold text-[color:var(--muted)]">
-              <span>Bu parça için soru {indexInPassage + 1} / {totalInPassage}</span>
+              <span>{L("Bu parça için soru", "Question for this passage")} {indexInPassage + 1} / {totalInPassage}</span>
             </div>
-            <progress className="learning-progress w-full" value={indexInPassage} max={totalInPassage} aria-label="Parça ilerlemesi" />
+            <progress className="learning-progress w-full" value={indexInPassage} max={totalInPassage} aria-label={L("Parça ilerlemesi", "Passage progress")} />
           </div>
 
           <p className="whitespace-pre-line text-lg font-bold leading-8 text-[color:var(--foreground)]">{question.prompt}</p>
@@ -55,7 +59,7 @@ export function ReadingSplitRunner({
           <input type="hidden" name="questionId" value={question.id} />
 
           <fieldset className="space-y-3">
-            <legend className="sr-only">Seçenekler</legend>
+            <legend className="sr-only">{L("Seçenekler", "Options")}</legend>
             {displayOptions(question.id, options).map(({ option, index: i, letter }) => (
               <label
                 key={i}

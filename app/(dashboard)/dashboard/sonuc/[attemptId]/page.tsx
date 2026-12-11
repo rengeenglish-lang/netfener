@@ -9,11 +9,13 @@ import { logEvent } from "@/lib/diagnostics/analytics";
 import { ATTEMPT_KIND_RESULT_TITLES } from "@/lib/diagnostics/attempt-kind-labels";
 import { cefrFromPercentage } from "@/lib/diagnostics/cefr";
 import { skillAnalysis } from "@/server/services/skill-analysis.service";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 export async function generateMetadata({ params }: { params: Promise<{ attemptId: string }> }): Promise<Metadata> {
   const { attemptId } = await params;
   const attempt = await db.diagnosticAttempt.findUnique({ where: { id: attemptId }, select: { kind: true, mockSetNumber: true } });
-  if (!attempt) return { title: "Sonuç" };
+  if (!attempt) return { title: t(await getLocale(), "Sonuç", "Result") };
   const title =
     attempt.kind === "MOCK_EXAM" && attempt.mockSetNumber
       ? `Deneme ${attempt.mockSetNumber} Sonucun`

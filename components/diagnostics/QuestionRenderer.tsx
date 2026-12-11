@@ -1,5 +1,7 @@
 import { answerAndAdvanceAction } from "@/app/actions/diagnostic-attempt";
 import { displayOptions } from "@/lib/diagnostics/option-order";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 export type RunnerQuestion = {
   id: string;
@@ -10,7 +12,9 @@ export type RunnerQuestion = {
   options: unknown;
 };
 
-export function QuestionRenderer({ attemptId, question, index, total }: { attemptId: string; question: RunnerQuestion; index: number; total: number }) {
+export async function QuestionRenderer({ attemptId, question, index, total }: { attemptId: string; question: RunnerQuestion; index: number; total: number }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const options = Array.isArray(question.options) ? (question.options as string[]) : [];
   const isFreeResponse = question.questionType === "WRITING_TASK";
   const boundAction = answerAndAdvanceAction.bind(null, attemptId);
@@ -21,7 +25,7 @@ export function QuestionRenderer({ attemptId, question, index, total }: { attemp
         <div className="mb-2 flex items-center justify-between text-xs font-bold text-[color:var(--muted)]">
           <span>Soru {index + 1} / {total}</span>
         </div>
-        <progress className="learning-progress w-full" value={index} max={total} aria-label="Sınav ilerlemesi" />
+        <progress className="learning-progress w-full" value={index} max={total} aria-label={L("Sınav ilerlemesi", "Test progress")} />
       </div>
 
       {question.passageText ? (
@@ -32,7 +36,7 @@ export function QuestionRenderer({ attemptId, question, index, total }: { attemp
 
       {question.audioUrl ? (
         <audio controls src={question.audioUrl} className="w-full">
-          Tarayıcınız ses oynatmayı desteklemiyor.
+          {L("Tarayıcınız ses oynatmayı desteklemiyor.", "Your browser can't play audio.")}
         </audio>
       ) : null}
 
@@ -43,7 +47,7 @@ export function QuestionRenderer({ attemptId, question, index, total }: { attemp
       {isFreeResponse ? (
         <div>
           <label htmlFor="answerRaw" className="mb-2 block text-xs font-bold text-[color:var(--muted)]">
-            Cevabınızı buraya yazın — bu soru bir öğretmen tarafından değerlendirilecektir.
+            {L("Cevabınızı buraya yazın — bu soru bir öğretmen tarafından değerlendirilecektir.", "Write your answer here — a teacher will mark this question.")}
           </label>
           <textarea
             id="answerRaw"
@@ -51,12 +55,12 @@ export function QuestionRenderer({ attemptId, question, index, total }: { attemp
             required
             rows={10}
             className="auth-input"
-            placeholder="Yanıtınızı buraya yazın…"
+            placeholder={L("Yanıtınızı buraya yazın…", "Write your answer here…")}
           />
         </div>
       ) : (
         <fieldset className="space-y-3">
-          <legend className="sr-only">Seçenekler</legend>
+          <legend className="sr-only">{L("Seçenekler", "Options")}</legend>
           {displayOptions(question.id, options).map(({ option, index: i, letter }) => (
             <label
               key={i}

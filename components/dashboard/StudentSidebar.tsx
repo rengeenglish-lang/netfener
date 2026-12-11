@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Check, ChevronRight, ClipboardCheck, Home, HelpCircle, LineChart, MonitorPlay, Plus, Sparkles, X } from "lucide-react";
 import { AP_CATALOG, AP_HOME } from "@/lib/ap";
-import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, STUDENT_HELP, STUDENT_HOME, studentSections, type StudentSection } from "@/lib/student-nav";
+import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, studentHelp, studentHome, studentSections, type StudentSection } from "@/lib/student-nav";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export type StudentSidebarInfo = {
   firstName: string | null;
@@ -22,6 +24,8 @@ export type StudentSidebarInfo = {
 const GUIDE_KEY = "netfener-first-visit-guide-dismissed";
 
 function Guide({ steps, onNavigate }: { steps: StudentSidebarInfo["steps"]; onNavigate?: () => void }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   // Server render and first paint assume "dismissed" so the guide never flashes for students who closed it.
   const dismissed = useSyncExternalStore(
     () => () => {},
@@ -39,12 +43,12 @@ function Guide({ steps, onNavigate }: { steps: StudentSidebarInfo["steps"]; onNa
   const next = steps.findIndex((s) => !s.done);
   if (hidden || next === -1) return null;
   return (
-    <section aria-label="İlk adımlar" className="glass-card mt-4 p-3.5">
+    <section aria-label={L("İlk adımlar", "First steps")} className="glass-card mt-4 p-3.5">
       <div className="flex items-start justify-between gap-2">
-        <h2 className="text-sm font-extrabold text-white">İlk kez mi buradasın?</h2>
+        <h2 className="text-sm font-extrabold text-white">{L("İlk kez mi buradasın?", "First time here?")}</h2>
         <button
           type="button"
-          aria-label="Bu kutuyu kapat"
+          aria-label={L("Bu kutuyu kapat", "Close this box")}
           onClick={() => {
             setHidden(true);
             try {
@@ -56,7 +60,7 @@ function Guide({ steps, onNavigate }: { steps: StudentSidebarInfo["steps"]; onNa
           <X size={14} aria-hidden="true" />
         </button>
       </div>
-      <p className="mt-1 text-xs leading-5 text-white/70">Üç adımda başla. Bitirince bu kutu kaybolur.</p>
+      <p className="mt-1 text-xs leading-5 text-white/70">{L("Üç adımda başla. Bitirince bu kutu kaybolur.", "Start in three steps. This box disappears when you finish.")}</p>
       <ol className="mt-2.5">
         {steps.map((s, i) => (
           <li key={s.label} className="flex items-center gap-2.5 border-t border-white/10 py-2 text-[13px] text-white/90">
@@ -68,7 +72,7 @@ function Guide({ steps, onNavigate }: { steps: StudentSidebarInfo["steps"]; onNa
         ))}
       </ol>
       <Link href={steps[next].href} onClick={onNavigate} className="glass-button mt-2.5 block text-center">
-        {next + 1}. adıma geç
+        {locale === "en" ? `Go to step ${next + 1}` : `${next + 1}. adıma geç`}
       </Link>
     </section>
   );
@@ -85,8 +89,12 @@ export function StudentSidebar({
   info: StudentSidebarInfo;
   onNavigate?: () => void;
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const pathname = usePathname();
-  const sections = studentSections(examFamily);
+  const sections = studentSections(examFamily, locale);
+  const STUDENT_HOME = studentHome(locale);
+  const STUDENT_HELP = studentHelp(locale);
   const main = MAIN_SECTION_IDS.map((id) => sections.find((s) => s.id === id)!);
   const secondary = sections.filter((s) => !MAIN_SECTION_IDS.includes(s.id));
   const inSection = (s: StudentSection) =>
@@ -98,7 +106,7 @@ export function StudentSidebar({
   return (
     <>
       <p className="mb-2.5 px-1 text-[13px] text-white/70">
-        Merhaba{info.firstName ? <> <b className="font-bold text-white">{info.firstName}</b></> : null}
+        {L("Merhaba", "Hello")}{info.firstName ? <> <b className="font-bold text-white">{info.firstName}</b></> : null}
       </p>
       <Link href={info.today.href} onClick={onNavigate} className="glass-today mb-3 block">
         <span className="block text-[11px] font-semibold text-white/75">{info.today.eyebrow}</span>
@@ -107,7 +115,7 @@ export function StudentSidebar({
           <ChevronRight size={16} aria-hidden="true" />
         </span>
       </Link>
-      <nav aria-label="Öğrenci menüsü" className="space-y-1">
+      <nav aria-label={L("Öğrenci menüsü", "Student menu")} className="space-y-1">
         <Link href={STUDENT_HOME.href} onClick={onNavigate} aria-current={homeActive ? "page" : undefined} className={"glass-item " + (homeActive ? "glass-item-active" : "")}>
           <HomeIcon size={20} aria-hidden="true" />
           <span>
@@ -141,7 +149,7 @@ export function StudentSidebar({
               <Icon size={18} aria-hidden="true" />
               <span className="text-[13px] font-semibold">{s.label}</span>
               {unreadHere ? (
-                <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-slate-900" aria-label={`${unreadCount} yeni bildirim`}>
+                <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-slate-900" aria-label={locale === "en" ? `${unreadCount} new notifications` : `${unreadCount} yeni bildirim`}>
                   {unreadCount > 99 ? "99+" : unreadCount}
                 </span>
               ) : null}

@@ -5,8 +5,13 @@ import { requireCoaching } from "@/server/services/coaching/context";
 import { listReports } from "@/server/services/coaching/reports.service";
 import { dateToDayKey } from "@/lib/coaching/time";
 import { dayLabel } from "@/server/services/coaching/views";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "İlerleme raporları" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "İlerleme raporları", "Progress reports") };
+}
 
 export default async function ReportsPage() {
   const { user, t } = await requireCoaching();

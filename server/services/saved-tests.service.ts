@@ -20,10 +20,10 @@ export async function savedTestRefs(userId: string | null | undefined): Promise<
 }
 
 /** Testlerim, newest first; tests that are no longer released are left out. */
-export async function listSavedTests(userId: string): Promise<(SavedTestInfo & { savedAt: Date })[]> {
+export async function listSavedTests(userId: string, locale: "tr" | "en" = "tr"): Promise<(SavedTestInfo & { savedAt: Date })[]> {
   const rows = await db.savedTest.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
   return rows.flatMap((r) => {
-    const info = resolveSavedTest(r.ref);
+    const info = resolveSavedTest(r.ref, locale);
     return info ? [{ ...info, savedAt: r.createdAt }] : [];
   });
 }

@@ -58,8 +58,8 @@ export const STUDENT_HELP = { href: "/yardim", label: "Yardım al", icon: HelpCi
  * sidebar stays short. Konuşma pratiği only applies to IELTS/TOEFL-style exams, so it is dropped
  * once the student's goal is a YDS/YÖKDİL one.
  */
-export function studentSections(examFamily: ExamFamily | null): StudentSection[] {
-  return [
+export function studentSections(examFamily: ExamFamily | null, locale: "tr" | "en" = "tr"): StudentSection[] {
+  const sections: StudentSection[] = [
     {
       id: "ogren",
       href: "/dashboard/ogren",
@@ -145,7 +145,74 @@ export function studentSections(examFamily: ExamFamily | null): StudentSection[]
       ],
     },
   ];
+  return locale === "en" ? sections.map(sectionEn) : sections;
 }
 
 /** The four sections that earn a place in the main list; tools and account sit below a divider. */
 export const MAIN_SECTION_IDS: StudentSectionId[] = ["ogren", "soru-coz", "gelisimim"];
+
+/** English menu copy, keyed by section id and item href. */
+const SECTION_EN: Record<StudentSectionId, [string, string]> = {
+  ogren: ["Learn", "Topic lessons, courses, books"],
+  "soru-coz": ["Practise", "Practice, mocks, speaking, writing"],
+  gelisimim: ["My progress", "Your results and mistakes"],
+  araclar: ["Dictionary and tools", "Dictionary, thesaurus, resources, score calculator"],
+  hesabim: ["My account", "Notifications, messages, orders, family"],
+};
+const ITEM_EN: Record<string, [string, string]> = {
+  "/dashboard/konu-anlatimi": ["Topic Lessons", "Learn each topic step by step, with examples."],
+  "/dashboard/lessons": ["My Courses", "Continue the courses you are enrolled in."],
+  "/dashboard/books": ["My Books", "Books you bought and free e-books."],
+  "/dashboard/live-sessions": ["My Live Lessons", "Your live lesson schedule and join links."],
+  "/dashboard/kelime-motoru": ["Word Engine", "Make words stick by reviewing them."],
+  "/dashboard/kocluk": ["Free Coaching", "A study plan made for you, with weekly check-ins."],
+  "/dashboard/testlerim": ["My Tests", "The mocks and tests you added."],
+  "/dashboard/practice": ["Practice Bank", "Short question sets by topic."],
+  "/dashboard/mock-exam": ["Mock Exam", "A full mock with the real exam time."],
+  "/dashboard/ap": ["AP Mocks", "Timed AP practice mocks, marked by a teacher."],
+  "/dashboard/yds-denemeleri": ["Online YDS Mocks", "Online mocks in the YDS format."],
+  "/dashboard/speaking-practice": ["Speaking practice", "Answer spoken questions and get instant feedback."],
+  "/dashboard/ielts-speaking": ["My IELTS Speaking results", "Scores and notes from your speaking mocks."],
+  "/dashboard/speaking-club": ["Speaking Club", "Practise speaking with other students."],
+  "/dashboard/yazma-geri-bildirim": ["Writing feedback", "Send your writing and get it back with corrections."],
+  "/dashboard/progress": ["Progress Report", "See where you are and what to work on."],
+  "/cocuk": ["Kids' Area", "A playful panel for Starters, Movers and Flyers."],
+  "/dashboard/cambridge-raporlarim": ["My Cambridge Reports", "Your shields, results and progress chart."],
+  "/dashboard/hatalarim": ["My Mistakes", "Solve the questions you got wrong again."],
+  "/seviye-tespit": ["Placement Test", "Find your level and the topics you are missing."],
+  "/dashboard/sinavlarim": ["My Exams", "The exams you are preparing for and your target score."],
+  "/dashboard/hedeflerim": ["Goal History", "Your earlier goals and the results you reached."],
+  "/dashboard/sertifikalarim": ["My Certificates", "Download the certificates you earned."],
+  "/sozluk": ["Dictionary", "Find Turkish meanings and examples of English words."],
+  "/thesaurus": ["Thesaurus", "Find synonyms and antonyms with examples."],
+  "/kaynaklar/e-kitaplar": ["Resources", "Free and paid study materials."],
+  "/tools/score-calculator": ["Score calculator", "Work out your exam score from your correct answers."],
+  [NOTIFICATIONS_HREF]: ["My Notifications", "Announcements, reminders and payment notices."],
+  "/dashboard/mesajlar": ["My Messages", "Your conversations with your teachers."],
+  "/dashboard/orders": ["My Orders", "What you bought and your invoices."],
+  "/dashboard/favoriler": ["My Favourites", "Content you saved."],
+  "/dashboard/aile": ["Family members", "Add up to 3 family members with Gold; each gets their own panel."],
+  "/dashboard/ogretmen-basvurusu": ["Teacher application", "If you are a teacher, apply for a teacher account."],
+  "/dashboard/davet": ["Invite a friend", "Bring your friends and earn a discount."],
+  "/dashboard/profile": ["Account details", "Your name, email and password."],
+};
+
+function sectionEn(s: StudentSection): StudentSection {
+  const [label, desc] = SECTION_EN[s.id];
+  return {
+    ...s,
+    label,
+    desc,
+    items: s.items.map((i) => {
+      const en = ITEM_EN[i.href];
+      return en ? { ...i, label: en[0], desc: en[1] } : i;
+    }),
+  };
+}
+
+export function studentHome(locale: "tr" | "en") {
+  return locale === "en" ? { ...STUDENT_HOME, label: "Home", desc: "Your plan and today at a glance" } : STUDENT_HOME;
+}
+export function studentHelp(locale: "tr" | "en") {
+  return locale === "en" ? { ...STUDENT_HELP, label: "Get help" } : STUDENT_HELP;
+}

@@ -8,8 +8,13 @@ import { emailConfigured } from "@/server/email/send";
 import { ActionButton } from "@/components/coaching/ActionButton";
 import { deleteCoachingDataAction, setCoachingEnabledAction } from "@/app/actions/coaching";
 import { redirect } from "next/navigation";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Koçluk ayarları" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Koçluk ayarları", "Coaching settings") };
+}
 
 export default async function CoachingSettingsPage() {
   const { user, profile, t } = await loadCoaching();

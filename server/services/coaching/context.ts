@@ -3,6 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
 import { coachingCopy } from "@/lib/coaching/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { pathwayConfig } from "@/lib/coaching/exams";
 import { refreshCoaching } from "@/server/services/coaching/coaching.service";
 import { todayKeyFor } from "@/server/services/coaching/plan.service";
@@ -15,7 +16,9 @@ export const loadCoaching = cache(async () => {
   const user = await getAuthContext();
   if (!user) redirect("/sign-in?next=%2Fdashboard%2Fkocluk");
   const profile = await refreshCoaching(user);
-  const t = coachingCopy(profile?.locale);
+  // The site's TR/EN switch wins when it is set to English; otherwise the coaching setting decides.
+  const siteLocale = await getLocale();
+  const t = coachingCopy(siteLocale === "en" ? "en" : profile?.locale);
   return { user, profile, t, todayKey: profile ? todayKeyFor(profile) : null, config: profile ? pathwayConfig(profile.pathway) : null };
 });
 

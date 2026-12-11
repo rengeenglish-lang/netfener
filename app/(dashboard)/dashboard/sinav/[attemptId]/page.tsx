@@ -12,6 +12,8 @@ import { ATTEMPT_KIND_TITLES } from "@/lib/diagnostics/attempt-kind-labels";
 import { getExamViewMode } from "@/lib/diagnostics/exam-view-mode";
 import { packBookletPage } from "@/lib/diagnostics/booklet-pagination";
 import { buildPassageRuns, locateRun } from "@/lib/diagnostics/reading-passages";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 const SPLIT_SCREEN_EXAM_CODES = ["IELTS", "TOEFL"];
 
@@ -22,7 +24,7 @@ function timeIsUp(startedAt: Date, limitMinutes: number) {
 export async function generateMetadata({ params }: { params: Promise<{ attemptId: string }> }): Promise<Metadata> {
   const { attemptId } = await params;
   const attempt = await db.diagnosticAttempt.findUnique({ where: { id: attemptId }, select: { kind: true, mockSetNumber: true } });
-  if (!attempt) return { title: "Sınav" };
+  if (!attempt) return { title: t(await getLocale(), "Sınav", "Test") };
   const title = attempt.kind === "MOCK_EXAM" && attempt.mockSetNumber ? `${ATTEMPT_KIND_TITLES[attempt.kind]} ${attempt.mockSetNumber}` : ATTEMPT_KIND_TITLES[attempt.kind];
   return { title };
 }

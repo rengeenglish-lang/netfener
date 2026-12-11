@@ -1,19 +1,21 @@
 import Link from "next/link";
+import { getLocale } from "@/lib/i18n-server";
 
 const TABS = [
-  { href: "/dashboard/profile", label: "Hesabım" },
-  { href: "/dashboard/addresses", label: "Adreslerim" },
-  { href: "/dashboard/orders", label: "Siparişlerim" },
-  { href: "/dashboard/discounts", label: "İndirimlerim" },
-  { href: "/dashboard/reviews", label: "Yorumlarım" },
-  { href: "/dashboard/notifications", label: "Bildirim Ayarlarım" },
+  { href: "/dashboard/profile", label: "Hesabım", labelEn: "My account" },
+  { href: "/dashboard/addresses", label: "Adreslerim", labelEn: "My addresses" },
+  { href: "/dashboard/orders", label: "Siparişlerim", labelEn: "My orders" },
+  { href: "/dashboard/discounts", label: "İndirimlerim", labelEn: "My discounts" },
+  { href: "/dashboard/reviews", label: "Yorumlarım", labelEn: "My reviews" },
+  { href: "/dashboard/notifications", label: "Bildirim Ayarlarım", labelEn: "Notification settings" },
 ] as const;
 
-export function AccountTabs({
+export async function AccountTabs({
   active,
 }: {
   active: (typeof TABS)[number]["label"];
 }) {
+  const locale = await getLocale();
   return (
     <nav className="flex flex-wrap gap-1 rounded-2xl border border-[color:var(--border)] bg-white p-1.5 shadow-sm">
       {TABS.map((tab) => {
@@ -29,7 +31,7 @@ export function AccountTabs({
                 : "text-[color:var(--muted)] hover:bg-[color:var(--canvas)] hover:text-[color:var(--foreground)]"
             }`}
           >
-            {tab.label}
+            {locale === "en" ? tab.labelEn : tab.label}
           </Link>
         );
       })}

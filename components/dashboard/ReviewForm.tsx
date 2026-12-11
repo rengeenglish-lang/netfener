@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 import { Star } from "lucide-react";
 import type { ReviewFormState } from "@/app/actions/reviews";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const initialState: ReviewFormState = { status: "idle" };
 
@@ -15,6 +17,8 @@ export function ReviewForm({
   existingRating?: number;
   existingComment?: string | null;
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, formAction, pending] = useActionState(action, initialState);
   const [rating, setRating] = useState(existingRating ?? 0);
   const [hovered, setHovered] = useState(0);
@@ -30,7 +34,7 @@ export function ReviewForm({
             onClick={() => setRating(value)}
             onMouseEnter={() => setHovered(value)}
             onMouseLeave={() => setHovered(0)}
-            aria-label={`${value} yıldız`}
+            aria-label={locale === "en" ? `${value} stars` : `${value} yıldız`}
             aria-pressed={rating === value}
             className="p-0.5"
           >
@@ -45,7 +49,7 @@ export function ReviewForm({
         name="comment"
         rows={3}
         defaultValue={existingComment ?? ""}
-        placeholder="Bu kurs/materyal hakkında ne düşünüyorsunuz? (opsiyonel)"
+        placeholder={L("Bu kurs/materyal hakkında ne düşünüyorsunuz? (opsiyonel)", "What do you think of this course or material? (optional)")}
         className="auth-input"
       />
       {state.status === "error" ? <p className="text-sm font-semibold text-[color:var(--danger)]">{state.message}</p> : null}

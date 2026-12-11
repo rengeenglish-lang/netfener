@@ -7,10 +7,17 @@ import { AccountTabs } from "@/components/dashboard/AccountTabs";
 import { NotificationRow } from "@/components/dashboard/NotificationRow";
 import { NotificationBulkActions } from "@/components/dashboard/NotificationBulkActions";
 import { PushToggle } from "@/components/push/PushToggle";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Bildirimlerim" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Bildirimlerim", "My Notifications") };
+}
 
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ arsiv?: string }> }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
   const archived = (await searchParams).arsiv === "1";
@@ -21,7 +28,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
 
   return (
     <div>
-      <AccountHeader name={user.name} email={user.email} activeTabLabel="Bildirim Ayarlarım" />
+      <AccountHeader name={user.name} email={user.email} activeTabLabel={L("Bildirim Ayarlarım", "Notification settings")} />
       <AccountTabs active="Bildirim Ayarlarım" />
 
       <div className="mt-8">
@@ -30,8 +37,8 @@ export default async function NotificationsPage({ searchParams }: { searchParams
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1">
-          <Link href="/dashboard/notifications" className={tab(!archived)}>Gelen</Link>
-          <Link href="/dashboard/notifications?arsiv=1" className={tab(archived)}>Arşiv</Link>
+          <Link href="/dashboard/notifications" className={tab(!archived)}>{L("Gelen", "Inbox")}</Link>
+          <Link href="/dashboard/notifications?arsiv=1" className={tab(archived)}>{L("Arşiv", "Archive")}</Link>
         </div>
         <NotificationBulkActions
           archived={archived}
@@ -59,16 +66,16 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         </ul>
       ) : (
         <div className="mt-4 rounded-2xl border border-dashed border-[color:var(--border-strong)] px-5 py-10 text-center">
-          <p className="font-bold text-[color:var(--foreground)]">{archived ? "Arşivin boş" : "Yeni bildirimin yok"}</p>
+          <p className="font-bold text-[color:var(--foreground)]">{archived ? L("Arşivin boş", "Your archive is empty") : L("Yeni bildirimin yok", "No new notifications")}</p>
           <p className="mt-2 text-sm text-[color:var(--muted)]">
             {archived
-              ? "Arşivlediğin bildirimler burada durur."
-              : "Siparişlerin, canlı derslerin, koçluk hatırlatmaların ve mesajların burada görünür."}
+              ? L("Arşivlediğin bildirimler burada durur.", "Notifications you archive stay here.")
+              : L("Siparişlerin, canlı derslerin, koçluk hatırlatmaların ve mesajların burada görünür.", "Your orders, live lessons, coaching reminders and messages appear here.")}
           </p>
         </div>
       )}
       <p className="mt-4 text-xs text-[color:var(--muted)]">
-        Aynı konudaki yeni bir bildirim eskisinin yerini alır. Sipariş bildirimleri dışındakiler {NOTIFICATION_RETENTION_DAYS} gün sonra otomatik silinir.
+        {L("Aynı konudaki yeni bir bildirim eskisinin yerini alır. Sipariş bildirimleri dışındakiler", "A new notification on the same subject replaces the old one. Apart from order notifications, they are deleted automatically after")} {NOTIFICATION_RETENTION_DAYS} {L("gün sonra otomatik silinir.", "days.")}
       </p>
     </div>
   );

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { EBOOK_REVIEW_UNLOCK_MESSAGE } from "@/lib/ebook-review-reward";
+import { EBOOK_REVIEW_UNLOCK_MESSAGE, EBOOK_REVIEW_UNLOCK_MESSAGE_EN } from "@/lib/ebook-review-reward";
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
@@ -32,7 +32,7 @@ export function EbookDownloadButton({ slug, filename, reviewRequired = false, di
   }
   return <div className="space-y-3">
     {gate ? <div className="rounded-xl border border-[color:var(--border)] bg-[color:var(--canvas)] p-4 text-sm leading-6">
-      <p>{EBOOK_REVIEW_UNLOCK_MESSAGE}</p>
+      <p>{L(EBOOK_REVIEW_UNLOCK_MESSAGE, EBOOK_REVIEW_UNLOCK_MESSAGE_EN)}</p>
       <Link className="primary-button mt-3" href={`/dashboard/reviews?book=${slug}#netfener-yorumu`}>{L("Yorumumu paylaş ve tüm kitapları aç", "Share my review and unlock all books")}</Link>
     </div> : <button type="button" onClick={download} disabled={disabled || pending} className="secondary-button">{pending ? L("PDF hazırlanıyor…", "Preparing the PDF…") : L("PDF indir", "Download PDF")}</button>}
     {message ? <p role="status" className="text-sm text-[color:var(--muted)]">{message}</p> : null}

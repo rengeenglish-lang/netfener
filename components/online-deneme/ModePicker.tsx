@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 type Mode = "KLASIK" | "OPTIK";
 
@@ -52,25 +54,27 @@ function OptikSketch() {
 
 /** The two ways to sit a deneme. The choice is sent with the start form and can be changed mid-test. */
 export function ModePicker({ initial = "KLASIK" }: { initial?: Mode }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [mode, setMode] = useState<Mode>(initial);
   const cards: { key: Mode; title: string; text: string; sketch: React.ReactNode }[] = [
     {
       key: "KLASIK",
-      title: "Klasik görünüm",
-      text: "Her ekranda tek soru; okuma ve cloze parçası sorunun yanında durur. Soldaki haritada boş, cevaplı ve işaretli soruları görürsün. Telefon ve tablet için en rahat mod.",
+      title: L("Klasik görünüm", "Classic view"),
+      text: L("Her ekranda tek soru; okuma ve cloze parçası sorunun yanında durur. Soldaki haritada boş, cevaplı ve işaretli soruları görürsün. Telefon ve tablet için en rahat mod.", "One question per screen; the reading and cloze passage sits next to the question. The map on the left shows blank, answered and flagged questions. The most comfortable mode for phones and tablets."),
       sketch: <KlasikSketch />,
     },
     {
       key: "OPTIK",
-      title: "ÖSYM cevap kâğıdı",
-      text: "Gerçek sınavdaki gibi: solda iki sütunlu soru kitapçığı, sağda optik form. Form, ekranda gördüğün sorulara göre kendini kaydırır. Masaüstü için önerilir.",
+      title: L("ÖSYM cevap kâğıdı", "ÖSYM answer sheet"),
+      text: L("Gerçek sınavdaki gibi: solda iki sütunlu soru kitapçığı, sağda optik form. Form, ekranda gördüğün sorulara göre kendini kaydırır. Masaüstü için önerilir.", "As in the real exam: a two-column question booklet on the left, the optical form on the right. The form scrolls itself to match the questions on screen. Recommended on desktop."),
       sketch: <OptikSketch />,
     },
   ];
   return (
     <fieldset>
-      <legend className="text-lg font-extrabold text-[color:var(--foreground)]">Nasıl çözmek istersin?</legend>
-      <p className="mt-1 text-sm text-[color:var(--muted)]">Modu sınav sırasında da değiştirebilirsin; cevapların kaybolmaz.</p>
+      <legend className="text-lg font-extrabold text-[color:var(--foreground)]">{L("Nasıl çözmek istersin?", "How do you want to take it?")}</legend>
+      <p className="mt-1 text-sm text-[color:var(--muted)]">{L("Modu sınav sırasında da değiştirebilirsin; cevapların kaybolmaz.", "You can switch mode during the test too; your answers aren't lost.")}</p>
       <input type="hidden" name="mode" value={mode} />
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {cards.map((c) => {
@@ -90,7 +94,7 @@ export function ModePicker({ initial = "KLASIK" }: { initial?: Mode }) {
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-extrabold ${on ? "bg-[color:var(--accent)] text-[color:var(--on-accent)]" : "bg-[color:var(--brand-soft)] text-[color:var(--muted)]"}`}
                 >
-                  {on ? "Seçildi" : "Seç"}
+                  {on ? L("Seçildi", "Selected") : L("Seç", "Select")}
                 </span>
               </span>
               {c.sketch}

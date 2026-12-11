@@ -3,7 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, NotebookPen, RefreshCw, RotateCcw, Volume2, ListChecks, Lightbulb } from "lucide-react";
 import { markWordAction, saveNoteAction } from "@/app/actions/lexicon";
-import { POS_LABELS } from "@/lib/vocabulary/levels";
+import { POS_LABELS, POS_LABELS_EN } from "@/lib/vocabulary/levels";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export type DeckWord = { id: string; word: string; pos: string; tr: string; exampleEn: string; exampleTr: string; tip: string | null };
 type Status = "KNOWN" | "LEARNING" | null;
@@ -36,6 +38,8 @@ function speak(text: string) {
  * meaning and usage, mark "Biliyorum" / "Tekrar çalışacağım", and keep a personal note per word.
  */
 export function FlashcardDeck({ level, words, initialStates, testHref, levelHref, nextSetHref = null }: { level: string; words: DeckWord[]; initialStates: Record<string, { status: Status; note: string | null }>; testHref: string; levelHref: string; nextSetHref?: string | null }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [statuses, setStatuses] = useState<Record<string, Status>>(() => Object.fromEntries(words.map((w) => [w.id, initialStates[w.id]?.status ?? null])));
   const [notes, setNotes] = useState<Record<string, string>>(() => Object.fromEntries(words.map((w) => [w.id, initialStates[w.id]?.note ?? ""])));
   const [onlyLearning, setOnlyLearning] = useState(false);
@@ -139,13 +143,13 @@ export function FlashcardDeck({ level, words, initialStates, testHref, levelHref
               <div
                 role="button"
                 tabIndex={0}
-                aria-label={flipped ? `${card.word}: ${card.tr}. Kartı çevir` : `${card.word}. Anlamını görmek için çevir`}
+                aria-label={flipped ? `${card.word}: ${card.tr}. ${L("Kartı çevir", "Flip the card")}` : `${card.word}. ${L("Anlamını görmek için çevir", "Flip to see the meaning")}`}
                 className={`lex-card h-full cursor-pointer ${flipped ? "is-flipped" : ""}`}
               >
                 {/* front */}
                 <div className="lex-face flex flex-col items-center justify-center border-2 border-[color:var(--accent)] bg-[color:var(--surface)] p-6 text-center shadow-[0_18px_40px_rgb(var(--shadow-rgb)/.12)]">
                   <span className="absolute left-5 top-5 rounded-full bg-[color:var(--accent-soft)] px-3 py-1 text-xs font-bold text-[color:var(--accent-strong)]">{level}</span>
-                  <span className="absolute right-5 top-5 text-xs font-semibold text-[color:var(--muted)]">{POS_LABELS[card.pos] ?? card.pos}</span>
+                  <span className="absolute right-5 top-5 text-xs font-semibold text-[color:var(--muted)]">{(locale === "en" ? POS_LABELS_EN : POS_LABELS)[card.pos] ?? card.pos}</span>
                   <p lang="en" className="text-4xl font-bold tracking-tight text-[color:var(--foreground)] sm:text-5xl">{card.word}</p>
                   <button
                     type="button"
@@ -153,15 +157,15 @@ export function FlashcardDeck({ level, words, initialStates, testHref, levelHref
                     onPointerUp={(e) => e.stopPropagation()}
                     onClick={(e) => { e.stopPropagation(); speak(card.word); }}
                     className="mt-5 inline-flex items-center gap-2 rounded-full border border-[color:var(--border)] px-4 py-2 text-sm font-semibold text-[color:var(--muted)] hover:border-[color:var(--accent)]"
-                    aria-label={`${card.word} kelimesini dinle`}
+                    aria-label={L(`${card.word} kelimesini dinle`, `Listen to ${card.word}`)}
                   >
                     <Volume2 size={16} aria-hidden="true" /> Dinle
                   </button>
-                  <p className="absolute bottom-5 text-xs text-[color:var(--muted)]">Çevirmek için dokun · kaydırarak geç</p>
+                  <p className="absolute bottom-5 text-xs text-[color:var(--muted)]">{L("Çevirmek için dokun · kaydırarak geç", "Tap to flip · swipe to move on")}</p>
                 </div>
                 {/* back */}
                 <div className="lex-face lex-back flex flex-col overflow-y-auto bg-[color:var(--night)] p-6 text-white shadow-[0_18px_40px_rgb(var(--shadow-rgb)/.25)]">
-                  <p className="text-xs font-bold uppercase tracking-widest text-[color:var(--gold)]">{POS_LABELS[card.pos] ?? card.pos}</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-[color:var(--gold)]">{(locale === "en" ? POS_LABELS_EN : POS_LABELS)[card.pos] ?? card.pos}</p>
                   <p className="mt-2 text-3xl font-bold leading-tight">{card.tr}</p>
                   <div className="mt-5 rounded-2xl bg-white/[.06] p-4">
                     <p lang="en" className="text-lg leading-7 [&_strong]:bg-[color:var(--gold)]/20 [&_strong]:text-[color:var(--gold)]">{highlight(card.exampleEn, card.word)}</p>
@@ -173,7 +177,7 @@ export function FlashcardDeck({ level, words, initialStates, testHref, levelHref
                       onClick={(e) => { e.stopPropagation(); speak(card.exampleEn); }}
                       className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[color:var(--gold)]"
                     >
-                      <Volume2 size={14} aria-hidden="true" /> Cümleyi dinle
+                      <Volume2 size={14} aria-hidden="true" /> {L("Cümleyi dinle", "Listen to the sentence")}
                     </button>
                   </div>
                   {card.tip ? (
@@ -186,44 +190,44 @@ export function FlashcardDeck({ level, words, initialStates, testHref, levelHref
 
           {/* controls */}
           <div className="mt-8 flex items-center justify-between gap-2">
-            <button type="button" className="ghost-button" onClick={() => go(-1)} disabled={index === 0} aria-label="Önceki kart"><ArrowLeft size={18} aria-hidden="true" /></button>
-            <button type="button" className="secondary-button !min-h-11 flex-1" onClick={() => setFlipped((f) => !f)}><RefreshCw size={16} aria-hidden="true" /> Çevir</button>
-            <button type="button" className="ghost-button" onClick={() => go(1)} aria-label="Sonraki kart"><ArrowRight size={18} aria-hidden="true" /></button>
+            <button type="button" className="ghost-button" onClick={() => go(-1)} disabled={index === 0} aria-label={L("Önceki kart", "Previous card")}><ArrowLeft size={18} aria-hidden="true" /></button>
+            <button type="button" className="secondary-button !min-h-11 flex-1" onClick={() => setFlipped((f) => !f)}><RefreshCw size={16} aria-hidden="true" /> {L("Çevir", "Flip")}</button>
+            <button type="button" className="ghost-button" onClick={() => go(1)} aria-label={L("Sonraki kart", "Next card")}><ArrowRight size={18} aria-hidden="true" /></button>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button type="button" onClick={() => mark("LEARNING")} aria-pressed={statuses[card.id] === "LEARNING"} className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 text-sm font-bold transition ${statuses[card.id] === "LEARNING" ? "border-amber-400 bg-amber-50 text-amber-900" : "border-[color:var(--border)] text-[color:var(--muted)] hover:border-amber-400"}`}>
-              <RotateCcw size={16} aria-hidden="true" /> Tekrar çalışacağım
+              <RotateCcw size={16} aria-hidden="true" /> {L("Tekrar çalışacağım", "I'll review it")}
             </button>
             <button type="button" onClick={() => mark("KNOWN")} aria-pressed={statuses[card.id] === "KNOWN"} className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 text-sm font-bold transition ${statuses[card.id] === "KNOWN" ? "border-emerald-500 bg-emerald-50 text-emerald-800" : "border-[color:var(--border)] text-[color:var(--muted)] hover:border-emerald-500"}`}>
-              <Check size={16} aria-hidden="true" /> Biliyorum
+              <Check size={16} aria-hidden="true" /> {L("Biliyorum", "I know it")}
             </button>
           </div>
 
           {/* note */}
           <label className="mt-6 block rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-4">
             <span className="flex items-center justify-between text-sm font-bold">
-              <span className="inline-flex items-center gap-2"><NotebookPen size={16} className="text-[color:var(--accent-strong)]" aria-hidden="true" /> Notum: <span lang="en" className="text-[color:var(--accent-strong)]">{card.word}</span></span>
-              <span className="text-xs font-medium text-[color:var(--muted)]" role="status">{noteState === "saving" ? "Kaydediliyor…" : noteState === "saved" ? "Kaydedildi" : ""}</span>
+              <span className="inline-flex items-center gap-2"><NotebookPen size={16} className="text-[color:var(--accent-strong)]" aria-hidden="true" /> {L("Notum", "My note")}: <span lang="en" className="text-[color:var(--accent-strong)]">{card.word}</span></span>
+              <span className="text-xs font-medium text-[color:var(--muted)]" role="status">{noteState === "saving" ? L("Kaydediliyor…", "Saving…") : noteState === "saved" ? L("Kaydedildi", "Saved") : ""}</span>
             </span>
             <textarea
               value={notes[card.id] ?? ""}
               onChange={(e) => onNote(e.target.value)}
               rows={2}
               maxLength={2000}
-              placeholder="Kendi cümleni, çağrışımını ya da ipucunu yaz…"
+              placeholder={L("Kendi cümleni, çağrışımını ya da ipucunu yaz…", "Write your own sentence, association or hint…")}
               className="mt-2 w-full resize-y rounded-xl border border-[color:var(--border)] bg-transparent p-3 text-sm outline-none focus:border-[color:var(--accent)]"
             />
           </label>
-          <p className="mt-3 text-center text-xs text-[color:var(--muted)]">Klavye: ← → geç · boşluk çevir</p>
+          <p className="mt-3 text-center text-xs text-[color:var(--muted)]">{L("Klavye: ← → geç · boşluk çevir", "Keyboard: ← → move · space flips")}</p>
         </>
       ) : (
         /* end of deck */
         <div className="lex-pop mt-6 rounded-[1.75rem] bg-[color:var(--night)] p-8 text-center text-white">
-          <p className="text-xs font-bold uppercase tracking-widest text-[color:var(--gold)]">Set tamamlandı</p>
-          <p className="mt-3 text-3xl font-bold">Harika! {deck.length} kartın hepsine baktın.</p>
-          <p className="mt-2 text-white/75">{known} kelimeyi biliyorum dedin, {learning} kelimeyi tekrar listene aldın.</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-[color:var(--gold)]">{L("Set tamamlandı", "Set complete")}</p>
+          <p className="mt-3 text-3xl font-bold">{L(`Harika! ${deck.length} kartın hepsine baktın.`, `Great! You looked at all ${deck.length} cards.`)}</p>
+          <p className="mt-2 text-white/75">{L(`${known} kelimeyi biliyorum dedin, ${learning} kelimeyi tekrar listene aldın.`, `You marked ${known} words as known and put ${learning} on your review list.`)}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link href={testHref} className="primary-button"><ListChecks size={18} aria-hidden="true" /> Teste başla</Link>
+            <Link href={testHref} className="primary-button"><ListChecks size={18} aria-hidden="true" /> {L("Teste başla", "Start the test")}</Link>
             {nextSetHref ? (
               <Link href={nextSetHref} className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-white px-5 text-sm font-bold text-[color:var(--night)] hover:bg-white/90">
                 Sonraki set <ArrowRight size={18} aria-hidden="true" />
@@ -231,14 +235,14 @@ export function FlashcardDeck({ level, words, initialStates, testHref, levelHref
             ) : null}
             {learning ? (
               <button type="button" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/30 px-5 text-sm font-bold hover:bg-white/10" onClick={() => { setOnlyLearning(true); setIndex(0); setEnter("lex-in-right"); }}>
-                Tekrar listesini çalış ({learning})
+                {L("Tekrar listesini çalış", "Study the review list")} ({learning})
               </button>
             ) : null}
             <button type="button" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/30 px-5 text-sm font-bold hover:bg-white/10" onClick={() => { setOnlyLearning(false); setIndex(0); setEnter("lex-in-right"); }}>
-              Baştan başla
+              {L("Baştan başla", "Start over")}
             </button>
           </div>
-          <Link href={levelHref} className="mt-5 inline-block text-sm font-semibold text-white/70 underline">Setlere dön</Link>
+          <Link href={levelHref} className="mt-5 inline-block text-sm font-semibold text-white/70 underline">{L("Setlere dön", "Back to the sets")}</Link>
         </div>
       )}
     </div>

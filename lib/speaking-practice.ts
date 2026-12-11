@@ -76,3 +76,56 @@ export function repeatAccuracy(target: string, transcript: string) {
   const matches = expected.reduce((total, word, index) => total + (actual[index] === word ? 1 : 0), 0);
   return Math.round((matches / expected.length) * 100);
 }
+
+/** English copy for the speaking tool; prompts and task titles are already in English. */
+const SPEAKING_EN: Record<SpeakingExam, { formatLabel: string; duration: string; description: string; sectionInstructions: string[] }> = {
+  ielts: {
+    formatLabel: "Current 3-part exam format",
+    duration: "About 11–14 minutes",
+    description: "Try the full flow with the interview, the two-minute long turn and the follow-up discussion questions.",
+    sectionInstructions: [
+      "Part 1: Give short, natural answers on everyday topics.",
+      "Part 2: Take notes during one minute of preparation, then speak for up to two minutes.",
+      "Part 3: Discuss the Part 2 topic from a more general and abstract angle.",
+    ],
+  },
+  toefl: {
+    formatLabel: "Current format · from 21 January 2026",
+    duration: "About 8 minutes · 11 questions",
+    description: "Practise the current TOEFL iBT flow with seven Listen and Repeat and four Take an Interview questions.",
+    sectionInstructions: [
+      "Listen and Repeat: Hear each sentence only once and repeat it exactly as you heard it.",
+      "Take an Interview: Answer the pre-recorded interviewer's four questions in 45 seconds each.",
+      "The first interview questions focus on your experiences, the later ones on your opinions and reasons.",
+    ],
+  },
+};
+const TASK_INSTRUCTIONS_EN: Record<string, string> = {
+  "ielts-p1-home": "Answer the question directly and add one or two natural details.",
+  "ielts-p1-area": "Develop your answer with a short reason or example.",
+  "ielts-p1-study": "Talk about your own experience; don't use a memorised speech.",
+  "ielts-p1-free-time": "Describe a habit and say why you like it.",
+  "ielts-p2-skill": "You can take notes while preparing. When the time starts, speak fluently and in an organised way.",
+  "ielts-p3-change": "Explain general trends, analyse the reasons and give examples.",
+  "ielts-p3-school": "Justify your opinion and consider the opposing view too.",
+  "ielts-p3-age": "Compare, draw conclusions and use suitable examples.",
+  "ielts-p3-future": "Make predictions and support your view clearly.",
+  "toefl-i1": "Describe your own experience clearly and naturally.",
+  "toefl-i2": "Explain the habit and give details about how it helped.",
+  "toefl-i3": "State your opinion and develop it with suitable reasons.",
+  "toefl-i4": "Argue a broader view clearly and support it with an example.",
+};
+
+/** The exam config with its Turkish instructions swapped for English when the site is in English. */
+export function speakingExam(exam: SpeakingExam, locale: "tr" | "en") {
+  const config = SPEAKING_EXAMS[exam];
+  if (locale !== "en") return config;
+  return {
+    ...config,
+    ...SPEAKING_EN[exam],
+    tasks: config.tasks.map((t) => ({
+      ...t,
+      instructions: TASK_INSTRUCTIONS_EN[t.id] ?? (t.taskType === "repeat" ? "Listen to the sentence once and repeat it exactly." : t.instructions),
+    })),
+  };
+}

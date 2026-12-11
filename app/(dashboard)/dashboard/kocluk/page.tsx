@@ -19,8 +19,13 @@ import { TaskRow } from "@/components/coaching/TaskRow";
 import { ActionButton, ReportAdviceButton } from "@/components/coaching/ActionButton";
 import { busyDayAction, decideProposalAction, setCoachingEnabledAction, startTaskAction } from "@/app/actions/coaching";
 import { dayLabel, toTaskView } from "@/server/services/coaching/views";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Ücretsiz Öğrenci Koçluğu" };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "Ücretsiz Öğrenci Koçluğu", "Free Student Coaching") };
+}
 
 export default async function CoachingDashboardPage({ searchParams }: { searchParams: Promise<{ silindi?: string }> }) {
   const { user, profile, t, todayKey, config } = await loadCoaching();
