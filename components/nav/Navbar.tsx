@@ -113,7 +113,6 @@ export async function Navbar() {
           </div>
         </div>
         <div className="flex items-center gap-1 xl:hidden">
-          <LanguageSwitch />
           <Link href="/ara" className="ghost-button px-2" aria-label={t(locale, "Sitede ara", "Search the site")}>
             <Search size={18} aria-hidden="true" />
           </Link>
