@@ -9,6 +9,25 @@ export type ExamLandingContent = {
   steps: { title: string; description: string }[];
 };
 
+/** English for the stat labels and values above, for the site in English. */
+export const STAT_EN: Record<string, string> = {
+  "Beceri alanı": "Skills",
+  "Band puanı": "Band score",
+  "Speaking bölümü": "Speaking parts",
+  "Writing görevi": "Writing tasks",
+  "Yeni puan ölçeği": "New score scale",
+  "Speaking sorusu": "Speaking questions",
+  "Speaking süresi": "Speaking time",
+  Soru: "Questions",
+  "Sınav süresi": "Exam time",
+  "Sonuç geçerliliği": "Result validity",
+  Puan: "Points",
+  "Temel soru alanı": "Main question areas",
+  "8 dk": "8 min",
+  "180 dk": "180 min",
+  "5 yıl": "5 years",
+};
+
 const sharedSteps = [
   { title: "Sınavını tanı", description: "Bölümleri, soru türlerini ve süre yönetimini netleştir." },
   { title: "Konu eksiğini bul", description: "Konu anlatımları ve örnek sorularla zayıf alanlarını belirle." },

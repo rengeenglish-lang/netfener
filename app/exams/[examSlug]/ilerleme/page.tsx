@@ -6,23 +6,29 @@ import { getAuthContext } from "@/server/auth/context";
 import { getSubsiteExam, getExamTopicsWithProgress, skillProgress } from "@/server/services/exam-subsite.service";
 import { subsiteHref } from "@/lib/exam-subsite";
 import { EmptyState, ProgressBar, SkillTile, SubsiteCard, SubsiteHeader, SectionLabel } from "@/components/exams/subsite/SubsiteUi";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ examSlug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const exam = await getSubsiteExam((await params).examSlug);
-  return exam ? { title: `${exam.name} İlerlemem`, robots: { index: false, follow: true } } : { title: "Sınav Bulunamadı" };
+  return exam ? { title: L(`${exam.name} İlerlemem`, `My ${exam.name} Progress`), robots: { index: false, follow: true } } : { title: L("Sınav Bulunamadı", "Exam not found") };
 }
 
 export default async function ExamProgressPage({ params }: Props) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const exam = await getSubsiteExam((await params).examSlug);
   if (!exam) notFound();
   const user = await getAuthContext();
   if (!user)
     return (
       <>
-        <SubsiteHeader eyebrow="İlerleme" title={`${exam.name} ilerlemen`} />
-        <EmptyState icon={BarChart3} title="İlerlemeni görmek için giriş yap" copy="Tamamladığın dersler, beceri bazında ilerleme ve deneme sonuçların burada görünür." action={<Link href={`/sign-in?next=${encodeURIComponent(subsiteHref(exam.slug, "ilerleme"))}`} className="primary-button">Giriş yap</Link>} />
+        <SubsiteHeader eyebrow={L("İlerleme", "Progress")} title={L(`${exam.name} ilerlemen`, `Your ${exam.name} progress`)} />
+        <EmptyState icon={BarChart3} title={L("İlerlemeni görmek için giriş yap", "Sign in to see your progress")} copy={L("Tamamladığın dersler, beceri bazında ilerleme ve deneme sonuçların burada görünür.", "Your completed lessons, progress by skill and mock results appear here.")} action={<Link href={`/sign-in?next=${encodeURIComponent(subsiteHref(exam.slug, "ilerleme"))}`} className="primary-button">Giriş yap</Link>} />
       </>
     );
   const topics = await getExamTopicsWithProgress(exam.id, user.id);
@@ -33,15 +39,15 @@ export default async function ExamProgressPage({ params }: Props) {
 
   return (
     <>
-      <SubsiteHeader eyebrow="İlerleme" title={`${exam.name} ilerlemen`} copy="Konu anlatımı derslerinde tamamladıkların; deneme ve pratik sonuçların İlerleme Raporu’nda.">
-        <Link href="/dashboard/progress" className="secondary-button">İlerleme raporu</Link>
+      <SubsiteHeader eyebrow={L("İlerleme", "Progress")} title={L(`${exam.name} ilerlemen`, `Your ${exam.name} progress`)} copy={L("Konu anlatımı derslerinde tamamladıkların; deneme ve pratik sonuçların İlerleme Raporu’nda.", "What you completed in the lessons; mock and practice results are in the Progress Report.")}>
+        <Link href="/dashboard/progress" className="secondary-button">{L("İlerleme raporu", "Progress report")}</Link>
       </SubsiteHeader>
       <SubsiteCard>
         <p className="text-sm text-[color:var(--muted)]">Tamamlanan dersler</p>
         <p className="mt-1 text-3xl font-extrabold">{done}<span className="text-base font-semibold text-[color:var(--muted)]"> / {total}</span></p>
         <ProgressBar percent={total ? Math.round((done / total) * 100) : 0} label="Genel ilerleme" />
       </SubsiteCard>
-      <SectionLabel>{topics.some((t) => t.category) ? "Beceriler" : "Soru tipleri"}</SectionLabel>
+      <SectionLabel>{topics.some((t) => t.category) ? L("Beceriler", "Skills") : L("Soru tipleri", "Question types")}</SectionLabel>
       <ul className="grid gap-3 sm:grid-cols-2">
         {skills.map((s) => (
           <li key={s.key}>
@@ -49,7 +55,7 @@ export default async function ExamProgressPage({ params }: Props) {
               <SkillTile skillKey={s.key} color={exam.color} size={44} />
               <div className="min-w-0 flex-1">
                 <p className="font-bold">{s.title}</p>
-                {s.lessons ? <ProgressBar percent={s.percent} label={`${s.completed}/${s.lessons} ders`} /> : <p className="text-sm text-[color:var(--muted)]">Bu beceride henüz ders yok.</p>}
+                {s.lessons ? <ProgressBar percent={s.percent} label={L(`${s.completed}/${s.lessons} ders`, `${s.completed}/${s.lessons} lessons`)} /> : <p className="text-sm text-[color:var(--muted)]">{L("Bu beceride henüz ders yok.", "No lessons in this skill yet.")}</p>}
               </div>
             </SubsiteCard>
           </li>

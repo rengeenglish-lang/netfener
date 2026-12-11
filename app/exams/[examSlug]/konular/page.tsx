@@ -7,16 +7,22 @@ import { getSubsiteExam, getExamTopicsWithProgress, skillProgress } from "@/serv
 import { subsiteHref } from "@/lib/exam-subsite";
 import { konuAnlatimHref } from "@/lib/konu-links";
 import { EmptyState, ProgressBar, SkillTile, SubsiteCard, SubsiteHeader } from "@/components/exams/subsite/SubsiteUi";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ examSlug: string }>; searchParams: Promise<{ beceri?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const exam = await getSubsiteExam((await params).examSlug);
-  return exam ? { title: `${exam.name} Konu Anlatımı`, alternates: { canonical: subsiteHref(exam.slug, "konular") } } : { title: "Sınav Bulunamadı" };
+  return exam ? { title: L(`${exam.name} Konu Anlatımı`, `${exam.name} Lessons`), alternates: { canonical: subsiteHref(exam.slug, "konular") } } : { title: L("Sınav Bulunamadı", "Exam not found") };
 }
 
 /** Konular: the skill / question-type cards only; a card opens its own page with every topic and lesson in it. */
 export default async function ExamTopicsPage({ params, searchParams }: Props) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const exam = await getSubsiteExam((await params).examSlug);
   if (!exam) notFound();
   const { beceri } = await searchParams;
@@ -31,7 +37,7 @@ export default async function ExamTopicsPage({ params, searchParams }: Props) {
   if (!skill) {
     return (
       <>
-        <SubsiteHeader eyebrow="Konu anlatımı" title={`${exam.name} konuları`} copy={`${byQuestionType ? "Bir soru tipi" : "Bir beceri"} seç, içindeki tüm konu ve dersleri gör. İlk konu ücretsiz, tamamı planına dahil.`} />
+        <SubsiteHeader eyebrow={L("Konu anlatımı", "Lessons")} title={L(`${exam.name} konuları`, `${exam.name} lessons`)} copy={L(`${byQuestionType ? "Bir soru tipi" : "Bir beceri"} seç, içindeki tüm konu ve dersleri gör. İlk konu ücretsiz, tamamı planına dahil.`, `Choose a ${byQuestionType ? "question type" : "skill"} to see all its topics and lessons. The first topic is free; all of them are in your plan.`)} />
         {skills.length ? (
           <ul className={`grid gap-3 sm:grid-cols-2 ${skills.length > 4 ? "lg:grid-cols-3" : ""}`}>
             {skills.map((s) => (
@@ -41,14 +47,14 @@ export default async function ExamTopicsPage({ params, searchParams }: Props) {
                   <div className="min-w-0 flex-1">
                     <p className="font-bold">{s.title}</p>
                     <p className="text-sm text-[color:var(--muted)]">{s.topics ? `${s.topics} konu · ${s.lessons} ders` : s.copy}</p>
-                    {user && s.lessons ? <ProgressBar percent={s.percent} label="İlerleme" /> : null}
+                    {user && s.lessons ? <ProgressBar percent={s.percent} label={L("İlerleme", "Progress")} /> : null}
                   </div>
                 </SubsiteCard>
               </li>
             ))}
           </ul>
         ) : (
-          <EmptyState icon={BookOpen} title="Henüz konu yok" copy="Bu sınavın konu anlatımları hazırlanıyor." />
+          <EmptyState icon={BookOpen} title={L("Henüz konu yok", "No topics yet")} copy={L("Bu sınavın konu anlatımları hazırlanıyor.", "The lessons for this exam are being prepared.")} />
         )}
       </>
     );
@@ -58,11 +64,11 @@ export default async function ExamTopicsPage({ params, searchParams }: Props) {
   return (
     <>
       <Link href={base} className="mb-4 inline-flex items-center gap-1.5 text-sm font-bold text-[color:var(--muted)] hover:text-[color:var(--foreground)]">
-        <ArrowLeft size={15} aria-hidden="true" /> Tüm konular
+        <ArrowLeft size={15} aria-hidden="true" /> {L("Tüm konular", "All topics")}
       </Link>
       <div className="mb-6 flex items-center gap-4 [&>header]:mb-0">
         <SkillTile skillKey={skill.key} color={exam.color} size={60} />
-        <SubsiteHeader eyebrow={`${exam.name} · Konu anlatımı`} title={skill.title} copy={`${topics.length} konu · ${skill.lessons} ders`} />
+        <SubsiteHeader eyebrow={L(`${exam.name} · Konu anlatımı`, `${exam.name} · Lessons`)} title={skill.title} copy={L(`${topics.length} konu · ${skill.lessons} ders`, `${topics.length} topics · ${skill.lessons} lessons`)} />
       </div>
       {topics.length ? (
         <ol className="grid gap-4">
@@ -74,12 +80,12 @@ export default async function ExamTopicsPage({ params, searchParams }: Props) {
                   <div className="min-w-0">
                     <h2 className="flex flex-wrap items-center gap-2 text-lg font-extrabold">
                       {t.name}
-                      {t.id === firstId ? <span className="rounded-full bg-[color:var(--accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[color:var(--accent-strong)]">Ücretsiz</span> : null}
+                      {t.id === firstId ? <span className="rounded-full bg-[color:var(--accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[color:var(--accent-strong)]">{L("Ücretsiz", "Free")}</span> : null}
                       {locked ? <Lock size={15} aria-label="Plan gerekir" className="text-[color:var(--muted)]" /> : null}
                     </h2>
-                    <p className="mt-0.5 text-xs text-[color:var(--muted)]">{t.lessonCount} ders{user && t.lessonCount ? ` · ${t.completed}/${t.lessonCount} tamamlandı` : ""}</p>
+                    <p className="mt-0.5 text-xs text-[color:var(--muted)]">{t.lessonCount} {L("ders", "lessons")}{user && t.lessonCount ? L(` · ${t.completed}/${t.lessonCount} tamamlandı`, ` · ${t.completed}/${t.lessonCount} completed`) : ""}</p>
                   </div>
-                  <Link href={konuAnlatimHref(exam.slug, t.slug)} className="secondary-button !py-2 text-sm">Konuyu aç</Link>
+                  <Link href={konuAnlatimHref(exam.slug, t.slug)} className="secondary-button !py-2 text-sm">{L("Konuyu aç", "Open the topic")}</Link>
                 </div>
                 {t.lessons.length ? (
                   <ul className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -87,7 +93,7 @@ export default async function ExamTopicsPage({ params, searchParams }: Props) {
                       <li key={l.id}>
                         <Link href={konuAnlatimHref(exam.slug, t.slug)} className="flex items-center gap-3 rounded-xl border border-[color:var(--border)] px-3 py-2.5 text-sm transition hover:border-[color:rgb(var(--accent-rgb)/.35)] hover:bg-[color:var(--canvas)]">
                           <span className="grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold" style={{ background: `color-mix(in srgb, ${exam.color} 14%, transparent)`, color: exam.color }}>
-                            {l.done ? <Check size={14} aria-label="Tamamlandı" /> : i + 1}
+                            {l.done ? <Check size={14} aria-label={L("Tamamlandı", "Completed")} /> : i + 1}
                           </span>
                           <span className="min-w-0 flex-1 font-semibold">{l.title}</span>
                         </Link>
@@ -100,7 +106,7 @@ export default async function ExamTopicsPage({ params, searchParams }: Props) {
           })}
         </ol>
       ) : (
-        <EmptyState icon={BookOpen} title="Bu alanda henüz konu yok" copy="Diğer başlıklara göz atabilirsin." action={<Link href={base} className="secondary-button">Tüm konular</Link>} />
+        <EmptyState icon={BookOpen} title={L("Bu alanda henüz konu yok", "No topics in this area yet")} copy={L("Diğer başlıklara göz atabilirsin.", "You can browse the other headings.")} action={<Link href={base} className="secondary-button">{L("Tüm konular", "All topics")}</Link>} />
       )}
     </>
   );

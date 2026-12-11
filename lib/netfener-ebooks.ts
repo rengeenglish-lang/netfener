@@ -144,3 +144,23 @@ export const EBOOK_LOOK: Record<string, { colour: "IELTS" | "TOEFL" | "PTE" | "Y
 export function ebookLook(slug: string) {
   return EBOOK_LOOK[slug] ?? { colour: "IELTS" as const, ghost: "Netfener" };
 }
+
+/** English subtitle and description for each book, for the site in English. The titles are the books' own names. */
+export const EBOOK_EN: Record<string, { subtitle: string; description: string }> = {
+  "cumlenin-icini-gor": { subtitle: "Grammar for YDS and YÖKDİL", description: "A 17-module workbook with sentence analysis, visual grammar, exam strategies and worked practice." },
+  "kelimenin-izini-sur": { subtitle: "Volume 1 · Core Academic Vocabulary", description: "25 units, 125 word families and 250 workbook pages: read each family in context, practise cloze and grammar, and learn to pick the right form in the exam with original questions and distractor analysis." },
+  "phrasal-verbs": { subtitle: "YDS and YÖKDİL · 480 Phrasal Verbs", description: "30 themed units and 480 phrasal verbs, each with its Turkish meaning, the academic synonym used in exam options (carry out = conduct), separability, an original example sentence with translation, plus reading in context, cloze, synonym matching and 120 original questions with distractor analysis." },
+  "paragrafin-isigini-yak": { subtitle: "Volume 1 · Academic Reading", description: "10 units, 40 original academic texts and 200 questions: for each text, a reading route, the paragraph trail, the sentence that carries the evidence and solutions with distractor analysis, to decide on the right option in YDS and YÖKDİL reading questions." },
+  "paragrafin-isigini-yak-cilt-2": { subtitle: "Volume 2 · Advanced Reading", description: "Advanced reading in 10 units, 40 original texts and 200 questions: comparing two texts, making hidden assumptions visible, evaluating arguments, following processes, the history of ideas, reading numbers, the limits of definitions and examples." },
+  "yokdil-saglik": { subtitle: "Academic Language and Exam Practice", description: "Exam preparation for health sciences with 16 chapters, 201 original questions, a full 80-question mock and solutions explained in Turkish." },
+  "yokdil-fen": { subtitle: "Academic Language and Exam Practice", description: "Exam preparation for natural sciences with 16 chapters, 155 original questions, a full 80-question mock, scientific vocabulary work and solutions explained in Turkish." },
+  "yokdil-sosyal": { subtitle: "Academic Language and Exam Practice", description: "Exam preparation for social sciences with 16 chapters, 139 original questions, a full 80-question mock, vocabulary in context and solutions explained in Turkish." },
+  "prepositions-master-class": { subtitle: "YDS · YÖKDİL · IELTS · TOEFL · 567 Patterns", description: "Every English preposition in 30 units: place, time and logic, the dependent prepositions that adjectives, verbs and nouns take, fixed phrases and exam traps. 567 patterns, 300 gap fills, 120 exam questions with distractor analysis and a 40-question final test." },
+  "yds-denemeleri-set-1": { subtitle: "5 full mocks in the real exam format · Mocks 1–5", description: "5 full mocks written for Netfener that follow YDS question order and timing exactly: 400 original questions, an answer sheet for each mock, answer keys, a score tracking table and a Turkish solution for every question." },
+  "yds-denemeleri-set-2": { subtitle: "5 full mocks in the real exam format · Mocks 6–10", description: "The sequel to Set 1: 5 new full mocks and 400 original questions in the YDS format. Reading passages from science to history, psychology to economics; answer sheets, answer keys and a Turkish solution for every question." },
+};
+
+export function ebookCopy(book: { slug: string; subtitle: string; description: string }, locale: "tr" | "en") {
+  const en = locale === "en" ? EBOOK_EN[book.slug] : undefined;
+  return { subtitle: en?.subtitle ?? book.subtitle, description: en?.description ?? book.description };
+}

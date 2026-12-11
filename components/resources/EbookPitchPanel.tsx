@@ -4,7 +4,7 @@ import type { EbookPitch } from "@/lib/netfener-ebook-copy";
 export function EbookPitchPanel({ title, pitch }: { title: string; pitch: EbookPitch }) {
   return (
     <section
-      aria-label={`${title} hakkında`}
+      aria-label={`${title}`}
       className="relative mt-10 overflow-hidden rounded-[24px] bg-[color:var(--brand)] text-white shadow-[0_18px_50px_rgb(var(--shadow-rgb)/.18)]"
     >
       <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-[color:var(--accent)]" />

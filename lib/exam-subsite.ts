@@ -2,13 +2,13 @@ import type { ExamCode, ExamFamily } from "@/lib/generated/prisma/enums";
 
 /** Each exam is its own subsite under /exams/{slug}; these are its sections, in nav order. */
 export const SUBSITE_SECTIONS = [
-  { key: "home", label: "Ana sayfa", path: "" },
-  { key: "konular", label: "Konu anlatımı", path: "/konular" },
-  { key: "pratik", label: "Pratik", path: "/pratik" },
-  { key: "denemeler", label: "Denemeler", path: "/denemeler" },
-  { key: "kaynaklar", label: "Kaynaklar", path: "/kaynaklar" },
-  { key: "canli-dersler", label: "Canlı dersler", path: "/canli-dersler" },
-  { key: "ilerleme", label: "İlerleme", path: "/ilerleme" },
+  { key: "home", label: "Ana sayfa", labelEn: "Home", path: "" },
+  { key: "konular", label: "Konu anlatımı", labelEn: "Lessons", path: "/konular" },
+  { key: "pratik", label: "Pratik", labelEn: "Practice", path: "/pratik" },
+  { key: "denemeler", label: "Denemeler", labelEn: "Mocks", path: "/denemeler" },
+  { key: "kaynaklar", label: "Kaynaklar", labelEn: "Resources", path: "/kaynaklar" },
+  { key: "canli-dersler", label: "Canlı dersler", labelEn: "Live lessons", path: "/canli-dersler" },
+  { key: "ilerleme", label: "İlerleme", labelEn: "Progress", path: "/ilerleme" },
 ] as const;
 export type SubsiteSectionKey = (typeof SUBSITE_SECTIONS)[number]["key"];
 
@@ -22,6 +22,11 @@ export const TRACK_LABELS: Record<(typeof YOKDIL_CODES)[number], string> = {
   YOKDIL_SOSYAL: "Sosyal Bilimler",
   YOKDIL_SAGLIK: "Sağlık Bilimleri",
   YOKDIL_FEN: "Fen Bilimleri",
+};
+export const TRACK_LABELS_EN: Record<(typeof YOKDIL_CODES)[number], string> = {
+  YOKDIL_SOSYAL: "Social Sciences",
+  YOKDIL_SAGLIK: "Health Sciences",
+  YOKDIL_FEN: "Natural Sciences",
 };
 
 type TopicLike = { id: string; name: string; category: string | null; skillsTested?: string | null; slug: string };

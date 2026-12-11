@@ -5,21 +5,21 @@ import { konuAnlatimHref } from "@/lib/konu-links";
 import type { PlanAccess } from "@/server/services/plans.service";
 
 export const RESOURCE_TYPES = [
-  { slug: "e-kitaplar", label: "E-Kitaplar", description: "Kelime kitapları, soru bankaları ve çalışma kitapları — dijital olarak indir." },
-  { slug: "konu-konu", label: "Konu Konu", description: "Her sınav konusu için konu anlatımı ve konuya özel çalışma kaynakları." },
-  { slug: "pdf-denemeler", label: "PDF Denemeler", description: "Yazdırıp gerçek sınav koşullarında çözebileceğin PDF deneme setleri." },
-  { slug: "kayitli-kaynaklar", label: "Kayıtlı Kaynaklar", description: "Satın aldığın, planına dahil olan ve derslerine eklediğin kaynaklar." },
+  { slug: "e-kitaplar", label: "E-Kitaplar", description: "Kelime kitapları, soru bankaları ve çalışma kitapları — dijital olarak indir.", labelEn: "E-books", descriptionEn: "Vocabulary books, question banks and workbooks — download them digitally." },
+  { slug: "konu-konu", label: "Konu Konu", description: "Her sınav konusu için konu anlatımı ve konuya özel çalışma kaynakları.", labelEn: "Topic by Topic", descriptionEn: "A lesson and topic-specific study resources for every exam topic." },
+  { slug: "pdf-denemeler", label: "PDF Denemeler", description: "Yazdırıp gerçek sınav koşullarında çözebileceğin PDF deneme setleri.", labelEn: "PDF Mocks", descriptionEn: "PDF mock sets you can print and solve in real exam conditions." },
+  { slug: "kayitli-kaynaklar", label: "Kayıtlı Kaynaklar", description: "Satın aldığın, planına dahil olan ve derslerine eklediğin kaynaklar.", labelEn: "Saved Resources", descriptionEn: "Resources you bought, that come with your plan or that you added to your lessons." },
 ] as const;
 export type ResourceTypeSlug = (typeof RESOURCE_TYPES)[number]["slug"];
 
 export const RESOURCE_EXAMS = [
-  { slug: "ielts", label: "IELTS Kaynakları" },
-  { slug: "toefl", label: "TOEFL Kaynakları" },
-  { slug: "pte", label: "PTE Kaynakları" },
-  { slug: "yds", label: "YDS Kaynakları" },
-  { slug: "yokdil-fen-bilimleri", label: "YÖKDİL Fen Kaynakları" },
-  { slug: "yokdil-sosyal-bilimler", label: "YÖKDİL Sosyal Kaynakları" },
-  { slug: "yokdil-saglik-bilimleri", label: "YÖKDİL Sağlık Kaynakları" },
+  { slug: "ielts", label: "IELTS Kaynakları", labelEn: "IELTS Resources" },
+  { slug: "toefl", label: "TOEFL Kaynakları", labelEn: "TOEFL Resources" },
+  { slug: "pte", label: "PTE Kaynakları", labelEn: "PTE Resources" },
+  { slug: "yds", label: "YDS Kaynakları", labelEn: "YDS Resources" },
+  { slug: "yokdil-fen-bilimleri", label: "YÖKDİL Fen Kaynakları", labelEn: "YÖKDİL Science Resources" },
+  { slug: "yokdil-sosyal-bilimler", label: "YÖKDİL Sosyal Kaynakları", labelEn: "YÖKDİL Social Resources" },
+  { slug: "yokdil-saglik-bilimleri", label: "YÖKDİL Sağlık Kaynakları", labelEn: "YÖKDİL Health Resources" },
 ] as const;
 
 export type ResourceItem = {

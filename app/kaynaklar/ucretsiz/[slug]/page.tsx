@@ -4,18 +4,24 @@ import { getAuthContext } from "@/server/auth/context";
 import type { Metadata } from "next";
 import { getFreeWordList, posLabel } from "@/lib/free-word-lists";
 import { PrintButton } from "@/components/orders/PrintButton";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const list = getFreeWordList((await params).slug);
-  if (!list) return { title: "Kaynak bulunamadı" };
-  return { title: `${list.title} — Ücretsiz Kelime Listesi`, description: list.description, alternates: { canonical: `/kaynaklar/ucretsiz/${list.slug}` }, robots: { index: false } };
+  if (!list) return { title: L("Kaynak bulunamadı", "Resource not found") };
+  return { title: L(`${list.title} — Ücretsiz Kelime Listesi`, `${list.title} — Free Word List`), description: list.description, alternates: { canonical: `/kaynaklar/ucretsiz/${list.slug}` }, robots: { index: false } };
 }
 
 const sectionId = (i: number) => `bolum-${i + 1}`;
 
 export default async function FreeWordListPage({ params }: Props) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { slug } = await params;
   // Free, but only with an account.
   if (!(await getAuthContext())) redirect(`/sign-in?next=${encodeURIComponent(`/kaynaklar/ucretsiz/${slug}`)}`);
@@ -25,9 +31,9 @@ export default async function FreeWordListPage({ params }: Props) {
 
   return (
     <main className="inner-page mx-auto w-full max-w-[1100px] px-4 py-12 sm:px-6">
-      <Link className="ghost-button mb-5 print:hidden" href="/tools/free-resources">← Ücretsiz kaynaklar</Link>
+      <Link className="ghost-button mb-5 print:hidden" href="/tools/free-resources">{L("← Ücretsiz kaynaklar", "← Free resources")}</Link>
       <section className="panel">
-        <p className="eyebrow">Ücretsiz kaynak · {list.exam}</p>
+        <p className="eyebrow">{L("Ücretsiz kaynak", "Free resource")} · {list.exam}</p>
         <h1 className="page-title mt-3">{list.title}</h1>
         <p className="page-copy mt-3">{list.description}</p>
         {list.intro.map((p) => (
@@ -35,9 +41,9 @@ export default async function FreeWordListPage({ params }: Props) {
         ))}
         <div className="mt-5 flex flex-wrap items-center gap-3 print:hidden">
           <PrintButton />
-          <span className="text-sm font-semibold text-[color:var(--muted)]">{total} kelime · {list.sections.length} bölüm</span>
+          <span className="text-sm font-semibold text-[color:var(--muted)]">{L(`${total} kelime · ${list.sections.length} bölüm`, `${total} words · ${list.sections.length} sections`)}</span>
         </div>
-        <nav aria-label="Bölümler" className="mt-5 flex flex-wrap gap-2 print:hidden">
+        <nav aria-label={L("Bölümler", "Sections")} className="mt-5 flex flex-wrap gap-2 print:hidden">
           {list.sections.map((s, i) => (
             <a key={s.title} href={`#${sectionId(i)}`} className="rounded-full border border-[color:var(--border)] px-3 py-1 text-sm font-bold text-[color:var(--accent)] hover:border-[color:var(--accent)]">
               {s.title} ({s.entries.length})
@@ -71,9 +77,9 @@ export default async function FreeWordListPage({ params }: Props) {
       ))}
 
       <section className="panel mt-10 text-center print:hidden">
-        <h2 className="text-xl font-bold">Kelimeleri konu anlatımıyla pekiştirin</h2>
-        <p className="my-3 text-sm text-[color:var(--muted)]">Konu anlatımlarında bu kelimeler örnek sorular ve açıklamalarla birlikte işlenir.</p>
-        <Link className="primary-button" href={list.slug.startsWith("yds") ? "/exams/yds/konular?beceri=kelime" : "/exams/yokdil-saglik-bilimleri/konular"}>Konu anlatımına git</Link>
+        <h2 className="text-xl font-bold">{L("Kelimeleri konu anlatımıyla pekiştirin", "Reinforce the words with the lessons")}</h2>
+        <p className="my-3 text-sm text-[color:var(--muted)]">{L("Konu anlatımlarında bu kelimeler örnek sorular ve açıklamalarla birlikte işlenir.", "In the lessons these words are covered with example questions and explanations.")}</p>
+        <Link className="primary-button" href={list.slug.startsWith("yds") ? "/exams/yds/konular?beceri=kelime" : "/exams/yokdil-saglik-bilimleri/konular"}>{L("Konu anlatımına git", "Go to the lessons")}</Link>
       </section>
     </main>
   );
