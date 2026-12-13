@@ -10,6 +10,7 @@ import { LinesBoard } from "./LinesBoard";
 import { COLOUR_CSS, PicCard, SceneView } from "./Pictures";
 import { LETTERS, key, mark, order, type Answers } from "@/lib/cambridge-marking";
 import { saveCambridgeResultAction, type SaveCambridgeResult } from "@/app/actions/cambridge-results";
+import { LEVEL_CONTRAST, levelContrastVars } from "@/content/cambridge-tests/contrast";
 
 type Props = { testId: string; testTitle: string; /** Young learners only: the level character, shown in the kids theme. */ art?: string; level: CambridgeLevel; levelName: string; colour: string; paper: Paper; libraryHref: string; otherPapers: { href: string; name: string }[] };
 
@@ -592,11 +593,11 @@ export function CambridgeRunner({ testId, testTitle, art, level, levelName, colo
   const young = level === "starters" || level === "movers" || level === "flyers";
   // Starters, Movers and Flyers use the Çocuk Alanı look: lavender page, white rounded cards, purple accents, green go buttons.
   const kids = young;
-  const style = (kids ? { "--cam": "#5b49d6", "--cam-soft": "#ece8ff" } : { "--cam": colour, "--cam-soft": `${colour}22` }) as React.CSSProperties;
+  const style = (kids ? { "--cam": "#5b49d6", "--cam-soft": "#ece8ff" } : { "--cam": colour, "--cam-soft": `${colour}22`, ...levelContrastVars(level) }) as React.CSSProperties;
   const shell = kids ? "kids-area min-h-screen px-3 py-6 sm:px-6 sm:py-10" : "min-h-screen bg-[color:var(--cam-soft)] px-4 py-10";
   const card = kids ? "k-card" : "rounded-[2rem] bg-white shadow-lg";
   const goCls = kids ? "k-go px-8 py-3 text-lg" : "rounded-full px-8 py-3 text-lg font-black text-white shadow";
-  const goStyle = kids ? undefined : { background: colour };
+  const goStyle = kids ? undefined : { background: LEVEL_CONTRAST[level].fill };
   const levelArtImg = kids && art ? <Image src={art} alt="" width={120} height={120} className="mx-auto h-28 w-28 rounded-3xl bg-[color:var(--k-soft)] object-contain p-2" /> : null;
   const part = paper.parts[idx];
   const scored = paper.parts.reduce((n, pt) => n + taskItems(pt.task), 0);
@@ -606,7 +607,7 @@ export function CambridgeRunner({ testId, testTitle, art, level, levelName, colo
       <main lang="en" style={style} className={shell}>
         <div className={`mx-auto max-w-2xl space-y-6 p-8 text-center ${card}`}>
           {levelArtImg}
-          <p className="text-sm font-black uppercase tracking-widest" style={{ color: kids ? "#5b49d6" : colour }}>{levelName}</p>
+          <p className={`text-sm font-black uppercase tracking-widest${kids ? "" : " lv-ink"}`} style={kids ? { color: "#5b49d6" } : undefined}>{levelName}</p>
           <h1 className="text-3xl font-black text-slate-800">{testTitle}</h1>
           <p className="text-xl font-bold text-slate-600">{paper.name}</p>
           <div className="flex flex-wrap justify-center gap-3 text-sm font-bold">
@@ -643,7 +644,7 @@ export function CambridgeRunner({ testId, testTitle, art, level, levelName, colo
         <div className="mx-auto max-w-3xl space-y-6">
           <section className={`p-8 text-center ${card}`}>
             {levelArtImg}
-            <p className="text-sm font-black uppercase tracking-widest" style={{ color: kids ? "#5b49d6" : colour }}>{levelName} · {paper.name}</p>
+            <p className={`text-sm font-black uppercase tracking-widest${kids ? "" : " lv-ink"}`} style={kids ? { color: "#5b49d6" } : undefined}>{levelName} · {paper.name}</p>
             {scored ? (
               <>
                 <p className="mt-3 text-5xl font-black text-slate-800">{right} / {scored}</p>
@@ -654,7 +655,7 @@ export function CambridgeRunner({ testId, testTitle, art, level, levelName, colo
                     ))}
                   </div>
                 ) : estimate ? (
-                  <p className="mt-3 text-lg font-bold text-slate-600">Practice estimate: <span style={{ color: colour }}>{estimate.score}</span> · {estimate.grade}</p>
+                  <p className="mt-3 text-lg font-bold text-slate-600">Practice estimate: <span className="lv-ink">{estimate.score}</span> · {estimate.grade}</p>
                 ) : null}
               </>
             ) : (
@@ -670,7 +671,7 @@ export function CambridgeRunner({ testId, testTitle, art, level, levelName, colo
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button type="button" onClick={restart} className="inline-flex items-center gap-2 rounded-full border-2 border-slate-200 px-5 py-2 font-bold"><RotateCcw size={16} aria-hidden="true" /> Try again</button>
               {otherPapers.map((o) => (
-                <Link key={o.href} href={o.href} className="rounded-full px-5 py-2 font-bold text-white" style={{ background: colour }}>Go to {o.name} →</Link>
+                <Link key={o.href} href={o.href} className="rounded-full px-5 py-2 font-bold text-white" style={{ background: LEVEL_CONTRAST[level].fill }}>Go to {o.name} →</Link>
               ))}
               <Link href={libraryHref} className="rounded-full border-2 border-slate-200 px-5 py-2 font-bold" lang="tr">Kütüphane</Link>
             </div>
@@ -714,7 +715,7 @@ export function CambridgeRunner({ testId, testTitle, art, level, levelName, colo
 
   return (
     <main lang="en" style={{ ...style, "--cam-split-top": `${bars.splitTop}px` } as React.CSSProperties} className={kids ? "kids-area min-h-screen" : "min-h-screen bg-[color:var(--cam-soft)]"}>
-      <header ref={headerRef} className={kids ? "sticky z-40 border-b border-[color:var(--k-line)] bg-white text-[color:var(--k-ink)] shadow-md" : "sticky z-40 text-white shadow"} style={kids ? { top: bars.nav } : { background: colour, top: bars.nav }}>
+      <header ref={headerRef} className={kids ? "sticky z-40 border-b border-[color:var(--k-line)] bg-white text-[color:var(--k-ink)] shadow-md" : "sticky z-40 text-white shadow"} style={kids ? { top: bars.nav } : { background: LEVEL_CONTRAST[level].fill, top: bars.nav }}>
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             {kids && art ? <Image src={art} alt="" width={36} height={36} className="h-9 w-9 rounded-xl bg-[color:var(--k-soft)] object-contain p-0.5" /> : <span className="rounded-lg bg-white/20 px-2 py-1 text-[11px] font-black tracking-wider">NETFENER</span>}
@@ -753,9 +754,9 @@ export function CambridgeRunner({ testId, testTitle, art, level, levelName, colo
         <div className="flex justify-between pt-4">
           <button type="button" disabled={idx === 0} onClick={() => setIdx(idx - 1)} className="inline-flex items-center gap-2 rounded-full border-2 border-slate-300 bg-white px-5 py-2.5 font-black disabled:opacity-40"><ArrowLeft size={18} aria-hidden="true" /> Back</button>
           {idx < paper.parts.length - 1 ? (
-            <button type="button" onClick={() => setIdx(idx + 1)} className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 font-black text-white" style={{ background: kids ? "#5b49d6" : colour }}>Next <ArrowRight size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => setIdx(idx + 1)} className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 font-black text-white" style={{ background: kids ? "#5b49d6" : LEVEL_CONTRAST[level].fill }}>Next <ArrowRight size={18} aria-hidden="true" /></button>
           ) : (
-            <button type="button" onClick={finish} className={kids ? "k-go px-6 py-2.5" : "rounded-full px-6 py-2.5 font-black text-white"} style={kids ? undefined : { background: colour }}>Finish ✓</button>
+            <button type="button" onClick={finish} className={kids ? "k-go px-6 py-2.5" : "rounded-full px-6 py-2.5 font-black text-white"} style={kids ? undefined : { background: LEVEL_CONTRAST[level].fill }}>Finish ✓</button>
           )}
         </div>
       </div>
