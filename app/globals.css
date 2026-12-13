@@ -1570,3 +1570,8 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .verify-neon, .verify-neon.verify-nudge { animation: none; border-color: #f59e0b; box-shadow: 0 0 4px #fbbf24, 0 0 16px rgba(245, 158, 11, 0.6); }
 }
+
+/* ESOL level colours: deeper for light theme text, brighter for dark theme text. */
+.lv-ink { color: var(--lv-ink-light); }
+[data-theme="dark"] .lv-ink { color: var(--lv-ink-dark); }
+.lv-fill { background-color: var(--lv-fill); }

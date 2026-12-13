@@ -4,6 +4,7 @@ import { CAMBRIDGE_SLOTS, CAMBRIDGE_TESTS, LEVELS, LEVEL_EN, cambridgeTestHref, 
 import { EsolAddButton } from "@/components/esol/EsolAddButton";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
+import { levelContrastVars } from "@/content/cambridge-tests/contrast";
 
 type Level = (typeof LEVELS)[number];
 
@@ -20,7 +21,7 @@ export async function LevelTests({ lv, added }: { lv: Level; /** This level is a
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   return (
-  <section id={lv.id} className="mt-10 scroll-mt-24">
+  <section id={lv.id} className="mt-10 scroll-mt-24" style={levelContrastVars(lv.id)}>
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="flex items-center gap-3">
         <span className="flex h-14 w-14 items-center justify-center rounded-2xl text-3xl" style={{ background: `${lv.colour}22` }} aria-hidden="true">{lv.e}</span>
@@ -39,7 +40,7 @@ export async function LevelTests({ lv, added }: { lv: Level; /** This level is a
         const test = CAMBRIDGE_TESTS.find((t) => t.level === lv.id && t.no === no);
         return (
           <article key={no} className={`flex flex-col rounded-3xl border-2 p-5 ${test ? "bg-[color:var(--surface)]" : "opacity-60"}`} style={{ borderColor: test ? `${lv.colour}55` : "var(--border)" }}>
-            <p className="text-xs font-black uppercase tracking-wider" style={{ color: lv.colour }}>Test {no}</p>
+            <p className="lv-ink text-xs font-black uppercase tracking-wider">Test {no}</p>
             {test ? (
               <>
                 <ul className="mt-3 flex-1 space-y-1.5 text-sm" lang="en">
@@ -63,7 +64,7 @@ export async function LevelTests({ lv, added }: { lv: Level; /** This level is a
                 </ul>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {test.papers.map((paper) => (
-                    <Link key={paper.id} href={cambridgeTestHref(test.id, test.papers.length > 1 ? paper.id : undefined)} className="rounded-full px-4 py-1.5 text-sm font-black text-white" style={{ background: lv.colour }} lang="en">
+                    <Link key={paper.id} href={cambridgeTestHref(test.id, test.papers.length > 1 ? paper.id : undefined)} className="lv-fill rounded-full px-4 py-1.5 text-sm font-black text-white" lang="en">
                       {test.papers.length > 1 ? paper.name : "Start"}
                     </Link>
                   ))}

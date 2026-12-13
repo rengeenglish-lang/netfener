@@ -10,6 +10,7 @@ import { KIDS_HOME } from "@/lib/kids";
 import type { CambridgeLevel } from "@/content/cambridge-tests/types";
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { LEVEL_CONTRAST } from "@/content/cambridge-tests/contrast";
 
 const levelName = (id: CambridgeLevel) => LEVELS.find((l) => l.id === id)?.name ?? id;
 
@@ -44,7 +45,7 @@ export function EsolAddButton({ level, name, colour, added }: { level: Cambridge
 
   if (added) {
     return (
-      <Link href={KIDS_HOME} aria-label={L(`${name}: Çocuk Alanı’nda aç`, `${name}: open in the Kids’ Area`)} className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white" style={{ background: colour }}>
+      <Link href={KIDS_HOME} aria-label={L(`${name}: Çocuk Alanı’nda aç`, `${name}: open in the Kids’ Area`)} className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white" style={{ background: LEVEL_CONTRAST[level].fill }}>
         <Check size={16} aria-hidden="true" /> {L("Eklendi · Aç", "Added · Open")} <ArrowRight size={16} aria-hidden="true" />
       </Link>
     );
@@ -58,7 +59,7 @@ export function EsolAddButton({ level, name, colour, added }: { level: Cambridge
         aria-label={L(`${name}: tüm testleri ekle`, `${name}: add all tests`)}
         onClick={() => start(async () => { setError(null); handle(await addEsolLevelAction(level)); })}
         className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white transition hover:brightness-95 disabled:opacity-60"
-        style={{ background: colour }}
+        style={{ background: LEVEL_CONTRAST[level].fill }}
       >
         <Plus size={16} aria-hidden="true" /> {pending ? L("Ekleniyor…", "Adding…") : L("Ekle", "Add")}
       </button>
