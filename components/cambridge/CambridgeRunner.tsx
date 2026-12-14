@@ -273,7 +273,7 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
               <div className="flex flex-wrap gap-2 rounded-3xl bg-white p-4 shadow-sm">
                 {t.bank.map((b) => (
                   <span key={b.word} className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--cam-soft)] px-3 py-1.5 text-base font-bold">
-                    {b.e ? <span aria-hidden="true">{b.e}</span> : null}
+                    {b.e ? <span aria-hidden="true"><PictureGlyph value={b.e} /></span> : null}
                     {b.word}
                   </span>
                 ))}
