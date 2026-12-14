@@ -1,5 +1,14 @@
-import type { CambridgeTest } from "./types";
+import type { CambridgeTest, PictureArt } from "./types";
 import { STARTERS_LISTENING } from "./starters-listening";
+
+function partOneArt(x: number, y: number, width: number, height: number): PictureArt {
+  return {
+    src: "/cambridge/starters-1/part-1.png",
+    sheetWidth: 2172,
+    sheetHeight: 724,
+    crop: { x, y, width, height },
+  };
+}
 
 /** Pre A1 Starters practice test 1. Original Netfener content. */
 export const STARTERS_1: CambridgeTest = {
@@ -19,11 +28,11 @@ export const STARTERS_1: CambridgeTest = {
             kind: "picture-yesno",
             instruction: "Look at the picture and read. Is the sentence right? Choose ✔ or ✘.",
             items: [
-              { pic: { e: "🐱" }, text: "This is a cat.", answer: true },
-              { pic: { e: "🍌" }, text: "This is an apple.", answer: false },
-              { pic: { e: "⚽" }, text: "This is a ball.", answer: true },
-              { pic: { e: "🐟" }, text: "This is a bird.", answer: false },
-              { pic: { e: "🚗" }, text: "This is a car.", answer: true },
+              { pic: { e: "🐱", art: partOneArt(14, 115, 408, 473) }, text: "This is a cat.", answer: true },
+              { pic: { e: "🍌", art: partOneArt(450, 190, 382, 380) }, text: "This is an apple.", answer: false },
+              { pic: { e: "⚽", art: partOneArt(861, 195, 370, 378) }, text: "This is a ball.", answer: true },
+              { pic: { e: "🐟", art: partOneArt(1243, 219, 449, 302) }, text: "This is a bird.", answer: false },
+              { pic: { e: "🚗", art: partOneArt(1694, 225, 468, 318) }, text: "This is a car.", answer: true },
             ],
           },
         },

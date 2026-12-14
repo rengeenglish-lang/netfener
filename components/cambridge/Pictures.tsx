@@ -13,8 +13,29 @@ export const SCENE_BG: Record<Scene["bg"], string> = {
 
 const CARD_COLOURS = ["#fff4d6", "#e3f6ee", "#e5efff", "#fde7f0", "#efe7ff", "#ffe9dc"];
 
-/** A big emoji on a soft coloured card, like a flashcard. */
+/** An illustrated card, with glyph rendering for older test data. */
 export function PicCard({ pic, i = 0, size = "lg" }: { pic: Pic; i?: number; size?: "md" | "lg" }) {
+  if (pic.art) {
+    const { src, sheetWidth, sheetHeight, crop } = pic.art;
+    const frame = size === "lg" ? "h-28 w-28" : "h-20 w-20";
+    const inset = size === "lg" ? 92 : 64;
+    return (
+      <div className={`flex shrink-0 flex-col items-center justify-center rounded-3xl border-2 border-white bg-white shadow-sm ${frame}`} aria-hidden="true">
+        <span
+          className="block shrink-0 bg-no-repeat"
+          style={{
+            width: Math.min(inset, inset * crop.width / crop.height),
+            aspectRatio: `${crop.width} / ${crop.height}`,
+            backgroundImage: `url("${src}")`,
+            backgroundSize: `${100 * sheetWidth / crop.width}% ${100 * sheetHeight / crop.height}%`,
+            backgroundPosition: `${100 * crop.x / (sheetWidth - crop.width)}% ${100 * crop.y / (sheetHeight - crop.height)}%`,
+          }}
+        />
+        {pic.label ? <span className="text-xs font-black text-slate-700">{pic.label}</span> : null}
+      </div>
+    );
+  }
+
   const glyphs = [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(pic.e)].length;
   if (glyphs > 1) {
     // A story panel: several emoji side by side in a wider frame.
