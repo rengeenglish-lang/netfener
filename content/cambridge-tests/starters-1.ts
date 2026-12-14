@@ -3,7 +3,7 @@ import { STARTERS_LISTENING } from "./starters-listening";
 
 function partOneArt(x: number, y: number, width: number, height: number): PictureArt {
   return {
-    src: "/cambridge/starters-1/part-1.png",
+    src: "/yle-art/starters-1/part-1.png",
     sheetWidth: 2172,
     sheetHeight: 724,
     crop: { x, y, width, height },
