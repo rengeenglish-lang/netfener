@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Headphones, RotateCcw, Shie
 import type { CambridgeLevel, Paper, Part } from "@/content/cambridge-tests/types";
 import { scaleEstimate, shields, taskItems } from "@/content/cambridge-tests/registry";
 import { LinesBoard } from "./LinesBoard";
-import { COLOUR_CSS, PicCard, SceneView } from "./Pictures";
+import { COLOUR_CSS, PicCard, PictureGlyph, SceneView, StartersArtworkContext } from "./Pictures";
 import { LETTERS, key, mark, order, type Answers } from "@/lib/cambridge-marking";
 import { saveCambridgeResultAction, type SaveCambridgeResult } from "@/app/actions/cambridge-results";
 import { LEVEL_CONTRAST, levelContrastVars } from "@/content/cambridge-tests/contrast";
@@ -184,7 +184,7 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
             {t.items.map((it, i) => (
               <div key={i} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
                 <span className="text-lg font-black">{i + 1}.</span>
-                {it.e ? <span className="text-3xl" aria-hidden="true">{it.e}</span> : null}
+                {it.e ? <span className="text-3xl" aria-hidden="true"><PictureGlyph value={it.e} /></span> : null}
                 <span className="min-w-24 text-lg font-bold">{it.label}</span>
                 <div className="flex flex-wrap gap-1.5" aria-label={`Picture for ${it.label}`}>
                   {t.pics.map((_, k) => (
@@ -527,7 +527,15 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
   }
 }
 
-export function CambridgeRunner({ testId, testTitle, art, level, levelName, colour, paper, libraryHref, otherPapers }: Props) {
+export function CambridgeRunner(props: Props) {
+  return (
+    <StartersArtworkContext.Provider value={props.level === "starters"}>
+      <CambridgePaper {...props} />
+    </StartersArtworkContext.Provider>
+  );
+}
+
+function CambridgePaper({ testId, testTitle, art, level, levelName, colour, paper, libraryHref, otherPapers }: Props) {
   const [phase, setPhase] = useState<"intro" | "test" | "done">("intro");
   const [saveState, setSaveState] = useState<SaveCambridgeResult["status"] | "saving" | null>(null);
   const [idx, setIdx] = useState(0);

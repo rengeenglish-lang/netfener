@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Eraser } from "lucide-react";
 import type { Scene } from "@/content/cambridge-tests/types";
-import { SCENE_BG } from "./Pictures";
+import { PictureGlyph, SCENE_BG } from "./Pictures";
 
 /** One colour per name, so every line can be told apart. */
 export const LINE_COLOURS = ["#e11d48", "#2563eb", "#16a34a", "#9333ea", "#ea580c", "#0891b2", "#ca8a04"];
@@ -73,7 +73,7 @@ export function LinesBoard({ scene, names, value, onChange, marks, correct }: Pr
           {scene.items.map((it, k) =>
             it.tag ? null : (
               <span key={k} className="absolute -translate-x-1/2 -translate-y-1/2 leading-none" style={{ left: `${it.x}%`, top: `${it.y}%`, fontSize: `${it.size ?? 2}rem` }}>
-                {it.e}
+                <PictureGlyph value={it.e} />
               </span>
             ),
           )}
@@ -116,7 +116,7 @@ export function LinesBoard({ scene, names, value, onChange, marks, correct }: Pr
               className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full leading-none transition-transform hover:scale-110"
               style={{ left: `${p.x}%`, top: `${p.y}%`, fontSize: `${it.size ?? 2}rem`, boxShadow: ring ? `0 0 0 0.08em white, 0 0 0 0.16em ${ring}` : undefined, background: ring ? "rgba(255,255,255,0.6)" : undefined }}
             >
-              {it.e}
+              <PictureGlyph value={it.e} />
             </button>
           );
         })}

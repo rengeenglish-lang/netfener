@@ -1,4 +1,8 @@
-import type { Pic, Scene } from "@/content/cambridge-tests/types";
+"use client";
+
+import { createContext, useContext } from "react";
+import { startersArtwork } from "@/content/cambridge-tests/starters-artwork";
+import type { Pic, PictureArt, Scene } from "@/content/cambridge-tests/types";
 
 export const SCENE_BG: Record<Scene["bg"], string> = {
   park: "linear-gradient(#bfe6ff 0%, #bfe6ff 45%, #9bd67a 45%, #7cc35a 100%)",
@@ -13,24 +17,45 @@ export const SCENE_BG: Record<Scene["bg"], string> = {
 
 const CARD_COLOURS = ["#fff4d6", "#e3f6ee", "#e5efff", "#fde7f0", "#efe7ff", "#ffe9dc"];
 
+export const StartersArtworkContext = createContext(false);
+
+function IllustratedGlyph({ art, size, monochrome = false }: { art: PictureArt; size: string; monochrome?: boolean }) {
+  const { src, sheetWidth, sheetHeight, crop } = art;
+  return (
+    <span
+      className="inline-block shrink-0 bg-no-repeat align-middle"
+      style={{
+        width: `calc(${size} * ${Math.min(1, crop.width / crop.height)})`,
+        aspectRatio: `${crop.width} / ${crop.height}`,
+        backgroundImage: `url("${src}")`,
+        backgroundSize: `${100 * sheetWidth / crop.width}% ${100 * sheetHeight / crop.height}%`,
+        backgroundPosition: `${100 * crop.x / (sheetWidth - crop.width)}% ${100 * crop.y / (sheetHeight - crop.height)}%`,
+        mixBlendMode: "multiply",
+        filter: monochrome ? "grayscale(1)" : undefined,
+      }}
+    />
+  );
+}
+
+export function PictureGlyph({ value, size = "1em", monochrome = false }: { value: string; size?: string; monochrome?: boolean }) {
+  const useStartersArt = useContext(StartersArtworkContext);
+  if (!useStartersArt) return value;
+  const parts = [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(value)];
+  return parts.map(({ segment, index }) => {
+    const art = startersArtwork[segment];
+    return art
+      ? <IllustratedGlyph key={index} art={art} size={size} monochrome={monochrome} />
+      : <span key={index}>{segment}</span>;
+  });
+}
+
 /** An illustrated card, with glyph rendering for older test data. */
 export function PicCard({ pic, i = 0, size = "lg" }: { pic: Pic; i?: number; size?: "md" | "lg" }) {
   if (pic.art) {
-    const { src, sheetWidth, sheetHeight, crop } = pic.art;
     const frame = size === "lg" ? "h-28 w-28" : "h-20 w-20";
-    const inset = size === "lg" ? 92 : 64;
     return (
       <div className={`flex shrink-0 flex-col items-center justify-center rounded-3xl border-2 border-white bg-white shadow-sm ${frame}`} aria-hidden="true">
-        <span
-          className="block shrink-0 bg-no-repeat"
-          style={{
-            width: Math.min(inset, inset * crop.width / crop.height),
-            aspectRatio: `${crop.width} / ${crop.height}`,
-            backgroundImage: `url("${src}")`,
-            backgroundSize: `${100 * sheetWidth / crop.width}% ${100 * sheetHeight / crop.height}%`,
-            backgroundPosition: `${100 * crop.x / (sheetWidth - crop.width)}% ${100 * crop.y / (sheetHeight - crop.height)}%`,
-          }}
-        />
+        <IllustratedGlyph art={pic.art} size={size === "lg" ? "92px" : "64px"} />
         {pic.label ? <span className="text-xs font-black text-slate-700">{pic.label}</span> : null}
       </div>
     );
@@ -41,7 +66,7 @@ export function PicCard({ pic, i = 0, size = "lg" }: { pic: Pic; i?: number; siz
     // A story panel: several emoji side by side in a wider frame.
     return (
       <div className="flex w-48 shrink-0 flex-col items-center justify-center gap-1 rounded-3xl border-2 border-white px-3 py-4 shadow-sm" style={{ background: CARD_COLOURS[i % CARD_COLOURS.length] }} aria-hidden="true">
-        <span className="whitespace-nowrap text-4xl leading-none tracking-wide">{pic.e}</span>
+        <span className="whitespace-nowrap text-4xl leading-none tracking-wide"><PictureGlyph value={pic.e} /></span>
         {pic.label ? <span className="rounded-full bg-white/80 px-2 text-xs font-black text-slate-700">{pic.label}</span> : null}
       </div>
     );
@@ -52,7 +77,7 @@ export function PicCard({ pic, i = 0, size = "lg" }: { pic: Pic; i?: number; siz
       style={{ background: CARD_COLOURS[i % CARD_COLOURS.length] }}
       aria-hidden="true"
     >
-      <span className={`leading-none ${size === "lg" ? "text-6xl" : "text-4xl"}`}>{pic.e}</span>
+      <span className={`leading-none ${size === "lg" ? "text-6xl" : "text-4xl"}`}><PictureGlyph value={pic.e} /></span>
       {pic.label ? <span className="mt-1 rounded-full bg-white/80 px-2 text-xs font-black text-slate-700">{pic.label}</span> : null}
     </div>
   );
@@ -88,7 +113,7 @@ export function SceneView({ scene, label, marks }: { scene: Scene; label: string
             style={{ left: `${it.x}%`, top: `${it.y}%`, fontSize: `${it.size ?? 2}rem`, boxShadow: ring ? `0 0 0 0.12em ${ring}, 0 0 0 0.2em white` : undefined, background: ring ? `${ring}55` : undefined }}
             aria-hidden="true"
           >
-            {it.e}
+            <PictureGlyph value={it.e} monochrome={marks !== undefined && Boolean(it.tag)} />
             {it.tag ? (
               <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-[11px] font-black text-white" style={{ fontSize: "11px" }}>
                 {it.tag}

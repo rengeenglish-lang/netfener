@@ -1,0 +1,26 @@
+import type { PictureArt } from "./types";
+
+export const startersArtwork: Readonly<Record<string, PictureArt>> = {
+  "🐱": {"src":"/yle-art/starters-1/part-1.png","sheetWidth":2172,"sheetHeight":724,"crop":{"x":14,"y":115,"width":408,"height":473}},
+  "🍌": {"src":"/yle-art/starters-1/part-1.png","sheetWidth":2172,"sheetHeight":724,"crop":{"x":450,"y":190,"width":382,"height":380}},
+  "⚽": {"src":"/yle-art/starters-1/part-1.png","sheetWidth":2172,"sheetHeight":724,"crop":{"x":861,"y":195,"width":370,"height":378}},
+  "🐟": {"src":"/yle-art/starters-1/part-1.png","sheetWidth":2172,"sheetHeight":724,"crop":{"x":1243,"y":219,"width":449,"height":302}},
+  "🚗": {"src":"/yle-art/starters-1/part-1.png","sheetWidth":2172,"sheetHeight":724,"crop":{"x":1694,"y":225,"width":468,"height":318}},
+  "👧": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":50,"y":34,"width":210,"height":287}},
+  "👦": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":397,"y":16,"width":151,"height":309}},
+  "👩": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":711,"y":5,"width":142,"height":321}},
+  "👨": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":1019,"y":4,"width":142,"height":322}},
+  "🌳": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":10,"y":342,"width":295,"height":284}},
+  "🐦": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":326,"y":384,"width":262,"height":224}},
+  "🐕": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":634,"y":359,"width":289,"height":255}},
+  "🍎": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":969,"y":351,"width":248,"height":275}},
+  "🪑": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":63,"y":666,"width":212,"height":282}},
+  "🚲": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":312,"y":684,"width":314,"height":239}},
+  "🛏️": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":636,"y":685,"width":310,"height":251}},
+  "🦆": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":969,"y":666,"width":256,"height":269}},
+  "📚": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":9,"y":997,"width":290,"height":240}},
+  "🏠": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":310,"y":969,"width":313,"height":277}},
+  "🎈": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":687,"y":954,"width":171,"height":289}},
+  "🎒": {"src":"/yle-art/starters/common-objects.png","sheetWidth":1254,"sheetHeight":1254,"crop":{"x":953,"y":976,"width":284,"height":273}},
+  "🐈": {"src":"/yle-art/starters-1/part-1.png","sheetWidth":2172,"sheetHeight":724,"crop":{"x":14,"y":115,"width":408,"height":473}},
+};
