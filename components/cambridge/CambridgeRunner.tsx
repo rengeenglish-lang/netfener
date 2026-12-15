@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Headphones, RotateCcw, Shield, XCircle } from "lucide-react";
 import type { CambridgeLevel, Paper, Part } from "@/content/cambridge-tests/types";
-import { scaleEstimate, shields, taskItems } from "@/content/cambridge-tests/registry";
+import { scaleEstimate, shields, taskItems } from "@/content/cambridge-tests/helpers";
 import { LinesBoard } from "./LinesBoard";
 import { COLOUR_CSS, PicCard, SceneView } from "./Pictures";
 import { LETTERS, key, mark, order, type Answers } from "@/lib/cambridge-marking";
@@ -273,7 +273,7 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
               <div className="flex flex-wrap gap-2 rounded-3xl bg-white p-4 shadow-sm">
                 {t.bank.map((b) => (
                   <span key={b.word} className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--cam-soft)] px-3 py-1.5 text-base font-bold">
-                    {b.e ? <span aria-hidden="true">{b.e}</span> : null}
+                    {b.artwork ? <PicCard pic={{ e: b.e ?? "", artwork: b.artwork }} size="md" /> : b.e ? <span aria-hidden="true">{b.e}</span> : null}
                     {b.word}
                   </span>
                 ))}
@@ -326,7 +326,7 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
           <div className="flex flex-wrap gap-2 rounded-3xl bg-white p-4 shadow-sm">
             {t.bank.map((b) => (
               <span key={b.word} className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--cam-soft)] px-3 py-1.5 text-base font-bold">
-                {b.e ? <span aria-hidden="true">{b.e}</span> : null}
+                {b.artwork ? <PicCard pic={{ e: b.e ?? "", artwork: b.artwork }} size="md" /> : b.e ? <span aria-hidden="true">{b.e}</span> : null}
                 {b.word}
               </span>
             ))}
@@ -493,12 +493,13 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
     }
     case "writing": {
       const text = a("w") ?? "";
+      const illustratedStory = t.pics?.length === 3 && t.pics.every((pic) => pic.artwork);
       const material = (
         <div className="space-y-5">
           {t.scene ? <SceneView scene={t.scene} label="Picture for this task" /> : null}
           {t.pics ? (
-            <div className="flex flex-wrap justify-center gap-4">
-              {t.pics.map((pic, k) => <PicCard key={k} pic={pic} i={k} />)}
+            <div className={illustratedStory ? "grid justify-items-center gap-4 sm:grid-cols-3" : "flex flex-wrap justify-center gap-4"}>
+              {t.pics.map((pic, k) => <PicCard key={k} pic={pic} i={k} size={illustratedStory ? "story" : "lg"} />)}
             </div>
           ) : null}
           {t.input ? (
@@ -521,6 +522,7 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
             <p className={`mt-1 text-sm font-bold ${words(text) >= t.minWords ? "text-emerald-600" : "text-slate-500"}`}>Words: {words(text)} / {t.minWords}+</p>
           </div>
       );
+      if (illustratedStory) return <div className="space-y-6">{material}{box}</div>;
       if (!t.scene && !t.pics && !t.input) return <div className="space-y-5">{material}{box}</div>;
       return <Split cols="lg:grid-cols-[1fr_1fr]" passage={material} answers={box} />;
     }

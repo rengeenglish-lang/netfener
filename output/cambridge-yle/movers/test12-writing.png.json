@@ -1,0 +1,13 @@
+{
+  "file": "test12-writing.png",
+  "sample": "The children are in the classroom. There is a computer in front of the girl. There is a turtle in the classroom. The teacher is standing at the front of the room. The map is on the wall.",
+  "prompts": "[\n              \"Where are the children?\",\n              \"What is in front of the girl?\",\n              \"What animal is in the classroom?\",\n              \"Write one sentence about the teacher.\",\n              \"Write one sentence about the map.\",\n            ]",
+  "description": "A classroom with a teacher standing at the front, a boy, a girl with a computer in front of her, a turtle and a map on the wall.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: A classroom with a teacher standing at the front, a boy, a girl with a computer in front of her, a turtle and a map on the wall.\nRequired facts, all visibly true: The children are in the classroom. There is a computer in front of the girl. There is a turtle in the classroom. The teacher is standing at the front of the room. The map is on the wall.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. \nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-53032545-8eb5-4115-a8d1-cad2d0ea727d.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: teacher at front, two children, computer in front of girl, turtle visible inside classroom tank, wall map. All prompts supported."
+}

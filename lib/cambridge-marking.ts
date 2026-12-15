@@ -1,5 +1,5 @@
 import type { Task } from "@/content/cambridge-tests/types";
-import { normalise } from "@/content/cambridge-tests/registry";
+import { normalise } from "@/content/cambridge-tests/helpers";
 
 /**
  * Marking for the Cambridge practice papers, shared by the test screen and the server that saves results.

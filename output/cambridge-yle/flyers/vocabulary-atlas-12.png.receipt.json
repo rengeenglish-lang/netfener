@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-12.png",
+  "cells": {
+    "0": {
+      "words": [
+        "a jellyfish"
+      ],
+      "meaning": "One translucent jellyfish floating underwater with a soft bell-shaped body and several trailing tentacles, no person."
+    },
+    "1": {
+      "words": [
+        "boxes"
+      ],
+      "meaning": "THREE handmade wooden boxes with different painted flower decorations, clearly plural, no words."
+    },
+    "2": {
+      "words": [
+        "money"
+      ],
+      "meaning": "A small pile of coins and two plain banknotes with decorative shapes only, no readable numbers, enough to clearly depict money."
+    },
+    "3": {
+      "words": [
+        "free"
+      ],
+      "meaning": "A smiling market seller giving a small handmade blue box to a child while gently declining the child's offered coins, clearly no payment required, no writing."
+    },
+    "4": {
+      "words": [
+        "loved"
+      ],
+      "meaning": "A mother hugging a handmade gift box to her chest with a delighted affectionate smile while her child watches happily, no heart emoji."
+    },
+    "5": {
+      "words": [
+        "time"
+      ],
+      "meaning": "One clear analogue clock beside a small hourglass, hands and unnumbered tick marks show the passage of time, no digits or words."
+    },
+    "6": {
+      "words": [
+        "a sleeve"
+      ],
+      "meaning": "Close-up of a long shirt SLEEVE covering a person's arm from shoulder to wrist, the rest of the shirt lightly faded so the sleeve stands out."
+    },
+    "7": {
+      "words": [
+        "a harbour"
+      ],
+      "meaning": "A sheltered harbour with several small boats tied safely to quays beside the land and a protective breakwater."
+    },
+    "8": {
+      "words": [
+        "a sign"
+      ],
+      "meaning": "One roadside direction sign with a clearly drawn arrow pointing along a path, no words, no noticeboard."
+    },
+    "9": {
+      "words": [
+        "a screen"
+      ],
+      "meaning": "One computer display SCREEN on a stand showing a simple landscape, no keyboard or TV controls as main subject."
+    },
+    "10": {
+      "words": [
+        "a guide"
+      ],
+      "meaning": "A tour GUIDE PERSON holding a small plain pennant and showing a city landmark to a group of tourists, no text."
+    },
+    "11": {
+      "words": [
+        "a stream"
+      ],
+      "meaning": "A narrow shallow STREAM winding between grassy banks, much smaller than a river, stepping stones visible."
+    },
+    "12": {
+      "words": [
+        "a sunrise"
+      ],
+      "meaning": "The sun just rising above the horizon in a pale fresh morning sky, dew on grass and long morning shadows, no evening colours."
+    },
+    "13": {
+      "words": [
+        "a petrol station"
+      ],
+      "meaning": "A petrol station with two fuel pumps under a canopy and a car being refuelled, no signs or logos."
+    },
+    "14": {
+      "words": [
+        "a sink"
+      ],
+      "meaning": "One kitchen sink basin with a curved tap and drain, set into a worktop, no bath or toilet."
+    },
+    "15": {
+      "words": [
+        "a flamingo"
+      ],
+      "meaning": "One pink flamingo with long thin legs, long curved neck and a down-curved bill, standing on one leg."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: One translucent jellyfish floating underwater with a soft bell-shaped body and several trailing tentacles, no person. Row 1 column 2: THREE handmade wooden boxes with different painted flower decorations, clearly plural, no words. Row 1 column 3: A small pile of coins and two plain banknotes with decorative shapes only, no readable numbers, enough to clearly depict money. Row 1 column 4: A smiling market seller giving a small handmade blue box to a child while gently declining the child's offered coins, clearly no payment required, no writing. Row 2 column 1: A mother hugging a handmade gift box to her chest with a delighted affectionate smile while her child watches happily, no heart emoji. Row 2 column 2: One clear analogue clock beside a small hourglass, hands and unnumbered tick marks show the passage of time, no digits or words. Row 2 column 3: Close-up of a long shirt SLEEVE covering a person's arm from shoulder to wrist, the rest of the shirt lightly faded so the sleeve stands out. Row 2 column 4: A sheltered harbour with several small boats tied safely to quays beside the land and a protective breakwater. Row 3 column 1: One roadside direction sign with a clearly drawn arrow pointing along a path, no words, no noticeboard. Row 3 column 2: One computer display SCREEN on a stand showing a simple landscape, no keyboard or TV controls as main subject. Row 3 column 3: A tour GUIDE PERSON holding a small plain pennant and showing a city landmark to a group of tourists, no text. Row 3 column 4: A narrow shallow STREAM winding between grassy banks, much smaller than a river, stepping stones visible. Row 4 column 1: The sun just rising above the horizon in a pale fresh morning sky, dew on grass and long morning shadows, no evening colours. Row 4 column 2: A petrol station with two fuel pumps under a canopy and a car being refuelled, no signs or logos. Row 4 column 3: One kitchen sink basin with a curved tap and drain, set into a worktop, no bath or toilet. Row 4 column 4: One pink flamingo with long thin legs, long curved neck and a down-curved bill, standing on one leg.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-b861574b-f669-43d5-a172-859e24470a31.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-12.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order; clear exam illustration, no readable labels; all concepts identifiable within cells.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "98e34011a2758167f3bcf7350d27d510fa5c265921d1517494edfc2b56283281",
+  "sourceSha256": "4c0a77b764aebbf593cf557aae3da6fce0bd44e7ae6a216615e239651c4aa883"
+}

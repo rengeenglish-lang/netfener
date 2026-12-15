@@ -1,0 +1,13 @@
+{
+  "file": "test20-writing.png",
+  "sample": "The people are in the kitchen. There is a cake on the table. There are two balloons. The present is on the floor next to the table. The children are happy because it is a birthday party.",
+  "prompts": "[\n              \"Where are the people?\",\n              \"What is on the table?\",\n              \"How many balloons are there?\",\n              \"Write one sentence about the present.\",\n              \"Write one sentence about the children.\",\n            ]",
+  "description": "One man and two happy children are in the kitchen. A cake is on the table. Exactly two balloons are visible. One wrapped present is on the floor next to the table.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: One man and two happy children are in the kitchen. A cake is on the table. Exactly two balloons are visible. One wrapped present is on the floor next to the table.\nRequired facts, all visibly true: The people are in the kitchen. There is a cake on the table. There are two balloons. The present is on the floor next to the table. The children are happy because it is a birthday party.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. Exactly two balloons and no other balloons. One father, one boy and one girl. One wrapped present on floor next to table; cake on table.\nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-7613cf7d-85a4-4c39-be59-bc4249881dcb.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: one father and two children in kitchen, cake on table, exactly two balloons, wrapped present on floor next to table. Clear full scene."
+}

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Eraser } from "lucide-react";
 import type { Scene } from "@/content/cambridge-tests/types";
-import { SCENE_BG } from "./Pictures";
+import { SCENE_BG, sceneItems } from "./Pictures";
 
 /** One colour per name, so every line can be told apart. */
 export const LINE_COLOURS = ["#e11d48", "#2563eb", "#16a34a", "#9333ea", "#ea580c", "#0891b2", "#ca8a04"];
@@ -38,7 +39,7 @@ type Props = {
 export function LinesBoard({ scene, names, value, onChange, marks, correct }: Props) {
   const [picked, setPicked] = useState<{ kind: "name"; i: number } | { kind: "tag"; tag: string } | null>(null);
   const spots = namePositions(names.length);
-  const people = scene.items.filter((it) => it.tag);
+  const people = sceneItems(scene).filter((it) => it.tag);
   const at = (tag: string) => {
     const it = people.find((p) => p.tag === tag)!;
     return { x: it.x, y: PIC_TOP + (it.y * PIC_HEIGHT) / 100 };
@@ -68,9 +69,10 @@ export function LinesBoard({ scene, names, value, onChange, marks, correct }: Pr
 
   return (
     <div className="space-y-2">
-      <div className="relative mx-auto aspect-[4/3] w-full max-w-3xl select-none sm:aspect-[16/11]">
+      <div className="relative mx-auto aspect-[4/3] w-full max-w-3xl select-none sm:aspect-[16/11]" style={{ aspectRatio: scene.artwork ? `${scene.artwork.width / scene.artwork.height * PIC_HEIGHT / 100}` : undefined }}>
         <div className="absolute inset-x-0 overflow-hidden rounded-3xl border-4 border-white shadow-md" style={{ top: `${PIC_TOP}%`, height: `${PIC_HEIGHT}%`, background: SCENE_BG[scene.bg] }} aria-hidden="true">
-          {scene.items.map((it, k) =>
+          {scene.artwork && <Image src={scene.artwork.src} alt={scene.artwork.alt} width={scene.artwork.width} height={scene.artwork.height} sizes="(max-width: 768px) 100vw, 768px" className="h-full w-full object-contain" />}
+          {!scene.artwork && scene.items.map((it, k) =>
             it.tag ? null : (
               <span key={k} className="absolute -translate-x-1/2 -translate-y-1/2 leading-none" style={{ left: `${it.x}%`, top: `${it.y}%`, fontSize: `${it.size ?? 2}rem` }}>
                 {it.e}
@@ -111,12 +113,12 @@ export function LinesBoard({ scene, names, value, onChange, marks, correct }: Pr
               key={it.tag}
               type="button"
               onClick={() => tapPerson(it.tag!)}
-              aria-label={`Person ${it.tag}${owner >= 0 ? `, joined to ${names[owner]}` : ""}`}
+              aria-label={`${it.description ?? `Person ${it.tag}`}${owner >= 0 ? `, joined to ${names[owner]}` : ""}`}
               aria-pressed={picked?.kind === "tag" && picked.tag === it.tag}
-              className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full leading-none transition-transform hover:scale-110"
+              className="absolute flex min-h-11 min-w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full leading-none transition-transform hover:scale-110"
               style={{ left: `${p.x}%`, top: `${p.y}%`, fontSize: `${it.size ?? 2}rem`, boxShadow: ring ? `0 0 0 0.08em white, 0 0 0 0.16em ${ring}` : undefined, background: ring ? "rgba(255,255,255,0.6)" : undefined }}
             >
-              {it.e}
+              {scene.artwork ? <span className="h-5 w-5 rounded-full border-[3px] border-white bg-cyan-700 shadow-md" /> : it.e}
             </button>
           );
         })}

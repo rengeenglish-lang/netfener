@@ -1,0 +1,13 @@
+{
+  "file": "test25-writing.png",
+  "sample": "The grandmother and the boy are in the kitchen. The grandmother is cooking soup. There is some bread on the table. The cat is sleeping under the table. The boy is hungry and he wants some soup.",
+  "prompts": "[\n              \"Where are the grandmother and the boy?\",\n              \"What is the grandmother cooking?\",\n              \"What is on the table?\",\n              \"Write one sentence about the cat.\",\n              \"Write one sentence about the boy.\",\n            ]",
+  "description": "The grandmother and boy are in the kitchen. The grandmother cooks and stirs soup in a pot on the stove. Bread is on the table. The cat sleeps under the table. The boy looks hungry and eagerly waits for soup. A window is visible.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: The grandmother and boy are in the kitchen. The grandmother cooks and stirs soup in a pot on the stove. Bread is on the table. The cat sleeps under the table. The boy looks hungry and eagerly waits for soup. A window is visible.\nRequired facts, all visibly true: The grandmother and the boy are in the kitchen. The grandmother is cooking soup. There is some bread on the table. The cat is sleeping under the table. The boy is hungry and he wants some soup.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. Grandmother visibly stirring soup in a pot on stove. Boy waits hungrily. Bread on table. Sleeping cat clearly under table, fully distinguishable from table legs.\nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-a6a5960d-bccd-4fbe-9123-f5e7f6979319.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: grandmother cooking and stirring visible soup, bread on table, sleeping cat under table, hungry boy waiting. Clear scene and consistent flat-colour line-art style."
+}

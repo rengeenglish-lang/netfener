@@ -3,12 +3,14 @@ import { db } from "@/server/db";
 import { findCambridgeTest } from "@/content/cambridge-tests/registry";
 import type { Answers } from "@/lib/cambridge-marking";
 import { scoreCambridgePaper, type PartScore } from "@/lib/cambridge-results";
+import { hasAddedEsolLevel } from "@/server/services/esol.service";
 
 /** Saves a finished paper, marked on the server. Writing-only papers (no scored items) are not stored. */
 export async function saveCambridgeResult(userId: string, testId: string, paperId: string, answers: Answers) {
   const test = findCambridgeTest(testId);
   const paper = test?.papers.find((p) => p.id === paperId);
   if (!test || !paper) throw new Error("Test bulunamadı.");
+  if (!(await hasAddedEsolLevel(userId, test.level))) throw new Error("Önce seviyenin bütün testlerini hesabına ekle.");
   const score = scoreCambridgePaper(test, paper, answers);
   if (!score.total) return null;
   return db.cambridgeResult.create({

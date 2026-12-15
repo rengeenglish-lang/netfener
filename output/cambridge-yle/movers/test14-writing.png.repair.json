@@ -1,0 +1,24 @@
+{
+  "file": "test14-writing.png",
+  "sample": "There is a hospital in the street. A doctor is next to the ambulance. There is a cat in the street. The tree is big and green. The moon is in the sky because it is night.",
+  "prompts": "[\n              \"What building is in the street?\",\n              \"Who is next to the ambulance?\",\n              \"What animal is in the street?\",\n              \"Write one sentence about the tree.\",\n              \"Write one sentence about the sky.\",\n            ]",
+  "description": "A hospital is on the nighttime street. A doctor stands immediately next to one ambulance. One cat is in the street. The tree is large and green. The moon is in the dark sky.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: precise-object-edit. Edit this exam illustration with two targeted corrections only: remove the smaller distant second ambulance on the left, leaving empty pavement there; add one large plain green medical cross emblem high on the front hospital facade so it is unambiguously a hospital. Keep exactly the large foreground ambulance next to the doctor, the cat in the street, the big green tree, moon, night sky, full 3:2 composition and crisp flat-colour YLE exam illustration style unchanged. No text, no words, no numerals.",
+  "input": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-6b9ab020-4e51-4170-8a77-bee96a74fc71.png",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-18b69c05-fd34-454f-bece-7905e166dabb.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and final replacement: recognizable hospital with green medical cross, one ambulance next to doctor, cat on street, large green tree and moon at night. Initial output had a second ambulance and ambiguous building; targeted edit removed extra ambulance and added hospital emblem.",
+  "initialGeneration": {
+    "file": "test14-writing.png",
+    "sample": "There is a hospital in the street. A doctor is next to the ambulance. There is a cat in the street. The tree is big and green. The moon is in the sky because it is night.",
+    "prompts": "[\n              \"What building is in the street?\",\n              \"Who is next to the ambulance?\",\n              \"What animal is in the street?\",\n              \"Write one sentence about the tree.\",\n              \"Write one sentence about the sky.\",\n            ]",
+    "description": "A hospital is on the nighttime street. A doctor stands immediately next to one ambulance. One cat is in the street. The tree is large and green. The moon is in the dark sky.",
+    "oldWidth": 1536,
+    "oldHeight": 1024,
+    "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: A hospital is on the nighttime street. A doctor stands immediately next to one ambulance. One cat is in the street. The tree is large and green. The moon is in the dark sky.\nRequired facts, all visibly true: There is a hospital in the street. A doctor is next to the ambulance. There is a cat in the street. The tree is big and green. The moon is in the sky because it is night.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. Nighttime scene but brightly readable. The doctor is immediately beside one ambulance outside the recognizable hospital. One cat, big green tree, moon in the dark sky.\nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+    "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-6b9ab020-4e51-4170-8a77-bee96a74fc71.png"
+  }
+}

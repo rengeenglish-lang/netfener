@@ -1,0 +1,13 @@
+{
+  "file": "test17-writing.png",
+  "sample": "There is a horse next to the girl. The girl is giving the horse an apple. There are two chickens on the farm. The barn is old and brown. It is raining on the farm.",
+  "prompts": "[\n              \"What animal is next to the girl?\",\n              \"What is the girl giving to the horse?\",\n              \"How many chickens are there?\",\n              \"Write one sentence about the barn.\",\n              \"Write one sentence about the weather.\",\n            ]",
+  "description": "One horse is next to the girl. The girl gives the horse a red apple, not a carrot. Exactly two chickens are visible. The barn is old and brown. Rain, gray clouds and puddles make the rainy weather clear.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: One horse is next to the girl. The girl gives the horse a red apple, not a carrot. Exactly two chickens are visible. The barn is old and brown. Rain, gray clouds and puddles make the rainy weather clear.\nRequired facts, all visibly true: There is a horse next to the girl. The girl is giving the horse an apple. There are two chickens on the farm. The barn is old and brown. It is raining on the farm.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. Exactly two chickens, no other chickens. Girl offers one red apple in her open palm to one full-sized horse; no carrot. Old brown barn. Visibly rainy weather.\nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-a4b9f5fe-dcb9-43c1-bce2-bff76e713d20.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: girl offering red apple to horse, exactly two chickens, old brown barn, rain. Natural animal forms and accurate required counts."
+}

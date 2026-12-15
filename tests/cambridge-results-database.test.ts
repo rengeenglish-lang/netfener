@@ -16,6 +16,7 @@ after(async () => {
 test("finished papers are marked on the server and listed oldest first; writing-only papers are not stored", async () => {
   const user = await db.user.create({ data: { name: "Cambridge Raporu", email: `cambridge-${randomUUID()}@example.test`, role: "STUDENT" } });
   users.push(user.id);
+  await db.savedTest.createMany({ data: ["starters", "key", "preliminary"].map((level) => ({ userId: user.id, ref: `cambridge:${level}` })) });
   // Starters 1 Listening Part 3: the first picture question's answer is A (index 0).
   const first = await saveCambridgeResult(user.id, "starters-1", "listening", { "2:0": "0" });
   assert.ok(first);
@@ -31,4 +32,16 @@ test("finished papers are marked on the server and listed oldest first; writing-
   assert.deepEqual(rows.map((r) => r.testId), ["starters-1", "key-2"]);
   assert.equal(rows[0].parts.length, 4);
   assert.equal(rows[0].parts[2].correct, 1);
+});
+
+test("unadded levels and legacy single-test bookmarks cannot submit Cambridge results", async () => {
+  const user = await db.user.create({ data: { name: "Locked Cambridge", email: `cambridge-locked-${randomUUID()}@example.test`, role: "STUDENT" } });
+  users.push(user.id);
+  await assert.rejects(saveCambridgeResult(user.id, "starters-1", "listening", {}), /bütün testlerini/);
+  await db.savedTest.create({ data: { userId: user.id, ref: "cambridge:starters-1" } });
+  await assert.rejects(saveCambridgeResult(user.id, "starters-1", "listening", {}), /bütün testlerini/);
+  await db.savedTest.create({ data: { userId: user.id, ref: "cambridge:starters" } });
+  assert.ok(await saveCambridgeResult(user.id, "starters-1", "listening", {}));
+  await assert.rejects(saveCambridgeResult(user.id, "movers-1", "listening", {}), /bütün testlerini/);
+  assert.equal((await listCambridgeResults(user.id)).length, 1, "blocked submissions do not create records");
 });

@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-6.png",
+  "cells": {
+    "0": {
+      "words": [
+        "spade"
+      ],
+      "meaning": "One garden digging spade with a long wooden shaft, D-shaped handle and broad metal blade."
+    },
+    "1": {
+      "words": [
+        "flat"
+      ],
+      "meaning": "An apartment residence in a multi-storey building, a cutaway showing one cosy dwelling with a sofa and kitchen behind its own windows, not a flat tyre."
+    },
+    "2": {
+      "words": [
+        "a cathedral"
+      ],
+      "meaning": "A large elaborate cathedral church with high stone towers, a grand doorway and stained-glass windows, no writing."
+    },
+    "3": {
+      "words": [
+        "a recipe"
+      ],
+      "meaning": "One cooking instruction card on a kitchen worktop, using small drawings of ingredients and sequential mixing/baking pictures, no readable words or numbers."
+    },
+    "4": {
+      "words": [
+        "sea"
+      ],
+      "meaning": "A blue sea with gentle waves meeting a sandy shore and a few rocks, broad water visible to the horizon."
+    },
+    "5": {
+      "words": [
+        "shells"
+      ],
+      "meaning": "THREE clearly separate different seashells on a little patch of sand, plural, not one shell."
+    },
+    "6": {
+      "words": [
+        "arms"
+      ],
+      "meaning": "ONE orange starfish with EXACTLY FIVE clearly separated arms spread outward, its five arms are the main focus; no human limbs."
+    },
+    "7": {
+      "words": [
+        "rubbish"
+      ],
+      "meaning": "A small collection of litter on a beach: discarded plastic bottles, a bag and old fishing net, no full rubbish bin replacing the litter."
+    },
+    "8": {
+      "words": [
+        "mountains"
+      ],
+      "meaning": "A range of several tall snowy mountains with distinct peaks, clearly plural, not one rounded hill."
+    },
+    "9": {
+      "words": [
+        "legs"
+      ],
+      "meaning": "A child's lower body below shorts showing exactly TWO bare legs and two feet, legs are the main focus, no extra limbs."
+    },
+    "10": {
+      "words": [
+        "a belt"
+      ],
+      "meaning": "One clothing belt with a recognisable buckle and a row of holes, curved loosely, not rope."
+    },
+    "11": {
+      "words": [
+        "a businesswoman"
+      ],
+      "meaning": "A businesswoman in a smart suit carrying a briefcase and travel folder outside an office, no readable text."
+    },
+    "12": {
+      "words": [
+        "a wardrobe"
+      ],
+      "meaning": "One bedroom wardrobe with its door open showing shirts hanging on a rail and folded clothes below, not a kitchen cupboard."
+    },
+    "13": {
+      "words": [
+        "a bakery"
+      ],
+      "meaning": "A small bakery shop with loaves, rolls and baguettes displayed in the window and a baker behind a counter, no written shop sign."
+    },
+    "14": {
+      "words": [
+        "a gorilla"
+      ],
+      "meaning": "One large gorilla with broad shoulders, long arms and dark fur in a small patch of green forest."
+    },
+    "15": {
+      "words": [
+        "sail"
+      ],
+      "meaning": "A child wearing a life jacket sailing a small boat with a clear white sail on a lake, controlling the boat."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: One garden digging spade with a long wooden shaft, D-shaped handle and broad metal blade. Row 1 column 2: An apartment residence in a multi-storey building, a cutaway showing one cosy dwelling with a sofa and kitchen behind its own windows, not a flat tyre. Row 1 column 3: A large elaborate cathedral church with high stone towers, a grand doorway and stained-glass windows, no writing. Row 1 column 4: One cooking instruction card on a kitchen worktop, using small drawings of ingredients and sequential mixing/baking pictures, no readable words or numbers. Row 2 column 1: A blue sea with gentle waves meeting a sandy shore and a few rocks, broad water visible to the horizon. Row 2 column 2: THREE clearly separate different seashells on a little patch of sand, plural, not one shell. Row 2 column 3: ONE orange starfish with EXACTLY FIVE clearly separated arms spread outward, its five arms are the main focus; no human limbs. Row 2 column 4: A small collection of litter on a beach: discarded plastic bottles, a bag and old fishing net, no full rubbish bin replacing the litter. Row 3 column 1: A range of several tall snowy mountains with distinct peaks, clearly plural, not one rounded hill. Row 3 column 2: A child's lower body below shorts showing exactly TWO bare legs and two feet, legs are the main focus, no extra limbs. Row 3 column 3: One clothing belt with a recognisable buckle and a row of holes, curved loosely, not rope. Row 3 column 4: A businesswoman in a smart suit carrying a briefcase and travel folder outside an office, no readable text. Row 4 column 1: One bedroom wardrobe with its door open showing shirts hanging on a rail and folded clothes below, not a kitchen cupboard. Row 4 column 2: A small bakery shop with loaves, rolls and baguettes displayed in the window and a baker behind a counter, no written shop sign. Row 4 column 3: One large gorilla with broad shoulders, long arms and dark fur in a small patch of green forest. Row 4 column 4: A child wearing a life jacket sailing a small boat with a clear white sail on a lake, controlling the boat.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-8be3389a-7981-41b0-b3ee-4a0c346cea1d.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-6.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order; clear exam illustration, no readable labels; all concepts identifiable within cells.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "114d3139ca63fe3e3210167effa4e7b2087273e16fc6af53a0bbcb06af6b2470",
+  "sourceSha256": "24f3374df468975026ad755432ee9dfcca50d1138bd70817610fa1c260628a04"
+}

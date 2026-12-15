@@ -1,0 +1,9 @@
+{
+  "database": "netfener_yle_access_c76e427279e54b2f_test",
+  "host": "localhost",
+  "created": true,
+  "schemaInitialized": true,
+  "testsPassed": true,
+  "cleanedUp": true,
+  "verification": "psql returned database count 0; original report parser was confused by a benign password-file warning and has been corrected"
+}

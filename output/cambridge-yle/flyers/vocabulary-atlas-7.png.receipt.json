@@ -1,0 +1,114 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-7.png",
+  "cells": {
+    "0": {
+      "words": [
+        "club"
+      ],
+      "meaning": "A small group of children meeting around a table to share and examine their rock collection, clearly a hobby club rather than a nightclub or office block."
+    },
+    "1": {
+      "words": [
+        "steer"
+      ],
+      "meaning": "A sailing instructor guiding a life-jacketed child's hand on a small boat's tiller, clearly controlling the direction of the boat, no compass as the main object."
+    },
+    "2": {
+      "words": [
+        "fall"
+      ],
+      "meaning": "A child in a life jacket losing balance and falling onto the safe deck of a small sailing boat, no injury, action clearly visible."
+    },
+    "3": {
+      "words": [
+        "ocean",
+        "an ocean"
+      ],
+      "meaning": "A very wide open blue ocean extending to a distant horizon with a small ship far away and no nearby shore."
+    },
+    "4": {
+      "words": [
+        "an actor"
+      ],
+      "meaning": "An actor in a simple costume performing a dramatic gesture on a theatre stage with curtains, no microphone or singing."
+    },
+    "5": {
+      "words": [
+        "a skyscraper"
+      ],
+      "meaning": "One very tall modern skyscraper rising above much smaller city buildings, many window rows, no signs."
+    },
+    "6": {
+      "words": [
+        "a comic"
+      ],
+      "meaning": "An open comic book showing several sequential illustrated adventure panels and blank speech bubbles, no readable words, not an explosion symbol."
+    },
+    "7": {
+      "words": [
+        "a battery"
+      ],
+      "meaning": "ONE ordinary cylindrical household battery standing upright, with one clearly visible raised metal terminal and a plain body, no brand or writing; no second battery."
+    },
+    "8": {
+      "words": [
+        "a librarian"
+      ],
+      "meaning": "A librarian PERSON at a library lending desk helping a child choose a book, bookshelves behind, no shop till or selling."
+    },
+    "9": {
+      "words": [
+        "stories"
+      ],
+      "meaning": "A grandfather telling exciting stories to two listening children, a soft thought bubble above him showing a sailing ship from his adventures, no readable text."
+    },
+    "10": {
+      "words": [
+        "present"
+      ],
+      "meaning": "One wrapped gift box tied with a large ribbon bow, clearly a birthday present, no card writing."
+    },
+    "11": {
+      "words": [
+        "sunshine"
+      ],
+      "meaning": "Warm golden sunshine streaming through leaves onto a grassy park path, the bright rays are clear, no sun face."
+    },
+    "12": {
+      "words": [
+        "an earring"
+      ],
+      "meaning": "Close-up of ONE ear wearing ONE small blue gemstone earring on a hook, no separate loose earring or second view."
+    },
+    "13": {
+      "words": [
+        "a temple"
+      ],
+      "meaning": "An ornate Asian temple building with a tiered roof, a peaceful courtyard and a small entrance stairway, no text or flags."
+    },
+    "14": {
+      "words": [
+        "a guard"
+      ],
+      "meaning": "A uniformed guard PERSON standing attentively outside a palace doorway, ceremonial cap and straight posture, no gun."
+    },
+    "15": {
+      "words": [
+        "a valley",
+        "valley"
+      ],
+      "meaning": "A broad low green valley lying clearly BETWEEN two high mountain slopes, a small river along the bottom."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: A small group of children meeting around a table to share and examine their rock collection, clearly a hobby club rather than a nightclub or office block. Row 1 column 2: A sailing instructor guiding a life-jacketed child's hand on a small boat's tiller, clearly controlling the direction of the boat, no compass as the main object. Row 1 column 3: A child in a life jacket losing balance and falling onto the safe deck of a small sailing boat, no injury, action clearly visible. Row 1 column 4: A very wide open blue ocean extending to a distant horizon with a small ship far away and no nearby shore. Row 2 column 1: An actor in a simple costume performing a dramatic gesture on a theatre stage with curtains, no microphone or singing. Row 2 column 2: One very tall modern skyscraper rising above much smaller city buildings, many window rows, no signs. Row 2 column 3: An open comic book showing several sequential illustrated adventure panels and blank speech bubbles, no readable words, not an explosion symbol. Row 2 column 4: ONE ordinary cylindrical household battery standing upright, with one clearly visible raised metal terminal and a plain body, no brand or writing; no second battery. Row 3 column 1: A librarian PERSON at a library lending desk helping a child choose a book, bookshelves behind, no shop till or selling. Row 3 column 2: A grandfather telling exciting stories to two listening children, a soft thought bubble above him showing a sailing ship from his adventures, no readable text. Row 3 column 3: One wrapped gift box tied with a large ribbon bow, clearly a birthday present, no card writing. Row 3 column 4: Warm golden sunshine streaming through leaves onto a grassy park path, the bright rays are clear, no sun face. Row 4 column 1: Close-up of ONE ear wearing ONE small blue gemstone earring on a hook, no separate loose earring or second view. Row 4 column 2: An ornate Asian temple building with a tiered roof, a peaceful courtyard and a small entrance stairway, no text or flags. Row 4 column 3: A uniformed guard PERSON standing attentively outside a palace doorway, ceremonial cap and straight posture, no gun. Row 4 column 4: A broad low green valley lying clearly BETWEEN two high mountain slopes, a small river along the bottom.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-2580ef6c-717b-4a38-9680-b5f27f50c34f.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-7.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order; clear exam illustration, no readable labels; all concepts identifiable within cells.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "b40674acf58b80dd972f5ccdf8f78bd53c64f221061c3eccdb5542299ec8f803",
+  "sourceSha256": "5b8b64fd4472b571dd0a94a66f40e11444fdc0a84dc36fdd4796c65cef05ede2"
+}

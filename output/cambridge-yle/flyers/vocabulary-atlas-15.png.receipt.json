@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-15.png",
+  "cells": {
+    "0": {
+      "words": [
+        "night"
+      ],
+      "meaning": "A quiet nighttime view of houses under a dark sky with a moon and a few stars, lit bedroom windows, no sunset."
+    },
+    "1": {
+      "words": [
+        "cat"
+      ],
+      "meaning": "ONE adult domestic cat sitting upright, clearly adult-sized rather than a tiny kitten."
+    },
+    "2": {
+      "words": [
+        "excited"
+      ],
+      "meaning": "A child bouncing on their toes with an eager bright smile and raised hands before a fun outing, lively anticipation, no emoji face."
+    },
+    "3": {
+      "words": [
+        "a lawyer"
+      ],
+      "meaning": "A lawyer PERSON in a smart suit helping a client at a desk with legal papers and a small scales-of-justice ornament, no readable text."
+    },
+    "4": {
+      "words": [
+        "a zip"
+      ],
+      "meaning": "Close-up of a clothing ZIPPER on a jacket with interlocking teeth and a pull tab, partly zipped, no face or mouth."
+    },
+    "5": {
+      "words": [
+        "headphones"
+      ],
+      "meaning": "One pair of over-ear headphones with a headband and two ear cups, no person or music notes needed."
+    },
+    "6": {
+      "words": [
+        "a glacier"
+      ],
+      "meaning": "A large glacier flowing like a broad river of blue-white ICE between mountain slopes, crevasses visible, not an ice cube."
+    },
+    "7": {
+      "words": [
+        "an atlas"
+      ],
+      "meaning": "One open book of MAPS showing colourful land shapes, oceans and map-grid lines on its pages, no readable place names."
+    },
+    "8": {
+      "words": [
+        "a microwave"
+      ],
+      "meaning": "One kitchen microwave oven with a glass front door, a turntable plate visible and blank control buttons, not a pager."
+    },
+    "9": {
+      "words": [
+        "an ostrich"
+      ],
+      "meaning": "One actual ostrich with a very long bare neck, long strong legs and large feathered body, no dodo or short-necked bird."
+    },
+    "10": {
+      "words": [
+        "foal"
+      ],
+      "meaning": "One newborn baby horse standing on slightly wobbly thin legs beside its much larger mother, the tiny foal is central."
+    },
+    "11": {
+      "words": [
+        "stripe"
+      ],
+      "meaning": "Close-up of a brown HORSE'S FACE with one clear vertical WHITE STRIPE down the forehead to the nose, not an isolated dash."
+    },
+    "12": {
+      "words": [
+        "ride"
+      ],
+      "meaning": "A child wearing a riding helmet sitting safely on a horse with a saddle and reins, clearly horse riding."
+    },
+    "13": {
+      "words": [
+        "a cashier"
+      ],
+      "meaning": "A shop CASHIER PERSON behind a checkout till accepting payment from a customer and passing a small shopping bag, no text."
+    },
+    "14": {
+      "words": [
+        "a hood"
+      ],
+      "meaning": "Close-up of a coat HOOD pulled over a child's head, the hood's shape and attachment to the coat clearly visible, not just a hat."
+    },
+    "15": {
+      "words": [
+        "a receipt"
+      ],
+      "meaning": "One long narrow shop receipt emerging from a small till printer, abstract printed lines only, no readable prices or words."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: A quiet nighttime view of houses under a dark sky with a moon and a few stars, lit bedroom windows, no sunset. Row 1 column 2: ONE adult domestic cat sitting upright, clearly adult-sized rather than a tiny kitten. Row 1 column 3: A child bouncing on their toes with an eager bright smile and raised hands before a fun outing, lively anticipation, no emoji face. Row 1 column 4: A lawyer PERSON in a smart suit helping a client at a desk with legal papers and a small scales-of-justice ornament, no readable text. Row 2 column 1: Close-up of a clothing ZIPPER on a jacket with interlocking teeth and a pull tab, partly zipped, no face or mouth. Row 2 column 2: One pair of over-ear headphones with a headband and two ear cups, no person or music notes needed. Row 2 column 3: A large glacier flowing like a broad river of blue-white ICE between mountain slopes, crevasses visible, not an ice cube. Row 2 column 4: One open book of MAPS showing colourful land shapes, oceans and map-grid lines on its pages, no readable place names. Row 3 column 1: One kitchen microwave oven with a glass front door, a turntable plate visible and blank control buttons, not a pager. Row 3 column 2: One actual ostrich with a very long bare neck, long strong legs and large feathered body, no dodo or short-necked bird. Row 3 column 3: One newborn baby horse standing on slightly wobbly thin legs beside its much larger mother, the tiny foal is central. Row 3 column 4: Close-up of a brown HORSE'S FACE with one clear vertical WHITE STRIPE down the forehead to the nose, not an isolated dash. Row 4 column 1: A child wearing a riding helmet sitting safely on a horse with a saddle and reins, clearly horse riding. Row 4 column 2: A shop CASHIER PERSON behind a checkout till accepting payment from a customer and passing a small shopping bag, no text. Row 4 column 3: Close-up of a coat HOOD pulled over a child's head, the hood's shape and attachment to the coat clearly visible, not just a hat. Row 4 column 4: One long narrow shop receipt emerging from a small till printer, abstract printed lines only, no readable prices or words.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-0cbbb1d6-5cce-4686-b4f6-ee07f523a0a6.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-15.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order, including adult cat, ostrich, small foal beside mare, white facial stripe and hood; no readable labels.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "8214b5c17000d04d7cb0e73d8b85409b242456561666bb9edfac26394b87f6c3",
+  "sourceSha256": "36d822a5b0d6f6f8ee018dcad080f5ce3ec5560808bca3f1906e4938c93ffbad"
+}

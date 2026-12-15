@@ -1,0 +1,20 @@
+{
+  "kind": "story",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/test25-story.png",
+  "panels": [
+    "Leo places one small seed into soil in a terracotta pot.",
+    "Leo waters the tiny shoot while the same pot stands in sunlight.",
+    "A big sunflower grows from the same pot and Leo looks proud."
+  ],
+  "sample": "Leo planted a small seed in a pot. Every day, he put the pot in the sun and gave it some water. After a few weeks, a big sunflower grew from the seed. Leo was very proud of his beautiful flower.",
+  "status": "accepted",
+  "prompt": "Use case: illustration-story. Asset type: original Cambridge YLE practice exam illustration, not official Cambridge material. Style: traditional children's English examination line illustration, crisp fine dark outlines, flat muted cheerful colours, almost no shading, clean light backgrounds, realistic child anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, huge eyes, 3D, photo, watercolor, painterly grain, text, captions, speech bubbles, watermark or logo. Square sheet in an exact regular 2 by 2 grid with a narrow white gutter at the precise center horizontally and vertically. Three equal square panels, reading order top-left then top-right then bottom-left; bottom-right is entirely plain white. Keep all essential subjects comfortably inside each cell, no boundary crossing. Same characters, clothing, props and setting across panels. Story facts to depict faithfully: Leo planted a small seed in a pot. Every day, he put the pot in the sun and gave it some water. After a few weeks, a big sunflower grew from the seed. Leo was very proud of his beautiful flower. The required 3 panel contents are: TOP LEFT: Leo places one small seed into soil in a terracotta pot. TOP RIGHT: Leo waters the tiny shoot while the same pot stands in sunlight. BOTTOM LEFT: A big sunflower grows from the same pot and Leo looks proud. BOTTOM RIGHT: entirely blank white. Choose ordinary consistent clothing and natural gestures. Distinct moments with a readable cause and result; all objects physically plausible. Do not draw any text from the story.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-4ce674ff-ee2b-43bb-b6a9-2a7692c2f155.png",
+  "destination": "public/images/cambridge/flyers/test25-story.png",
+  "review": "Accepted: one seed planted, tiny shoot watered in sun, big sunflower in same pot with proud Leo;3 ordered panels fourth blank.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "2836dbec44f66990045a883ccd2d36870a639af5bea8343fec58652868b36703",
+  "sourceSha256": "bf97970ba76695006adaae90703524ec2d53c3edeb9427ae500ea2c88ff9e20e"
+}

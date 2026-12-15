@@ -1,0 +1,22 @@
+{
+  "kind": "story",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/test2-story.png",
+  "panels": [
+    "Jack walks his golden-brown dog on a lead through the park.",
+    "Jack searches as his dog runs after a grey cat.",
+    "A police officer returns the dog to a delighted Jack."
+  ],
+  "sample": "Jack was walking his dog in the park. Suddenly, the dog saw a cat and ran away very fast. Jack looked everywhere, but he couldn't find it. Later, a police officer brought the dog back. Jack was very happy.",
+  "status": "accepted",
+  "prompt": "Use case: illustration-story. Asset type: original Cambridge YLE practice exam illustration, not official Cambridge material. Style: traditional children's English examination line illustration, crisp fine dark outlines, flat muted cheerful colours, almost no shading, clean light backgrounds, realistic child anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, huge eyes, 3D, photo, watercolor, painterly grain, text, captions, speech bubbles, watermark or logo. Square sheet in an exact regular 2 by 2 grid with a narrow white gutter at the precise center horizontally and vertically. Three equal square panels, reading order top-left then top-right then bottom-left; bottom-right is entirely plain white. Keep all essential subjects comfortably inside each cell, no boundary crossing. Same characters, clothing, props and setting across panels. Primary request: Jack's escaped dog story. Jack is a boy about 9 with dark brown hair, blue T-shirt, mustard-yellow shorts, white trainers. Dog is a normal golden-brown small spaniel with a red collar and red lead. Same green park path and trees. Top-left: Jack walks dog on lead happily along park path, holding the lead correctly. Top-right: dog has pulled free and runs after a grey tabby cat ahead; its red lead trails loose along the ground, Jack stands in the distance searching anxiously with a hand shading his eyes. No impossible taut leash. Bottom-left: friendly adult police officer has found and is holding the same dog's lead, returning it to smiling relieved Jack. All feet and paws in natural poses. Bottom-right blank white.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-da2aab38-46b7-487d-bbda-e5c8d2d5d204.png",
+  "destination": "public/images/cambridge/flyers/test2-story.png",
+  "review": "Accepted after targeted repair: bottom-left officer's single red lead now visibly clips to dog's collar. Other panels preserved. Three ordered panels and blank fourth.",
+  "width": 1254,
+  "height": 1254,
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "previousGenerated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-11676fdf-eaaf-4b7c-bc0e-3987f436c038.png",
+  "repairPrompt": "Use case: precise-object-edit. Input image1 is the edit target: original Netfener YLE exam story sheet. Change ONLY the red dog lead in the BOTTOM-LEFT panel. Keep the entire top-left panel, entire top-right panel and blank bottom-right panel completely unchanged, and preserve every character, dog's appearance, clothing, anatomy, park, camera framing, line-art style, colours and the exact2x2sheet layout. In bottom-left panel: make one single continuous red lead running from the police officer's hand down to the dog's RED COLLAR, with a small silver clip visibly fastened to the collar's ring. The officer is returning the dog to the happy boy. Remove all disconnected dangling spare clips/loops in that panel. Keep all three people/animal poses and faces as they are. Do not add any other objects or text. Opaque white blank fourth panel. Output the complete square sheet.",
+  "sha256": "5cec7f3ee129f7c3b9c9b7ec8754cb319fd3fe43331c9e18af860692c5005099",
+  "sourceSha256": "081088ab3ad1434346124a6041ad7b80c559ff9c6fddbf8c856e8d73c043676b"
+}

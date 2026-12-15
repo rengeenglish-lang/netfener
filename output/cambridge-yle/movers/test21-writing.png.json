@@ -1,0 +1,13 @@
+{
+  "file": "test21-writing.png",
+  "sample": "The woman and the girl are in the park. The girl has got a scooter. There is a dog with the woman. The tree is tall and green. The bird is flying over the tree.",
+  "prompts": "[\n              \"Where are the woman and the girl?\",\n              \"What has the girl got?\",\n              \"What animal is with the woman?\",\n              \"Write one sentence about the tree.\",\n              \"Write one sentence about the bird.\",\n            ]",
+  "description": "The woman and girl are in the park. The girl has a complete recognizable scooter. The dog is with the woman. The tree is tall and green. One bird flies above the tree.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: The woman and girl are in the park. The girl has a complete recognizable scooter. The dog is with the woman. The tree is tall and green. One bird flies above the tree.\nRequired facts, all visibly true: The woman and the girl are in the park. The girl has got a scooter. There is a dog with the woman. The tree is tall and green. The bird is flying over the tree.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. Girl holds a complete accurate scooter with two small wheels, deck, handlebar and stem. Dog next to woman. One bird flying above complete tall green tree.\nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-5932cfbc-87d7-42c9-8080-4264fd23cbb2.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: woman with dog, girl with complete scooter, tall green tree with bird flying above it. Correct relationships and accurate scooter parts."
+}
