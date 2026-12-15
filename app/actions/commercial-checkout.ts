@@ -6,6 +6,7 @@ import { getAuthContext, requireAdministrator } from "@/server/auth/context";
 import { createCommercialCheckout, closeCommercialOrder, configureCommercialSales, configureCohortSales } from "@/server/services/commercial-checkout.service";
 import { markOrderPaid } from "@/server/services/orders.service";
 import { z } from "zod";
+import { errorText } from "@/lib/form-error";
 export type CommercialFormState = { message: string; ok?: boolean };
 export async function startMembershipCheckout(_state: CommercialFormState, form: FormData): Promise<CommercialFormState> {
   const user = await getAuthContext();
@@ -13,7 +14,7 @@ export async function startMembershipCheckout(_state: CommercialFormState, form:
   let orderId: string;
   try {
     ({ orderId } = await createCommercialCheckout(user.id, { kind: form.get("kind"), interval: form.get("interval"), cohortId: form.get("cohortId") || undefined, requestKey: form.get("requestKey") }));
-  } catch (error) { return { message: await localizeMessage(error instanceof Error ? error.message : "Ödeme talebi oluşturulamadı.")}; }
+  } catch (error) { return { message: await localizeMessage(errorText(error, "Ödeme talebi oluşturulamadı."))}; }
   redirect(`/checkout/membership/${orderId}`);
 }
 export async function manageCommercialOrder(_state: CommercialFormState, form: FormData): Promise<CommercialFormState> {
@@ -22,7 +23,7 @@ export async function manageCommercialOrder(_state: CommercialFormState, form: F
     const orderId = z.string().min(1).parse(form.get("orderId"));
     if (form.get("operation") === "approve") await markOrderPaid(orderId, { actorId: actor.id });
     else await closeCommercialOrder(actor.id, orderId, form.get("operation"), String(form.get("reason") ?? ""));
-  } catch (error) { return { message: await localizeMessage(error instanceof Error ? error.message : "İşlem tamamlanamadı.")}; }
+  } catch (error) { return { message: await localizeMessage(errorText(error, "İşlem tamamlanamadı."))}; }
   revalidatePath("/admin/orders"); revalidatePath("/dashboard"); revalidatePath("/checkout/membership", "layout");
   return { message: await localizeMessage("İşlem kaydedildi. Güncel sipariş durumunu kontrol edin."), ok: true };
 }
@@ -31,7 +32,7 @@ export async function configureSalesAction(_state: CommercialFormState, form: Fo
   try {
     if (form.get("cohortId")) await configureCohortSales(actor.id, String(form.get("cohortId")), { salesEnabled: form.get("enabled") === "on", graceDays: Number(form.get("graceDays")), seatHoldMinutes: Number(form.get("seatHoldMinutes")) });
     else await configureCommercialSales(actor.id, z.enum(["PREMIUM", "GROUP"]).parse(form.get("kind")), z.enum(["MONTHLY", "QUARTERLY", "SIX_MONTH", "ANNUAL"]).parse(form.get("interval")), form.get("enabled") === "on");
-  } catch (error) { return { message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")}; }
+  } catch (error) { return { message: await localizeMessage(errorText(error, "Kaydedilemedi."))}; }
   revalidatePath("/admin/commerce"); revalidatePath("/checkout/membership");
   return { message: await localizeMessage("Satış ayarları kaydedildi."), ok: true };
 }

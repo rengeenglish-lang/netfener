@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { toSlug } from "@/lib/slug";
 
 /** English option labels, keyed by the Turkish label; stored values don't change. */
 const OPTION_EN: Record<string, string> = {
@@ -61,7 +62,7 @@ export function TopicForm({
         </div>
         <div>
           <label className="label" htmlFor="slug">Slug (URL)</label>
-          <input id="slug" name="slug" required defaultValue={topic?.slug} placeholder="ornek-konu-adi" className="auth-input" />
+          <input id="slug" name="slug" required defaultValue={topic?.slug} placeholder="ornek-konu-adi" className="auth-input" onBlur={(e) => { e.currentTarget.value = toSlug(e.currentTarget.value); }} />
         </div>
       </div>
 

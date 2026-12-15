@@ -9,6 +9,7 @@ import {
   addModule, deleteModule, addLesson, deleteLesson, addLiveSession, deleteLiveSession,
 } from "@/server/services/admin-products.service";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
+import { errorText } from "@/lib/form-error";
 
 function formDataToObject(formData: FormData) {
   const obj: Record<string, unknown> = {};
@@ -33,7 +34,7 @@ export async function createProductAction(_prev: AdminFormState, formData: FormD
     const product = await createProduct(formDataToObject(formData));
     productId = product.id;
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath("/admin/products");
   redirect(`/admin/products/${productId}`);
@@ -44,7 +45,7 @@ export async function updateProductAction(id: string, _prev: AdminFormState, for
   try {
     await updateProduct(id, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath("/admin/products");
   revalidatePath(`/admin/products/${id}`);

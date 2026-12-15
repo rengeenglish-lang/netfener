@@ -7,6 +7,7 @@ import { getAuthContext } from "@/server/auth/context";
 import { hasCourseAccess } from "@/server/services/access.service";
 import { db } from "@/server/db";
 import { createSubmission } from "@/server/services/submissions.service";
+import { errorText } from "@/lib/form-error";
 
 export type SubmissionFormState = { status: "idle" | "error" | "success"; message?: string };
 
@@ -25,7 +26,7 @@ export async function submitPracticeExamAction(
   try {
     await createSubmission(enrollmentId, { title: formData.get("title"), studentAnswer: formData.get("studentAnswer") });
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Gönderilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Gönderilemedi."))};
   }
 
   revalidatePath(`/dashboard/courses/${courseId}`);

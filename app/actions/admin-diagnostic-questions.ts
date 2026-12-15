@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireStaff } from "@/server/auth/context";
 import { createQuestion, updateQuestion, deactivateQuestion, reactivateQuestion } from "@/server/services/admin-diagnostic-questions.service";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
+import { errorText } from "@/lib/form-error";
 
 function formDataToObject(formData: FormData) {
   const obj: Record<string, unknown> = {};
@@ -20,7 +21,7 @@ export async function createDiagnosticQuestionAction(_prev: AdminFormState, form
     const question = await createQuestion(formDataToObject(formData));
     questionId = question.id;
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath("/admin/diagnostik/sorular");
   redirect(`/admin/diagnostik/sorular/${questionId}`);
@@ -31,7 +32,7 @@ export async function updateDiagnosticQuestionAction(questionId: string, _prev: 
   try {
     await updateQuestion(questionId, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath("/admin/diagnostik/sorular");
   revalidatePath(`/admin/diagnostik/sorular/${questionId}`);

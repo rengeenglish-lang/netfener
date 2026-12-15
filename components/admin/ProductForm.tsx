@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
+import { toSlug } from "@/lib/slug";
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
@@ -58,7 +59,7 @@ export function ProductForm({
         </div>
         <div>
           <label className="label" htmlFor="slug">Slug (URL)</label>
-          <input id="slug" name="slug" required defaultValue={product?.slug} placeholder="ornek-paket-adi" className="auth-input" />
+          <input id="slug" name="slug" required defaultValue={product?.slug} placeholder="ornek-paket-adi" className="auth-input" onBlur={(e) => { e.currentTarget.value = toSlug(e.currentTarget.value); }} />
         </div>
       </div>
       <div>
@@ -174,7 +175,7 @@ export function ProductForm({
           </div>
           <div>
             <label className="label" htmlFor="syllabusSummary">{L("Müfredat Özeti", "Syllabus summary")}</label>
-            <input id="syllabusSummary" name="syllabusSummary" defaultValue={product?.course?.syllabusSummary ?? ""} className="auth-input" />
+            <textarea id="syllabusSummary" name="syllabusSummary" rows={3} maxLength={2000} defaultValue={product?.course?.syllabusSummary ?? ""} className="auth-input min-h-24 py-3" />
           </div>
           <label className="col-span-full flex items-center gap-2 text-sm font-semibold text-[color:var(--foreground)]">
             <input type="checkbox" name="isSpeakingClub" defaultChecked={product?.course?.isSpeakingClub ?? false} className="size-4" /> {L("Konuşma kulübü (Premium planının ücretsiz konuşma kulübü hakkı bu gruplarda kullanılır)", "Speaking club (the Premium plan's free speaking club sessions are used in these groups)")}

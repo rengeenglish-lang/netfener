@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireStaff } from "@/server/auth/context";
 import { createCoupon, updateCoupon, deleteCoupon } from "@/server/services/coupons.service";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
+import { errorText } from "@/lib/form-error";
 
 function formDataToObject(formData: FormData) {
   const obj: Record<string, unknown> = {};
@@ -20,7 +21,7 @@ export async function createCouponAction(_prev: AdminFormState, formData: FormDa
   try {
     await createCoupon(formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath("/admin/coupons");
   redirect("/admin/coupons");
@@ -31,7 +32,7 @@ export async function updateCouponAction(id: string, _prev: AdminFormState, form
   try {
     await updateCoupon(id, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath("/admin/coupons");
   redirect("/admin/coupons");

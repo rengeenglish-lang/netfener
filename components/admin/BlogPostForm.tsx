@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { toSlug } from "@/lib/slug";
 
 const initialState: AdminFormState = { status: "idle" };
 
@@ -41,7 +42,7 @@ export function BlogPostForm({
       </div>
       <div>
         <label className="label" htmlFor="slug">Slug (URL)</label>
-        <input id="slug" name="slug" required defaultValue={post?.slug} placeholder="ornek-yazi-basligi" className="auth-input" />
+        <input id="slug" name="slug" required defaultValue={post?.slug} placeholder="ornek-yazi-basligi" className="auth-input" onBlur={(e) => { e.currentTarget.value = toSlug(e.currentTarget.value); }} />
       </div>
       <div>
         <label className="label" htmlFor="excerpt">{L("Özet", "Summary")}</label>
