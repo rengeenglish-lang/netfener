@@ -7,6 +7,7 @@ import { getAuthContext } from "@/server/auth/context";
 import { setActiveGoal } from "@/server/services/diagnostic-goals.service";
 import { logEvent } from "@/lib/diagnostics/analytics";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
+import { errorText } from "@/lib/form-error";
 
 function formDataToObject(formData: FormData) {
   const obj: Record<string, unknown> = {};
@@ -20,7 +21,7 @@ export async function setGoalAction(_prev: AdminFormState, formData: FormData): 
   try {
     await setActiveGoal(user.id, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Hedef kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Hedef kaydedilemedi."))};
   }
   await logEvent("goal_completed", user.id, { examTypeId: formData.get("examTypeId") });
   revalidatePath("/dashboard");

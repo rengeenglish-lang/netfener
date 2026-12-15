@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireStaff } from "@/server/auth/context";
 import { createTopic, updateTopic, deactivateTopic, reactivateTopic } from "@/server/services/admin-diagnostic-topics.service";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
+import { errorText } from "@/lib/form-error";
 
 function formDataToObject(formData: FormData) {
   const obj: Record<string, unknown> = {};
@@ -20,7 +21,7 @@ export async function createDiagnosticTopicAction(_prev: AdminFormState, formDat
     const topic = await createTopic(formDataToObject(formData));
     topicId = topic.id;
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath("/admin/diagnostik/konular");
   redirect(`/admin/diagnostik/konular/${topicId}`);
@@ -31,7 +32,7 @@ export async function updateDiagnosticTopicAction(topicId: string, _prev: AdminF
   try {
     await updateTopic(topicId, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath("/admin/diagnostik/konular");
   revalidatePath(`/admin/diagnostik/konular/${topicId}`);

@@ -9,6 +9,7 @@ import {
   createLesson, updateLesson, deleteLesson,
 } from "@/server/services/admin-topics.service";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
+import { errorText } from "@/lib/form-error";
 
 function formDataToObject(formData: FormData) {
   const obj: Record<string, unknown> = {};
@@ -23,7 +24,7 @@ export async function createTopicAction(examSlug: string, examTypeId: string, _p
     const topic = await createTopic(examTypeId, formDataToObject(formData));
     topicId = topic.id;
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath(`/admin/konu-anlatim/${examSlug}`);
   redirect(`/admin/konu-anlatim/${examSlug}/${topicId}`);
@@ -34,7 +35,7 @@ export async function updateTopicAction(examSlug: string, topicId: string, _prev
   try {
     await updateTopic(topicId, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath(`/admin/konu-anlatim/${examSlug}`);
   revalidatePath(`/admin/konu-anlatim/${examSlug}/${topicId}`);
@@ -62,7 +63,7 @@ export async function updateLessonAction(examSlug: string, topicId: string, less
   try {
     await updateLesson(lessonId, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath(`/admin/konu-anlatim/${examSlug}/${topicId}`);
   revalidatePath("/konu-anlatim");

@@ -10,6 +10,7 @@ import { addToCart } from "@/server/services/cart.service";
 import { getGroupSlot, enrollGroupSlotAndSeries } from "@/server/services/group-availability.service";
 import { enrollmentGrantsAccess } from "@/lib/diagnostics/access";
 import { sendTeacherMessage, replyToTeacherMessage } from "@/server/services/messages.service";
+import { errorText } from "@/lib/form-error";
 
 /**
  * "Gruba Katıl": students who already pay for the group are booked immediately; everyone else
@@ -57,7 +58,7 @@ export async function sendTeacherMessageAction(_state: MessageFormState, formDat
   try {
     await sendTeacherMessage(user.id, parsed.data.body, parsed.data.courseId ?? null);
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Mesaj gönderilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Mesaj gönderilemedi."))};
   }
   revalidatePath("/dashboard/mesajlar");
   return { status: "success", message: await localizeMessage("Mesajın öğretmenine iletildi. Yanıt geldiğinde bildirim alacaksın.")};

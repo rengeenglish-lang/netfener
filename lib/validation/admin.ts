@@ -1,5 +1,14 @@
 import { z } from "zod";
 import { isAcceptableVideoField } from "@/lib/lesson-video";
+import { toSlug } from "@/lib/slug";
+
+/** A URL slug; whatever is typed ("YDS Grup Kursu – Şubat") is turned into "yds-grup-kursu-subat" first. */
+function slugField(min: number, max: number) {
+  return z.preprocess(
+    (v) => (typeof v === "string" ? toSlug(v) : v),
+    z.string().min(min, `En az ${min} karakter olmalı (harf veya rakam).`).max(max).regex(/^[a-z0-9-]+$/, "Sadece küçük harf, rakam ve tire kullanın"),
+  );
+}
 
 export const testimonialSchema = z.object({
   studentName: z.string().trim().min(2).max(120),
@@ -15,7 +24,7 @@ export const testimonialSchema = z.object({
 
 export const blogPostSchema = z.object({
   title: z.string().trim().min(3).max(160),
-  slug: z.string().trim().min(3).max(160).regex(/^[a-z0-9-]+$/, "Sadece küçük harf, rakam ve tire kullanın"),
+  slug: slugField(3, 160),
   excerpt: z.string().trim().min(10).max(300),
   content: z.string().trim().min(20),
   coverImageUrl: z.string().trim().url().optional().or(z.literal("")),
@@ -28,7 +37,7 @@ export const blogPostSchema = z.object({
 
 export const blogCategorySchema = z.object({
   name: z.string().trim().min(2).max(80),
-  slug: z.string().trim().min(2).max(80).regex(/^[a-z0-9-]+$/, "Sadece küçük harf, rakam ve tire kullanın"),
+  slug: slugField(2, 80),
 });
 
 export const productCategoryEnum = z.enum(["PREP_GROUP", "MOCK_CAMP", "STUDY_PACKAGE", "TRANSLATION_SUPPORT", "BOOK", "PLAN"]);
@@ -38,7 +47,7 @@ export const deliveryFormatEnum = z.enum(["HYBRID", "RECORDED_ONLY", "LIVE_ONLY"
 export const bookFormatEnum = z.enum(["PDF", "PRINT", "PRINT_AND_PDF"]);
 
 export const productSchema = z.object({
-  slug: z.string().trim().min(3).max(160).regex(/^[a-z0-9-]+$/, "Sadece küçük harf, rakam ve tire kullanın"),
+  slug: slugField(3, 160),
   title: z.string().trim().min(3).max(160),
   subtitle: z.string().trim().max(160).optional().or(z.literal("")),
   category: productCategoryEnum,
@@ -55,7 +64,7 @@ export const productSchema = z.object({
   description: z.string().trim().optional().or(z.literal("")),
   // Course-only
   deliveryFormat: z.union([deliveryFormatEnum, z.literal("")]).optional(),
-  syllabusSummary: z.string().trim().max(500).optional().or(z.literal("")),
+  syllabusSummary: z.string().trim().max(2000).optional().or(z.literal("")),
   isSpeakingClub: z.coerce.boolean().default(false),
   // Plan-only
   planTier: z.union([planTierEnum, z.literal("")]).optional(),
@@ -86,7 +95,7 @@ export const topicDifficultyEnum = z.enum(["Kolay", "Orta", "Zor"]);
 
 export const examTopicSchema = z.object({
   name: z.string().trim().min(2).max(160),
-  slug: z.string().trim().min(2).max(160).regex(/^[a-z0-9-]+$/, "Sadece küçük harf, rakam ve tire kullanın"),
+  slug: slugField(2, 160),
   description: z.string().trim().max(2000).optional().or(z.literal("")),
   questionCount: z.coerce.number().int().min(0).optional().or(z.literal("")),
   category: z.union([topicCategoryEnum, z.literal("")]).optional(),
@@ -114,7 +123,7 @@ export const diagnosticTopicKindEnum = z.enum(["SKILL", "SUBSKILL", "TOPIC"]);
 export const examFamilyEnum = z.enum(["ACADEMIC_SKILLS", "TRANSLATION_GRAMMAR"]);
 
 export const diagnosticTopicSchema = z.object({
-  slug: z.string().trim().min(2).max(160).regex(/^[a-z0-9-]+$/, "Sadece küçük harf, rakam ve tire kullanın"),
+  slug: slugField(2, 160),
   name: z.string().trim().min(2).max(160),
   kind: diagnosticTopicKindEnum,
   examFamilies: z.array(examFamilyEnum).min(1),

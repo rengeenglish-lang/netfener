@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
 import { createStudyGoal, markStudyGoalReached, reportStudyGoalFailureReason } from "@/server/services/study-goals.service";
 import type { StudyGoalPeriodKind } from "@/lib/study-goal-periods";
+import { errorText } from "@/lib/form-error";
 
 export type StudyGoalItemInput =
   | { kind: "TOPIC"; examTopicId: string }
@@ -20,7 +21,7 @@ export async function createStudyGoalAction(period: StudyGoalPeriodKind, items: 
   try {
     await createStudyGoal(user.id, { period, items });
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Hedef kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Hedef kaydedilemedi."))};
   }
   revalidatePath("/dashboard/hedeflerim");
   revalidatePath("/dashboard/progress");
@@ -47,7 +48,7 @@ export async function reportStudyGoalFailureAction(goalId: string, reason: strin
   try {
     await reportStudyGoalFailureReason(user.id, { goalId, reason });
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath("/dashboard/hedeflerim");
   revalidatePath("/dashboard/progress");

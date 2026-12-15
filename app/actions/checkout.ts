@@ -20,6 +20,7 @@ import { guestCheckoutSchema } from "@/lib/validation/checkout";
 import { shippingAddressSchema, shippingTotalFor } from "@/lib/shipping";
 import { validateCouponForOrder, redeemCoupon } from "@/server/services/coupons.service";
 import { markOrderPaid } from "@/server/services/orders.service";
+import { errorText } from "@/lib/form-error";
 
 export type CheckoutFormState = { status: "idle" | "error"; message?: string };
 
@@ -45,7 +46,7 @@ export async function placeOrderAction(_prev: CheckoutFormState, formData: FormD
       deliveries: deliveries.map((item) => ({ ...item, liveStartsAt: item.liveStartsAt?.toISOString() ?? null })),
       documents: ["mesafeli-satis-sozlesmesi", "on-bilgilendirme-formu", "iade-politikasi"].map((key) => ({ key, title: legal.documents[key].title, body: legal.documents[key].body, sections: legal.documents[key].sections ?? [], draft: legal.documents[key].draft !== false })),
     };
-  } catch (error) { return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Sipariş onaylarını kontrol edin.")}; }
+  } catch (error) { return { status: "error", message: await localizeMessage(errorText(error, "Sipariş onaylarını kontrol edin."))}; }
 
   const blocked = await db.product.count({ where: { id: { in: cart.items.map((item) => item.productId) }, OR: [{ isPublished: false }, { course: { curriculumKey: { not: null } } }, { slug: "platform-premium-subscription" }] } });
   if (blocked) return { status: "error", message: await localizeMessage("Sepetinizde satışa uygun olmayan ürün var. Programlar için üyelik ödeme akışını kullanın.")};

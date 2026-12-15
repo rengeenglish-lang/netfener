@@ -3,6 +3,7 @@ import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
 import { saveLegalContent } from "@/server/services/legal-content.service";
+import { errorText } from "@/lib/form-error";
 export type LegalEditorState = { message: string; ok?: boolean; revision?: number };
 export async function saveLegalContentAction(_previous: LegalEditorState, form: FormData): Promise<LegalEditorState> {
   const actor = await getAuthContext();
@@ -14,5 +15,5 @@ export async function saveLegalContentAction(_previous: LegalEditorState, form: 
     revalidatePath("/admin/legal");
     if (form.get("operation") === "PUBLISH") { revalidatePath("/legal/[doc]", "page"); revalidatePath("/checkout"); }
     return { message: await localizeMessage(form.get("operation") === "PUBLISH" ? "Yayımlandı. Yeni metin sitede ve yeni siparişlerde kullanılacak." : "Taslak kaydedildi. Sitedeki yayımlanmış metin değişmedi."), ok: true, revision: result.revision };
-  } catch (error) { return { message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")}; }
+  } catch (error) { return { message: await localizeMessage(errorText(error, "Kaydedilemedi."))}; }
 }

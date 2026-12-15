@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/server/auth/context";
 import { createTestimonial, updateTestimonial, deleteTestimonial } from "@/server/services/admin-testimonials.service";
+import { errorText } from "@/lib/form-error";
 
 export type AdminFormState = { status: "idle" | "error"; message?: string };
 
@@ -21,7 +22,7 @@ export async function createTestimonialAction(_prev: AdminFormState, formData: F
   try {
     await createTestimonial(formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath("/admin/testimonials");
   redirect("/admin/testimonials");
@@ -32,7 +33,7 @@ export async function updateTestimonialAction(id: string, _prev: AdminFormState,
   try {
     await updateTestimonial(id, formDataToObject(formData));
   } catch (error) {
-    return { status: "error", message: await localizeMessage(error instanceof Error ? error.message : "Kaydedilemedi.")};
+    return { status: "error", message: await localizeMessage(errorText(error, "Kaydedilemedi."))};
   }
   revalidatePath("/admin/testimonials");
   redirect("/admin/testimonials");
