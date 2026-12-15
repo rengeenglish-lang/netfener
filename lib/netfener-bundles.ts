@@ -62,9 +62,9 @@ export const NETFENER_BUNDLES = [
   {
     slug: "set-netfener-kutuphanesi",
     title: "Netfener Kütüphanesi",
-    subtitle: "Yedi kitabın tamamı",
+    subtitle: "8 kitaplık çalışma seti",
     description:
-      "Netfener'in bütün e-kitapları: gramer, kelime, iki ciltlik paragraf serisi ve üç YÖKDİL alan kitabı. Toplam 945 sayfa.",
+      "Gramer, kelime, phrasal verbs, iki ciltlik paragraf serisi ve üç YÖKDİL alan kitabı bir arada. Toplam 1.204 sayfa.",
     // The books the library was priced with. Later books (the prepositions book, the deneme
     // sets) are sold on their own; adding them here would change an already-priced bundle.
     books: [
@@ -107,4 +107,5 @@ export const BUNDLE_EN: Record<string, { title: string; subtitle: string; descri
   "set-yokdil-fen": { title: "YÖKDİL Science Set", subtitle: "Field book + Vocabulary + Reading", description: "For natural sciences candidates: the language of scientific texts, academic vocabulary work and deciding in reading questions." },
   "set-yokdil-sosyal": { title: "YÖKDİL Social Set", subtitle: "Field book + Vocabulary + Reading", description: "For social sciences candidates: claims and evidence in social texts, academic vocabulary work and reading decisions." },
   "set-yds-10-deneme": { title: "10 Original YDS Mocks", subtitle: "YDS Mocks Set 1 + Set 2", description: "10 full mocks in the YDS format and 800 original questions: both sets, with an answer sheet for each mock, answer keys and a Turkish solution for every question." },
+  "set-netfener-kutuphanesi": { title: "Netfener Library", subtitle: "8-book study set", description: "Grammar, vocabulary, phrasal verbs, the two-volume reading series and three YÖKDİL field books together. 1,204 pages in total." },
 };

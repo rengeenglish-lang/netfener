@@ -55,7 +55,10 @@ test("download endpoint enforces access before reading files and serves the exac
       if (name === "node:fs/promises") return { readFile: async (file: string) => { reads++; return fs.readFile(file); } };
       if (name === "node:path") return path;
       if (name === "@/server/auth/context") return { getAuthContext: async () => signedIn ? { id: "test-user" } : null };
-      if (name === "@/server/services/ebooks.service") return { hasPurchasedEbook: async () => entitled };
+      if (name === "@/server/services/ebooks.service") return { canDownloadEbookPdf: async () => entitled };
+      if (name === "@/lib/netfener-ebook-promo") return { isEbookFreePromoActive: () => false };
+      if (name === "@/server/env") return { getSiteUrl: () => "https://example.test" };
+      if (name === "@/lib/ebook-review-reward") return {};
       if (name === "@/lib/netfener-ebooks") return { findNetfenerEbook };
       throw new Error(`Unexpected dependency: ${name}`);
     },
@@ -90,6 +93,7 @@ test("purchase entitlement requires this account, this book and a paid order", a
     if (name === "@/lib/netfener-ebooks") return { NETFENER_EBOOKS, findNetfenerEbook };
     if (name === "@/lib/netfener-bundles") return { NETFENER_BUNDLES, bundlesContainingEbook };
     if (name === "@/lib/netfener-ebook-editions") return { EBOOK_EDITIONS, editionSlug, slugsGranting };
+    if (["@/server/services/plan-quotas.service", "@/lib/netfener-ebook-promo", "./ebook-review-reward.service"].includes(name)) return {};
     if (name === "@/server/db") return { db: { orderItem: { findFirst: async ({ where }: { where: { order: { userId: string; status: string }; product: { slug: { in: string[] }; category: string } } }) =>
       order.userId === where.order.userId && order.status === where.order.status && where.product.slug.in.includes(order.slug) && order.category === where.product.category ? { id: "paid-item" } : null,
     } } };
@@ -137,6 +141,7 @@ test("bundles list real books and a bundle purchase unlocks each of them", async
     if (name === "@/lib/netfener-ebooks") return { NETFENER_EBOOKS, findNetfenerEbook };
     if (name === "@/lib/netfener-bundles") return { NETFENER_BUNDLES, bundlesContainingEbook };
     if (name === "@/lib/netfener-ebook-editions") return { EBOOK_EDITIONS, editionSlug, slugsGranting };
+    if (["@/server/services/plan-quotas.service", "@/lib/netfener-ebook-promo", "./ebook-review-reward.service"].includes(name)) return {};
     if (name === "@/server/db") return { db: { orderItem: { findFirst: async ({ where }: { where: { product: { slug: { in: string[] } } } }) =>
       where.product.slug.in.includes(owned) ? { id: "paid-bundle" } : null } } };
     throw new Error(name);
@@ -235,13 +240,13 @@ test("page images are gated per book, and the online edition is what unlocks the
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
   let signedIn = false;
   let entitled = false;
-  const asked: { slug: string; edition: string }[] = [];
+  const asked: { user: string | undefined; slug: string }[] = [];
   const rendered: { slug: string; page: number }[] = [];
   const image = new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3]);
   const exported: { GET?: (request: Request, context: { params: Promise<{ slug: string; page: string }> }) => Promise<Response> } = {};
   vm.runInNewContext(code, { exports: exported, Response, Uint8Array, String, Number, require(name: string) {
     if (name === "@/server/auth/context") return { getAuthContext: async () => signedIn ? { id: "test-user" } : null };
-    if (name === "@/server/services/ebooks.service") return { hasEbookAccess: async (_user: string, slug: string, edition: string) => { asked.push({ slug, edition }); return entitled; } };
+    if (name === "@/server/services/ebooks.service") return { canReadEbookOnline: async (user: string | undefined, slug: string) => { asked.push({ user, slug }); return Boolean(user && entitled); } };
     if (name === "@/server/services/ebook-pages.service") return { renderEbookPage: async (slug: string, page: number) => {
       // the real service refuses a page outside the book, and the route must turn that into a 404
       if (!Number.isInteger(page) || page < 1 || page > 135) throw new Error("Page out of range");
@@ -259,7 +264,7 @@ test("page images are gated per book, and the online edition is what unlocks the
   assert.equal((await get("paragrafin-isigini-yak", "1")).status, 403);
   // nothing is rasterised for a visitor who has not bought the book
   assert.deepEqual(rendered, []);
-  assert.deepEqual(asked, [{ slug: "paragrafin-isigini-yak", edition: "online" }]);
+  assert.deepEqual(asked, [{ user: undefined, slug: "paragrafin-isigini-yak" }, { user: "test-user", slug: "paragrafin-isigini-yak" }]);
 
   entitled = true;
   const response = await get("paragrafin-isigini-yak", "7");
