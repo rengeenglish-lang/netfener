@@ -7,7 +7,13 @@
 export type CambridgeLevel = "starters" | "movers" | "flyers" | "key" | "preliminary";
 
 /** A picture drawn with emoji on a coloured card, so no image files are needed. */
-export type Pic = { e: string; label?: string };
+export type PictureArt = {
+  src: string;
+  sheetWidth: number;
+  sheetHeight: number;
+  crop: { x: number; y: number; width: number; height: number };
+};
+export type Pic = { e: string; label?: string; art?: PictureArt };
 
 /** A scene: emoji placed on a background at x/y percentages (0–100). */
 export type Scene = { bg: "park" | "room" | "beach" | "kitchen" | "classroom" | "street" | "garden" | "farm"; items: { e: string; x: number; y: number; size?: number; /** letter shown on the item, for listening tasks */ tag?: string }[] };
