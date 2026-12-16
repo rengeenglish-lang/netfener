@@ -88,3 +88,22 @@ test("every grammar lesson has a guide-ready shape and ten valid questions", () 
     }
   }
 });
+
+test("every daily story is complete at all six levels", () => {
+  const ids = new Set<string>();
+  for (const lesson of practiceLessons) {
+    assert.ok(!ids.has(lesson.id), `duplicate story ${lesson.id}`); ids.add(lesson.id);
+    for (const level of LEVELS) {
+      const content = lesson.levels[level];
+      assert.ok(content, `${lesson.id} is missing ${level}`);
+      assert.ok(content.paragraphs.length >= 3 && content.paragraphs.length <= 4, `${lesson.id} ${level}`);
+      assert.equal(content.vocabulary.length, 5, `${lesson.id} ${level}`);
+      assert.equal(content.questions.length, 10, `${lesson.id} ${level}`);
+      assert.equal(content.sentences.length, 5, `${lesson.id} ${level}`);
+      for (const question of content.questions) {
+        assert.ok(question.answer >= 0 && question.answer < question.options.length, `${lesson.id} ${level}: ${question.prompt}`);
+        assert.equal(new Set(question.options).size, question.options.length, `${lesson.id} ${level}: repeated option in "${question.prompt}"`);
+      }
+    }
+  }
+});

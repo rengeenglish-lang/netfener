@@ -1,6 +1,7 @@
 import "server-only";
 import { a1b2Content } from "./a1-b2-content";
 import { c1c2Content } from "./c1-c2-content";
+import { moreStories } from "./stories-more";
 
 export type PracticeLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 
@@ -473,7 +474,10 @@ const baseLessons: Array<Omit<PracticeLesson, "levels"> & { levels: Record<"A2" 
   },
 ];
 
-export const practiceLessons: PracticeLesson[] = baseLessons.map((lesson) => ({
-  ...lesson,
-  levels: { ...lesson.levels, ...a1b2Content[lesson.id], ...c1c2Content[lesson.id] },
-}));
+export const practiceLessons: PracticeLesson[] = [
+  ...baseLessons.map((lesson) => ({
+    ...lesson,
+    levels: { ...lesson.levels, ...a1b2Content[lesson.id], ...c1c2Content[lesson.id] },
+  })),
+  ...moreStories,
+];
