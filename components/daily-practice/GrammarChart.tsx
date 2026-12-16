@@ -1,5 +1,6 @@
 import type { GrammarLesson } from "@/lib/daily-practice/curriculum";
 import styles from "./daily-practice.module.css";
+import { ListenButton } from "./speech";
 
 /** Renders *target* words in bold; everything else stays plain text. */
 function Marked({ text }: { text: string }) {
@@ -29,6 +30,7 @@ export default function GrammarChart({ lesson, number, locale }: { lesson: Gramm
             <span className={styles.chartLabel} aria-hidden="true">({letter})</span>
             {incorrect && <span className={styles.chartWrong}>{tr ? "YANLIŞ:" : "INCORRECT:"}</span>}
             <span><Marked text={text}/></span>
+            {!incorrect && <ListenButton compact text={text} locale={locale} />}
           </p>;
         })}</div>
         <p className={styles.chartNote}><Marked text={row.note}/></p>

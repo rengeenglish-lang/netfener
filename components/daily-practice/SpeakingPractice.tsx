@@ -2,6 +2,7 @@
 
 import { Check, Mic, ShieldCheck, Square, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { ListenButton, PronunciationCheck } from "./speech";
 
 type SpeakingPracticeProps = {
   sentences: string[];
@@ -175,7 +176,7 @@ export function SpeakingPractice({ sentences, locale, completed, onComplete }: S
         <div className="flex items-start gap-4">
           <span className={`grid size-10 shrink-0 place-items-center rounded-xl text-sm font-black ${done ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`} aria-label={done ? (tr ? "Tamamlandı" : "Completed") : undefined}>{done ? <Check size={21} aria-hidden="true"/> : index + 1}</span>
           <div className="min-w-0 flex-1">
-            <h3 id={`speaking-sentence-${index}`} lang="en" className="text-lg font-bold leading-8 text-slate-900">{sentence}</h3>
+            <h3 id={`speaking-sentence-${index}`} lang="en" className="flex items-start gap-2 text-lg font-bold leading-8 text-[color:var(--foreground)]"><span className="flex-1">{sentence}</span><ListenButton compact text={sentence} locale={locale} /></h3>
             <div className="mt-4 flex flex-wrap gap-2">
               {isActive ? <button type="button" onClick={finishRecording} className={`${buttonClass} border-rose-600 bg-rose-600 text-white hover:bg-rose-700`}><Square size={15} fill="currentColor" aria-hidden="true"/>{tr ? "Durdur" : "Stop"} · {seconds}s</button>
                 : isRequesting ? <button type="button" onClick={cancelRequest} className={`${buttonClass} border-[color:var(--border)] bg-[color:var(--accent-soft)] text-[color:var(--foreground)]`}>{tr ? "Mikrofon bekleniyor · İptal" : "Waiting for microphone · Cancel"}</button>
@@ -183,6 +184,7 @@ export function SpeakingPractice({ sentences, locale, completed, onComplete }: S
               {recordings[index] && <button type="button" onClick={() => deleteRecording(index)} disabled={recordingBusy} aria-label={`${tr ? "Kaydı sil" : "Delete recording"} ${index + 1}`} className={`${buttonClass} border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-700`}><Trash2 size={17} aria-hidden="true"/>{tr ? "Sil" : "Delete"}</button>}
               <button type="button" onClick={() => onComplete(index)} disabled={recordingBusy || done} aria-pressed={done} className={`${buttonClass} ${done ? "border-emerald-200 bg-emerald-50 text-emerald-700 disabled:opacity-100" : "border-slate-200 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"}`}><Check size={17} aria-hidden="true"/>{done ? (tr ? "Çalışıldı" : "Practised") : (tr ? "Çalıştım" : "Mark practised")}</button>
             </div>
+            <div className="mt-4"><PronunciationCheck target={sentence} locale={locale} /></div>
             {isActive && <p role="status" className="mt-3 text-sm font-semibold text-rose-700">{tr ? "Mikrofon açık. Şimdi cümleyi sesli oku." : "Microphone is on. Read the sentence aloud now."}</p>}
             {recordings[index] && <div className="mt-4 rounded-xl bg-slate-50 p-3"><p className="mb-2 text-sm font-semibold text-slate-600">{tr ? "Senin kaydın" : "Your recording"}</p><audio controls preload="metadata" src={recordings[index]} ref={(element) => { players.current[index] = element; }} aria-label={`${tr ? "Kaydı oynat" : "Play your recording"} ${index + 1}`} onPlay={(event) => { if (recordingBusy) { event.currentTarget.pause(); return; } pausePlayers(index); }} className="h-11 w-full"/></div>}
           </div>

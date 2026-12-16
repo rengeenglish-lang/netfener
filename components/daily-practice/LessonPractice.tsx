@@ -19,6 +19,7 @@ import ZoomBox from "./ZoomBox";
 import { LessonPager, LessonSteps, StepMarker, neighbours } from "./LessonFlow";
 import { useSavedPractice } from "./useSavedPractice";
 import styles from "./daily-practice.module.css";
+import { ListenButton } from "./speech";
 
 const isAnswers = (value: unknown): value is number[] => Array.isArray(value) && value.length <= 50 && value.every(item => Number.isInteger(item) && item >= 0 && item < 4);
 
@@ -103,7 +104,7 @@ function VocabularyDetail({ lesson, locale, level, userId }: { lesson: Vocabular
       <div className={styles.sectionHeading}><p className={styles.kicker}>{level} · {lesson.module || (tr ? "Kelime bilgisi" : "Vocabulary")}</p><button className={styles.secondary} aria-pressed={cover} onClick={() => setCover(!cover)}>{cover ? (tr ? "Anlamları göster" : "Show meanings") : (tr ? "Anlamları gizle" : "Cover meanings")}</button></div>
       <h2 className={styles.storyTitle} lang="en">{lesson.title}</h2><Focus lesson={lesson} locale={locale} />
       <div className={styles.flashcardGrid}>{lesson.words.map(word => <article key={word.word} className={styles.flashcard}>
-        <h3 lang="en">{word.word}</h3>
+        <h3 lang="en" className="flex items-center justify-between gap-2">{word.word}<ListenButton compact text={[word.word, word.example]} locale={locale} /></h3>
         <details key={`${word.word}:${cover}`} open={!cover}><summary>{tr ? "Anlam ve örnek" : "Meaning & example"}</summary><p lang="en">{word.meaning}</p><blockquote lang="en">{word.example}</blockquote></details>
       </article>)}</div>
     </section>

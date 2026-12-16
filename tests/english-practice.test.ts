@@ -23,3 +23,15 @@ test("the practice studio links stay inside Netfener and carry Netfener branding
     assert.doesNotMatch(text, /\b(?:bg|text|border)-(?:indigo|violet|purple|nova)\b|-(?:indigo|violet|purple)-\d/, `${file} still uses the old purple palette`);
   }
 });
+
+test("pronunciation check matches the words that were heard, in order", async () => {
+  const { comparePronunciation, wordsOf, speakable } = await import("../lib/daily-practice/pronunciation");
+  assert.deepEqual(wordsOf("I've got *two* tickets — it's great!"), ["i've", "got", "2", "tickets", "it's", "great"]);
+  assert.equal(speakable("INCORRECT: She *go* home."), "She go home.");
+  const perfect = comparePronunciation("It's raining in London today.", "it is raining in london today");
+  assert.equal(perfect.score, 100);
+  const partial = comparePronunciation("She walks to school every morning.", "she works to school every morning");
+  assert.deepEqual(partial.matched, [true, false, true, true, true, true]);
+  assert.equal(partial.score, 83);
+  assert.equal(comparePronunciation("Good morning", "").score, 0);
+});
