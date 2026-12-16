@@ -37,6 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/esol` },
     ...LEVELS.map((level) => ({ url: `${base}/esol/${level.id}` })),
     { url: `${base}/sozluk` },
+    { url: `${base}/ingilizce-pratik` },
     { url: `${base}/thesaurus` },
   ];
 

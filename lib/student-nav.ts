@@ -1,4 +1,4 @@
-import {
+import { Mic,
   Award,
   Bell,
   BookOpen,
@@ -121,6 +121,7 @@ export function studentSections(examFamily: ExamFamily | null, locale: "tr" | "e
       desc: "Sözlük, thesaurus, kaynaklar, puan hesaplama",
       icon: Wrench,
       items: [
+        { href: "/ingilizce-pratik", label: "İngilizce pratik", desc: "A1–C2 hikâye, dil bilgisi, kelime, konuşma ve kelime oyunları.", icon: Mic },
         { href: "/sozluk", label: "Sözlük", desc: "İngilizce kelimelerin Türkçe karşılıklarını ve örneklerini bul.", icon: Languages },
         { href: "/thesaurus", label: "Thesaurus", desc: "Eş ve zıt anlamlı kelimeleri örneklerle bul.", icon: WholeWord },
         { href: "/kaynaklar/e-kitaplar", label: "Kaynaklar", desc: "Ücretsiz ve ücretli çalışma materyalleri.", icon: ShoppingBag },
@@ -183,6 +184,7 @@ const ITEM_EN: Record<string, [string, string]> = {
   "/dashboard/sinavlarim": ["My Exams", "The exams you are preparing for and your target score."],
   "/dashboard/hedeflerim": ["Goal History", "Your earlier goals and the results you reached."],
   "/dashboard/sertifikalarim": ["My Certificates", "Download the certificates you earned."],
+  "/ingilizce-pratik": ["English practice", "A1–C2 stories, grammar, vocabulary, speaking and word games."],
   "/sozluk": ["Dictionary", "Find Turkish meanings and examples of English words."],
   "/thesaurus": ["Thesaurus", "Find synonyms and antonyms with examples."],
   "/kaynaklar/e-kitaplar": ["Resources", "Free and paid study materials."],

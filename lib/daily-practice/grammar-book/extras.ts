@@ -1,0 +1,140 @@
+import type { ExtendedGrammarLesson } from "../learning-types";
+import { gb, q } from "./helpers";
+
+// Original chart-style lessons that close the last small gaps in the core syllabus.
+export const a2BookGrammarExtras: ExtendedGrammarLesson[] = [
+  gb({
+    id: "a2-parallel-verbs", title: "I cooked and cleaned: parallel verbs", module: "Days and experiences",
+    canDo: "I can join two or more actions with and or or without changing the verb form by mistake.",
+    task: "Describe your evening yesterday and your plans for tonight. Join at least two verbs with and in each sentence.",
+    rule: "When and or or joins two or more verbs with the same subject, the verbs normally use the same form. Do not repeat the subject or a helping verb such as will, am or have before the second verb. If the tense really changes, write two separate clauses with their own subjects.",
+    rows: [
+      [["Yesterday I *cooked* dinner and *washed* the dishes."], "Both verbs in the simple past."],
+      [["Tomorrow I *will visit* my aunt and *take* her some flowers."], "will is not repeated before the second verb."],
+      [["She *is sitting* at her desk and *writing* an email."], "is is not repeated: is sitting and (is) writing."],
+      [["INCORRECT: I opened the door and look outside."], "Keep the same form: opened … and looked."],
+    ],
+    mistake: "Check the second verb in a list: She gets up, has breakfast and leaves at eight (all with -s).",
+    directions: "Choose the verb form that is parallel with the first verb.",
+    questions: [
+      q("Last night we went to a café and ___ some cake.", ["eat", "ate", "eating", "eats"], 1, "Past + past: went … and ate."),
+      q("Every morning he makes coffee and ___ the news.", ["read", "reading", "reads", "is reading"], 2, "He makes … and reads."),
+      q("Next week I'll call the bank and ___ the problem.", ["explain", "explained", "will explaining", "explaining"], 0, "will call … and (will) explain."),
+      q("The children are playing and ___ loudly.", ["laugh", "laughed", "laughing", "laughs"], 2, "are playing … and (are) laughing."),
+      q("Which sentence is correct?", ["She cleaned the room and puts the books away.", "She cleaned the room and put the books away.", "She cleaned the room and putting the books away.", "She cleans the room and put the books away."], 1, "cleaned … and put (both past)."),
+    ],
+  }),
+  gb({
+    id: "a2-what-do-meaning", title: "What does it mean? How do you say…?", module: "People and arrangements",
+    canDo: "I can ask about the meaning, spelling and pronunciation of words, and about what people are doing.",
+    task: "Write four questions you can ask your teacher about new words, and two questions about what someone is doing.",
+    rule: "Use What does … mean? to ask about the meaning of a word. Use How do you spell …? and How do you say … in English? for spelling and translation. To ask about activities, use what plus a form of do: What do you do? (your job or routine), What are you doing? (now), What did you do? (in the past).",
+    rows: [
+      [["What does *'tidy'* mean?  — It means clean and in order.", "INCORRECT: What means 'tidy'?"], "What does + word + mean?"],
+      [["How do you *spell* 'necessary'?", "How do you *say* 'kitap' in English?"], "Spelling and translation."],
+      [["What *do* you *do*?  — I'm a nurse."], "Job or routine: What do you do?"],
+      [["What *are* you *doing*?  — I'm cooking.", "What *did* you *do* last night?"], "Now: are … doing. Past: did … do."],
+    ],
+    mistake: "After does, use the base verb mean: What does it mean? not What does it means?",
+    directions: "Choose the correct question.",
+    questions: [
+      q("You see the word 'borrow'. You ask:", ["What means borrow?", "What does borrow mean?", "What does borrow means?", "What is mean borrow?"], 1, "What does + word + mean?"),
+      q("You want to know someone's job. You ask:", ["What are you doing?", "What do you do?", "What you do?", "What did you do?"], 1, "What do you do? = your job."),
+      q("Your friend is busy in the kitchen. You ask:", ["What do you do?", "What are you doing?", "What you are doing?", "What does you do?"], 1, "Activity now: What are you doing?"),
+      q("___ you spell your surname?", ["How do", "What do", "How does", "What does"], 0, "How do you spell …?"),
+      q("___ you do at the weekend?", ["What did", "What does", "What do did", "How did"], 0, "Past activity: What did you do?"),
+    ],
+    mode: "interaction",
+  }),
+  gb({
+    id: "a2-to-for-purpose", title: "To buy bread, for some bread: purpose", module: "Food and shopping",
+    canDo: "I can explain why I go somewhere or do something.",
+    task: "Explain five errands you did this week: where you went and why, using to and for.",
+    rule: "Use to plus a base verb to explain why someone does something: I went to the shop to buy milk. Use for plus a noun to name the thing you want or the purpose: I went to the shop for milk. Do not use for before a base verb. In order to is a more formal way to express the same purpose.",
+    rows: [
+      [["I went to the bakery *to buy* bread."], "to + base verb."],
+      [["I went to the bakery *for* bread."], "for + noun."],
+      [["She studies hard *in order to* pass the exam."], "in order to = to (more formal)."],
+      [["INCORRECT: I came here for study English.", "INCORRECT: I came here for to study English."], "Before a verb, use to: I came here to study English."],
+    ],
+    mistake: "Never use for + to + verb. Say I saved money to buy a bike.",
+    directions: "Choose to or for.",
+    questions: [
+      q("I called the restaurant ___ book a table.", ["for", "to", "for to", "for book"], 1, "to + base verb."),
+      q("We stopped at a café ___ a coffee.", ["to", "for", "for to", "in order"], 1, "for + noun."),
+      q("He went to the library ___ some books.", ["to borrow", "for borrow", "for to borrow", "borrowing"], 0, "to + base verb."),
+      q("She's saving money ___ a new laptop.", ["for", "to", "in order", "for to"], 0, "for + noun."),
+      q("Which sentence is correct?", ["I'm here for learning Turkish.", "I'm here to learn Turkish.", "I'm here for to learn Turkish.", "I'm here for learn Turkish."], 1, "Purpose with a verb: to learn."),
+    ],
+  }),
+  gb({
+    id: "a2-why-dont-suggestions", title: "Why don't we…? How about…?", module: "Free time and wellbeing",
+    canDo: "I can make, accept and refuse suggestions in different ways.",
+    task: "Plan a weekend with a friend: make three suggestions with different patterns and reply to each.",
+    rule: "Make friendly suggestions with Let's plus a base verb, Why don't we or Why don't you plus a base verb, and How about or What about plus an -ing form or a noun. Why don't you…? is a suggestion, not a real question about a reason. Reply with That's a good idea, Sure, or I'd rather not.",
+    rows: [
+      [["*Let's* go to the cinema."], "Let's + base verb."],
+      [["*Why don't we* eat outside?", "*Why don't you* call her?"], "Why don't we/you + base verb (a suggestion)."],
+      [["*How about* going for a walk?", "*What about* pizza tonight?"], "How about / What about + -ing or noun."],
+      [["INCORRECT: How about go for a walk?"], "After how about, use -ing."],
+    ],
+    mistake: "Why don't we…? needs a question mark even though it is a suggestion: Why don't we meet at six?",
+    directions: "Choose the correct form for each suggestion.",
+    questions: [
+      q("How about ___ a picnic on Saturday?", ["have", "having", "to have", "had"], 1, "How about + -ing."),
+      q("Why don't we ___ the train instead?", ["take", "taking", "to take", "took"], 0, "Why don't we + base verb."),
+      q("You look tired. ___ go to bed early?", ["Why don't you", "How about you", "Let's you", "What about"], 0, "A suggestion for one person."),
+      q("Let's ___ dinner together.", ["to cook", "cooking", "cook", "cooked"], 2, "Let's + base verb."),
+      q("What about ___ Italian restaurant?", ["go", "the new", "going the", "to go"], 1, "What about + noun phrase."),
+    ],
+    mode: "interaction",
+  }),
+];
+
+export const b1BookGrammarExtras: ExtendedGrammarLesson[] = [
+  gb({
+    id: "b1-who-whom-agreement", title: "Who, whom and verb agreement in clauses", module: "Community action",
+    canDo: "I can choose who or whom and make the verb in a relative clause agree with the right noun.",
+    task: "Describe four volunteers in your community, using who for subjects and whom or that for objects.",
+    rule: "Use who when the pronoun is the subject of the adjective clause. Whom is the object form; it is formal, and in everyday English people use who, that or nothing instead. The verb in a subject clause agrees with the noun the pronoun refers to: a person who lives, people who live.",
+    rows: [
+      [["The volunteer *who organises* the market is very busy."], "who = subject (the volunteer organises)."],
+      [["The volunteer *whom* I met was friendly. (formal)", "The volunteer *(who/that)* I met was friendly."], "whom = object; everyday English: who, that or Ø."],
+      [["The *man* who *lives* next door …", "The *people* who *live* next door …"], "The verb agrees with the noun before who."],
+      [["She is one of the *students* who *have* won a prize."], "Here who refers to students (plural)."],
+      [["INCORRECT: The person whom called me was polite."], "Subject position needs who."],
+    ],
+    mistake: "Use whom only after a preposition or as an object in formal writing: the person to whom I wrote.",
+    directions: "Choose the correct pronoun or verb.",
+    questions: [
+      q("The doctor ___ treated my father is very experienced.", ["who", "whom", "whose", "which"], 0, "Subject of treated: who."),
+      q("Formal: The candidate ___ we interviewed has accepted the job.", ["whom", "who's", "whose", "which"], 0, "Object in formal English: whom."),
+      q("The children who ___ in this street play outside every day.", ["lives", "live", "living", "is living"], 1, "who refers to children (plural)."),
+      q("The woman who ___ the bakery is my aunt.", ["own", "owns", "owning", "are owning"], 1, "who refers to one woman."),
+      q("Which sentence is correct?", ["The man whom helped us was kind.", "The man who helped us was kind.", "The man who he helped us was kind.", "The man which helped us was kind."], 1, "Subject: who."),
+    ],
+  }),
+  gb({
+    id: "b1-noun-clauses-be", title: "Do you know who that man is?", module: "Digital connections",
+    canDo: "I can ask politely about people and things with who, what and whose + be inside a sentence.",
+    task: "Write four polite questions about people and objects in a photo, starting with Do you know … or I wonder ….",
+    rule: "In a noun clause that begins with who, what or whose, put the subject before the verb be: Do you know who that man is? When the question word itself is the subject, the order does not change: Who is at the door? → Do you know who is at the door? Decide whether the noun after be is the real subject.",
+    rows: [
+      [["Who *is that man*?", "→ Do you know who *that man is*?"], "Subject (that man) before be."],
+      [["What *is the problem*?", "→ I don't know what *the problem is*."], "Subject (the problem) before be."],
+      [["Whose *bag is this*?", "→ Tell me whose bag *this is*."], "whose + noun, then subject + be."],
+      [["Who *is* at the door?", "→ I wonder who *is* at the door."], "who is the subject: no change in order."],
+      [["INCORRECT: Do you know what is his name?"], "Correct: Do you know what his name is?"],
+    ],
+    mistake: "Move be to the end when it follows a separate subject: I can't remember where the car park is.",
+    directions: "Choose the correct noun clause.",
+    questions: [
+      q("Do you know ___?", ["who that woman is", "who is that woman", "that woman is who", "who that woman"], 0, "Subject before be."),
+      q("I'm not sure ___.", ["what the answer is", "what is the answer", "the answer what is", "what answer is it"], 0, "Subject (the answer) before be."),
+      q("Can you tell me ___?", ["whose car this is", "whose car is this", "whose is this car", "this car whose is"], 0, "whose car + subject + be."),
+      q("I wonder ___ in the meeting room.", ["who is", "who", "is who", "who are is"], 0, "who is the subject here, so no change."),
+      q("Which sentence is correct?", ["Do you know what time is it?", "Do you know what time it is?", "Do you know what is time?", "Do you know time what it is?"], 1, "what time + it + is."),
+    ],
+    mode: "interaction",
+  }),
+];

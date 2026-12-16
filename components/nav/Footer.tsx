@@ -77,6 +77,7 @@ export async function Footer() {
             <li><Link href="/tools/exam-calendar" className="transition hover:text-white">{t(locale, "ÖSYM Sınav Takvimi", "ÖSYM Exam Calendar")}</Link></li>
             <li><Link href="/tools/free-resources" className="transition hover:text-white">{t(locale, "Ücretsiz Kaynaklar", "Free Resources")}</Link></li>
             <li><Link href="/blog" className="transition hover:text-white">Blog</Link></li>
+            <li><Link href="/ingilizce-pratik" className="transition hover:text-white">{t(locale, "İngilizce Pratik", "English Practice")}</Link></li>
             <li><Link href="/grammar" className="transition hover:text-white">{t(locale, "İngilizce Gramer", "English Grammar")}</Link></li>
           </ul>
         </div>
