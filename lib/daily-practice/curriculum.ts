@@ -2,6 +2,7 @@ import "server-only";
 import type { PracticeLevel, PracticeQuestion, PracticeVocabulary } from "./content";
 import type { FormGuide, GrammarChart, LessonFocus, WritingTask } from "./learning-types";
 import { extraReadingByLevel } from "./reading";
+import { moreReadingByLevel } from "./reading-more";
 import { bookGrammarByLevel } from "./grammar-book";
 import { coreExtraQuestions } from "./grammar-book/core-extra";
 import { moreGrammarQuestions } from "./grammar-book/more";
@@ -116,7 +117,7 @@ export const writingTasks = mapLevels<WritingTask[]>(level => [{
   task: writingLessons[level].prompt, mode: "production",
 }, ...expansionByLevel[level].writing]);
 export const speakingTasks = mapLevels(level => expansionByLevel[level].speaking);
-export const readingLessons = mapLevels(level => [...expansionByLevel[level].reading, ...extraReadingByLevel[level]]);
+export const readingLessons = mapLevels(level => [...expansionByLevel[level].reading, ...extraReadingByLevel[level], ...moreReadingByLevel[level]]);
 /** Unpublished text drafts. Listening will return with the future Azure audio integration. */
 export const listeningDrafts = mapLevels(level => expansionByLevel[level].listening);
 export const learningContentCounts = mapLevels(level => ({
