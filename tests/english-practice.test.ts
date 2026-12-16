@@ -52,3 +52,22 @@ test("every reading lesson is well formed and has a unique id", () => {
     }
   }
 });
+
+test("writing models fit their word limits and speaking tasks are complete", () => {
+  const count = (text: string) => text.split(/\s+/).filter(Boolean).length;
+  for (const level of LEVELS) {
+    const ids = new Set<string>();
+    for (const task of writingTasks[level]) {
+      assert.ok(!ids.has(task.id), `duplicate ${task.id}`); ids.add(task.id);
+      if (task.id.includes("-more-")) {
+        const words = count(task.model);
+        assert.ok(words >= task.minWords * 0.9 && words <= task.maxWords * 1.1, `${task.id}: model has ${words} words, limits ${task.minWords}–${task.maxWords}`);
+        assert.ok(task.checklist.length >= 4, task.id);
+      }
+    }
+    for (const task of speakingTasks[level]) {
+      assert.ok(!ids.has(task.id), `duplicate ${task.id}`); ids.add(task.id);
+      assert.ok(task.models.length >= 4 && task.preparation.length >= 3 && task.checklist.length >= 4, task.id);
+    }
+  }
+});
