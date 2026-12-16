@@ -46,6 +46,7 @@ export const config = {
     "/ielts/:path*",
     "/toefl/:path*",
     "/grammar/:path*",
+    "/ingilizce-pratik/:path*",
     "/kaynaklar/ucretsiz/:path*",
     "/tools",
     "/tools/score-calculator/:path*",

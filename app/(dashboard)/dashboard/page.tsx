@@ -10,6 +10,7 @@ import { LearningDashboard } from "@/components/dashboard/LearningDashboard";
 import { getSpeakingClubRooms, speakingLevel } from "@/server/services/speaking-club.service";
 import { clubGroupName } from "@/lib/speaking-club";
 import { BooksSummary } from "@/components/dashboard/BooksSummary";
+import { PracticeSummaryCard } from "@/components/dashboard/PracticeSummaryCard";
 import { FamilyStrip } from "@/components/family/FamilyStrip";
 import { hasSpeakingClubConsent } from "@/server/services/consent.service";
 import { quota } from "@/server/services/plan-quotas.service";
@@ -60,6 +61,7 @@ export default async function StudentDashboardPage() {
   return (
     <><FamilyStrip userId={user.id} />
     <BooksSummary userId={user.id} />
+    <PracticeSummaryCard userId={user.id} />
     <LearningDashboard
       name={user.name}
       activeCourseCount={courses.length}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { queuePracticeSave } from "./practiceSync";
 
 export type PracticeProgress = { read: boolean; answers: number[]; speaking: number[] };
 export const emptyProgress: PracticeProgress = { read: false, answers: [], speaking: [] };
@@ -11,7 +12,7 @@ export function isPracticeProgress(value: unknown): value is PracticeProgress {
   return typeof item.read === "boolean" && Array.isArray(item.answers) && item.answers.length <= 10 && item.answers.every(x => Number.isInteger(x) && x >= 0 && x < 4) && Array.isArray(item.speaking) && item.speaking.length <= 5 && item.speaking.every(x => Number.isInteger(x) && x >= 0 && x < 5);
 }
 
-/** Browser storage is versioned and scoped to the authenticated account. */
+/** Browser storage is versioned and scoped to the authenticated account, and mirrored to the account (see practiceSync). */
 export function useSavedPractice<T>(key: string, initial: T, validate: (value: unknown) => value is T) {
   const initialValue = useRef(initial);
   const validator = useRef(validate);
@@ -43,6 +44,8 @@ export function useSavedPractice<T>(key: string, initial: T, validate: (value: u
     setValue(result);
     try { localStorage.setItem(key, JSON.stringify(result)); }
     catch { setStorageError(true); }
+    // Signed-in students: mirror the save to their account (batched, never blocks practice).
+    queuePracticeSave(key, result);
   }
   return { value, save, ready, storageError };
 }
