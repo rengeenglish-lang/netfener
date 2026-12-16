@@ -35,3 +35,20 @@ test("pronunciation check matches the words that were heard, in order", async ()
   assert.equal(partial.score, 83);
   assert.equal(comparePronunciation("Good morning", "").score, 0);
 });
+
+test("every reading lesson is well formed and has a unique id", () => {
+  const ids = new Set<string>();
+  for (const level of LEVELS) {
+    for (const lesson of readingLessons[level]) {
+      assert.ok(!ids.has(lesson.id), `duplicate id ${lesson.id}`);
+      ids.add(lesson.id);
+      assert.equal(lesson.paragraphs.length, 3, lesson.id);
+      assert.equal(lesson.questions.length, 5, lesson.id);
+      for (const question of lesson.questions) {
+        assert.ok(question.answer >= 0 && question.answer < question.options.length, `${lesson.id}: ${question.prompt}`);
+        assert.equal(new Set(question.options).size, question.options.length, `${lesson.id}: repeated option in "${question.prompt}"`);
+      }
+      assert.ok(lesson.vocabulary.length >= 4, lesson.id);
+    }
+  }
+});
