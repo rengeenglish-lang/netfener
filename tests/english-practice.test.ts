@@ -71,3 +71,20 @@ test("writing models fit their word limits and speaking tasks are complete", () 
     }
   }
 });
+
+test("every grammar lesson has a guide-ready shape and ten valid questions", () => {
+  for (const level of LEVELS) {
+    const ids = new Set<string>();
+    for (const lesson of grammarLessons[level]) {
+      assert.ok(!ids.has(lesson.id), `duplicate ${lesson.id}`); ids.add(lesson.id);
+      if (!lesson.id.includes("-more-")) continue;
+      assert.equal(lesson.questions.length, 10, lesson.id);
+      assert.ok(lesson.guide && lesson.guide.steps.length >= 3 && lesson.guide.remember.length >= 2, lesson.id);
+      assert.ok(lesson.examples.length >= 4, lesson.id);
+      for (const question of lesson.questions) {
+        assert.ok(question.answer >= 0 && question.answer < question.options.length, `${lesson.id}: ${question.prompt}`);
+        assert.equal(new Set(question.options).size, question.options.length, `${lesson.id}: repeated option in "${question.prompt}"`);
+      }
+    }
+  }
+});
