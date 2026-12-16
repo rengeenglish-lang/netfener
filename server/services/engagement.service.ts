@@ -9,19 +9,21 @@ const weekStartInstant = (now: Date) => new Date(`${weekStartKey(now)}T00:00:00+
 /** Every Istanbul day on which the student did any study, over the last ~13 months. */
 async function activityDays(userId: string, now: Date) {
   const since = new Date(now.getTime() - 400 * 24 * 60 * 60 * 1000);
-  const [tasks, lessons, courseLessons, tests, vocab, mistakes] = await Promise.all([
+  const [tasks, lessons, courseLessons, tests, vocab, mistakes, practice] = await Promise.all([
     db.studyTask.findMany({ where: { userId, status: "DONE", completedAt: { gte: since } }, select: { completedAt: true } }),
     db.topicLessonProgress.findMany({ where: { userId, completedAt: { gte: since } }, select: { completedAt: true } }),
     db.lessonProgress.findMany({ where: { enrollment: { userId }, completedAt: { gte: since } }, select: { completedAt: true } }),
     db.diagnosticAttempt.findMany({ where: { userId, status: "COMPLETED", completedAt: { gte: since } }, select: { completedAt: true } }),
     db.vocabCard.findMany({ where: { userId, lastReviewedAt: { gte: since } }, select: { lastReviewedAt: true } }),
     db.mistakeEntry.findMany({ where: { userId, lastRetryDay: { not: null } }, select: { lastRetryDay: true } }),
+    db.practiceDay.findMany({ where: { userId, xp: { gt: 0 }, day: { gte: dayKey(since) } }, select: { day: true } }),
   ]);
   const days = new Set<string>();
   for (const d of [...tasks.map((t) => t.completedAt), ...lessons.map((l) => l.completedAt), ...courseLessons.map((l) => l.completedAt), ...tests.map((t) => t.completedAt), ...vocab.map((v) => v.lastReviewedAt)]) {
     if (d) days.add(dayKey(d));
   }
   for (const m of mistakes) if (m.lastRetryDay) days.add(m.lastRetryDay);
+  for (const p of practice) days.add(p.day);
   return days;
 }
 
@@ -130,18 +132,19 @@ export async function syncEngagement(userId: string, now = new Date()) {
 export async function weeklyLeaderboard(now = new Date()) {
   const since = weekStartInstant(now);
   const sinceKey = weekStartKey(now);
-  const [tasks, lessons, courseLessons, tests, mistakes, vocab] = await Promise.all([
+  const [tasks, lessons, courseLessons, tests, mistakes, vocab, practice] = await Promise.all([
     db.studyTask.groupBy({ by: ["userId"], where: { status: "DONE", completedAt: { gte: since } }, _count: { _all: true } }),
     db.topicLessonProgress.groupBy({ by: ["userId"], where: { completedAt: { gte: since } }, _count: { _all: true } }),
     db.lessonProgress.findMany({ where: { completedAt: { gte: since } }, select: { enrollment: { select: { userId: true } } } }),
     db.diagnosticAttempt.groupBy({ by: ["userId"], where: { status: "COMPLETED", completedAt: { gte: since } }, _count: { _all: true } }),
     db.mistakeEntry.groupBy({ by: ["userId"], where: { lastRetryDay: { gte: sinceKey } }, _count: { _all: true } }),
     db.vocabCard.groupBy({ by: ["userId"], where: { lastReviewedAt: { gte: since } }, _count: { _all: true } }),
+    db.practiceDay.groupBy({ by: ["userId"], where: { day: { gte: sinceKey } }, _sum: { xp: true } }),
   ]);
   const counts = new Map<string, WeeklyCounts>();
   const add = (userId: string, field: keyof WeeklyCounts, n: number) => {
-    const c = counts.get(userId) ?? { tasks: 0, lessons: 0, tests: 0, mistakes: 0, vocab: 0 };
-    c[field] += n;
+    const c = counts.get(userId) ?? { tasks: 0, lessons: 0, tests: 0, mistakes: 0, vocab: 0, practice: 0 };
+    c[field] = (c[field] ?? 0) + n;
     counts.set(userId, c);
   };
   for (const r of tasks) add(r.userId, "tasks", r._count._all);
@@ -150,6 +153,7 @@ export async function weeklyLeaderboard(now = new Date()) {
   for (const r of tests) add(r.userId, "tests", r._count._all);
   for (const r of mistakes) add(r.userId, "mistakes", r._count._all);
   for (const r of vocab) add(r.userId, "vocab", r._count._all);
+  for (const r of practice) add(r.userId, "practice", r._sum.xp ?? 0);
   const users = await db.user.findMany({ where: { id: { in: [...counts.keys()] }, role: "STUDENT", isActive: true }, select: { id: true, name: true, leaderboardOptIn: true } });
   return users
     .map((u) => ({ userId: u.id, name: leaderboardName(u.name, u.leaderboardOptIn), points: weeklyPoints(counts.get(u.id)!) }))

@@ -49,9 +49,10 @@ export function weekStartKey(now: Date) {
 }
 
 /** Points for one week's study, used by the leaderboard. */
-export const POINTS = { task: 10, lesson: 5, test: 20, mistake: 2, vocab: 1 } as const;
-export type WeeklyCounts = { tasks: number; lessons: number; tests: number; mistakes: number; vocab: number };
-export const weeklyPoints = (c: WeeklyCounts) => c.tasks * POINTS.task + c.lessons * POINTS.lesson + c.tests * POINTS.test + c.mistakes * POINTS.mistake + c.vocab * POINTS.vocab;
+/** practice: İngilizce pratik XP (already capped per day), counted one point per XP. */
+export const POINTS = { task: 10, lesson: 5, test: 20, mistake: 2, vocab: 1, practice: 1 } as const;
+export type WeeklyCounts = { tasks: number; lessons: number; tests: number; mistakes: number; vocab: number; practice?: number };
+export const weeklyPoints = (c: WeeklyCounts) => c.tasks * POINTS.task + c.lessons * POINTS.lesson + c.tests * POINTS.test + c.mistakes * POINTS.mistake + c.vocab * POINTS.vocab + (c.practice ?? 0) * POINTS.practice;
 
 /** "Ayşe Yılmaz" → "Ayşe Y." when the student opted in; otherwise anonymous. */
 export function leaderboardName(name: string, optIn: boolean) {

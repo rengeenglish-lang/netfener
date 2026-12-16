@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** İngilizce pratik stüdyosu: open to everyone; progress is kept in the visitor's browser. */
+/** İngilizce pratik stüdyosu (members only, like every study service; see proxy.ts). Progress is saved in the browser and the account. */
 export default async function EnglishPracticePage({ searchParams }: { searchParams: Promise<{ date?: string; level?: string }> }) {
   const [query, user, locale] = await Promise.all([searchParams, getAuthContext(), getLocale()]);
   const today = getTodayKey();

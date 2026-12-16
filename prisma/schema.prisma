@@ -429,6 +429,8 @@ model User {
   cambridgeResults         CambridgeResult[]
   kidAvatar                KidAvatar?
   savedTests               SavedTest[]
+  practiceProgress         PracticeProgress[]
+  practiceDays             PracticeDay[]
   couponPassRedemptions    CouponPassRedemption[]
   visits                   UserVisit[]
   favorites                FavoriteProduct[]
@@ -3346,4 +3348,35 @@ model TeacherApplication {
 
   @@index([status, createdAt])
   @@map("teacher_applications")
+}
+
+// ---------------------------------------------------------------------------------------------
+// İngilizce pratik: the practice studio's progress, saved to the account so it follows the student
+// across devices (the browser keeps a copy and works offline / for guests).
+// ---------------------------------------------------------------------------------------------
+
+/// One saved practice item, keyed like the browser copy without its account prefix
+/// (e.g. "grammar:A2:past-simple", "2026-12-16:A2"). The value is the studio's own JSON.
+model PracticeProgress {
+  userId    String
+  key       String
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, key])
+  @@map("practice_progress")
+}
+
+/// Practice XP per Istanbul calendar day; feeds the study streak and the weekly leaderboard.
+model PracticeDay {
+  userId String
+  day    String
+  xp     Int    @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@map("practice_days")
 }

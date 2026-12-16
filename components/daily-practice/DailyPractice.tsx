@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { BookOpen, CalendarDays, Check, ChevronRight, Clock3, GraduationCap, MessageCircle, Library, Mic, PenLine, Puzzle, Sparkles, Target, type LucideIcon } from "lucide-react";
 import type { PracticeLevel } from "@/lib/daily-practice/content";
 import { levelNames, practiceLevels } from "@/lib/daily-practice/levels";
@@ -18,6 +19,9 @@ import ZoomScope from "./ZoomScope";
 import StoryQuiz from "./StoryQuiz";
 import TopicWordGames from "./TopicWordGames";
 import { emptyProgress, isPracticeProgress, useSavedPractice } from "./useSavedPractice";
+import { syncPracticeFromAccount } from "./practiceSync";
+import PracticeStreak from "./PracticeStreak";
+import { VoiceRateToggle } from "./speech";
 import styles from "./daily-practice.module.css";
 
 export type PracticeActivity = "home" | "story" | "quiz" | "speaking" | "archive" | "grammar" | "vocabulary" | "reading" | "writing" | "word-games" | "cefr" | "daily-speaking";
@@ -37,7 +41,15 @@ function formatDate(date: string, locale: string, short = false) {
 }
 
 export default function DailyPractice(props: Props) {
-  return <PracticeLibraryProvider value={props.library}><PracticeStudio {...props} /></PracticeLibraryProvider>;
+  // Signed-in students: bring the account's progress into this browser, then re-read it once.
+  const [version, setVersion] = useState(0);
+  // No "still mounted" guard on purpose: a sync that wrote into the browser must always trigger the
+  // re-read (a remount or React's double effect would otherwise swallow it; the second sync then
+  // finds nothing new).
+  useEffect(() => {
+    void syncPracticeFromAccount(props.userId).then(result => { if (result.changed) setVersion(v => v + 1); });
+  }, [props.userId]);
+  return <PracticeLibraryProvider value={props.library}><PracticeStudio key={version} {...props} /></PracticeLibraryProvider>;
 }
 
 function PracticeStudio({ locale, userId, today, date, initialLevel: level, activity, initialLesson }: Props) {
@@ -53,7 +65,7 @@ function PracticeStudio({ locale, userId, today, date, initialLevel: level, acti
 
   return <ZoomScope locale={locale}><div className={styles.studio}>
     <div className={styles.breadcrumb}><Link href={`/dashboard`}>{tr ? "Panel" : "Dashboard"}</Link><ChevronRight size={14} /><Link href={href("home")}>{tr ? "İngilizce pratik" : "English practice"}</Link>{activity !== "home" && <><ChevronRight size={14} /><span>{navItems.find(item => item.activity === navActivity)?.label}</span></>}</div>
-    <div className={styles.studioBrand}><span className={styles.brandIcon}><Sparkles size={18} /></span><span>NETFENER <strong>{tr ? "İngilizce pratik" : "English practice"}</strong></span><span className={styles.allLevels}>A1–C2</span></div>
+    <div className={styles.studioBrand}><span className={styles.brandIcon}><Sparkles size={18} /></span><span>NETFENER <strong>{tr ? "İngilizce pratik" : "English practice"}</strong></span><span className="ml-auto flex flex-wrap items-center justify-end gap-2"><PracticeStreak locale={locale} /><VoiceRateToggle locale={locale} /><span className={styles.allLevels} style={{ marginLeft: 0 }}>A1–C2</span></span></div>
     {activity === "home" ? <header className={styles.hero}><div className={styles.heroCopy}><p className={styles.eyebrow}>{tr ? "Küçük adımlar. Gerçek ilerleme." : "Small steps. Real progress."}</p><h1>{tr ? <>İngilizceye her gün<br /><em>biraz yer aç.</em></> : <>Make a little room<br />for <em>English.</em></>}</h1><p>{tr ? "Dil bilgisi, kelimeler, okuma, yazma ve konuşma. Seviyeni seç, merak ettiğin yerden başla ve kendi hızında ilerle." : "Grammar, vocabulary, reading, writing and speaking. Choose your level, follow your curiosity, and build a habit that lasts."}</p><div className={styles.actions}><Link className={styles.primary} href={href("cefr")}>{tr ? "Öğrenme yolunu keşfet" : "Explore your learning path"}</Link><a className={styles.heroSecondary} href="#daily-routine"><CalendarDays size={17} />{tr ? "Günlük pratiğim" : "My daily practice"}</a></div><p className={styles.heroMeta}><Clock3 size={15} />{tr ? "10–15 dakika ile başla" : "Start with 10–15 minutes"}<span>·</span>{tr ? "Kendi hızında öğren" : "Learn at your own pace"}</p></div><div className={styles.heroArt} aria-hidden="true"><div className={styles.artOrbit} /><div className={styles.artSheet}><span className={styles.artSheetIcon}><BookOpen size={31} /></span><span className={styles.artLine} /><span className={styles.artLine} /><span className={styles.artLineShort} /><div className={styles.artWords}><span>hello</span><span>discover</span><span>express</span></div></div><span className={styles.artHeadphones}><MessageCircle size={37} /></span><span className={styles.artMic}><Mic size={26} /></span><span className={styles.artCheck}><Check size={23} /></span><span className={styles.artCaption}>a little, every day.</span></div></header> : <header className={styles.pageHeader}><p className={styles.eyebrow}>{tr ? "Pratik yap, keşfet, geliş" : "Practise. Discover. Grow."}</p><h1>{activityTitles[activity][tr ? 1 : 0]}</h1><p>{activity === "cefr" ? (tr ? "İletişim hedeflerini keşfet, kendini gözden geçir ve sana uygun pratiği seç." : "Explore communication goals, reflect on your skills, and choose practice that fits your next step.") : activity === "grammar" ? (tr ? "Kuralları öğren, örnekleri incele ve anında açıklamalarla kendini dene." : "Understand the patterns, explore examples, and practise with immediate explanations.") : activity === "vocabulary" ? (tr ? "Kelimeleri bağlam içinde öğren, hatırla ve kendi cümlelerinde kullan." : "Explore words by topic, use them in context, and check what you remember.") : activity === "word-games" ? (tr ? "Kelime avı ve cümle kurma oyunlarıyla öğrendiklerini pekiştir." : "Bring your vocabulary to life with a word search and a sentence builder.") : `${levelNames[level]} · ${formatDate(date, locale)}`}</p></header>}
 
     <section className={styles.levelBar} aria-label={tr ? "Seviye seçimi" : "Choose your level"}><div><Target size={19} /><span>{tr ? "Senin seviyen" : "Your level"}</span></div><div className={styles.levelOptions}>{practiceLevels.map(item => <Link key={item} href={href(activity, date, item)} aria-current={item === level ? "true" : undefined} className={item === level ? styles.levelSelected : ""} title={levelNames[item]}>{item}</Link>)}</div><span className={styles.levelName}>{levelNames[level]}</span></section>
