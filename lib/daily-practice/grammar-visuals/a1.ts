@@ -1,0 +1,180 @@
+import { builder, cards, links, scale } from "./helpers";
+import type { Visual } from "./types";
+
+export const a1Visuals: Record<string, Visual> = {
+  be: cards([
+    ["🙋", "I", "only me", "am"],
+    ["👨", "he", "one man / boy", "is"],
+    ["👩", "she", "one woman / girl", "is"],
+    ["🐱", "it", "one thing / animal", "is"],
+    ["👉", "you", "one person or more", "are"],
+    ["👫", "we", "me + others", "are"],
+    ["👥", "they", "other people / things", "are"],
+  ], "Match the person to the verb: I → am, he / she / it → is, you / we / they → are."),
+  routines: cards([
+    ["🙋", "I / you / we / they", "I work every day.", "work"],
+    ["👨", "he", "He works every day.", "works"],
+    ["👩", "she", "She watches TV.", "watches"],
+    ["🐶", "it", "It sleeps a lot.", "sleeps"],
+  ], "He, she and it add -s or -es. Everyone else uses the base verb."),
+  articles: cards([
+    ["🍌", "a banana", "consonant sound", "a"],
+    ["🍎", "an apple", "vowel sound", "an"],
+    ["⏰", "an hour", "h is silent → vowel sound", "an"],
+    ["☀️", "the sun", "there is only one", "the"],
+  ], "A or an for one thing (listen to the first sound). The when we both know which one."),
+  "a1-subject-pronouns": cards([
+    ["👨", "Tom → he", "a man or boy", "he"],
+    ["👩", "Ana → she", "a woman or girl", "she"],
+    ["📱", "the phone → it", "a thing", "it"],
+    ["👨‍👩‍👧", "my family → they", "more than one", "they"],
+  ], "Use a pronoun instead of repeating the name."),
+  "a1-possessive-adjectives": cards([
+    ["🙋📱", "my phone", "I → my"],
+    ["👨🚗", "his car", "he → his"],
+    ["👩👜", "her bag", "she → her"],
+    ["👫🏠", "our house", "we → our"],
+    ["👥🐶", "their dog", "they → their"],
+  ], "Put my, your, his, her, its, our or their before the noun."),
+  "a1-possessive-s": cards([
+    ["👧🧥", "Lina's coat", "Lina has a coat"],
+    ["👦🚲", "Tom's bike", "Tom has a bike"],
+    ["❓", "Whose is it?", "It's Tom's."],
+  ], "Owner + 's + thing: Lina's coat."),
+  "a1-plural-nouns": cards([
+    ["📕 → 📚", "book → books", "add -s"],
+    ["📦 → 📦📦", "box → boxes", "-x, -s, -sh, -ch → -es"],
+    ["👶 → 👶👶", "baby → babies", "consonant + y → -ies"],
+    ["🧒 → 🧒🧒", "child → children", "irregular"],
+  ], "One book, two books. Learn the spelling rules and the irregular plurals."),
+  "a1-demonstratives": cards([
+    ["🙋👉🍎", "this apple", "near · one", "this"],
+    ["🙋👉🍎🍎", "these apples", "near · more", "these"],
+    ["🙋 · · · 🏠", "that house", "far · one", "that"],
+    ["🙋 · · · 🏠🏠", "those houses", "far · more", "those"],
+  ], "Near you: this / these. Far from you: that / those."),
+  "a1-have-got": cards([
+    ["🙋🐱", "I have got a cat.", "I / you / we / they", "have got"],
+    ["👩🚗", "She has got a car.", "he / she / it", "has got"],
+    ["🙅", "He hasn't got a bike.", "negative", "hasn't got"],
+    ["❓", "Have you got a pen?", "question", "Have…got?"],
+  ], "Have got with I, you, we, they. Has got with he, she, it."),
+  "a1-there-is-are": cards([
+    ["🛋️", "There is a sofa.", "one thing", "is"],
+    ["🪑🪑🪑", "There are three chairs.", "more than one", "are"],
+    ["🚫🐱", "There isn't a cat.", "negative", "isn't"],
+    ["❓🍳", "Are there any eggs?", "question", "Are there…?"],
+  ], "There is + one. There are + two or more."),
+  "a1-place-prepositions": { type: "place", caption: "Where is the ball? In, on, under, next to, between, behind or in front of the box.", alt: "Seven small pictures of a ball and a box: in the box, on the box, under a table, next to the box, between two boxes, behind the box and in front of the box." },
+  "a1-time-prepositions": { type: "calendar", caption: "At for clock times, on for days and dates, in for longer periods.", alt: "Nested boxes: the biggest is in (months, years, seasons), inside it on (days, dates), and the smallest at (clock times)." },
+  "a1-can-ability": cards([
+    ["🏊", "I can swim.", "yes, able", "can"],
+    ["🚗🙅", "She can't drive.", "not able", "can't"],
+    ["🎸❓", "Can you play the guitar?", "question", "Can…?"],
+    ["👍", "Yes, I can.", "short answer", "can"],
+  ], "Can + base verb, the same for every person."),
+  "a1-imperatives": cards([
+    ["🚪", "Open the door.", "do it", "base verb"],
+    ["🔥🚫", "Don't touch!", "don't do it", "Don't + verb"],
+    ["🙏🪑", "Sit down, please.", "polite", "please"],
+  ], "Give instructions with the base verb. No subject is needed."),
+  "a1-continuous-now": builder([
+    "I :: s:I | a:am | v:reading | o:now.",
+    "he / she / it :: s:She | a:is | v:cooking | o:now.",
+    "you / we / they :: s:They | a:are | v:playing | o:now.",
+    "Negative :: s:He | a:is | n:not | v:sleeping.",
+  ], "am / is / are + verb-ing for actions happening now."),
+  "a1-continuous-questions": builder([
+    "Statement :: s:You | a:are | v:waiting.",
+    "Yes/no question :: m:Are | s:you | v:waiting?",
+    "Wh-question :: w:What | m:are | s:you | v:doing?",
+    "Short answer :: o:Yes, | s:I | a:am.",
+  ], "For a question, move am / is / are in front of the subject."),
+  "a1-object-pronouns": cards([
+    ["🙋 → 👉🙋", "I → me", "Help me!"],
+    ["👨 → him", "he → him", "I know him."],
+    ["👩 → her", "she → her", "Call her."],
+    ["👫 → us", "we → us", "Wait for us."],
+    ["👥 → them", "they → them", "I like them."],
+  ], "After a verb or preposition, use me, him, her, us, them."),
+  "a1-like-ing": cards([
+    ["❤️🏊", "I love swimming.", "love + -ing"],
+    ["🙂📚", "She likes reading.", "like + -ing"],
+    ["🙁🧹", "I don't like cleaning.", "don't like + -ing"],
+    ["😖🕷️", "He hates spiders.", "hate + noun"],
+  ], "Like, love and hate + verb-ing (or a noun)."),
+  "a1-frequency": scale([
+    [100, "always", "every time"], [75, "usually", "most times"], [50, "often / sometimes", "some times"], [0, "never", "no time"],
+  ], "How often? From always (100%) to never (0%)."),
+  "a1-question-words": cards([
+    ["🧑", "Who?", "a person"],
+    ["📦", "What?", "a thing"],
+    ["📍", "Where?", "a place"],
+    ["🕒", "When?", "a time"],
+    ["🎂", "How old?", "age"],
+    ["🤔", "Why?", "a reason"],
+  ], "Choose the question word for the information you want."),
+  "a1-prices": cards([
+    ["🧢", "How much is this cap?", "one thing", "It's €10."],
+    ["👟👟", "How much are these shoes?", "two or more", "They're €40."],
+  ], "How much is + one thing? How much are + more than one?"),
+  "a1-some-any": cards([
+    ["✅🍎", "I've got some apples.", "positive", "some"],
+    ["🚫🍞", "We haven't got any bread.", "negative", "any"],
+    ["❓🥛", "Is there any milk?", "question", "any"],
+    ["☕🙏", "Would you like some tea?", "offer", "some"],
+  ], "Some in positive sentences and offers. Any in negatives and questions."),
+  "a1-and-but": links([
+    ["I like tea", "and", "I like coffee.", "addition"],
+    ["I like tea,", "but", "I don't like coffee.", "contrast"],
+  ], "And adds a similar idea. But shows a difference."),
+  "a1-lets-suggestions": cards([
+    ["🎬", "Let's watch a film!", "suggestion", "Let's + verb"],
+    ["👍", "Good idea!", "agree"],
+    ["🙅🚌", "Let's not take the bus.", "negative", "Let's not"],
+  ], "Let's + base verb = I suggest we do it together."),
+  "a1-was-were": cards([
+    ["🙋", "I was tired.", "I", "was"],
+    ["👨👩🐱", "He / She / It was at home.", "he / she / it", "was"],
+    ["👉👫👥", "You / We / They were late.", "you / we / they", "were"],
+  ], "Past of be: was with I, he, she, it; were with you, we, they."),
+  "a1-would-like": cards([
+    ["☕", "I'd like a coffee.", "+ noun", "would like"],
+    ["🎟️", "I'd like to buy a ticket.", "+ to + verb", "would like to"],
+    ["🍰❓", "Would you like some cake?", "offer", "Would you like…?"],
+  ], "Would like is a polite way to say want."),
+  "a1-adjectives-very": cards([
+    ["🐘", "a big elephant", "adjective before the noun"],
+    ["🐘🐘", "two big elephants", "no -s on adjectives"],
+    ["🌡️🔥", "It's very hot.", "very makes it stronger"],
+  ], "Adjective before the noun. Very before the adjective."),
+  "a1-final-s-es": cards([
+    ["💼", "work → works", "most verbs: -s", "/s/"],
+    ["📺", "watch → watches", "-ch, -sh, -s, -x, -o: -es", "/ɪz/"],
+    ["📖", "study → studies", "consonant + y → -ies", "/z/"],
+    ["🏠", "have → has", "irregular", "has"],
+  ], "He / she / it: add -s or -es to the verb."),
+  "a1-short-answers": cards([
+    ["❓🍕", "Do you like pizza?", "Yes, I do.", "do"],
+    ["❓🏠", "Is she at home?", "No, she isn't.", "be"],
+    ["❓🏊", "Can you swim?", "Yes, I can.", "can"],
+    ["❓🚗", "Have you got a car?", "No, I haven't.", "have"],
+  ], "Answer with yes / no + pronoun + the same helper verb."),
+  "a1-capital-letters": cards([
+    ["🔠", "My name is Ana.", "start of a sentence"],
+    ["🙋", "I", "always capital"],
+    ["🗺️", "Turkey · London", "countries, cities"],
+    ["🗣️", "English · Turkish", "languages"],
+    ["📅", "Monday · March", "days, months"],
+  ], "Use a capital letter for these words."),
+  "a1-word-order": builder([
+    "Statement :: s:I | v:play | o:football | o:in the park | o:on Sundays.",
+    "Negative :: s:She | a:doesn't | v:like | o:coffee.",
+    "Question :: w:Where | a:do | s:you | v:work?",
+  ], "Subject → verb → object → place → time."),
+  "a1-lists-and": cards([
+    ["☕🍵", "tea and coffee", "two items: no comma"],
+    ["🥚🥛🍞", "eggs, milk and bread", "three or more: commas, then and"],
+    ["🚫🥩🐟", "no meat or fish", "negative: or"],
+  ], "Join items in a list with commas and and."),
+};
