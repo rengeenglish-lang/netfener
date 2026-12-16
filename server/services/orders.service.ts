@@ -1,6 +1,6 @@
 import "server-only";
 import { approveCommercialOrder } from "./commercial-checkout.service";
-import { db } from "@/server/db";
+import { db, type TransactionClient } from "@/server/db";
 import { notify, withdrawNotification } from "@/server/services/notifications.service";
 import { grantPlanForOrderItem } from "@/server/services/plans.service";
 import { enrollGroupSlotAndSeries } from "@/server/services/group-availability.service";
@@ -53,6 +53,49 @@ async function assertAdministrator(actorId: string) {
   if (!actor?.isActive || !["ADMIN", "SUPER_ADMIN"].includes(actor.role)) throw new Error("Ödeme yönetimi için yönetici yetkisi gerekiyor.");
 }
 
+type DeliverableItem = {
+  id: string;
+  quantity: number;
+  groupSlotId: string | null;
+  product: Parameters<typeof grantPlanForOrderItem>[3] & { category: Parameters<typeof isMonthlyBilledCategory>[0]; course: { id: string } | null };
+};
+
+/**
+ * Hands over what an order contains: plan periods, course enrollments (monthly groups get their
+ * paidThrough moved on) and the group slots to book afterwards. E-books need nothing here — a PAID
+ * order holding the book is the access. Shared by paid orders and admin grants.
+ */
+export async function deliverOrderItems(tx: TransactionClient, userId: string, items: DeliverableItem[]) {
+  let enrolled = 0;
+  const slotBookings: string[] = [];
+  const renewed: string[] = [];
+  for (const item of items) {
+    if (item.product.category === "PLAN") {
+      await grantPlanForOrderItem(tx, userId, item, item.product);
+      continue;
+    }
+    const course = item.product.course;
+    if (!course) continue;
+    const existing = await tx.enrollment.findUnique({ where: { userId_courseId: { userId: userId, courseId: course.id } } });
+    // Hazırlık grupları are billed monthly: each paid unit extends paidThrough by one calendar month.
+    let billing = {};
+    if (isMonthlyBilledCategory(item.product.category)) {
+      let paidThrough = existing?.paidThrough ?? null;
+      for (let n = 0; n < Math.max(1, item.quantity); n++) paidThrough = nextPaidThrough(paidThrough);
+      billing = { paidThrough, renewalNoticeSentAt: null };
+    }
+    const enrollment = await tx.enrollment.upsert({
+      where: { userId_courseId: { userId: userId, courseId: course.id } },
+      update: { status: "ACTIVE", orderItemId: item.id, ...billing },
+      create: { userId: userId, courseId: course.id, orderItemId: item.id, status: "ACTIVE", ...billing },
+    });
+    if (enrollment) enrolled += 1;
+    if (isMonthlyBilledCategory(item.product.category)) renewed.push(enrollment.id);
+    if (item.groupSlotId) slotBookings.push(item.groupSlotId);
+  }
+  return { enrolled, slotBookings, renewed };
+}
+
 /**
  * Marks an order paid and delivers what was bought. Called by PayPal capture and free (100%
  * coupon) checkouts without an actor, and by the admin panel with `actorId` — admin approvals
@@ -90,35 +133,8 @@ export async function markOrderPaid(orderId: string, opts?: { providerRef?: stri
 
     if (!order.userId) return { enrolled: 0, skippedGuest: true, userId: null, slotBookings: [], renewed: [] as string[] };
 
-    let enrolled = 0;
-    const slotBookings: string[] = [];
-    const renewed: string[] = [];
-    for (const item of order.items) {
-      if (item.product.category === "PLAN") {
-        await grantPlanForOrderItem(tx, order.userId, item, item.product);
-        continue;
-      }
-      const course = item.product.course;
-      if (!course) continue;
-      const existing = await tx.enrollment.findUnique({ where: { userId_courseId: { userId: order.userId, courseId: course.id } } });
-      // Hazırlık grupları are billed monthly: each paid unit extends paidThrough by one calendar month.
-      let billing = {};
-      if (isMonthlyBilledCategory(item.product.category)) {
-        let paidThrough = existing?.paidThrough ?? null;
-        for (let n = 0; n < Math.max(1, item.quantity); n++) paidThrough = nextPaidThrough(paidThrough);
-        billing = { paidThrough, renewalNoticeSentAt: null };
-      }
-      const enrollment = await tx.enrollment.upsert({
-        where: { userId_courseId: { userId: order.userId, courseId: course.id } },
-        update: { status: "ACTIVE", orderItemId: item.id, ...billing },
-        create: { userId: order.userId, courseId: course.id, orderItemId: item.id, status: "ACTIVE", ...billing },
-      });
-      if (enrollment) enrolled += 1;
-      if (isMonthlyBilledCategory(item.product.category)) renewed.push(enrollment.id);
-      if (item.groupSlotId) slotBookings.push(item.groupSlotId);
-    }
-
-    return { enrolled, skippedGuest: false, userId: order.userId, slotBookings, renewed };
+    const delivered = await deliverOrderItems(tx, order.userId, order.items);
+    return { ...delivered, skippedGuest: false, userId: order.userId };
   });
 
   // The admins' "havale bekliyor" note is done with, paid by card or approved.

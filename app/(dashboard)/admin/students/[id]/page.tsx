@@ -9,6 +9,10 @@ import { db } from "@/server/db";
 import { SeverityBadge } from "@/components/diagnostics/SeverityBadge";
 import { intlLocale, t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
+import { getAuthContext } from "@/server/auth/context";
+import { listGrantableProducts, listStudentAccess } from "@/server/services/admin-grants.service";
+import { grantProductAction, revokeGrantAction } from "@/app/actions/admin-grants";
+import { GrantAccessPanel } from "@/components/admin/GrantAccessPanel";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -23,6 +27,10 @@ export default async function AdminStudentDetailPage({ params }: Props) {
   const { id } = await params;
   const student = await getStudentForAdmin(id);
   if (!student) notFound();
+
+  const viewer = await getAuthContext();
+  const isAdministrator = viewer?.role === "ADMIN" || viewer?.role === "SUPER_ADMIN";
+  const [access, grantable] = isAdministrator ? await Promise.all([listStudentAccess(id), listGrantableProducts()]) : [[], []];
 
   const goal = await getActiveGoal(id);
   const [roadmap, history, responses] = await Promise.all([
@@ -44,6 +52,39 @@ export default async function AdminStudentDetailPage({ params }: Props) {
       </p>
       <h1 className="page-title">{student.name}</h1>
       <p className="page-copy">{student.email}</p>
+
+      {isAdministrator ? (
+        <section className="dashboard-panel mt-6">
+          <h2 className="section-title !text-lg">{L("Erişimler ve materyaller", "Access and materials")}</h2>
+          <p className="mt-1 text-sm text-[color:var(--muted)]">{L("Öğrenciye ödeme almadan kurs, grup dersi, plan, e-kitap ya da Premium üyelik tanımlayabilirsiniz. 0 TL'lik bir sipariş olarak kaydedilir, fatura kesilmez ve kayıt altına alınır.", "Give this student a course, group lessons, a plan, an e-book or Premium without payment. It is recorded as a 0 TL order, without an invoice, and audited.")}</p>
+          {access.length ? (
+            <ul className="mt-4 divide-y divide-[color:var(--border)]">
+              {access.map((row) => (
+                <li key={row.key} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-[color:var(--surface-muted,#f1f5f9)] px-2 py-0.5 text-xs font-bold text-[color:var(--muted)]">{row.kind}</span>
+                    <span className="font-bold">{row.title}</span>
+                    {row.granted ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">{L("Yönetici tanımladı", "Granted by admin")}</span> : null}
+                  </span>
+                  <span className="flex items-center gap-3">
+                    <span className={row.active ? "font-semibold text-[color:var(--accent-strong)]" : "text-[color:var(--muted)]"}>
+                      {row.active ? L("Aktif", "Active") : L("Pasif", "Inactive")}{row.until ? ` · ${row.until.toLocaleDateString(intlLocale(locale))}` : ""}
+                    </span>
+                    {row.granted && row.active && row.orderId ? (
+                      <form action={revokeGrantAction.bind(null, id, row.orderId)}>
+                        <button type="submit" className="text-xs font-bold text-[color:var(--danger)] hover:underline">{L("Geri al", "Revoke")}</button>
+                      </form>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-sm text-[color:var(--muted)]">{L("Bu öğrencinin henüz bir erişimi yok.", "This student has no access yet.")}</p>
+          )}
+          <GrantAccessPanel options={grantable} action={grantProductAction.bind(null, id)} />
+        </section>
+      ) : null}
 
       {goal ? (
         <div className="dashboard-panel mt-6">
