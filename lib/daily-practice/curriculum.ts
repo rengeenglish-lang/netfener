@@ -4,6 +4,7 @@ import type { FormGuide, GrammarChart, LessonFocus, WritingTask } from "./learni
 import { extraReadingByLevel } from "./reading";
 import { moreReadingByLevel } from "./reading-more";
 import { moreSpeakingByLevel, moreWritingByLevel } from "./production-more";
+import { moreGrammarByLevel } from "./grammar-more";
 import { bookGrammarByLevel } from "./grammar-book";
 import { coreExtraQuestions } from "./grammar-book/core-extra";
 import { moreGrammarQuestions } from "./grammar-book/more";
@@ -110,7 +111,7 @@ const withExtraQuestions = (lesson: GrammarLesson): GrammarLesson => coreExtraQu
 const withMoreQuestions = (lesson: GrammarLesson): GrammarLesson => moreGrammarQuestions[lesson.id] ? { ...lesson, questions: [...lesson.questions, ...spreadAnswers(`${lesson.id}-more`, moreGrammarQuestions[lesson.id])] } : lesson;
 // Step-by-step form guide (who uses what, positive, negative, questions, short answers) for each topic.
 const withGuide = (lesson: GrammarLesson): GrammarLesson => grammarGuides[lesson.id] ? { ...lesson, guide: grammarGuides[lesson.id] } : lesson;
-export const grammarLessons = mapLevels(level => [...coreGrammarLessons[level].map(withExtraQuestions), ...expansionByLevel[level].grammar, ...bookGrammarByLevel[level]].map(withMoreQuestions).map(withGuide));
+export const grammarLessons = mapLevels(level => [...[...coreGrammarLessons[level].map(withExtraQuestions), ...expansionByLevel[level].grammar, ...bookGrammarByLevel[level]].map(withMoreQuestions).map(withGuide), ...moreGrammarByLevel[level]]);
 export const vocabularyLessons = mapLevels(level => [...coreVocabularyLessons[level], ...expansionByLevel[level].vocabulary, ...moreVocabularyByLevel[level], ...vocabularyBankByLevel[level]]);
 export const writingTasks = mapLevels<WritingTask[]>(level => [{
   ...writingLessons[level], id: "starter", module: "Start here",
