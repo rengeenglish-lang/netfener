@@ -14,6 +14,7 @@ import { readingExtras } from "@/lib/daily-practice/reading-extras";
 import PictureSlides from "./PictureSlides";
 import DiscussionCards from "./DiscussionCards";
 import styles from "./daily-practice.module.css";
+import { ListenButton, VoiceRateToggle } from "./speech";
 
 export default function ReceptiveLibrary({ level, locale, userId, initialLesson }: {
   level: PracticeLevel; locale: string; userId: string; initialLesson?: string;
@@ -69,8 +70,9 @@ function ReadingDetail({ lesson, level, locale, userId }: { lesson: ReceptiveLes
       {extras && <><h3 className={styles.formGuideTitle}>🎞️ {tr ? "Slaytlarla oku" : "Read it as picture slides"}</h3>
         <PictureSlides key={lesson.id} slides={slides} label={tr ? "Okuma slaytları" : "Reading slides"} locale={locale} />
         <h3 className={styles.formGuideTitle}>📄 {tr ? "Metnin tamamı" : "The whole text"}</h3></>}
+      <div className="mb-3 flex flex-wrap items-center gap-2"><ListenButton text={[lesson.title, ...lesson.paragraphs]} locale={locale} label={tr ? "Metni dinle" : "Listen to the text"} /><VoiceRateToggle locale={locale} /></div>
       <div className={styles.transcript} lang="en">{lesson.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
-      <details className={styles.modelAnswer}><summary>{tr ? "Yararlı kelimeler" : "Useful language"}</summary><div className={styles.flashcardGrid}>{lesson.vocabulary.map(item => <article className={styles.flashcard} key={item.word} lang="en"><h3>{item.word}</h3><p>{item.meaning}</p><blockquote>{item.example}</blockquote></article>)}</div></details>
+      <details className={styles.modelAnswer}><summary>{tr ? "Yararlı kelimeler" : "Useful language"}</summary><div className={styles.flashcardGrid}>{lesson.vocabulary.map(item => <article className={styles.flashcard} key={item.word} lang="en"><h3 className="flex items-center justify-between gap-2">{item.word}<ListenButton compact text={[item.word, item.example]} locale={locale} /></h3><p>{item.meaning}</p><blockquote>{item.example}</blockquote></article>)}</div></details>
     </section>
     <StepMarker id="step-check" number={2} title={tr ? "Anladığını kontrol et" : "Check your understanding"} hint={tr ? "Soruları yanıtlarken cevabı metinde bul." : "For each question, find the answer in the text before you choose."} />
     <QuizPractice key={lesson.id} kind="reading" id={lesson.id} level={level} locale={locale} userId={userId} questions={lesson.questions} title={tr ? "Okuduğunu anla" : "Reading check"} nextHref={extras ? "#step-talk" : "#step-use"} nextLabel={extras ? (tr ? "3. adıma geç: Konuş" : "Go to step 3: Talk about it") : (tr ? "3. adıma geç: Aktar" : "Go to step 3: Pass it on")} />
