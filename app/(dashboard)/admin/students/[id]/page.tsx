@@ -13,24 +13,30 @@ import { getAuthContext } from "@/server/auth/context";
 import { listGrantableProducts, listStudentAccess } from "@/server/services/admin-grants.service";
 import { grantProductAction, revokeGrantAction } from "@/app/actions/admin-grants";
 import { GrantAccessPanel } from "@/components/admin/GrantAccessPanel";
+import { StudentActivityReport } from "@/components/admin/StudentActivityReport";
+import { ACTIVITY_AREAS, getStudentActivityReport, parseReportPeriod, type ActivityArea } from "@/server/services/student-activity-report.service";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   return { title: t(locale, "Öğrenci Detayı", "Student Details") };
 }
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ period?: string; area?: string }> };
 
-export default async function AdminStudentDetailPage({ params }: Props) {
+export default async function AdminStudentDetailPage({ params, searchParams }: Props) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const { id } = await params;
+  const query = await searchParams;
+  const period = parseReportPeriod(query.period);
+  const area = (ACTIVITY_AREAS as readonly string[]).includes(query.area ?? "") ? (query.area as ActivityArea) : null;
   const student = await getStudentForAdmin(id);
   if (!student) notFound();
 
   const viewer = await getAuthContext();
   const isAdministrator = viewer?.role === "ADMIN" || viewer?.role === "SUPER_ADMIN";
   const [access, grantable] = isAdministrator ? await Promise.all([listStudentAccess(id), listGrantableProducts()]) : [[], []];
+  const report = isAdministrator ? await getStudentActivityReport(id, period, locale) : null;
 
   const goal = await getActiveGoal(id);
   const [roadmap, history, responses] = await Promise.all([
@@ -52,6 +58,8 @@ export default async function AdminStudentDetailPage({ params }: Props) {
       </p>
       <h1 className="page-title">{student.name}</h1>
       <p className="page-copy">{student.email}</p>
+
+      {report ? <StudentActivityReport studentId={id} report={report} period={period} area={area} locale={locale} /> : null}
 
       {isAdministrator ? (
         <section className="dashboard-panel mt-6">
