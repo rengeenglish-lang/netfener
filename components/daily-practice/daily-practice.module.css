@@ -485,7 +485,9 @@
 .lessonNumber { display:grid; place-items:center; min-width:28px; height:28px; padding:0 6px; border-radius:9px; background:color-mix(in srgb, var(--accent-strong) 35%, var(--foreground)); color:var(--surface); font-size:.8125rem; font-weight:800; }
 @media (max-width:640px) {
   .flowBar { top:72px; }
-  .flowSteps { margin-left:0; }
+  .flowSteps { margin-left:0; flex-wrap:nowrap; width:100%; overflow-x:auto; scrollbar-width:none; }
+  .flowSteps::-webkit-scrollbar { display:none; }
+  .flowSteps a { white-space:nowrap; }
   .flowSteps a span { font-size:.75rem; }
   .pagerRow { grid-template-columns:1fr; }
 }
@@ -620,3 +622,9 @@
 :global(:root[data-palette="white"]:not([data-theme="dark"])) .flipBack { color:var(--foreground); border:2px solid var(--border-strong); }
 :global(:root[data-palette="white"]:not([data-theme="dark"])) :is(.flipTranslation, .flipTip) { color:var(--muted); }
 :global(:root[data-palette="white"]:not([data-theme="dark"])) .flipExample { background:var(--accent-soft); }
+
+/* Review test: the sets it covers */
+.reviewSets { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 0; padding: 0; list-style: none; }
+.reviewSets a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .45rem .9rem; border: 1px solid var(--border); border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; text-decoration: none; }
+.reviewSets a:hover { border-color: var(--border-strong); }
+.flipWordLong { font-size: clamp(1.2rem, 2.4vw, 1.5rem); line-height: 1.25; }

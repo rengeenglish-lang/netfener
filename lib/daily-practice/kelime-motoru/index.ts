@@ -3,14 +3,16 @@ import { LEXICON_LEVELS } from "@/lib/vocabulary/levels";
 import type { PracticeLevel } from "../content";
 import type { ExtendedVocabularyLesson } from "../learning-types";
 import { KELIME_MOTORU_SET_TITLES } from "./set-titles";
+import { KELIME_MOTORU_IDIOMS } from "./idioms";
+import { KELIME_MOTORU_MODULE, type PracticeIdiom } from "./practice";
 
-export const KELIME_MOTORU_MODULE = "Kelime Motoru";
+export { KELIME_MOTORU_MODULE };
 
 /**
  * Every Kelime Motoru word, as İngilizce pratik vocabulary topics: one topic per 20-word set, in the
  * same order and with the same Turkish meanings and examples. Kelime Motoru has no C2 level yet.
  */
-export const kelimeMotoruByLevel: Record<PracticeLevel, ExtendedVocabularyLesson[]> = {
+export const kelimeMotoruByLevel: Record<PracticeLevel, (ExtendedVocabularyLesson & { idioms?: PracticeIdiom[] })[]> = {
   A1: [], A2: [], B1: [], B2: [], C1: [], C2: [],
 };
 
@@ -19,6 +21,7 @@ for (const { code } of LEXICON_LEVELS) {
     const n = index + 1;
     const title = KELIME_MOTORU_SET_TITLES[code][index]?.[0] ?? `Set ${n}`;
     const words = setWords(code, n);
+    const idioms = (KELIME_MOTORU_IDIOMS[code]?.[n] ?? []).map(([idiom, meaning, example, translation]) => ({ idiom, meaning, example, translation }));
     const canDo = `I can understand and use ${words.length} ${code} words: ${title.toLocaleLowerCase("en")}.`;
     return {
       id: `${code.toLowerCase()}-km-${n}`,
@@ -29,6 +32,7 @@ for (const { code } of LEXICON_LEVELS) {
       task: "Write five sentences of your own, each using a different word from this set.",
       mode: "interaction",
       words: words.map((word) => ({ word: word.word, meaning: word.tr, example: word.exampleEn, pos: word.pos, translation: word.exampleTr, ...(word.tip ? { tip: word.tip } : {}) })),
+      ...(idioms.length ? { idioms } : {}),
     };
   });
 }

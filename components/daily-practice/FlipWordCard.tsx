@@ -19,9 +19,9 @@ function highlight(sentence: string, word: string) {
  * A vocabulary card that flips like the Kelime Motoru cards: the word on the front, and the meaning,
  * example, translation and tip on the dark back. Tap, Enter or Space flips it.
  */
-export default function FlipWordCard({ item, level, locale, flipped, onFlip }: { item: PracticeVocabulary; level: string; locale: string; flipped: boolean; onFlip: () => void }) {
+export default function FlipWordCard({ item, level, locale, flipped, onFlip, highlightText }: { item: PracticeVocabulary; level: string; locale: string; flipped: boolean; onFlip: () => void; highlightText?: string }) {
   const tr = locale === "tr";
-  const pos = item.pos ? (tr ? POS_LABELS : POS_LABELS_EN)[item.pos] ?? item.pos : null;
+  const pos = item.pos === "idiom" ? (tr ? "deyim" : "idiom") : item.pos ? (tr ? POS_LABELS : POS_LABELS_EN)[item.pos] ?? item.pos : null;
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onFlip(); }
@@ -40,7 +40,7 @@ export default function FlipWordCard({ item, level, locale, flipped, onFlip }: {
         <div className={styles.flipFront} aria-hidden={flipped}>
           <span className={styles.flipLevel}>{level}</span>
           {pos ? <span className={styles.flipPos}>{pos}</span> : null}
-          <p lang="en" className={styles.flipWord}>{item.word}</p>
+          <p lang="en" className={`${styles.flipWord} ${item.word.length > 18 ? styles.flipWordLong : ""}`}>{item.word}</p>
           <ListenButton text={item.word} locale={locale} />
           <p className={styles.flipHint}><RefreshCw size={12} aria-hidden="true" /> {tr ? "Çevirmek için dokun" : "Tap to flip"}</p>
         </div>
@@ -48,7 +48,7 @@ export default function FlipWordCard({ item, level, locale, flipped, onFlip }: {
           {pos ? <p className={styles.flipBackPos}>{pos}</p> : null}
           <p className={styles.flipMeaning} lang={item.translation ? "tr" : "en"}>{item.meaning}</p>
           <div className={styles.flipExample}>
-            <p lang="en">{highlight(item.example, item.word)}</p>
+            <p lang="en">{highlight(item.example, highlightText ?? item.word)}</p>
             {item.translation ? <p lang="tr" className={styles.flipTranslation}>{item.translation}</p> : null}
             <ListenButton text={item.example} locale={locale} label={tr ? "Cümleyi dinle" : "Listen to the sentence"} className={styles.flipListen} />
           </div>
