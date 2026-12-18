@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Check, ChevronRight, ClipboardCheck, Home, HelpCircle, LineChart, MonitorPlay, Plus, Sparkles, X } from "lucide-react";
 import { AP_CATALOG, AP_HOME } from "@/lib/ap";
-import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, studentHelp, studentHome, studentSections, type StudentSection } from "@/lib/student-nav";
+import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, studentHelp, studentHome, studentPractice, studentSections, type StudentSection } from "@/lib/student-nav";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -95,6 +95,7 @@ export function StudentSidebar({
   const sections = studentSections(examFamily, locale);
   const STUDENT_HOME = studentHome(locale);
   const STUDENT_HELP = studentHelp(locale);
+  const STUDENT_PRACTICE = studentPractice(locale);
   const main = MAIN_SECTION_IDS.map((id) => sections.find((s) => s.id === id)!);
   const secondary = sections.filter((s) => !MAIN_SECTION_IDS.includes(s.id));
   const inSection = (s: StudentSection) =>
@@ -136,6 +137,13 @@ export function StudentSidebar({
             </Link>
           );
         })}
+        <Link href={STUDENT_PRACTICE.href} onClick={onNavigate} className="glass-item">
+          <STUDENT_PRACTICE.icon size={20} aria-hidden="true" />
+          <span>
+            <span className="block text-sm font-bold">{STUDENT_PRACTICE.label}</span>
+            <span className="glass-desc">{STUDENT_PRACTICE.desc}</span>
+          </span>
+        </Link>
       </nav>
       <ApMenu pathname={pathname} hasAp={Boolean(info.hasAp)} onNavigate={onNavigate} />
       <div className="my-3 border-t border-white/15" />

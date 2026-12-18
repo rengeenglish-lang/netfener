@@ -26,7 +26,7 @@ export default async function EnglishPracticePage({ searchParams }: { searchPara
   const userId = user?.id ?? "guest";
   return (
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-10 sm:px-6 lg:px-8">
-      <DailyPractice library={getPracticePageData(initialLevel, date)} key={`${userId}:${date}:${initialLevel}:home`} locale={locale} userId={userId} today={today} date={date} initialLevel={initialLevel} activity="home" />
+      <DailyPractice library={getPracticePageData(initialLevel, date, "home")} key={`${userId}:${date}:${initialLevel}:home`} locale={locale} userId={userId} today={today} date={date} initialLevel={initialLevel} activity="home" />
     </main>
   );
 }

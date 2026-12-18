@@ -107,3 +107,38 @@ test("every daily story is complete at all six levels", () => {
     }
   }
 });
+
+test("every Kelime Motoru word is in İngilizce pratik, one topic per set, with its own set title", async () => {
+  const { kelimeMotoruByLevel, KELIME_MOTORU_MODULE } = await import("../lib/daily-practice/kelime-motoru");
+  const { KELIME_MOTORU_SET_TITLES } = await import("../lib/daily-practice/kelime-motoru/set-titles");
+  const { levelWords, setCount } = await import("../lib/vocabulary/content");
+  const { LEXICON_LEVELS } = await import("../lib/vocabulary/levels");
+  for (const { code } of LEXICON_LEVELS) {
+    const topics = kelimeMotoruByLevel[code];
+    assert.equal(topics.length, setCount(code), code);
+    assert.equal(KELIME_MOTORU_SET_TITLES[code].length, topics.length, `${code} set titles`);
+    const practised = topics.flatMap(topic => topic.words.map(word => word.word));
+    assert.deepEqual(practised, levelWords(code).map(word => word.word), `${code} words`);
+    topics.forEach((topic, index) => {
+      const [title, firstWord] = KELIME_MOTORU_SET_TITLES[code][index];
+      assert.equal(topic.words[0].word, firstWord, `${code} set ${index + 1} title "${title}" no longer starts with its first word`);
+      assert.equal(topic.title, `Set ${index + 1}: ${title}`);
+      assert.equal(topic.module, KELIME_MOTORU_MODULE);
+      assert.ok(topic.words.every(word => word.meaning && word.example), topic.id);
+    });
+    assert.ok(topics.every(topic => vocabularyLessons[code].some(lesson => lesson.id === topic.id)), `${code} topics listed in the vocabulary tab`);
+  }
+  for (const level of LEVELS) assert.equal(new Set(vocabularyLessons[level].map(lesson => lesson.id)).size, vocabularyLessons[level].length, `${level} duplicate vocabulary ids`);
+});
+
+test("each practice page only receives the lesson lists it shows", async () => {
+  const { getPracticePageData } = await import("../lib/daily-practice/library.server");
+  const home = getPracticePageData("B1", "2026-12-18", "home");
+  assert.equal(home.vocabulary.length, 0);
+  assert.equal(home.grammar.length, 0);
+  assert.ok(home.counts.words > 1000);
+  assert.ok(getPracticePageData("B1", "2026-12-18", "vocabulary").vocabulary.length > 100);
+  assert.ok(getPracticePageData("B1", "2026-12-18", "word-games").vocabulary.length > 100);
+  assert.ok(getPracticePageData("B1", "2026-12-18", "grammar").grammar.length > 0);
+  assert.ok(getPracticePageData("B1", "2026-12-18", "reading").reading.length > 0);
+});
