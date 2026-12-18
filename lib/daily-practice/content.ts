@@ -16,6 +16,10 @@ export type PracticeVocabulary = {
   word: string;
   meaning: string;
   example: string;
+  /** Kelime Motoru words also carry a part-of-speech code (see POS_LABELS), the example in Turkish and a usage tip. */
+  pos?: string;
+  translation?: string;
+  tip?: string;
 };
 
 export type PracticeLevelContent = {
