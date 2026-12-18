@@ -168,8 +168,12 @@ test("every Kelime Motoru set has three well-formed idioms, unique across levels
 test("Kelime Motoru sets get one mixed question per word and a review test after every three sets", async () => {
   const { kelimeMotoruByLevel } = await import("../lib/daily-practice/kelime-motoru");
   const { setQuestions, withReviewTests, idiomQuestions, SETS_PER_TEST } = await import("../lib/daily-practice/kelime-motoru/practice");
+  // An idiom that is also a word of its level would repeat a question in that level's review tests.
+  const norm = (text: string) => text.toLowerCase().replace(/\s*\(.*?\)/g, "").replace(/[?!.,]/g, "").replace(/\b(someone's|someone|your|my|his|her|their|one's)\b/g, "").replace(/^(a|an|the)\s+/, "").replace(/\s+/g, " ").trim();
   for (const sets of Object.values(kelimeMotoruByLevel)) {
+    const words = new Set(sets.flatMap(set => set.words.map(word => norm(word.word))));
     for (const set of sets) {
+      for (const idiom of set.idioms ?? []) assert.ok(!words.has(norm(idiom.idiom)), `${set.id}: “${idiom.idiom}” is also a word of this level`);
       const questions = setQuestions(set.words, set.id);
       assert.equal(questions.length, set.words.length, set.id);
       for (const question of [...questions, ...idiomQuestions(set.idioms ?? [], set.id, sets.flatMap(item => item.idioms ?? []))]) {

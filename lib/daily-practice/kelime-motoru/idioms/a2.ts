@@ -33,7 +33,7 @@ export const A2_IDIOMS: Record<number, IdiomEntry[]> = {
   ],
   7: [
     ["window-shopping", "vitrin gezmek, almadan bakmak", "I have no money, so I'm just [window-shopping].", "Hiç param yok, sadece vitrin geziyorum."],
-    ["a bargain", "kelepir, kapış kapış", "This coat was only ten pounds. What [a bargain]!", "Bu mont sadece on sterlindi. Tam kelepir!"],
+    ["pay over the odds", "piyasasının üstünde para ödemek", "Don't [pay over the odds] for a phone case.", "Telefon kılıfı için piyasasının üstünde para ödeme."],
     ["buy something for a song", "bir şeyi yok pahasına almak", "I [bought this guitar for a song].", "Bu gitarı yok pahasına aldım."],
   ],
   8: [
@@ -148,7 +148,7 @@ export const A2_IDIOMS: Record<number, IdiomEntry[]> = {
   ],
   30: [
     ["get along with", "biriyle iyi geçinmek", "I [get along with] my new classmates.", "Yeni sınıf arkadaşlarımla iyi geçiniyorum."],
-    ["pick someone up", "birini (arabayla) almak", "Can you [pick me up] at six?", "Beni altıda alabilir misin?"],
+    ["keep someone company", "birine eşlik etmek, yalnız bırakmamak", "I'll stay and [keep you company] until the bus comes.", "Otobüs gelene kadar kalıp sana eşlik edeceğim."],
     ["turn over a new leaf", "yeni bir sayfa açmak, kendini düzeltmek", "This year I'm [turning over a new leaf]: no more junk food.", "Bu yıl yeni bir sayfa açıyorum: artık abur cubur yok."],
   ],
   31: [
