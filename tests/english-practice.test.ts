@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { grammarLessons, vocabularyLessons, readingLessons, writingTasks, speakingTasks } from "../lib/daily-practice/curriculum";
 import { practiceLessons } from "../lib/daily-practice/content";
+import type { KelimeMotoruLesson } from "../lib/daily-practice/kelime-motoru/practice";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 
@@ -141,4 +142,51 @@ test("each practice page only receives the lesson lists it shows", async () => {
   assert.ok(getPracticePageData("B1", "2026-12-18", "word-games").vocabulary.length > 100);
   assert.ok(getPracticePageData("B1", "2026-12-18", "grammar").grammar.length > 0);
   assert.ok(getPracticePageData("B1", "2026-12-18", "reading").reading.length > 0);
+});
+
+test("every Kelime Motoru set has three well-formed idioms, unique across levels", async () => {
+  const { KELIME_MOTORU_IDIOMS } = await import("../lib/daily-practice/kelime-motoru/idioms");
+  const { setCount } = await import("../lib/vocabulary/content");
+  const seen = new Map<string, string>();
+  for (const [level, sets] of Object.entries(KELIME_MOTORU_IDIOMS)) {
+    const keys = Object.keys(sets).map(Number);
+    if (keys.length === 0) continue;
+    assert.deepEqual(keys, Array.from({ length: setCount(level as "A1") }, (_, index) => index + 1), `${level} covers every set`);
+    for (const [set, idioms] of Object.entries(sets)) {
+      assert.equal(idioms.length, 3, `${level} set ${set}`);
+      for (const [idiom, meaning, example, translation] of idioms) {
+        assert.ok(idiom && meaning && example && translation, `${level} ${set} ${idiom}`);
+        assert.equal(example.match(/\[[^\]]+\]/g)?.length, 1, `${idiom}: mark the idiom once in its example`);
+        const key = idiom.toLocaleLowerCase("en").replace(/[^a-z ]/g, "");
+        assert.ok(!seen.has(key), `${idiom} repeats ${seen.get(key)}`);
+        seen.set(key, `${level} ${set}`);
+      }
+    }
+  }
+});
+
+test("Kelime Motoru sets get one mixed question per word and a review test after every three sets", async () => {
+  const { kelimeMotoruByLevel } = await import("../lib/daily-practice/kelime-motoru");
+  const { setQuestions, withReviewTests, idiomQuestions, SETS_PER_TEST } = await import("../lib/daily-practice/kelime-motoru/practice");
+  for (const sets of Object.values(kelimeMotoruByLevel)) {
+    for (const set of sets) {
+      const questions = setQuestions(set.words, set.id);
+      assert.equal(questions.length, set.words.length, set.id);
+      for (const question of [...questions, ...idiomQuestions(set.idioms ?? [], set.id, sets.flatMap(item => item.idioms ?? []))]) {
+        assert.equal(new Set(question.options).size, 4, `${set.id}: ${question.prompt}`);
+        assert.ok(question.answer >= 0 && question.answer < 4);
+      }
+    }
+    if (!sets.length) continue;
+    const list = withReviewTests<KelimeMotoruLesson>(sets);
+    const tests = list.filter(item => item.review);
+    assert.equal(tests.length, Math.ceil(sets.length / SETS_PER_TEST), sets[0].id);
+    list.forEach((item, index) => {
+      if (!item.review) return;
+      assert.equal(item.review.sets.length, SETS_PER_TEST);
+      assert.equal(list[index - 1].id, item.review.sets.at(-1)!.id, `${item.id} follows its last set`);
+      assert.ok(item.questions!.length >= 24 && item.questions!.length <= 30, item.id);
+      assert.equal(new Set(item.questions!.map(question => question.prompt)).size, item.questions!.length, `${item.id} repeats a question`);
+    });
+  }
 });

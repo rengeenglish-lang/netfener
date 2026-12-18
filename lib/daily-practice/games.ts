@@ -15,7 +15,7 @@ export type WordSearchPuzzle = {
 
 export type SentenceToken = { id: string; text: string };
 
-function seededRandom(seed: string): () => number {
+export function seededRandom(seed: string): () => number {
   let value = 2166136261;
   for (let index = 0; index < seed.length; index += 1) {
     value = Math.imul(value ^ seed.charCodeAt(index), 16777619);
@@ -28,7 +28,7 @@ function seededRandom(seed: string): () => number {
   };
 }
 
-function shuffled<T>(items: readonly T[], random: () => number): T[] {
+export function shuffled<T>(items: readonly T[], random: () => number): T[] {
   const result = [...items];
   for (let index = result.length - 1; index > 0; index -= 1) {
     const other = Math.floor(random() * (index + 1));

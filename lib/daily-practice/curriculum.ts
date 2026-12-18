@@ -10,6 +10,7 @@ import { coreExtraQuestions } from "./grammar-book/core-extra";
 import { moreGrammarQuestions } from "./grammar-book/more";
 import { vocabularyBankByLevel } from "./vocabulary-bank";
 import { kelimeMotoruByLevel } from "./kelime-motoru";
+import type { PracticeIdiom } from "./kelime-motoru/practice";
 import { grammarGuides } from "./grammar-book/guides";
 import { spreadAnswers } from "./reading/helpers";
 import { moreVocabularyByLevel } from "./vocabulary-more";
@@ -21,7 +22,7 @@ export { practiceLevels, levelNames } from "./levels";
 export { vocabularyQuestions } from "./vocabulary-quiz";
 
 export type GrammarLesson = Partial<LessonFocus> & { id: string; title: string; goal: string; rule: string; examples: string[]; mistake: string; questions: PracticeQuestion[]; chart?: GrammarChart; directions?: string; guide?: FormGuide };
-export type VocabularyLesson = Partial<LessonFocus> & { id: string; title: string; goal: string; words: PracticeVocabulary[] };
+export type VocabularyLesson = Partial<LessonFocus> & { id: string; title: string; goal: string; words: PracticeVocabulary[]; idioms?: PracticeIdiom[] };
 export type WritingLesson = { title: string; prompt: string; minWords: number; maxWords: number; checklist: string[]; model: string };
 const q = (prompt: string, options: string[], answer: number, explanation: string): PracticeQuestion => ({ prompt, options, answer, explanation });
 const g = (id: string, title: string, goal: string, rule: string, examples: string[], mistake: string, questions: PracticeQuestion[]): GrammarLesson => ({ id, title, goal, rule, examples, mistake, questions });
