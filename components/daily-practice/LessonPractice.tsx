@@ -19,7 +19,7 @@ import ZoomBox from "./ZoomBox";
 import { LessonPager, LessonSteps, StepMarker, neighbours } from "./LessonFlow";
 import { useSavedPractice } from "./useSavedPractice";
 import styles from "./daily-practice.module.css";
-import { ListenButton } from "./speech";
+import FlipWordCard from "./FlipWordCard";
 
 const isAnswers = (value: unknown): value is number[] => Array.isArray(value) && value.length <= 50 && value.every(item => Number.isInteger(item) && item >= 0 && item < 4);
 
@@ -97,16 +97,15 @@ function GrammarDetail({ lesson, number, locale, level, userId }: { lesson: Gram
 
 function VocabularyDetail({ lesson, locale, level, userId }: { lesson: VocabularyLesson; locale: string; level: PracticeLevel; userId: string }) {
   const tr = locale === "tr";
-  const [cover, setCover] = useState(false);
+  const [flipped, setFlipped] = useState<Set<number>>(() => new Set());
+  const allFlipped = flipped.size === lesson.words.length;
+  const flip = (index: number) => setFlipped(current => { const next = new Set(current); if (next.has(index)) next.delete(index); else next.add(index); return next; });
   return <div className={styles.stack}>
-    <StepMarker id="step-learn" number={1} title={tr ? "Kelimeleri incele" : "Study the words"} hint={tr ? "Her kelimeyi oku, sonra anlamları gizleyip kendini dene." : "Read each word and example, then cover the meanings and test yourself."} />
+    <StepMarker id="step-learn" number={1} title={tr ? "Kelimeleri incele" : "Study the words"} hint={tr ? "Önce kelimeye bak, anlamını tahmin et, sonra kartı çevir." : "Look at each word, guess its meaning, then flip the card."} />
     <section className={styles.panel}>
-      <div className={styles.sectionHeading}><p className={styles.kicker}>{level} · {lesson.module || (tr ? "Kelime bilgisi" : "Vocabulary")}</p><button className={styles.secondary} aria-pressed={cover} onClick={() => setCover(!cover)}>{cover ? (tr ? "Anlamları göster" : "Show meanings") : (tr ? "Anlamları gizle" : "Cover meanings")}</button></div>
+      <div className={styles.sectionHeading}><p className={styles.kicker}>{level} · {lesson.module || (tr ? "Kelime bilgisi" : "Vocabulary")}</p><button className={styles.secondary} onClick={() => setFlipped(allFlipped ? new Set() : new Set(lesson.words.map((_, index) => index)))}>{allFlipped ? (tr ? "Hepsini ön yüze çevir" : "Turn all back") : (tr ? "Hepsini çevir" : "Flip all")}</button></div>
       <h2 className={styles.storyTitle} lang="en">{lesson.title}</h2><Focus lesson={lesson} locale={locale} />
-      <div className={styles.flashcardGrid}>{lesson.words.map(word => <article key={word.word} className={styles.flashcard}>
-        <h3 lang="en" className="flex items-center justify-between gap-2">{word.word}<ListenButton compact text={[word.word, word.example]} locale={locale} /></h3>
-        <details key={`${word.word}:${cover}`} open={!cover}><summary>{tr ? "Anlam ve örnek" : "Meaning & example"}</summary><p lang="en">{word.meaning}</p><blockquote lang="en">{word.example}</blockquote></details>
-      </article>)}</div>
+      <div className={styles.flashcardGrid}>{lesson.words.map((word, index) => <FlipWordCard key={`${lesson.id}:${word.word}:${index}`} item={word} level={level} locale={locale} flipped={flipped.has(index)} onFlip={() => flip(index)} />)}</div>
     </section>
     <StepMarker id="step-practise" number={2} title={tr ? "Alıştırma yap" : "Practise"} hint={tr ? "Her tanım için doğru kelimeyi seç." : "Choose the right word for each meaning."} />
     <QuizPractice kind="vocabulary" id={lesson.id} level={level} locale={locale} userId={userId} questions={vocabularyQuestions(lesson)} nextHref="#step-use" nextLabel={tr ? "3. adıma geç: Kendin kullan" : "Go to step 3: Use it"} />

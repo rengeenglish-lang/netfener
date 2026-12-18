@@ -1,5 +1,5 @@
 import { setCount, setWords } from "@/lib/vocabulary/content";
-import { LEXICON_LEVELS, POS_LABELS } from "@/lib/vocabulary/levels";
+import { LEXICON_LEVELS } from "@/lib/vocabulary/levels";
 import type { PracticeLevel } from "../content";
 import type { ExtendedVocabularyLesson } from "../learning-types";
 import { KELIME_MOTORU_SET_TITLES } from "./set-titles";
@@ -28,7 +28,7 @@ for (const { code } of LEXICON_LEVELS) {
       goal: canDo,
       task: "Write five sentences of your own, each using a different word from this set.",
       mode: "interaction",
-      words: words.map((word) => ({ word: word.word, meaning: `${word.tr} (${POS_LABELS[word.pos] ?? word.pos})`, example: word.exampleEn })),
+      words: words.map((word) => ({ word: word.word, meaning: word.tr, example: word.exampleEn, pos: word.pos, translation: word.exampleTr, ...(word.tip ? { tip: word.tip } : {}) })),
     };
   });
 }
