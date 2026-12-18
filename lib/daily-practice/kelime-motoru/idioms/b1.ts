@@ -87,7 +87,7 @@ export const B1_IDIOMS: Record<number, IdiomEntry[]> = {
     ["get on the property ladder", "ilk evini almak", "It's hard for young people to [get on the property ladder].", "Gençlerin ilk evini alması zor."],
   ],
   18: [
-    ["a carbon footprint", "karbon ayak izi", "Flying less reduces your [carbon footprint].", "Daha az uçmak karbon ayak izini azaltır."],
+    ["a hot topic", "güncel tartışma konusu", "Climate change is [a hot topic] at our school.", "İklim değişikliği okulumuzda güncel bir tartışma konusu."],
     ["a perfect storm", "her şeyin üst üste gelmesi", "Heat and no rain created [a perfect storm] for fires.", "Sıcak ve yağmursuzluk yangınlar için her şeyi üst üste getirdi."],
     ["take a turn for the worse", "kötüye gitmek", "The weather [took a turn for the worse] on Monday.", "Pazartesi hava kötüye döndü."],
   ],
@@ -218,7 +218,7 @@ export const B1_IDIOMS: Record<number, IdiomEntry[]> = {
   ],
   44: [
     ["peace of mind", "iç huzuru, gönül rahatlığı", "Insurance gives you [peace of mind].", "Sigorta gönül rahatlığı sağlar."],
-    ["a sense of humour", "mizah anlayışı", "My dad has a great [sense of humour].", "Babamın harika bir mizah anlayışı var."],
+    ["the benefit of the doubt", "şüpheyi lehine yorumlamak", "He's new, so let's give him [the benefit of the doubt].", "Yeni biri, o yüzden şüpheyi lehine yorumlayalım."],
     ["freedom of speech", "ifade özgürlüğü", "[Freedom of speech] is important in a democracy.", "İfade özgürlüğü demokraside önemlidir."],
   ],
   45: [
