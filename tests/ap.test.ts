@@ -103,3 +103,12 @@ test("a CSV alone gives the mock its sections", async () => {
   assert.deepEqual(questionsFromCsv(CSV_TEMPLATE, 2).errors, []);
   assert.equal(titleFromFileName("unit-3_practice.csv"), "unit 3 practice");
 });
+
+test("results summary and filters", async () => {
+  const { resultStats, apResultsQuery, apDayBound } = await import("@/lib/ap");
+  assert.deepEqual(resultStats([80, 60, null, 70]), { count: 3, average: 70, high: 80, low: 60 });
+  assert.deepEqual(resultStats([]), { count: 0, average: null, high: null, low: null });
+  assert.equal(apDayBound("2026-12-01")?.toISOString(), "2026-11-30T21:00:00.000Z");
+  assert.equal(apDayBound("not-a-date"), undefined);
+  assert.deepEqual(apResultsQuery({ mock: "", subject: "s1" }), { mockId: undefined, subjectId: "s1", from: undefined, to: undefined });
+});

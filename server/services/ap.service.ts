@@ -784,6 +784,42 @@ export async function markingQueue(user: ApViewer, filter: { mockId?: string; fr
   return rows.map((r) => ({ id: r.id, studentName: r.user.name, mockId: r.mock.id, mockTitle: r.mock.title, submittedAt: r.submittedAt, tabSwitches: r.tabSwitches, toMark: r.mock._count.questions - r._count.marks }));
 }
 
+export type ApResultsFilter = { mockId?: string; subjectId?: string; from?: Date; to?: Date };
+
+/**
+ * Fully marked attempts on the teacher's own mocks (every mock for an admin), newest first, with
+ * each student's score. `from`/`to` filter by when the attempt was submitted.
+ */
+export async function apResults(user: ApViewer, filter: ApResultsFilter = {}) {
+  if (!isTeacher(user) && !isAdmin(user)) return [];
+  const rows = await db.apAttempt.findMany({
+    where: {
+      status: "MARKED",
+      mock: { ...(isAdmin(user) ? {} : { ownerTeacherId: user.id }), ...(filter.subjectId ? { subjectId: filter.subjectId } : {}) },
+      ...(filter.mockId ? { mockId: filter.mockId } : {}),
+      ...(filter.from || filter.to ? { submittedAt: { ...(filter.from ? { gte: filter.from } : {}), ...(filter.to ? { lte: filter.to } : {}) } } : {}),
+    },
+    orderBy: [{ markedAt: "desc" }, { submittedAt: "desc" }],
+    take: 2000,
+    include: { user: { select: { name: true } }, mock: { select: { id: true, title: true, subject: { select: { id: true, name: true } } } } },
+  });
+  return rows.map((r) => ({
+    id: r.id,
+    studentId: r.userId,
+    studentName: r.user.name,
+    mockId: r.mock.id,
+    mockTitle: r.mock.title,
+    subjectId: r.mock.subject.id,
+    subjectName: r.mock.subject.name,
+    submittedAt: r.submittedAt,
+    markedAt: r.markedAt,
+    score: r.score ?? 0,
+    maxScore: r.maxScore,
+    percent: pct(r.score ?? 0, r.maxScore),
+    tabSwitches: r.tabSwitches,
+  }));
+}
+
 /** One attempt beside the questions, keys and rubrics; only for the mock's owner (or an admin). */
 export async function attemptForMarking(user: ApViewer, attemptId: string) {
   const attempt = await db.apAttempt.findUnique({ where: { id: attemptId }, include: { user: { select: { name: true } } } });
