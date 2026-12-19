@@ -365,6 +365,9 @@ model User {
   createdByTeacherId String?
   createdByTeacher   User?     @relation("CreatedStudents", fields: [createdByTeacherId], references: [id], onDelete: SetNull)
   createdStudents    User[]    @relation("CreatedStudents")
+  /// AP dashboard tour: how many visits it opened by itself on (it stops after 3), and when it last did.
+  apTourAutoCount    Int       @default(0)
+  apTourAutoAt       DateTime?
   /// One-click opt-out from abandoned-cart reminders (the only non-essential transactional email).
   cartReminderOptOut Boolean   @default(false)
   /// When the user accepted the Üyelik Sözleşmesi (sign-up box, or first Google sign-in).

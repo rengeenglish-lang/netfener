@@ -9,6 +9,9 @@ import { AP_CATALOG, AP_HOME, parseSections } from "@/lib/ap";
 import { CHOOSE_PLAN_HREF } from "@/server/services/plan-choice.service";
 import { NOTIFICATIONS_HREF } from "@/lib/student-nav";
 import { DeviceCheck } from "@/components/ap/DeviceCheck";
+import { ApTour } from "@/components/ap/ApTour";
+import { STUDENT_TOUR } from "@/lib/ap-tour";
+import { tourAutoStart } from "@/server/services/ap-tour.service";
 
 export const metadata: Metadata = { title: "My AP Mocks" };
 
@@ -19,17 +22,22 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
   const { preview } = await searchParams;
   const user = await getAuthContext();
   if (!user) return null;
-  const [subjects, mine, mocks, attempts, standing, report] = await Promise.all([listSubjects(), myApSubjectIds(user.id), listMocksForStudent(user), myAttempts(user), apStanding(user), studentReport(user)]);
+  const [subjects, mine, mocks, attempts, standing, report, autoTour] = await Promise.all([listSubjects(), myApSubjectIds(user.id), listMocksForStudent(user), myAttempts(user), apStanding(user), studentReport(user), tourAutoStart(user.id).catch(() => false)]);
   const added = subjects.filter((s) => mine.includes(s.id));
   return (
     <main lang="en" className="space-y-6">
       <section className="dashboard-panel">
-        <p className="eyebrow">AP</p>
-        <h1 className="page-title mt-2">My AP mocks</h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="eyebrow">AP</p>
+            <h1 className="page-title mt-2">My AP mocks</h1>
+          </div>
+          <ApTour steps={STUDENT_TOUR} autoStart={autoTour} className="text-xs" />
+        </div>
         <p className="page-copy mt-2">Mocks for your subjects are here. Your teacher marks each mock you submit; you get a notification and an email when your result is ready.</p>
         <ApPracticeNotice className="mt-3" />
         {preview === "done" ? <p role="status" className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-900">You finished the test preview. Nothing was saved; start a real mock below when you are ready.</p> : null}
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+        <div data-tour="ap-practice" className="mt-4 flex flex-wrap items-center gap-3 text-sm">
           <DeviceCheck />
           <span>New to the exam screen? <Link href="/ap/preview" className="font-bold underline">Try the test preview</Link>: a short sample mock to practise with every tool. Nothing is saved.</span>
         </div>
@@ -40,7 +48,7 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
         ) : null}
       </section>
 
-      <section className="dashboard-panel" aria-labelledby="ap-subjects">
+      <section data-tour="ap-subjects" className="dashboard-panel" aria-labelledby="ap-subjects">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="ap-subjects" className="text-lg font-black">My AP exams</h2>
           <Link href={AP_CATALOG} className="ghost-button inline-flex items-center gap-1.5"><Plus size={16} aria-hidden="true" /> Add AP exams</Link>
@@ -61,7 +69,7 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
         )}
       </section>
 
-      <section className="dashboard-panel" aria-labelledby="ap-mocks">
+      <section data-tour="ap-mocks" className="dashboard-panel" aria-labelledby="ap-mocks">
         <h2 id="ap-mocks" className="text-lg font-black">AP mocks</h2>
         {mocks.length ? (
           <ul className="mt-4 grid gap-3 md:grid-cols-2">
@@ -80,7 +88,7 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
       </section>
 
       {report.length ? (
-        <section className="dashboard-panel" aria-labelledby="ap-report">
+        <section data-tour="ap-report" className="dashboard-panel" aria-labelledby="ap-report">
           <h2 id="ap-report" className="text-lg font-black">My report</h2>
           <p className="mt-1 text-sm text-[color:var(--muted)]">Scores are percentages of the marks available, from mocks your teacher has marked.</p>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -113,10 +121,10 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
         </section>
       ) : null}
 
-      <section className="dashboard-panel" aria-labelledby="ap-results">
+      <section data-tour="ap-results" className="dashboard-panel" aria-labelledby="ap-results">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="ap-results" className="text-lg font-black">My results</h2>
-          <div className="flex gap-2">
+          <div data-tour="ap-links" className="flex gap-2">
             <Link href={`${AP_HOME}/materyaller`} className="ghost-button inline-flex items-center gap-1.5 text-xs"><BookOpen size={14} aria-hidden="true" /> Materials</Link>
             <Link href={NOTIFICATIONS_HREF} className="ghost-button inline-flex items-center gap-1.5 text-xs"><Bell size={14} aria-hidden="true" /> Notifications</Link>
           </div>
