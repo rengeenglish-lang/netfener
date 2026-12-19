@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-5.png",
+  "cells": {
+    "0": {
+      "words": [
+        "paint"
+      ],
+      "meaning": "A child using a brush and an open tin of blue paint to paint a small wooden boat, focus on the paint and painting action."
+    },
+    "1": {
+      "words": [
+        "sunny"
+      ],
+      "meaning": "A bright sunny park landscape with clear blue sky, warm sunbeams and short tree shadows, no smiling sun face."
+    },
+    "2": {
+      "words": [
+        "lost"
+      ],
+      "meaning": "A child looking uncertain at a fork in a woodland path, holding a map and looking around for the way, no written signs."
+    },
+    "3": {
+      "words": [
+        "a magazine"
+      ],
+      "meaning": "ONE open glossy magazine with photo-style pictures of nature and short abstract columns on its facing pages; no separate upright cover, no second copy and no readable text."
+    },
+    "4": {
+      "words": [
+        "a comet"
+      ],
+      "meaning": "One bright comet in dark outer space, a glowing icy head and a long diffuse curved tail among distant stars."
+    },
+    "5": {
+      "words": [
+        "help"
+      ],
+      "meaning": "A child helping a vet wrap a soft clean bandage around a small owl's wing, cooperative gentle hands, no graphic injury."
+    },
+    "6": {
+      "words": [
+        "owl"
+      ],
+      "meaning": "One recognisable owl perched on a branch with a round facial disc, large eyes, hooked beak and folded wings."
+    },
+    "7": {
+      "words": [
+        "better"
+      ],
+      "meaning": "A small before-and-after comparison of the SAME owl: left resting with one wing supported, right standing alert with both wings healthy, a small hand-drawn arrow between, no text."
+    },
+    "8": {
+      "words": [
+        "worse"
+      ],
+      "meaning": "A small before-and-after comparison of the SAME potted plant: left a few drooping green leaves, right more drooping brown leaves, a small hand-drawn arrow showing deterioration, no text."
+    },
+    "9": {
+      "words": [
+        "a detective"
+      ],
+      "meaning": "A detective PERSON in a coat carefully examining a footprint with a magnifying glass and notebook, no weapons or readable writing."
+    },
+    "10": {
+      "words": [
+        "a palace"
+      ],
+      "meaning": "An elegant royal palace residence with ornate windows, a grand entrance and landscaped gardens, no fortress battlements or castle towers."
+    },
+    "11": {
+      "words": [
+        "a parcel"
+      ],
+      "meaning": "One rectangular parcel wrapped in brown paper and tied with string, a small blank address label attached, not just an open box."
+    },
+    "12": {
+      "words": [
+        "a menu"
+      ],
+      "meaning": "One open restaurant menu with small drawings of a soup bowl, main meal and dessert arranged on the pages, no readable words or prices."
+    },
+    "13": {
+      "words": [
+        "a star"
+      ],
+      "meaning": "ONE bright celestial star glowing in a small dark patch of night sky; no other stars and no trophy."
+    },
+    "14": {
+      "words": [
+        "farmhouse"
+      ],
+      "meaning": "A cosy farmhouse home beside a barn and a small field, house as the main subject, not a city apartment."
+    },
+    "15": {
+      "words": [
+        "furniture"
+      ],
+      "meaning": "A matching group of household furniture: one wooden table, two chairs and a sofa, no people."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: A child using a brush and an open tin of blue paint to paint a small wooden boat, focus on the paint and painting action. Row 1 column 2: A bright sunny park landscape with clear blue sky, warm sunbeams and short tree shadows, no smiling sun face. Row 1 column 3: A child looking uncertain at a fork in a woodland path, holding a map and looking around for the way, no written signs. Row 1 column 4: ONE open glossy magazine with photo-style pictures of nature and short abstract columns on its facing pages; no separate upright cover, no second copy and no readable text. Row 2 column 1: One bright comet in dark outer space, a glowing icy head and a long diffuse curved tail among distant stars. Row 2 column 2: A child helping a vet wrap a soft clean bandage around a small owl's wing, cooperative gentle hands, no graphic injury. Row 2 column 3: One recognisable owl perched on a branch with a round facial disc, large eyes, hooked beak and folded wings. Row 2 column 4: A small before-and-after comparison of the SAME owl: left resting with one wing supported, right standing alert with both wings healthy, a small hand-drawn arrow between, no text. Row 3 column 1: A small before-and-after comparison of the SAME potted plant: left a few drooping green leaves, right more drooping brown leaves, a small hand-drawn arrow showing deterioration, no text. Row 3 column 2: A detective PERSON in a coat carefully examining a footprint with a magnifying glass and notebook, no weapons or readable writing. Row 3 column 3: An elegant royal palace residence with ornate windows, a grand entrance and landscaped gardens, no fortress battlements or castle towers. Row 3 column 4: One rectangular parcel wrapped in brown paper and tied with string, a small blank address label attached, not just an open box. Row 4 column 1: One open restaurant menu with small drawings of a soup bowl, main meal and dessert arranged on the pages, no readable words or prices. Row 4 column 2: ONE bright celestial star glowing in a small dark patch of night sky; no other stars and no trophy. Row 4 column 3: A cosy farmhouse home beside a barn and a small field, house as the main subject, not a city apartment. Row 4 column 4: A matching group of household furniture: one wooden table, two chairs and a sofa, no people.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-b2776c49-861a-4d2b-bd0e-ba8a4f1838b1.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-5.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order; clear exam illustration, no readable labels; all concepts identifiable within cells.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "2cca4a4add876948ebc7481b35d4f5c11796bda3d63297ded3af20d7180d5b9b",
+  "sourceSha256": "37090e4861125e5d6678ce7d693e59c29bdb7e7a3f22144f921b20e082bebf1a"
+}

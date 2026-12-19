@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, Headphones, PenLine } from "lucide-react";
+import { BookOpen, Headphones, LockKeyhole, PenLine } from "lucide-react";
 import { CAMBRIDGE_SLOTS, CAMBRIDGE_TESTS, LEVELS, LEVEL_EN, cambridgeTestHref, listeningPending, taskItems } from "@/content/cambridge-tests/registry";
 import { EsolAddButton } from "@/components/esol/EsolAddButton";
 import { t } from "@/lib/i18n";
@@ -35,6 +35,7 @@ export async function LevelTests({ lv, added }: { lv: Level; /** This level is a
         <EsolAddButton level={lv.id} name={lv.name} colour={lv.colour} added={added} />
       </div>
     </div>
+    {!added && <p className="mt-5 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-4 text-sm text-[color:var(--muted)]">{L("Tüm denemeleri burada görebilirsin. Başlamak için bu seviyenin bütün testlerini Ekle ile hesabına ekle.", "You can view every mock here. To start, use Add to add this level’s complete test set to your account.")}</p>}
     <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {levelSlots(lv.id).map((no) => {
         const test = CAMBRIDGE_TESTS.find((t) => t.level === lv.id && t.no === no);
@@ -64,9 +65,15 @@ export async function LevelTests({ lv, added }: { lv: Level; /** This level is a
                 </ul>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {test.papers.map((paper) => (
-                    <Link key={paper.id} href={cambridgeTestHref(test.id, test.papers.length > 1 ? paper.id : undefined)} className="lv-fill rounded-full px-4 py-1.5 text-sm font-black text-white" lang="en">
-                      {test.papers.length > 1 ? paper.name : "Start"}
-                    </Link>
+                    added ? (
+                      <Link key={paper.id} href={cambridgeTestHref(test.id, test.papers.length > 1 ? paper.id : undefined)} className="lv-fill rounded-full px-4 py-1.5 text-sm font-black text-white" lang="en">
+                        {test.papers.length > 1 ? paper.name : "Start"}
+                      </Link>
+                    ) : (
+                      <button key={paper.id} type="button" disabled aria-label={L(`${paper.name}: önce seviyenin tüm testlerini ekle`, `${paper.name}: add the complete level first`)} className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-full border border-[color:var(--border)] px-3 py-1.5 text-sm font-bold text-[color:var(--muted)]" lang={locale}>
+                        <LockKeyhole size={14} aria-hidden="true" /> <span lang="en">{test.papers.length > 1 ? paper.name : "Start"}</span>
+                      </button>
+                    )
                   ))}
                 </div>
               </>

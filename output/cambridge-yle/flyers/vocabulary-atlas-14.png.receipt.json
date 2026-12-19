@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-14.png",
+  "cells": {
+    "0": {
+      "words": [
+        "young"
+      ],
+      "meaning": "A young girl standing beside her older grandmother, with the young child clearly the main subject and the age contrast visible, no arrow or text."
+    },
+    "1": {
+      "words": [
+        "a musician"
+      ],
+      "meaning": "A musician PERSON playing a violin with a bow, instrument and playing action both clearly visible."
+    },
+    "2": {
+      "words": [
+        "a statue"
+      ],
+      "meaning": "One complete stone statue of a person standing on a low base, stone texture visible, no surrounding city memorial or inscription."
+    },
+    "3": {
+      "words": [
+        "a mouse"
+      ],
+      "meaning": "One COMPUTER MOUSE with two buttons and a scroll wheel beside a mouse pad, not an animal."
+    },
+    "4": {
+      "words": [
+        "a soldier"
+      ],
+      "meaning": "A soldier PERSON in an army uniform standing at ease, no weapon, no battle or writing."
+    },
+    "5": {
+      "words": [
+        "a pond"
+      ],
+      "meaning": "A small enclosed garden pond with grassy banks, reeds and two ducks, clearly much smaller than a lake."
+    },
+    "6": {
+      "words": [
+        "a drawer"
+      ],
+      "meaning": "One dresser DRAWER pulled open showing neatly folded socks and T-shirts inside, drawer is the main focus."
+    },
+    "7": {
+      "words": [
+        "a spaceship"
+      ],
+      "meaning": "One futuristic human spacecraft with a cockpit window and engines travelling between planets, not a saucer emoji or simple launching rocket."
+    },
+    "8": {
+      "words": [
+        "quietest"
+      ],
+      "meaning": "A classroom group with one boy sitting very quietly with hands folded while classmates talk softly around him, quiet boy central and clearly contrasted, no words."
+    },
+    "9": {
+      "words": [
+        "fossil"
+      ],
+      "meaning": "One recognisable fossil imprint of an ammonite shell in a stone slab, not a loose animal bone."
+    },
+    "10": {
+      "words": [
+        "carefully"
+      ],
+      "meaning": "Three children listening very attentively and carefully to a classmate showing a fossil, focused eyes and calm upright postures, no ear icon alone."
+    },
+    "11": {
+      "words": [
+        "noisiest"
+      ],
+      "meaning": "A group of children with ONE child making the loudest noise on a drum while the others react and cover their ears, clear comparison, no words."
+    },
+    "12": {
+      "words": [
+        "a charger"
+      ],
+      "meaning": "One phone charger with a wall plug, cable and charging connector attached to a plain smartphone, no text."
+    },
+    "13": {
+      "words": [
+        "an oven"
+      ],
+      "meaning": "One kitchen baking oven with a glass door and a tray of bread visible inside, no microwave."
+    },
+    "14": {
+      "words": [
+        "a beaver"
+      ],
+      "meaning": "One beaver with brown fur, prominent front teeth and a broad flat paddle tail beside a small wooden dam in a river."
+    },
+    "15": {
+      "words": [
+        "street"
+      ],
+      "meaning": "One ordinary town street with a road, pavements and houses on both sides, no highway or train tracks."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: A young girl standing beside her older grandmother, with the young child clearly the main subject and the age contrast visible, no arrow or text. Row 1 column 2: A musician PERSON playing a violin with a bow, instrument and playing action both clearly visible. Row 1 column 3: One complete stone statue of a person standing on a low base, stone texture visible, no surrounding city memorial or inscription. Row 1 column 4: One COMPUTER MOUSE with two buttons and a scroll wheel beside a mouse pad, not an animal. Row 2 column 1: A soldier PERSON in an army uniform standing at ease, no weapon, no battle or writing. Row 2 column 2: A small enclosed garden pond with grassy banks, reeds and two ducks, clearly much smaller than a lake. Row 2 column 3: One dresser DRAWER pulled open showing neatly folded socks and T-shirts inside, drawer is the main focus. Row 2 column 4: One futuristic human spacecraft with a cockpit window and engines travelling between planets, not a saucer emoji or simple launching rocket. Row 3 column 1: A classroom group with one boy sitting very quietly with hands folded while classmates talk softly around him, quiet boy central and clearly contrasted, no words. Row 3 column 2: One recognisable fossil imprint of an ammonite shell in a stone slab, not a loose animal bone. Row 3 column 3: Three children listening very attentively and carefully to a classmate showing a fossil, focused eyes and calm upright postures, no ear icon alone. Row 3 column 4: A group of children with ONE child making the loudest noise on a drum while the others react and cover their ears, clear comparison, no words. Row 4 column 1: One phone charger with a wall plug, cable and charging connector attached to a plain smartphone, no text. Row 4 column 2: One kitchen baking oven with a glass door and a tray of bread visible inside, no microwave. Row 4 column 3: One beaver with brown fur, prominent front teeth and a broad flat paddle tail beside a small wooden dam in a river. Row 4 column 4: One ordinary town street with a road, pavements and houses on both sides, no highway or train tracks.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-e5751aaf-0e36-4e2f-b66c-9ee645672b48.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-14.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order, including young/older contrast, computer mouse, quietest and noisiest; clear exam illustration and no readable labels.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "66d4a6d5f008d1019f08fd71c504765d4b957984d8a36a7ccdb3d81ec650de0c",
+  "sourceSha256": "faf18ea22c358c412eec814324632d578d3a87a9843b541a1c959d5cfbd06b03"
+}

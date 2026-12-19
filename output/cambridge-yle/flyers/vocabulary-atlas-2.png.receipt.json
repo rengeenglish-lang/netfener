@@ -1,0 +1,114 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-2.png",
+  "cells": {
+    "0": {
+      "words": [
+        "locked"
+      ],
+      "meaning": "A closed wooden door with its padlock visibly fastened and a child gently trying the handle, no writing."
+    },
+    "1": {
+      "words": [
+        "hid"
+      ],
+      "meaning": "A child hiding a small metal treasure box under a garden rock, looking back playfully; the box is partly concealed."
+    },
+    "2": {
+      "words": [
+        "letter",
+        "a letter"
+      ],
+      "meaning": "One handwritten-style letter sheet partly pulled from an envelope, faint abstract lines only, no readable words."
+    },
+    "3": {
+      "words": [
+        "sold"
+      ],
+      "meaning": "A fruit seller handing an apple to a customer who has paid with coins, a clear completed sale at a small stall, no prices."
+    },
+    "4": {
+      "words": [
+        "a lighthouse"
+      ],
+      "meaning": "One tall lighthouse on a rocky coast shining its light towards a small distant ship at dusk, no lettering."
+    },
+    "5": {
+      "words": [
+        "a magician"
+      ],
+      "meaning": "A friendly stage magician lifting a top hat and making a ribbon appear, wearing a cape, no writing or numbers."
+    },
+    "6": {
+      "words": [
+        "a microscope"
+      ],
+      "meaning": "One recognisable optical laboratory microscope with an eyepiece, objective lenses and a slide on its stage."
+    },
+    "7": {
+      "words": [
+        "a satellite"
+      ],
+      "meaning": "One artificial satellite in space above Earth with a central instrument body, two rectangular solar-panel wings and a small antenna."
+    },
+    "8": {
+      "words": [
+        "a sledge",
+        "sledge"
+      ],
+      "meaning": "One wooden snow sledge with two curved runners and a pull rope on a little patch of snow."
+    },
+    "9": {
+      "words": [
+        "a chemist"
+      ],
+      "meaning": "A pharmacist PERSON in a white coat standing behind a pharmacy counter, handing a small plain medicine packet to a customer; no laboratory equipment, no readable text."
+    },
+    "10": {
+      "words": [
+        "build"
+      ],
+      "meaning": "Two children building a large snow dragon together, adding snow blocks to its body, clearly showing the construction action."
+    },
+    "11": {
+      "words": [
+        "sharp"
+      ],
+      "meaning": "Close-up of a friendly snow dragon's mouth with clearly pointed triangular ice teeth, showing sharp tips, no injury or blood."
+    },
+    "12": {
+      "words": [
+        "amazing"
+      ],
+      "meaning": "Two children gazing in delighted astonishment at a magnificent finished snow dragon, wide eyes and open smiles, the impressive dragon is central."
+    },
+    "13": {
+      "words": [
+        "melting"
+      ],
+      "meaning": "A small snow dragon visibly melting in warm sunlight, water droplets and a puddle forming beneath its drooping snowy shape."
+    },
+    "14": {
+      "words": [
+        "smiling"
+      ],
+      "meaning": "A friendly snow dragon with a broad clear curved smile and happy eyes, no face emoji glyph."
+    },
+    "15": {
+      "words": [
+        "sell"
+      ],
+      "meaning": "An adult selling vegetables at a stall, offering a carrot to a customer while the customer offers coins, no written prices."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: A closed wooden door with its padlock visibly fastened and a child gently trying the handle, no writing. Row 1 column 2: A child hiding a small metal treasure box under a garden rock, looking back playfully; the box is partly concealed. Row 1 column 3: One handwritten-style letter sheet partly pulled from an envelope, faint abstract lines only, no readable words. Row 1 column 4: A fruit seller handing an apple to a customer who has paid with coins, a clear completed sale at a small stall, no prices. Row 2 column 1: One tall lighthouse on a rocky coast shining its light towards a small distant ship at dusk, no lettering. Row 2 column 2: A friendly stage magician lifting a top hat and making a ribbon appear, wearing a cape, no writing or numbers. Row 2 column 3: One recognisable optical laboratory microscope with an eyepiece, objective lenses and a slide on its stage. Row 2 column 4: One artificial satellite in space above Earth with a central instrument body, two rectangular solar-panel wings and a small antenna. Row 3 column 1: One wooden snow sledge with two curved runners and a pull rope on a little patch of snow. Row 3 column 2: A pharmacist PERSON in a white coat standing behind a pharmacy counter, handing a small plain medicine packet to a customer; no laboratory equipment, no readable text. Row 3 column 3: Two children building a large snow dragon together, adding snow blocks to its body, clearly showing the construction action. Row 3 column 4: Close-up of a friendly snow dragon's mouth with clearly pointed triangular ice teeth, showing sharp tips, no injury or blood. Row 4 column 1: Two children gazing in delighted astonishment at a magnificent finished snow dragon, wide eyes and open smiles, the impressive dragon is central. Row 4 column 2: A small snow dragon visibly melting in warm sunlight, water droplets and a puddle forming beneath its drooping snowy shape. Row 4 column 3: A friendly snow dragon with a broad clear curved smile and happy eyes, no face emoji glyph. Row 4 column 4: An adult selling vegetables at a stall, offering a carrot to a customer while the customer offers coins, no written prices.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-bdd272be-0d9f-4587-b0a2-c9b0f94eedff.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-2.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order; clean exam illustration, no readable labels; cropped objects/scenes identifiable.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "7197269ffa24158055e052015ea3d26c0daab83d76fea68fad040578852f0897",
+  "sourceSha256": "f77b4a2f68d8f04dfe0127f04c44e870c1d10ed1d93ed1ece38748540ad5ff49"
+}

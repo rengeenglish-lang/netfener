@@ -2,7 +2,7 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db } from "../server/db";
-import { addEsolLevel, esolLevelsOf, moveToNextEsolLevel } from "../server/services/esol.service";
+import { addEsolLevel, addedEsolLevelsOf, esolLevelsOf, hasAddedEsolLevel, moveToNextEsolLevel } from "../server/services/esol.service";
 import { getActivePlan, getFamilyPlan } from "../server/services/plans.service";
 import { studentLandingPath } from "../server/services/exam-subsite.service";
 import { saveTest } from "../server/services/saved-tests.service";
@@ -52,4 +52,15 @@ test("a student with an ESOL level lands in Çocuk Alanı after signing in", asy
   assert.equal(await studentLandingPath(user.id), "/dashboard");
   await addEsolLevel(user, "key");
   assert.equal(await studentLandingPath(user.id), "/cocuk");
+});
+
+test("Add upgrades a legacy bookmark to the whole level before access opens", async () => {
+  const user = await student();
+  await saveTest(user.id, "cambridge:starters-3");
+  assert.deepEqual(await addedEsolLevelsOf(user.id), []);
+  assert.equal(await hasAddedEsolLevel(user.id, "starters"), false);
+  assert.deepEqual(await addEsolLevel(user, "starters"), { kind: "already" });
+  assert.deepEqual(await addedEsolLevelsOf(user.id), ["starters"]);
+  assert.equal(await hasAddedEsolLevel(user.id, "starters"), true);
+  assert.equal(await hasAddedEsolLevel(user.id, "movers"), false);
 });

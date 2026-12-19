@@ -8,6 +8,7 @@ import { isApPath } from "@/lib/ap";
 import { openCookiePreferences, useCookieConsent } from "@/components/consent/cookie-consent-store";
 
 type TawkApi = {
+  onBeforeLoad?: () => void;
   onLoad?: () => void;
   hideWidget?: () => void;
   showWidget?: () => void;
@@ -27,16 +28,16 @@ declare global {
 const PROPERTY_ID = process.env.NEXT_PUBLIC_TAWK_PROPERTY_ID || "6ab37e2fd971a1344458da5c";
 const WIDGET_ID = process.env.NEXT_PUBLIC_TAWK_WIDGET_ID || "1k36i9qc3";
 
-/** Timed exam screens and the admin panel stay distraction-free — the bubble is hidden there. */
+/** Keep overlays away from exam screens, admin controls and the e-book catalog. */
 function hiddenOn(pathname: string) {
-  return pathname.startsWith("/dashboard/sinav") || pathname.startsWith("/ap/sinav") || isApPath(pathname) || pathname.startsWith("/admin");
+  return pathname === "/kaynaklar/e-kitaplar" || pathname.startsWith("/dashboard/sinav") || pathname.startsWith("/ap/sinav") || isApPath(pathname) || pathname.startsWith("/admin");
 }
 
 export const isLiveChatConfigured = Boolean(PROPERTY_ID && WIDGET_ID);
 
 /**
  * Tawk.to live chat (Yardım Masası). Loads Tawk's own embed script once, site-wide, only when
- * NEXT_PUBLIC_TAWK_PROPERTY_ID / NEXT_PUBLIC_TAWK_WIDGET_ID are set. The widget's language and
+ * functional cookies are allowed. The widget's language and
  * greeting are configured in the Tawk.to dashboard (set it to Türkçe there).
  */
 export function LiveChatWidget() {
@@ -45,15 +46,19 @@ export function LiveChatWidget() {
   const allowed = useCookieConsent()?.functional === true;
 
   useEffect(() => {
+    const api = window.Tawk_API = window.Tawk_API ?? {};
+    const apply = () => (!allowed || hiddenOn(pathname) ? api.hideWidget?.() : api.showWidget?.());
+    // Apply before rendering as well as after load, including when consent or the route changes
+    // while the external script is still downloading.
+    api.onBeforeLoad = apply;
+    api.onLoad = apply;
+    apply();
     if (!allowed) {
-      window.Tawk_API?.hideWidget?.(); // consent withdrawn after loading: at least take it off screen
       return;
     }
     if (!isLiveChatConfigured || document.getElementById("tawk-script")) {
-      window.Tawk_API?.showWidget?.();
       return;
     }
-    window.Tawk_API = window.Tawk_API ?? {};
     window.Tawk_LoadStart = new Date();
     const script = document.createElement("script");
     script.id = "tawk-script";
@@ -62,14 +67,6 @@ export function LiveChatWidget() {
     script.charset = "UTF-8";
     script.setAttribute("crossorigin", "*");
     document.body.appendChild(script);
-  }, [allowed]);
-
-  useEffect(() => {
-    const api = window.Tawk_API;
-    if (!api || !allowed) return;
-    const apply = () => (hiddenOn(pathname) ? api.hideWidget?.() : api.showWidget?.());
-    if (api.hideWidget) apply();
-    else api.onLoad = apply;
   }, [pathname, allowed]);
 
   return null;

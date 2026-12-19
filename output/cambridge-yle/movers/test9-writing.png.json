@@ -1,0 +1,13 @@
+{
+  "file": "test9-writing.png",
+  "sample": "The woman is in the street next to a shop. She has got a shopping bag. There is a bus in the street. The boy is waiting for the bus. It is raining today.",
+  "prompts": "[\n              \"Where is the woman?\",\n              \"What has the woman got?\",\n              \"What is in the street?\",\n              \"Write one sentence about the boy.\",\n              \"Write one sentence about the weather.\",\n            ]",
+  "description": "A rainy street with a woman holding a shopping bag next to a shop, a bus in the road and a boy waiting for it.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: A rainy street with a woman holding a shopping bag next to a shop, a bus in the road and a boy waiting for it.\nRequired facts, all visibly true: The woman is in the street next to a shop. She has got a shopping bag. There is a bus in the street. The boy is waiting for the bus. It is raining today.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. \nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-8ae2750b-8a63-4298-acfe-2277d8a5c0ab.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: woman with shopping bag beside shop, waiting boy at bus shelter, bus and visible rain. Clear perspective and clean line art."
+}

@@ -1,0 +1,13 @@
+{
+  "file": "test11-writing.png",
+  "sample": "The grandfather and the girl are in the garden. There are three flowers. A butterfly is flying over the flowers. The girl is smiling at her grandfather. The house is behind the grandfather.",
+  "prompts": "[\n              \"Who is in the garden?\",\n              \"How many flowers are there?\",\n              \"What is flying over the flowers?\",\n              \"Write one sentence about the girl.\",\n              \"Write one sentence about the house.\",\n            ]",
+  "description": "A grandfather and a girl smiling at each other in a garden, with exactly three flowers, a butterfly above them and a house behind the grandfather.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: A grandfather and a girl smiling at each other in a garden, with exactly three flowers, a butterfly above them and a house behind the grandfather.\nRequired facts, all visibly true: The grandfather and the girl are in the garden. There are three flowers. A butterfly is flying over the flowers. The girl is smiling at her grandfather. The house is behind the grandfather.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. Exactly three flowers with three separate blooms, no other flowers. One butterfly flies above these blooms. House behind grandfather.\nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-1b22bb48-31b6-4a2d-9062-cdb63791a4c3.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: grandfather and girl smile in garden, exactly three flowers and butterfly above, house behind grandfather. Clear exam-style outlines."
+}

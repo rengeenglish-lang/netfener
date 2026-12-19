@@ -1,4 +1,4 @@
-import { LEVELS } from "@/content/cambridge-tests/registry";
+import { LEVELS } from "@/content/cambridge-tests/metadata";
 import type { CambridgeLevel } from "@/content/cambridge-tests/types";
 
 /**
@@ -26,6 +26,12 @@ export function esolLevelsIn(refs: Iterable<string>): CambridgeLevel[] {
     if (level) found.add(level);
   }
   return ESOL_LEVELS.filter((l) => found.has(l));
+}
+
+/** Only adding a whole level unlocks its mocks; legacy single-test bookmarks do not. */
+export function addedEsolLevelsIn(refs: Iterable<string>): CambridgeLevel[] {
+  const saved = new Set(refs);
+  return ESOL_LEVELS.filter((level) => saved.has(esolLevelRef(level)));
 }
 
 export function nextEsolLevel(level: CambridgeLevel): CambridgeLevel | null {

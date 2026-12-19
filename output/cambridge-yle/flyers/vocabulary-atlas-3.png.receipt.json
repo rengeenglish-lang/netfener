@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-3.png",
+  "cells": {
+    "0": {
+      "words": [
+        "boring"
+      ],
+      "meaning": "A child yawning and slumping while watching a very dull grey lecture on a small screen, clearly showing an uninteresting activity, no text."
+    },
+    "1": {
+      "words": [
+        "frozen"
+      ],
+      "meaning": "A red apple visibly encased inside a solid transparent block of ice with frosty edges, no people."
+    },
+    "2": {
+      "words": [
+        "an engineer"
+      ],
+      "meaning": "A civil engineer in a hard hat studying a bridge drawing beside a small bridge model, a real bridge visible behind, no readable text."
+    },
+    "3": {
+      "words": [
+        "sailor"
+      ],
+      "meaning": "A friendly sailor in a striped shirt and sailor cap aboard a small sailing boat, holding a rope beside the mast, not a pirate."
+    },
+    "4": {
+      "words": [
+        "smiled"
+      ],
+      "meaning": "A grandfather smiling warmly with a clearly upturned mouth and kind eyes, shown from the shoulders upward."
+    },
+    "5": {
+      "words": [
+        "discovered"
+      ],
+      "meaning": "Two children lifting a garden rock and discovering a small metal treasure tin underneath, surprised happy faces."
+    },
+    "6": {
+      "words": [
+        "a rocket"
+      ],
+      "meaning": "One space rocket launching upward with a bright exhaust plume, no writing or national logos."
+    },
+    "7": {
+      "words": [
+        "a pyramid"
+      ],
+      "meaning": "One clearly triangular ancient Egyptian stone pyramid in a sandy landscape, no hieroglyphs or words."
+    },
+    "8": {
+      "words": [
+        "a tortoise"
+      ],
+      "meaning": "One land tortoise with a high domed shell, short sturdy legs and clawed feet, no flippers and no water."
+    },
+    "9": {
+      "words": [
+        "a guitar"
+      ],
+      "meaning": "One recognisable six-string acoustic guitar with a wooden hollow body, sound hole and long fretted neck."
+    },
+    "10": {
+      "words": [
+        "a calculator"
+      ],
+      "meaning": "One electronic pocket calculator with a small display and rows of blank buttons, not an abacus, no readable digits or symbols."
+    },
+    "11": {
+      "words": [
+        "behind"
+      ],
+      "meaning": "A small owl partly hidden BEHIND a leafy bush, with the bush visibly in front of the owl; keep the owl identifiable."
+    },
+    "12": {
+      "words": [
+        "lifted"
+      ],
+      "meaning": "A girl gently lifting a small injured owl with both hands supporting its body over a soft scarf, no graphic injury."
+    },
+    "13": {
+      "words": [
+        "danger"
+      ],
+      "meaning": "A small owl unable to fly sitting on the ground while a cat watches it from nearby; an adult reaches to protect the owl, no contact or injury."
+    },
+    "14": {
+      "words": [
+        "flew"
+      ],
+      "meaning": "One owl flying upward with two wings spread, away from the ground towards a tree branch, an obvious flight action."
+    },
+    "15": {
+      "words": [
+        "whispered"
+      ],
+      "meaning": "A vet quietly whispering into a child's ear with a hand cupped beside the mouth, the child listening closely."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: A child yawning and slumping while watching a very dull grey lecture on a small screen, clearly showing an uninteresting activity, no text. Row 1 column 2: A red apple visibly encased inside a solid transparent block of ice with frosty edges, no people. Row 1 column 3: A civil engineer in a hard hat studying a bridge drawing beside a small bridge model, a real bridge visible behind, no readable text. Row 1 column 4: A friendly sailor in a striped shirt and sailor cap aboard a small sailing boat, holding a rope beside the mast, not a pirate. Row 2 column 1: A grandfather smiling warmly with a clearly upturned mouth and kind eyes, shown from the shoulders upward. Row 2 column 2: Two children lifting a garden rock and discovering a small metal treasure tin underneath, surprised happy faces. Row 2 column 3: One space rocket launching upward with a bright exhaust plume, no writing or national logos. Row 2 column 4: One clearly triangular ancient Egyptian stone pyramid in a sandy landscape, no hieroglyphs or words. Row 3 column 1: One land tortoise with a high domed shell, short sturdy legs and clawed feet, no flippers and no water. Row 3 column 2: One recognisable six-string acoustic guitar with a wooden hollow body, sound hole and long fretted neck. Row 3 column 3: One electronic pocket calculator with a small display and rows of blank buttons, not an abacus, no readable digits or symbols. Row 3 column 4: A small owl partly hidden BEHIND a leafy bush, with the bush visibly in front of the owl; keep the owl identifiable. Row 4 column 1: A girl gently lifting a small injured owl with both hands supporting its body over a soft scarf, no graphic injury. Row 4 column 2: A small owl unable to fly sitting on the ground while a cat watches it from nearby; an adult reaches to protect the owl, no contact or injury. Row 4 column 3: One owl flying upward with two wings spread, away from the ground towards a tree branch, an obvious flight action. Row 4 column 4: A vet quietly whispering into a child's ear with a hand cupped beside the mouth, the child listening closely.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-87efe514-89b9-4ccb-929e-ad87cde1f4b8.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-3.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order; clean exam illustration, no readable labels; cropped objects/scenes identifiable.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "fa34256bad256a5f155685f0ee68369072a4e07b2b9273b4885698266b5cce15",
+  "sourceSha256": "f322377ae90c6aa58bff59590e8fadff73a723c26fc10a2e046638895228be55"
+}

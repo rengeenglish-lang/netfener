@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-9.png",
+  "cells": {
+    "0": {
+      "words": [
+        "a watch"
+      ],
+      "meaning": "One wristwatch with a strap and an analogue clock face with plain ticks and two hands, no numerals, not a person watching."
+    },
+    "1": {
+      "words": [
+        "a monument"
+      ],
+      "meaning": "A public memorial monument with a bronze statue on a tall stone pedestal in a city square, flowers at its base, no inscription."
+    },
+    "2": {
+      "words": [
+        "a keyboard"
+      ],
+      "meaning": "One computer keyboard seen from above with rows of blank rectangular keys, no letters or numbers, not a musical keyboard."
+    },
+    "3": {
+      "words": [
+        "a swamp"
+      ],
+      "meaning": "A wet swamp with shallow muddy water, reeds and trees standing in water, a small crocodile at a distance."
+    },
+    "4": {
+      "words": [
+        "an encyclopaedia"
+      ],
+      "meaning": "One thick encyclopaedia volume open to illustrated reference pages with small pictures of a planet, dinosaur and flower plus abstract paragraph lines, no readable text."
+    },
+    "5": {
+      "words": [
+        "a galaxy"
+      ],
+      "meaning": "One luminous spiral galaxy in deep space, a bright centre and several curved arms filled with tiny stars, not a single planet."
+    },
+    "6": {
+      "words": [
+        "a hedgehog"
+      ],
+      "meaning": "One small hedgehog with a pointed snout, short legs and many clear spines over its rounded back."
+    },
+    "7": {
+      "words": [
+        "observatory"
+      ],
+      "meaning": "A domed astronomical observatory building at night with its roof slit open and a large telescope visible pointing at the sky."
+    },
+    "8": {
+      "words": [
+        "cloudy"
+      ],
+      "meaning": "A landscape beneath a sky covered in many thick grey clouds, no heavy rain or bright sunshine."
+    },
+    "9": {
+      "words": [
+        "stars"
+      ],
+      "meaning": "A group of MANY separate bright stars across a dark night sky, clearly plural, no moon or planet as the main subject."
+    },
+    "10": {
+      "words": [
+        "rings"
+      ],
+      "meaning": "Saturn with several thin concentric planetary RINGS clearly encircling the planet, viewed obliquely in space; no finger jewellery."
+    },
+    "11": {
+      "words": [
+        "trees"
+      ],
+      "meaning": "THREE separate full green trees standing side by side, each trunk visible, clearly plural."
+    },
+    "12": {
+      "words": [
+        "a designer"
+      ],
+      "meaning": "A fashion designer PERSON sketching a dress beside a mannequin wearing that dress, paper shows drawings only, no readable words."
+    },
+    "13": {
+      "words": [
+        "a tie"
+      ],
+      "meaning": "One ordinary necktie hanging loosely with its knot at the top, not a scarf or a shirt collar."
+    },
+    "14": {
+      "words": [
+        "a poster"
+      ],
+      "meaning": "One large colourful space-themed picture poster pinned to a bedroom wall above a bed, no writing."
+    },
+    "15": {
+      "words": [
+        "a remote control"
+      ],
+      "meaning": "One television remote control with rows of blank buttons and a small power-indicator dot, no letters, digits or brand."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: One wristwatch with a strap and an analogue clock face with plain ticks and two hands, no numerals, not a person watching. Row 1 column 2: A public memorial monument with a bronze statue on a tall stone pedestal in a city square, flowers at its base, no inscription. Row 1 column 3: One computer keyboard seen from above with rows of blank rectangular keys, no letters or numbers, not a musical keyboard. Row 1 column 4: A wet swamp with shallow muddy water, reeds and trees standing in water, a small crocodile at a distance. Row 2 column 1: One thick encyclopaedia volume open to illustrated reference pages with small pictures of a planet, dinosaur and flower plus abstract paragraph lines, no readable text. Row 2 column 2: One luminous spiral galaxy in deep space, a bright centre and several curved arms filled with tiny stars, not a single planet. Row 2 column 3: One small hedgehog with a pointed snout, short legs and many clear spines over its rounded back. Row 2 column 4: A domed astronomical observatory building at night with its roof slit open and a large telescope visible pointing at the sky. Row 3 column 1: A landscape beneath a sky covered in many thick grey clouds, no heavy rain or bright sunshine. Row 3 column 2: A group of MANY separate bright stars across a dark night sky, clearly plural, no moon or planet as the main subject. Row 3 column 3: Saturn with several thin concentric planetary RINGS clearly encircling the planet, viewed obliquely in space; no finger jewellery. Row 3 column 4: THREE separate full green trees standing side by side, each trunk visible, clearly plural. Row 4 column 1: A fashion designer PERSON sketching a dress beside a mannequin wearing that dress, paper shows drawings only, no readable words. Row 4 column 2: One ordinary necktie hanging loosely with its knot at the top, not a scarf or a shirt collar. Row 4 column 3: One large colourful space-themed picture poster pinned to a bedroom wall above a bed, no writing. Row 4 column 4: One television remote control with rows of blank buttons and a small power-indicator dot, no letters, digits or brand.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-5ee0d42d-85fb-4bdb-b6c7-08aacfdf71ba.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-9.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order; clear exam illustration, no readable labels; all concepts identifiable within cells.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "2dafab08c90f712895f075833e6810cda613175a433432f8715b22b21e2d32a9",
+  "sourceSha256": "1ecf0efdcf7caf125b99024079b96623436677035f3dae63d46e6b4276bafccb"
+}

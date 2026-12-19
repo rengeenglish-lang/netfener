@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowRight, Check, Plus, Users } from "lucide-react";
 import { addEsolLevelAction, moveToNextEsolLevelAction, switchToEsolLevelAction, type EsolAddResult } from "@/app/actions/esol";
-import { LEVELS } from "@/content/cambridge-tests/registry";
+import { LEVELS } from "@/content/cambridge-tests/metadata";
 import { KIDS_HOME } from "@/lib/kids";
 import type { CambridgeLevel } from "@/content/cambridge-tests/types";
 import { t } from "@/lib/i18n";
@@ -18,7 +18,7 @@ const levelName = (id: CambridgeLevel) => LEVELS.find((l) => l.id === id)?.name 
  * ESOL "Ekle": adds a whole level and opens Çocuk Alanı. Without an Gold an account holds one
  * level, so adding a second one opens a pop-up offering the next level instead.
  */
-export function EsolAddButton({ level, name, colour, added }: { level: CambridgeLevel; name: string; colour: string; added: boolean }) {
+export function EsolAddButton({ level, name, added, compact = false }: { level: CambridgeLevel; name: string; colour: string; added: boolean; compact?: boolean }) {
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const router = useRouter();
@@ -45,8 +45,8 @@ export function EsolAddButton({ level, name, colour, added }: { level: Cambridge
 
   if (added) {
     return (
-      <Link href={KIDS_HOME} aria-label={L(`${name}: Çocuk Alanı’nda aç`, `${name}: open in the Kids’ Area`)} className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white" style={{ background: LEVEL_CONTRAST[level].fill }}>
-        <Check size={16} aria-hidden="true" /> {L("Eklendi · Aç", "Added · Open")} <ArrowRight size={16} aria-hidden="true" />
+      <Link href={KIDS_HOME} aria-label={L(`${name}: Çocuk Alanı’nda aç`, `${name}: open in the Kids’ Area`)} className={`inline-flex items-center justify-center gap-1.5 rounded-full py-2.5 text-sm font-black text-white ${compact ? "min-h-11 px-2" : "px-5"}`} style={{ background: LEVEL_CONTRAST[level].fill }}>
+        {!compact && <Check size={16} aria-hidden="true" />} {compact ? L("Aç", "Open") : L("Eklendi · Aç", "Added · Open")} <ArrowRight size={16} aria-hidden="true" />
       </Link>
     );
   }
@@ -58,7 +58,7 @@ export function EsolAddButton({ level, name, colour, added }: { level: Cambridge
         disabled={pending}
         aria-label={L(`${name}: tüm testleri ekle`, `${name}: add all tests`)}
         onClick={() => start(async () => { setError(null); handle(await addEsolLevelAction(level)); })}
-        className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-black text-white transition hover:brightness-95 disabled:opacity-60"
+        className={`inline-flex items-center justify-center gap-1.5 rounded-full py-2.5 text-sm font-black text-white transition hover:brightness-95 disabled:opacity-60 ${compact ? "min-h-11 px-2" : "px-5"}`}
         style={{ background: LEVEL_CONTRAST[level].fill }}
       >
         <Plus size={16} aria-hidden="true" /> {pending ? L("Ekleniyor…", "Adding…") : L("Ekle", "Add")}

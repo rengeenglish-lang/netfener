@@ -1,0 +1,13 @@
+{
+  "file": "test10-writing.png",
+  "sample": "The farmer is on the farm. There is a cow next to the farmer. There are two sheep in the field. The tractor is red and it is behind the sheep. There is a white cloud in the sky.",
+  "prompts": "[\n              \"Where is the farmer?\",\n              \"What animal is next to the farmer?\",\n              \"How many sheep are there?\",\n              \"Write one sentence about the tractor.\",\n              \"Write one sentence about the sky.\",\n            ]",
+  "description": "A farmer beside a cow on a farm, with exactly two sheep, a red tractor behind the sheep and one white cloud.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: A farmer beside a cow on a farm, with exactly two sheep, a red tractor behind the sheep and one white cloud.\nRequired facts, all visibly true: The farmer is on the farm. There is a cow next to the farmer. There are two sheep in the field. The tractor is red and it is behind the sheep. There is a white cloud in the sky.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. Exactly two sheep, no other sheep. One cow stands immediately next to the farmer. A complete red tractor is behind the sheep. Exactly one white cloud in sky.\nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-2caff654-e6dc-4922-a4b5-cf7b106f8013.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: farmer beside cow, exactly two sheep, red tractor behind sheep and one white cloud. Natural animal shapes and clean outlines."
+}

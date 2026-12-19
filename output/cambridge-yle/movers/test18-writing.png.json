@@ -1,0 +1,13 @@
+{
+  "file": "test18-writing.png",
+  "sample": "The boy and his mother are in the garden. There is a kite in the sky. There is a squirrel in the tree. The boy is flying his kite. The cat is sitting on the grass.",
+  "prompts": "[\n              \"Where are the boy and his mother?\",\n              \"What is in the sky?\",\n              \"What animal is in the tree?\",\n              \"Write one sentence about the boy.\",\n              \"Write one sentence about the cat.\",\n            ]",
+  "description": "The boy and his mother are in the garden. The boy flies one kite with a visible continuous string. One squirrel is in the tree. One cat sits on the grass.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: The boy and his mother are in the garden. The boy flies one kite with a visible continuous string. One squirrel is in the tree. One cat sits on the grass.\nRequired facts, all visibly true: The boy and his mother are in the garden. There is a kite in the sky. There is a squirrel in the tree. The boy is flying his kite. The cat is sitting on the grass.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. One kite in sky attached to continuous clear string held by the boy. One squirrel clearly visible on tree branch. One cat sitting on grass.\nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-2009beb8-8a8c-4489-a476-a575b030b577.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: boy and mother in garden, boy flying kite on continuous visible string, squirrel in tree, cat sitting on grass. Clear exam illustration."
+}

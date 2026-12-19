@@ -1,0 +1,24 @@
+{
+  "file": "test19-writing.png",
+  "sample": "The children are in the street next to the school. There is a bus in the street. The school is behind the children. The girl is waiting for the bus with her brother. The traffic light is red.",
+  "prompts": "[\n              \"Where are the children?\",\n              \"What is in the street?\",\n              \"What building is behind the children?\",\n              \"Write one sentence about the girl.\",\n              \"Write one sentence about the traffic light.\",\n            ]",
+  "description": "A boy and girl wait on the street pavement next to the school. One bus is in the street. The school is behind the children. The girl waits with her brother. The top traffic light is illuminated red. The sun is visible.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: precise-object-edit. Edit only the school building in this English exam illustration so it is unmistakably a school: add a small golden school bell in an arched niche under the central roof gable, and show tidy rows of classroom desks through two of its windows. Preserve the two children waiting on the pavement, their backpacks, one bus in road, top red traffic light illuminated, sun, street layout and crisp flat-colour YLE illustration style exactly. Do not add words, signs, numbers or other people.",
+  "input": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-8136990a-de32-4ca5-b521-d7e2b1f76a07.png",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-3d5e3d01-d351-4d8c-a4ab-b090a192da66.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and final replacement: children waiting on pavement with bus, red top traffic light, sun, school behind them. Targeted edit added school bell and classroom desks to remove building ambiguity.",
+  "initialGeneration": {
+    "file": "test19-writing.png",
+    "sample": "The children are in the street next to the school. There is a bus in the street. The school is behind the children. The girl is waiting for the bus with her brother. The traffic light is red.",
+    "prompts": "[\n              \"Where are the children?\",\n              \"What is in the street?\",\n              \"What building is behind the children?\",\n              \"Write one sentence about the girl.\",\n              \"Write one sentence about the traffic light.\",\n            ]",
+    "description": "A boy and girl wait on the street pavement next to the school. One bus is in the street. The school is behind the children. The girl waits with her brother. The top traffic light is illuminated red. The sun is visible.",
+    "oldWidth": 1536,
+    "oldHeight": 1024,
+    "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: A boy and girl wait on the street pavement next to the school. One bus is in the street. The school is behind the children. The girl waits with her brother. The top traffic light is illuminated red. The sun is visible.\nRequired facts, all visibly true: The children are in the street next to the school. There is a bus in the street. The school is behind the children. The girl is waiting for the bus with her brother. The traffic light is red.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. One boy and his sister waiting safely on pavement in front of school, with one bus on road. Traffic light has illuminated red TOP lamp; unlit amber and green below it.\nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+    "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-8136990a-de32-4ca5-b521-d7e2b1f76a07.png"
+  }
+}

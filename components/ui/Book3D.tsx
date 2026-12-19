@@ -4,7 +4,7 @@ import Image from "next/image";
  * A cover rendered as a physical book: turned in perspective, with a shaded spine,
  * page edges and a contact shadow. Covers are 900x1274, so height follows width.
  */
-export function Book3D({ src, alt, width = 104, angle = -20, priority = false, reflection = true }: {
+export function Book3D({ src, alt, width = 104, angle = -20, priority = false, reflection = true, responsive = false }: {
   src: string;
   alt: string;
   width?: number;
@@ -12,12 +12,14 @@ export function Book3D({ src, alt, width = 104, angle = -20, priority = false, r
   priority?: boolean;
   /** Mirrored on the surface below, for books standing on a shelf rather than floating. */
   reflection?: boolean;
+  /** Let a narrow shelf shrink the book while preserving the cover proportions. */
+  responsive?: boolean;
 }) {
   const height = Math.round(width * 1.415);
   const spine = Math.max(7, Math.round(width * 0.085));
 
   return (
-    <div className="relative shrink-0" style={{ width, height }}>
+    <div className="relative shrink-0" style={{ width: responsive ? "100%" : width, height: responsive ? undefined : height, aspectRatio: responsive ? "900 / 1274" : undefined }}>
       {/* contact shadow on the shelf */}
       <span
         aria-hidden
@@ -73,7 +75,7 @@ export function Book3D({ src, alt, width = 104, angle = -20, priority = false, r
             aria-hidden
             className="pointer-events-none absolute left-0 top-full w-full overflow-hidden opacity-25"
             style={{
-              height: Math.round(height * 0.3),
+              height: responsive ? "30%" : Math.round(height * 0.3),
               maskImage: "linear-gradient(to bottom,rgba(0,0,0,.9),rgba(0,0,0,0))",
               WebkitMaskImage: "linear-gradient(to bottom,rgba(0,0,0,.9),rgba(0,0,0,0))",
             }}
@@ -85,7 +87,7 @@ export function Book3D({ src, alt, width = 104, angle = -20, priority = false, r
               height={1274}
               sizes={`${width}px`}
               className="absolute left-0 top-0 w-full"
-              style={{ height, transform: "scaleY(-1)" }}
+              style={{ height: responsive ? "auto" : height, transform: "scaleY(-1)" }}
             />
           </div>
         ) : null}

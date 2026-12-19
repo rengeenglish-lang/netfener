@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-10.png",
+  "cells": {
+    "0": {
+      "words": [
+        "a cliff"
+      ],
+      "meaning": "A high steep rocky cliff dropping down to the sea, grass along the top and waves below, not a low hill."
+    },
+    "1": {
+      "words": [
+        "a curtain"
+      ],
+      "meaning": "ONE fabric curtain pulled partly across a household window, clearly hanging from a curtain rod, not just a window."
+    },
+    "2": {
+      "words": [
+        "a novel"
+      ],
+      "meaning": "One closed paperback fiction novel with an imaginary castle illustration on its front cover, no readable title."
+    },
+    "3": {
+      "words": [
+        "a post office"
+      ],
+      "meaning": "A post-office building with a service counter handling letters and parcels and a red postbox by the entrance, no writing."
+    },
+    "4": {
+      "words": [
+        "a kettle"
+      ],
+      "meaning": "One domestic electric kettle with a lid, handle, small pouring spout and base, clearly used for boiling water, not a teapot."
+    },
+    "5": {
+      "words": [
+        "a peacock"
+      ],
+      "meaning": "One peacock with a blue neck and a magnificent fanned green-blue tail with many eye-shaped feather markings."
+    },
+    "6": {
+      "words": [
+        "trunk"
+      ],
+      "meaning": "One old wooden storage CHEST with metal hinges and a domed open lid in an attic, old letters and photos inside, not a suitcase or elephant nose."
+    },
+    "7": {
+      "words": [
+        "elephant"
+      ],
+      "meaning": "One large grey elephant with two broad ears, four legs, two tusks and one long trunk, realistic friendly proportions."
+    },
+    "8": {
+      "words": [
+        "talk"
+      ],
+      "meaning": "A boy giving a school PRESENTATION about his grandfather's adventures, holding an old photo while classmates listen; no readable writing."
+    },
+    "9": {
+      "words": [
+        "songs"
+      ],
+      "meaning": "Three children singing songs together, mouths open and a few hand-drawn musical notes above them, no written lyrics."
+    },
+    "10": {
+      "words": [
+        "a programmer"
+      ],
+      "meaning": "A computer programmer PERSON working at a laptop and monitor showing abstract coloured code-like lines, no readable code or text."
+    },
+    "11": {
+      "words": [
+        "a tower"
+      ],
+      "meaning": "One tall narrow stone tower with a small doorway and several windows, no light beam and no palace around it."
+    },
+    "12": {
+      "words": [
+        "a brochure"
+      ],
+      "meaning": "One folded three-panel travel brochure with small pictures of a beach, hotel and city map, no readable text."
+    },
+    "13": {
+      "words": [
+        "a laptop"
+      ],
+      "meaning": "One open portable laptop computer with a visible hinged screen and attached keyboard, plain screen showing an abstract landscape, no logos."
+    },
+    "14": {
+      "words": [
+        "a coach"
+      ],
+      "meaning": "A sports COACH PERSON in a tracksuit with a whistle guiding a small football team beside a pitch, not a bus."
+    },
+    "15": {
+      "words": [
+        "a carpet"
+      ],
+      "meaning": "A large patterned carpet covering the floor of a cosy room beneath a chair, clearly a floor covering, not a cushion."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: A high steep rocky cliff dropping down to the sea, grass along the top and waves below, not a low hill. Row 1 column 2: ONE fabric curtain pulled partly across a household window, clearly hanging from a curtain rod, not just a window. Row 1 column 3: One closed paperback fiction novel with an imaginary castle illustration on its front cover, no readable title. Row 1 column 4: A post-office building with a service counter handling letters and parcels and a red postbox by the entrance, no writing. Row 2 column 1: One domestic electric kettle with a lid, handle, small pouring spout and base, clearly used for boiling water, not a teapot. Row 2 column 2: One peacock with a blue neck and a magnificent fanned green-blue tail with many eye-shaped feather markings. Row 2 column 3: One old wooden storage CHEST with metal hinges and a domed open lid in an attic, old letters and photos inside, not a suitcase or elephant nose. Row 2 column 4: One large grey elephant with two broad ears, four legs, two tusks and one long trunk, realistic friendly proportions. Row 3 column 1: A boy giving a school PRESENTATION about his grandfather's adventures, holding an old photo while classmates listen; no readable writing. Row 3 column 2: Three children singing songs together, mouths open and a few hand-drawn musical notes above them, no written lyrics. Row 3 column 3: A computer programmer PERSON working at a laptop and monitor showing abstract coloured code-like lines, no readable code or text. Row 3 column 4: One tall narrow stone tower with a small doorway and several windows, no light beam and no palace around it. Row 4 column 1: One folded three-panel travel brochure with small pictures of a beach, hotel and city map, no readable text. Row 4 column 2: One open portable laptop computer with a visible hinged screen and attached keyboard, plain screen showing an abstract landscape, no logos. Row 4 column 3: A sports COACH PERSON in a tracksuit with a whistle guiding a small football team beside a pitch, not a bus. Row 4 column 4: A large patterned carpet covering the floor of a cosy room beneath a chair, clearly a floor covering, not a cushion.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-817a16a6-5307-4451-afef-3a898ea4e88f.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-10.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order; clear exam illustration, no readable labels; all concepts identifiable within cells.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "700d29f3ef61590007e249f4dd6ede75956e9ae2fb754cf79e9d3509dea90b6f",
+  "sourceSha256": "1acb24ec5eb3dbbb0fd3aed18ee9502b37b7d3bb4382a1827d188b26fc61945d"
+}

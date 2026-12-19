@@ -1,0 +1,13 @@
+{
+  "file": "test16-writing.png",
+  "sample": "The girl is in the living room. She is reading a book on the sofa. The dog is on the floor. The television is next to the window. There is a picture of a mountain on the wall.",
+  "prompts": "[\n              \"Where is the girl?\",\n              \"What is the girl doing?\",\n              \"Where is the dog?\",\n              \"Write one sentence about the television.\",\n              \"Write one sentence about the picture.\",\n            ]",
+  "description": "A girl sits on the living room sofa and reads an open book. The dog is on the floor. A television is immediately next to the window. A framed mountain picture is on the wall.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: A girl sits on the living room sofa and reads an open book. The dog is on the floor. A television is immediately next to the window. A framed mountain picture is on the wall.\nRequired facts, all visibly true: The girl is in the living room. She is reading a book on the sofa. The dog is on the floor. The television is next to the window. There is a picture of a mountain on the wall.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. \nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-ba972519-b50a-4335-9bb2-c7f10c86a3c5.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: girl reading book on sofa, dog on floor, television next to window, framed mountain picture. All writing prompts supported."
+}

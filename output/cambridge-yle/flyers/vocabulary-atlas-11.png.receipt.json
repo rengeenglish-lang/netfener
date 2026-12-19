@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-11.png",
+  "cells": {
+    "0": {
+      "words": [
+        "a cookbook"
+      ],
+      "meaning": "One open cookbook on a kitchen stand showing pictures of finished meals and small ingredient illustrations with abstract recipe lines, no readable words."
+    },
+    "1": {
+      "words": [
+        "a sunset"
+      ],
+      "meaning": "The sun sinking below the western horizon in an orange-pink evening sky reflected on a lake, evening silhouettes, no sunrise cues."
+    },
+    "2": {
+      "words": [
+        "a garage"
+      ],
+      "meaning": "A small domestic garage with its door raised and a car parked inside, garage structure is the main subject."
+    },
+    "3": {
+      "words": [
+        "a tray"
+      ],
+      "meaning": "One rectangular serving tray with raised edges and two handles, carrying a glass and a small plate, not a boxed meal."
+    },
+    "4": {
+      "words": [
+        "bird"
+      ],
+      "meaning": "One small ordinary songbird perched on a branch, natural proportions, beak closed, not an owl or parrot."
+    },
+    "5": {
+      "words": [
+        "sings"
+      ],
+      "meaning": "ONE small songbird perched on a tree branch SINGING with its beak open and a few delicate hand-drawn sound marks, not a human singer."
+    },
+    "6": {
+      "words": [
+        "a builder"
+      ],
+      "meaning": "A builder PERSON in a hard hat laying bricks with a trowel to build a house wall, no writing."
+    },
+    "7": {
+      "words": [
+        "a pocket"
+      ],
+      "meaning": "Close-up of a jacket POCKET with a small phone partly tucked inside, pocket outline clearly visible, not a whole pair of trousers alone."
+    },
+    "8": {
+      "words": [
+        "a fountain"
+      ],
+      "meaning": "A stone park fountain with water jets rising from a central basin and falling into a pool, no drinking tap."
+    },
+    "9": {
+      "words": [
+        "a label"
+      ],
+      "meaning": "One small blank paper product label attached by a string to a shirt, clear tag shape and punched hole, no readable text or price."
+    },
+    "10": {
+      "words": [
+        "a printer"
+      ],
+      "meaning": "One desktop computer printer producing a sheet with a simple colour picture and abstract lines, no readable text."
+    },
+    "11": {
+      "words": [
+        "a lifeguard"
+      ],
+      "meaning": "A lifeguard PERSON in a red top with a rescue tube and whistle watching swimmers beside a swimming pool, no text."
+    },
+    "12": {
+      "words": [
+        "a radiator"
+      ],
+      "meaning": "One white finned domestic heating radiator fixed to a wall beneath a window, no flames or fire."
+    },
+    "13": {
+      "words": [
+        "a guidebook"
+      ],
+      "meaning": "One open tourist guidebook with illustrated city landmarks and a small street map on its pages, no readable text."
+    },
+    "14": {
+      "words": [
+        "a gym"
+      ],
+      "meaning": "A gym interior with exercise mats, a treadmill and weights, an adult exercising safely, no writing or logos."
+    },
+    "15": {
+      "words": [
+        "a mug"
+      ],
+      "meaning": "One large straight-sided ceramic mug with a thick handle and no saucer, not a teacup, teapot or jug."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: One open cookbook on a kitchen stand showing pictures of finished meals and small ingredient illustrations with abstract recipe lines, no readable words. Row 1 column 2: The sun sinking below the western horizon in an orange-pink evening sky reflected on a lake, evening silhouettes, no sunrise cues. Row 1 column 3: A small domestic garage with its door raised and a car parked inside, garage structure is the main subject. Row 1 column 4: One rectangular serving tray with raised edges and two handles, carrying a glass and a small plate, not a boxed meal. Row 2 column 1: One small ordinary songbird perched on a branch, natural proportions, beak closed, not an owl or parrot. Row 2 column 2: ONE small songbird perched on a tree branch SINGING with its beak open and a few delicate hand-drawn sound marks, not a human singer. Row 2 column 3: A builder PERSON in a hard hat laying bricks with a trowel to build a house wall, no writing. Row 2 column 4: Close-up of a jacket POCKET with a small phone partly tucked inside, pocket outline clearly visible, not a whole pair of trousers alone. Row 3 column 1: A stone park fountain with water jets rising from a central basin and falling into a pool, no drinking tap. Row 3 column 2: One small blank paper product label attached by a string to a shirt, clear tag shape and punched hole, no readable text or price. Row 3 column 3: One desktop computer printer producing a sheet with a simple colour picture and abstract lines, no readable text. Row 3 column 4: A lifeguard PERSON in a red top with a rescue tube and whistle watching swimmers beside a swimming pool, no text. Row 4 column 1: One white finned domestic heating radiator fixed to a wall beneath a window, no flames or fire. Row 4 column 2: One open tourist guidebook with illustrated city landmarks and a small street map on its pages, no readable text. Row 4 column 3: A gym interior with exercise mats, a treadmill and weights, an adult exercising safely, no writing or logos. Row 4 column 4: One large straight-sided ceramic mug with a thick handle and no saucer, not a teacup, teapot or jug.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-c919b006-e969-44b9-b65a-6b7393c96f91.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-11.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order; clear exam illustration, no readable labels; all concepts identifiable within cells.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "f6085ce344e284fbabbd6e5035ca050a324791d0349b4666e48bb4f83df23f60",
+  "sourceSha256": "76cb60ea8e63cede2eeb12728bc1821cb12eae54a87ba128d4de62673ec17ee7"
+}
