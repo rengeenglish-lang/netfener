@@ -6,12 +6,16 @@ import { listManagedMocks, teacherReport } from "@/server/services/ap.service";
 import { removeApExamAction } from "@/app/actions/ap";
 import { ApPracticeNotice } from "@/components/ap/ApNotice";
 import { MOCK_STATUS_LABEL as STATUS_LABEL } from "@/lib/ap";
+import { ApTour } from "@/components/ap/ApTour";
+import { teacherTour } from "@/lib/ap-tour";
+import { getLocale } from "@/lib/i18n-server";
+import { tourAutoStart } from "@/server/services/ap-tour.service";
 
 export const metadata: Metadata = { title: "AP Mocks" };
 
 export default async function AdminApMocksPage() {
   const user = await requireStaff();
-  const [mocks, report] = await Promise.all([listManagedMocks(user), teacherReport(user)]);
+  const [mocks, report, autoTour] = await Promise.all([listManagedMocks(user), teacherReport(user), tourAutoStart(user.id).catch(() => false)]);
   const admin = user.role !== "TEACHER";
   const review = mocks.filter((m) => m.status === "REVIEW");
   return (
@@ -24,15 +28,18 @@ export default async function AdminApMocksPage() {
             <ApPracticeNotice className="mt-2" />
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/yardim#ap-ogretmen" className="ghost-button">Teacher guide</Link>
-            <Link href="/admin/ap/degerlendirme" className="ghost-button">Marking queue</Link>
-            <Link href="/admin/ap/sonuclar" className="ghost-button">Results</Link>
-            <Link href="/admin/ap/ogrenciler" className="ghost-button">Add students</Link>
-            <Link href="/admin/ap/yeni" className="primary-button inline-flex items-center gap-1.5"><Plus size={16} aria-hidden="true" /> New mock</Link>
+            <ApTour steps={teacherTour(await getLocale())} autoStart={autoTour} />
+            <Link href="/yardim#ap-ogretmen" data-tour="t-guide" className="ghost-button">Teacher guide</Link>
+            <span data-tour="t-marking" className="inline-flex flex-wrap gap-2">
+              <Link href="/admin/ap/degerlendirme" className="ghost-button">Marking queue</Link>
+              <Link href="/admin/ap/sonuclar" className="ghost-button">Results</Link>
+            </span>
+            <Link href="/admin/ap/ogrenciler" data-tour="t-students" className="ghost-button">Add students</Link>
+            <Link href="/admin/ap/yeni" data-tour="t-new" className="primary-button inline-flex items-center gap-1.5"><Plus size={16} aria-hidden="true" /> New mock</Link>
           </div>
         </div>
       </section>
-      <section className="dashboard-panel" aria-labelledby="my-exams">
+      <section data-tour="t-exams" className="dashboard-panel" aria-labelledby="my-exams">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="my-exams" className="text-lg font-black">My AP exams</h2>
           <Link href="/ap" className="ghost-button inline-flex items-center gap-1.5"><Plus size={16} aria-hidden="true" /> Add AP exams</Link>
@@ -61,7 +68,7 @@ export default async function AdminApMocksPage() {
         )}
       </section>
       {admin && review.length ? <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">{review.length} mock(s) awaiting approval.</p> : null}
-      <section className="dashboard-panel overflow-x-auto">
+      <section data-tour="t-mocks" className="dashboard-panel overflow-x-auto">
         {mocks.length ? (
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="text-xs text-[color:var(--muted)]"><tr><th className="py-2">Mock</th><th>Subject</th>{admin ? <th>Teacher</th> : null}<th>Status</th><th>Questions</th><th>Attempts</th></tr></thead>
