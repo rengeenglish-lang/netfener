@@ -4,7 +4,7 @@ import { getSiteUrl } from "@/server/env";
 import { hashPassword } from "@/server/auth/password";
 import { sendNow } from "@/server/email/transactional";
 import { BOOK_SIGNIN_TTL_MS, RESET_HOURLY_LIMIT, RESET_TTL_MS, VERIFY_TTL_MS, hashToken, isTokenShaped, newToken } from "@/lib/auth/tokens";
-import { renderPasswordResetEmail, renderVerifyEmail, renderWelcomeEmail, renderWelcomeVerifyEmail } from "@/lib/email/templates";
+import { renderPasswordResetEmail, renderTeacherCreatedAccountEmail, renderVerifyEmail, renderWelcomeEmail, renderWelcomeVerifyEmail } from "@/lib/email/templates";
 import type { AuthTokenKind } from "@/lib/generated/prisma/enums";
 import { renderBookWelcomeEmail } from "@/lib/email/templates";
 import { findNetfenerEbook, type NetfenerEbook } from "@/lib/netfener-ebooks";
@@ -73,6 +73,20 @@ export async function resendVerification(userId: string): Promise<"sent" | "veri
   const token = await issueToken(user.id, "EMAIL_VERIFY", VERIFY_TTL_MS);
   const verifyUrl = `${site()}/api/email/verify?t=${token}`;
   return (await sendNow("VERIFY", user.email, renderVerifyEmail({ name: user.name, verifyUrl, siteUrl: site() }, emailLocale(user.locale)))) ? "sent" : "failed";
+}
+
+/**
+ * The email for an account a teacher created: who created it, the verification link and why
+ * verifying matters. `limit` keeps a teacher's "Send again" from flooding the student.
+ */
+export async function sendTeacherCreatedAccountEmail(user: { id: string; email: string; name: string }, teacherName: string, limit = false): Promise<"sent" | "verified" | "limited" | "failed"> {
+  if (limit) {
+    const recent = await db.authToken.count({ where: { userId: user.id, kind: "EMAIL_VERIFY", createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } } });
+    if (recent >= RESET_HOURLY_LIMIT) return "limited";
+  }
+  const token = await issueToken(user.id, "EMAIL_VERIFY", VERIFY_TTL_MS);
+  const content = renderTeacherCreatedAccountEmail({ name: user.name, teacherName, email: user.email, verifyUrl: `${site()}/api/email/verify?t=${token}`, signInUrl: `${site()}/sign-in`, siteUrl: site() });
+  return (await sendNow("TEACHER_CREATED_ACCOUNT", user.email, content)) ? "sent" : "failed";
 }
 
 /** Verification links may be opened by mail scanners first; that only verifies early, which is harmless. */

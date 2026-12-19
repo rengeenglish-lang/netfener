@@ -108,6 +108,7 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
     items: [
       { href: "/admin/ap", label: "My AP exams & mocks", icon: ClipboardCheck },
       { href: "/ap", label: "Add AP exams", icon: Plus },
+      { href: "/admin/ap/ogrenciler", label: "AP students", icon: Users },
       { href: "/admin/ap/degerlendirme", label: "AP marking queue", icon: FileCheck2 },
       { href: "/admin/ap/sonuclar", label: "AP results", icon: BarChart3 },
       { href: "/admin/ap/materyaller", label: "AP materials", icon: BookOpen },

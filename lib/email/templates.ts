@@ -259,6 +259,43 @@ export function renderApMarkedEmail(input: { name: string; mockTitle: string; re
   return { subject: "Your AP mock has been marked", html, text };
 }
 
+/**
+ * A teacher created the student's account (AP "Add students"). Carries the verification link; the
+ * password is never in the email, the teacher gives it to the student.
+ */
+export function renderTeacherCreatedAccountEmail(input: { name: string; teacherName: string; email: string; verifyUrl: string; signInUrl: string; siteUrl: string }): EmailContent {
+  const subject = `${input.teacherName} created your Netfener account: verify your email`;
+  const { html, text } = frame({
+    heading: "Verify your email to start",
+    intro: [
+      `Hello ${firstName(input.name)},`,
+      `Your teacher ${input.teacherName} created a Netfener account for you for AP practice mocks. Sign in with this email address and the password your teacher gave you.`,
+      "Before you can open your AP mocks or your dashboard, confirm this email address is yours. This matters: we use it to tell you when a new mock is ready for you, when your results are out, and about anything else on your account, and it is the only way back in if you forget your password.",
+    ],
+    rows: [{ label: "Your sign-in email", value: input.email }],
+    cta: { label: "Verify my email address", href: input.verifyUrl },
+    outro: [`Then sign in at ${input.signInUrl}. You can change your password any time under Account.`, "This link is valid for 7 days. If you don't know this teacher, you can ignore this email."],
+    siteUrl: input.siteUrl,
+    footer: "You received this email because a Netfener teacher created an account with this address.",
+    lang: "en",
+  });
+  return { subject, html, text };
+}
+
+/** A new AP mock was published for a subject the student added. */
+export function renderApNewMockEmail(input: { name: string; mockTitle: string; subjectName: string; mockUrl: string; siteUrl: string }): EmailContent {
+  const subject = `New ${input.subjectName} mock: ${input.mockTitle}`;
+  const { html, text } = frame({
+    heading: "A new AP mock is ready",
+    intro: [`Hello ${firstName(input.name)},`, `"${input.mockTitle}" is now open for ${input.subjectName}. Sign in when you have time to take it in one sitting.`],
+    cta: { label: "Open the mock", href: input.mockUrl },
+    siteUrl: input.siteUrl,
+    footer: "You received this email because you added this AP subject on Netfener.",
+    lang: "en",
+  });
+  return { subject, html, text };
+}
+
 /* ---------- English versions, used when the recipient's account language is English ---------- */
 const ACCOUNT_FOOTER_EN = "You received this email because of an action on your Netfener account.";
 const ORDER_FOOTER_EN = "You received this email because of an order you placed on Netfener.";

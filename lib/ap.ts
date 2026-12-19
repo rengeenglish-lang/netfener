@@ -91,7 +91,7 @@ export type CsvQuestion = {
 export const CSV_HEADER = ["section", "type", "prompt", "choiceA", "choiceB", "choiceC", "choiceD", "choiceE", "answer", "marks", "wordLimit", "rubric", "stimulus"] as const;
 
 /** RFC 4180-style CSV: quoted fields, doubled quotes, commas and newlines inside quotes. */
-export function parseCsv(text: string): string[][] {
+export function parseCsv(text: string, delimiter = ","): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -107,7 +107,7 @@ export function parseCsv(text: string): string[][] {
         } else quoted = false;
       } else field += c;
     } else if (c === '"') quoted = true;
-    else if (c === ",") {
+    else if (c === delimiter) {
       row.push(field);
       field = "";
     } else if (c === "\n" || c === "\r") {

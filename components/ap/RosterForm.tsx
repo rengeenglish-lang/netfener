@@ -1,0 +1,101 @@
+"use client";
+
+import { useActionState, useRef, useState } from "react";
+import { FileSpreadsheet, UserPlus } from "lucide-react";
+import { createStudentAccountsAction, type RosterState } from "@/app/actions/ap-roster";
+import { PASSWORD_MIN, ROSTER_MAX_ROWS, ROSTER_TEMPLATE } from "@/lib/ap-roster";
+
+const STATUS: Record<string, { label: string; className: string }> = {
+  created: { label: "Created", className: "text-emerald-700" },
+  exists: { label: "Already has an account: not changed", className: "text-amber-800" },
+  "bad-domain": { label: "This email domain cannot receive mail: check the address", className: "text-red-700" },
+};
+
+/** Paste or drop the class list; the accounts are made and each student gets a verification email. */
+export function RosterForm({ subjects }: { subjects: { id: string; name: string; mine: boolean }[] }) {
+  const [state, action, pending] = useActionState(createStudentAccountsAction, { done: false, results: [], errors: [] } as RosterState);
+  const text = useRef<HTMLTextAreaElement>(null);
+  const [over, setOver] = useState(false);
+  const [loaded, setLoaded] = useState("");
+
+  async function load(file: File | undefined) {
+    if (!file || !text.current) return;
+    if (file.size > 1_000_000) return alert("The file is larger than 1 MB.");
+    text.current.value = await file.text();
+    setLoaded(file.name);
+  }
+
+  const box = (s: { id: string; name: string; mine: boolean }) => <label key={s.id} className="flex items-center gap-1.5"><input type="checkbox" name="subjectId" value={s.id} defaultChecked={state.subjectIds ? state.subjectIds.includes(s.id) : s.mine} /> {s.name}</label>;
+  const created = state.results.filter((r) => r.status === "created");
+  const unsent = created.filter((r) => !r.emailSent).length;
+  return (
+    <div className="space-y-4">
+      <form action={action} className="space-y-4">
+        <div
+          onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => { e.preventDefault(); setOver(false); void load(e.dataTransfer.files[0]); }}
+          className={`rounded-2xl border-2 border-dashed p-3 transition-colors ${over ? "border-[color:var(--brand)] bg-[color:var(--brand-soft)]" : "border-[color:var(--border-strong)]"}`}
+        >
+          <label htmlFor="roster" className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+            <span>Students: one per line, <code className="text-xs font-normal">name, email, password</code></span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-normal text-[color:var(--muted)]"><FileSpreadsheet size={14} aria-hidden="true" />{loaded ? `Loaded ${loaded}` : "or drop a CSV / Excel-exported file here"}</span>
+          </label>
+          <textarea key={`t-${state.text ?? ""}`} defaultValue={state.text ?? ""} ref={text} id="roster" name="roster" required rows={8} spellCheck={false} placeholder={"name,email,password\nAyşe Yılmaz,ayse.yilmaz@gmail.com,Spring-2027"} className="mt-2 w-full rounded-lg border px-3 py-2 font-mono text-sm" />
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[color:var(--muted)]">
+            <span>A header row is optional. Commas, semicolons or tabs (pasted from a spreadsheet) all work. Up to {ROSTER_MAX_ROWS} students at a time.</span>
+            <label className="cursor-pointer font-bold text-[color:var(--brand)] underline">Choose a file<input type="file" accept=".csv,.txt,text/csv,text/plain" className="sr-only" onChange={(e) => void load(e.target.files?.[0])} /></label>
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm font-bold">
+            Password for rows without one <span className="font-normal text-[color:var(--muted)]">(optional, at least {PASSWORD_MIN} characters)</span>
+            <input key={`p-${state.defaultPassword ?? ""}`} defaultValue={state.defaultPassword ?? ""} name="defaultPassword" type="text" autoComplete="off" minLength={PASSWORD_MIN} maxLength={128} className="mt-1 w-full rounded-lg border px-3 py-2 font-normal" />
+          </label>
+          {subjects.length ? (
+            <fieldset className="text-sm">
+              <legend className="font-bold">Add them to these AP subjects</legend>
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                {subjects.filter((s) => s.mine).map(box)}
+              </div>
+              {subjects.some((s) => !s.mine) ? (
+                <details className="mt-1" open={subjects.every((s) => !s.mine) || Boolean(state.subjectIds?.some((id) => subjects.find((s) => s.id === id && !s.mine)))}>
+                  <summary className="cursor-pointer text-xs font-bold text-[color:var(--muted)]">Other subjects</summary>
+                  <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">{subjects.filter((s) => !s.mine).map(box)}</div>
+                </details>
+              ) : null}
+            </fieldset>
+          ) : null}
+        </div>
+        <p className="rounded-xl bg-[color:var(--canvas)] p-3 text-sm text-[color:var(--muted)]">
+          Use each student&rsquo;s <b>real email address</b>. Each student gets an email with a verification link, and <b>cannot open their AP mocks or dashboard until they verify it</b>: that address is where they are told about new mocks and their results. Give students their passwords yourself; passwords are never emailed. Addresses that already have a Netfener account are left unchanged.
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" disabled={pending} className="primary-button inline-flex items-center gap-1.5"><UserPlus size={16} aria-hidden="true" />{pending ? "Creating accounts…" : "Create accounts"}</button>
+          <a href={`data:text/csv;charset=utf-8,${encodeURIComponent(ROSTER_TEMPLATE)}`} download="students-template.csv" className="text-sm font-bold text-[color:var(--brand)] underline">Download a sample file</a>
+        </div>
+      </form>
+
+      {state.done ? (
+        <section aria-live="polite" className="rounded-xl border p-4">
+          {state.errors.length ? (
+            <>
+              <p className="font-bold text-red-700">Nothing was created. Fix these and try again:</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{state.errors.slice(0, 30).map((e) => <li key={e}>{e}</li>)}</ul>
+              {state.errors.length > 30 ? <p className="mt-1 text-sm">…and {state.errors.length - 30} more.</p> : null}
+            </>
+          ) : (
+            <>
+              <p className="font-bold">{created.length} account{created.length === 1 ? "" : "s"} created{state.results.length > created.length ? `, ${state.results.length - created.length} skipped` : ""}.{created.length && !unsent ? " Verification emails sent." : ""}</p>
+              {unsent ? <p className="mt-1 text-sm font-semibold text-amber-800">{unsent} email{unsent === 1 ? "" : "s"} could not be sent right now; use &ldquo;Send again&rdquo; in the list below.</p> : null}
+              <table className="mt-3 w-full text-left text-sm">
+                <thead className="text-xs text-[color:var(--muted)]"><tr><th className="py-1">Line</th><th>Name</th><th>Email</th><th>Result</th></tr></thead>
+                <tbody>{state.results.map((r) => <tr key={r.line} className="border-t border-[color:var(--border)]"><td className="py-1.5">{r.line}</td><td>{r.name}</td><td>{r.email}</td><td className={`font-semibold ${STATUS[r.status].className}`}>{STATUS[r.status].label}</td></tr>)}</tbody>
+              </table>
+            </>
+          )}
+        </section>
+      ) : null}
+    </div>
+  );
+}
