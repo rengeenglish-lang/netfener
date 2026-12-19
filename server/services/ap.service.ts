@@ -6,8 +6,10 @@ import { getActivePlan, getFamilyPlan } from "@/server/services/plans.service";
 import { hasChosenPlan } from "@/server/services/plan-choice.service";
 import { notify } from "@/server/services/notifications.service";
 import { sendOnce } from "@/server/email/transactional";
-import { renderApMarkedEmail } from "@/lib/email/templates";
+import { renderApMarkedEmail, renderApNewMockEmail } from "@/lib/email/templates";
+import { after } from "next/server";
 import { getSiteUrl } from "@/server/env";
+import { needsEmailVerification } from "@/lib/ap-roster";
 import {
   AP_GRACE_MS,
   AP_HOME,
@@ -31,7 +33,7 @@ import {
  * Answer keys and rubrics never leave this file except to the mock's owner (or an admin).
  */
 
-export type ApViewer = { id: string; role: string; familyOwnerId?: string | null; planChosenAt?: Date | null };
+export type ApViewer = { id: string; role: string; familyOwnerId?: string | null; planChosenAt?: Date | null; mustVerifyEmail?: boolean | null; emailVerifiedAt?: Date | null };
 
 export class ApError extends Error {}
 
@@ -181,6 +183,7 @@ async function ownAttempt(user: ApViewer, attemptId: string) {
  * at most one attempt running at a time.
  */
 export async function startAttempt(user: ApViewer, mockId: string) {
+  need(!needsEmailVerification(user), "Verify your email address first: open the link we sent you, then try again.");
   const mock = await mockForStudent(user, mockId);
   need(mock, "You do not have access to this mock.");
   need(mock.sections.length && mock._count.questions, "This mock is not ready yet.");
@@ -590,6 +593,29 @@ export async function setMockStatus(user: ApViewer, mockId: string, status: ApMo
     where: { id: mockId },
     data: { status, ...(status === "PUBLISHED" ? { publishedAt: mock.publishedAt ?? new Date(), approvedById: user.id } : {}) },
   });
+  // The first time a mock is published, everyone who added its subject hears about it.
+  if (status === "PUBLISHED" && !mock.publishedAt) {
+    const send = () => announceNewMock(mockId).catch((e) => console.error("AP new-mock notice failed", e));
+    try {
+      after(send);
+    } catch {
+      void send();
+    }
+  }
+}
+
+/** In-app notice to every student with the subject; email to those with a verified address. Once each. */
+export async function announceNewMock(mockId: string) {
+  const mock = await db.apMock.findUnique({ where: { id: mockId }, select: { id: true, title: true, status: true, subjectId: true, subject: { select: { name: true } } } });
+  if (!mock || mock.status !== "PUBLISHED") return 0;
+  const students = await db.userApExam.findMany({ where: { subjectId: mock.subjectId, user: { role: "STUDENT", isActive: true } }, select: { user: { select: { id: true, name: true, email: true, emailVerifiedAt: true } } } });
+  const href = `${AP_HOME}/deneme/${mock.id}`;
+  const site = getSiteUrl().replace(/\/$/, "");
+  for (const { user } of students) {
+    await notify(user.id, { title: "A new AP mock is ready", body: `"${mock.title}" is now open for ${mock.subject.name}.`, href, category: "LESSON", key: `ap-new-mock:${mock.id}` }).catch(() => undefined);
+    if (user.emailVerifiedAt) await sendOnce(`ap-new-mock:${mock.id}:${user.id}`, "AP_NEW_MOCK", user.email, renderApNewMockEmail({ name: user.name, mockTitle: mock.title, subjectName: mock.subject.name, mockUrl: `${site}${href}`, siteUrl: site })).catch(() => undefined);
+  }
+  return students.length;
 }
 
 export type QuestionInput = {

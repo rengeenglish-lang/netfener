@@ -27,6 +27,7 @@ export default async function AdminApMocksPage() {
             <Link href="/yardim#ap-ogretmen" className="ghost-button">Teacher guide</Link>
             <Link href="/admin/ap/degerlendirme" className="ghost-button">Marking queue</Link>
             <Link href="/admin/ap/sonuclar" className="ghost-button">Results</Link>
+            <Link href="/admin/ap/ogrenciler" className="ghost-button">Add students</Link>
             <Link href="/admin/ap/yeni" className="primary-button inline-flex items-center gap-1.5"><Plus size={16} aria-hidden="true" /> New mock</Link>
           </div>
         </div>

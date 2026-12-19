@@ -20,6 +20,8 @@ import { ActiveExamBar } from "@/components/exams/subsite/ActiveExamBar";
 import { UpgradeButton } from "@/components/plans/UpgradeButton";
 import { apStanding } from "@/server/services/ap.service";
 import { AP_HOME } from "@/lib/ap";
+import { needsEmailVerification } from "@/lib/ap-roster";
+import { VerifyRequired } from "@/components/auth/VerifyRequired";
 import { HideOnAp } from "@/components/ap/HideOnAp";
 import { OutsideExamScreen } from "@/components/exam/OutsideExamScreen";
 import { t } from "@/lib/i18n";
@@ -57,6 +59,11 @@ const AP_ONLY_INFO = (name: string | null): StudentSidebarInfo => ({
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getAuthContext();
   if (!user) redirect("/sign-in");
+  // Accounts a teacher created open nothing until the email is verified (exam and result notices go to it).
+  if (needsEmailVerification(user)) {
+    const creator = await db.user.findUnique({ where: { id: user.id }, select: { createdByTeacher: { select: { name: true } } } });
+    return <VerifyRequired email={user.email} teacherName={creator?.createdByTeacher?.name} />;
+  }
   // Lazily sends any due "ödeme zamanı geldi" notice before the page renders, so it is already in
   // the student's notifications (the daily cron covers students who don't log in).
   const [goal] = await Promise.all([getActiveGoal(user.id), syncBillingNotices(user.id).catch(() => 0)]);

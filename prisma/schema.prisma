@@ -359,6 +359,12 @@ model User {
   isActive           Boolean   @default(true)
   /// Set when the user proved they own the address (verification link, password reset or Google).
   emailVerifiedAt    DateTime?
+  /// Accounts a teacher created (AP bulk add): no AP or dashboard access until the email is verified.
+  mustVerifyEmail    Boolean   @default(false)
+  /// The teacher who created this account, if one did.
+  createdByTeacherId String?
+  createdByTeacher   User?     @relation("CreatedStudents", fields: [createdByTeacherId], references: [id], onDelete: SetNull)
+  createdStudents    User[]    @relation("CreatedStudents")
   /// One-click opt-out from abandoned-cart reminders (the only non-essential transactional email).
   cartReminderOptOut Boolean   @default(false)
   /// When the user accepted the Üyelik Sözleşmesi (sign-up box, or first Google sign-in).
@@ -466,6 +472,7 @@ model User {
   sessionsRevokedAt        DateTime?
 
   @@index([familyOwnerId])
+  @@index([createdByTeacherId])
   @@map("users")
 }
 

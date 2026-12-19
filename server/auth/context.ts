@@ -21,6 +21,7 @@ export const getAuthContext = cache(async () => {
       occupation: true,
       educationLevel: true,
       emailVerifiedAt: true,
+      mustVerifyEmail: true,
       familyOwnerId: true,
       planChosenAt: true,
       locale: true,
