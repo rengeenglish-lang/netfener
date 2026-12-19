@@ -21,6 +21,10 @@ function highlight(sentence: string, word: string) {
  */
 export default function FlipWordCard({ item, level, locale, flipped, onFlip, highlightText }: { item: PracticeVocabulary; level: string; locale: string; flipped: boolean; onFlip: () => void; highlightText?: string }) {
   const tr = locale === "tr";
+  // English is the default; the Turkish meaning, translation and tip appear only on the Turkish site.
+  const meaning = tr && item.meaningTr ? item.meaningTr : item.meaning;
+  const translation = tr ? item.translation : undefined;
+  const tip = tr ? item.tip : undefined;
   const pos = item.pos === "idiom" ? (tr ? "deyim" : "idiom") : item.pos ? (tr ? POS_LABELS : POS_LABELS_EN)[item.pos] ?? item.pos : null;
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
@@ -32,7 +36,7 @@ export default function FlipWordCard({ item, level, locale, flipped, onFlip, hig
         role="button"
         tabIndex={0}
         aria-pressed={flipped}
-        aria-label={flipped ? `${item.word}: ${item.meaning}. ${tr ? "Kartı çevir" : "Flip the card"}` : `${item.word}. ${tr ? "Anlamını görmek için çevir" : "Flip to see the meaning"}`}
+        aria-label={flipped ? `${item.word}: ${meaning}. ${tr ? "Kartı çevir" : "Flip the card"}` : `${item.word}. ${tr ? "Anlamını görmek için çevir" : "Flip to see the meaning"}`}
         className={`${styles.flipCard} ${flipped ? styles.flipped : ""}`}
         onClick={onFlip}
         onKeyDown={onKey}
@@ -46,13 +50,14 @@ export default function FlipWordCard({ item, level, locale, flipped, onFlip, hig
         </div>
         <div className={styles.flipBack} aria-hidden={!flipped}>
           {pos ? <p className={styles.flipBackPos}>{pos}</p> : null}
-          <p className={styles.flipMeaning} lang={item.translation ? "tr" : "en"}>{item.meaning}</p>
+          <p className={styles.flipMeaning} lang={meaning === item.meaningTr ? "tr" : "en"}>{meaning}</p>
+          {meaning !== item.meaning ? <p lang="en" className={styles.flipDefinition}>{item.meaning}</p> : null}
           <div className={styles.flipExample}>
             <p lang="en">{highlight(item.example, highlightText ?? item.word)}</p>
-            {item.translation ? <p lang="tr" className={styles.flipTranslation}>{item.translation}</p> : null}
+            {translation ? <p lang="tr" className={styles.flipTranslation}>{translation}</p> : null}
             <ListenButton text={item.example} locale={locale} label={tr ? "Cümleyi dinle" : "Listen to the sentence"} className={styles.flipListen} />
           </div>
-          {item.tip ? <p className={styles.flipTip} lang="tr"><Lightbulb size={15} aria-hidden="true" /> {item.tip}</p> : null}
+          {tip ? <p className={styles.flipTip} lang="tr"><Lightbulb size={15} aria-hidden="true" /> {tip}</p> : null}
         </div>
       </div>
     </div>

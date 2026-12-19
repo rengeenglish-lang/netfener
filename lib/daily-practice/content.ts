@@ -16,8 +16,13 @@ export type PracticeVocabulary = {
   word: string;
   meaning: string;
   example: string;
-  /** Kelime Motoru words also carry a part-of-speech code (see POS_LABELS), the example in Turkish and a usage tip. */
+  /**
+   * Kelime Motoru words also carry a part-of-speech code (see POS_LABELS) and, for Turkish-language
+   * cards only, the Turkish meaning, the example in Turkish and a usage tip (in Turkish).
+   * `meaning` is always English.
+   */
   pos?: string;
+  meaningTr?: string;
   translation?: string;
   tip?: string;
 };

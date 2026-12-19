@@ -120,7 +120,7 @@ function VocabularyDetail({ lesson, locale, level, userId, levelIdioms }: { less
       <h2 className={styles.storyTitle} lang="en">{lesson.title}</h2><Focus lesson={lesson} locale={locale} />
       <div className={styles.flashcardGrid}>{lesson.words.map((word, index) => <FlipWordCard key={`${lesson.id}:${word.word}:${index}`} item={word} level={level} locale={locale} flipped={flipped.has(index)} onFlip={() => flip(index)} />)}</div>
     </section>
-    <StepMarker id="step-practise" number={step++} title={tr ? "Alıştırma yap" : "Practise"} hint={km ? (tr ? "Anlam, boşluk doldurma ve çeviri soruları: her kelime için bir soru." : "Meaning, gap-fill and translation questions: one for every word.") : (tr ? "Her tanım için doğru kelimeyi seç." : "Choose the right word for each meaning.")} />
+    <StepMarker id="step-practise" number={step++} title={tr ? "Alıştırma yap" : "Practise"} hint={km ? (tr ? "İngilizce anlam ve boşluk doldurma soruları: her kelime için bir soru." : "Meaning and gap-fill questions in English: one for every word.") : (tr ? "Her tanım için doğru kelimeyi seç." : "Choose the right word for each meaning.")} />
     <QuizPractice kind="vocabulary" id={lesson.id} level={level} locale={locale} userId={userId} questions={questions} nextHref={km ? "#step-games" : "#step-use"} nextLabel={km ? (tr ? "Oyunlara geç" : "Go to the games") : (tr ? "3. adıma geç: Kendin kullan" : "Go to step 3: Use it")} />
     {km && <>
       <StepMarker id="step-games" number={step++} title={tr ? "Oyunlarla pekiştir" : "Play with the words"} hint={tr ? "Bu setin kelimeleriyle altı oyun: kelime avı, cümle kurma, hafıza, harf karıştırma, boşluk doldurma ve balon patlatma." : "Six games with this set's words: word search, sentence builder, memory, unscramble, fill the gap and balloon pop."} />
@@ -141,7 +141,7 @@ function IdiomStep({ lesson, idioms, pool, number, locale, level, userId }: { le
     <StepMarker id="step-idioms" number={number} title={tr ? "Deyimler ve kalıp ifadeler" : "Idioms and fixed expressions"} hint={tr ? "Bu konuyla ilgili deyimleri çevir, örnek cümleleri dinle, sonra kendini dene." : "Flip the idioms for this topic, listen to the examples, then test yourself."} />
     <section className={styles.panel}>
       <p className={styles.kicker}>{level} · {tr ? "Deyimler" : "Idioms"}</p>
-      <div className={styles.flashcardGrid}>{idioms.map((idiom, index) => <FlipWordCard key={`${lesson.id}:idiom:${index}`} item={{ word: idiom.idiom, meaning: idiom.meaning, example: idiomExample(idiom.example), translation: idiom.translation, pos: "idiom" }} highlightText={idiomUsed(idiom)} level={level} locale={locale} flipped={flipped.has(index)} onFlip={() => flip(index)} />)}</div>
+      <div className={styles.flashcardGrid}>{idioms.map((idiom, index) => <FlipWordCard key={`${lesson.id}:idiom:${index}`} item={{ word: idiom.idiom, meaning: idiom.meaning, meaningTr: idiom.meaningTr, example: idiomExample(idiom.example), translation: idiom.translation, pos: "idiom" }} highlightText={idiomUsed(idiom)} level={level} locale={locale} flipped={flipped.has(index)} onFlip={() => flip(index)} />)}</div>
     </section>
     {questions.length > 0 && <QuizPractice kind="vocabulary-idioms" id={lesson.id} level={level} locale={locale} userId={userId} questions={questions} title={tr ? "Deyim alıştırması" : "Idiom practice"} nextHref="#step-use" nextLabel={tr ? "Son adıma geç: Kendin kullan" : "Go to the last step: Use it"} />}
   </>;
