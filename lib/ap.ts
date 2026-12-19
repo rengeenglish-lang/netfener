@@ -20,6 +20,8 @@ export const AP_WARNINGS_MIN = [5, 1] as const;
 export const AP_AUTOSAVE_MS = 5_000;
 
 export const MOCK_STATUS_LABEL = { DRAFT: "Draft", REVIEW: "Awaiting approval", PUBLISHED: "Published", ARCHIVED: "Archived" } as const;
+export const MOCK_STATUS_LABEL_TR = { DRAFT: "Taslak", REVIEW: "Onay bekliyor", PUBLISHED: "Yayında", ARCHIVED: "Arşivlendi" } as const;
+export const mockStatusLabel = (locale: "tr" | "en", status: keyof typeof MOCK_STATUS_LABEL) => (locale === "tr" ? MOCK_STATUS_LABEL_TR : MOCK_STATUS_LABEL)[status];
 
 export const CHOICE_LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
 
@@ -426,7 +428,8 @@ export function osName(f: Pick<DeviceFacts, "userAgent" | "platform">) {
 }
 
 /** Turns what the browser reports into the checklist shown to the student. */
-export function deviceChecks(f: DeviceFacts): DeviceCheck[] {
+export function deviceChecks(f: DeviceFacts, locale: "tr" | "en" = "en"): DeviceCheck[] {
+  const L = (tr: string, en: string) => (locale === "tr" ? tr : en);
   const os = osName(f);
   const phone = f.mobile || os === "iPhone (iOS)" || (os === "Android" && Math.min(f.screen.width, f.screen.height) < 600);
   const shortSide = Math.min(f.screen.width, f.screen.height);
@@ -434,49 +437,50 @@ export function deviceChecks(f: DeviceFacts): DeviceCheck[] {
   return [
     {
       id: "os",
-      label: "Operating system",
+      label: L("İşletim sistemi", "Operating system"),
       status: os === "Unknown" ? "warn" : phone ? "warn" : "ok",
-      detail: phone ? `${os}: phones work, but a computer or tablet is recommended for a full mock.` : os === "Unknown" ? "We could not tell which system this is." : os,
+      detail: phone ? L(`${os}: telefon çalışır ama tam bir deneme için bilgisayar veya tablet önerilir.`, `${os}: phones work, but a computer or tablet is recommended for a full mock.`) : os === "Unknown" ? L("Bunun hangi sistem olduğunu anlayamadık.", "We could not tell which system this is.") : os,
     },
-    { id: "browser", label: "Browser", status: f.modernBrowser ? "ok" : "fail", detail: f.modernBrowser ? "Up to date enough for the exam screen." : "Update your browser (Chrome, Edge, Safari or Firefox) before test day." },
+    { id: "browser", label: L("Tarayıcı", "Browser"), status: f.modernBrowser ? "ok" : "fail", detail: f.modernBrowser ? L("Sınav ekranı için yeterince güncel.", "Up to date enough for the exam screen.") : L("Sınav gününden önce tarayıcınızı güncelleyin (Chrome, Edge, Safari veya Firefox).", "Update your browser (Chrome, Edge, Safari or Firefox) before test day.") },
     {
       id: "memory",
-      label: "Memory",
+      label: L("Bellek", "Memory"),
       status: f.memoryGb === null || f.memoryGb >= 4 ? "ok" : f.memoryGb >= 2 ? "warn" : "fail",
-      detail: f.memoryGb === null ? "Not reported by this browser; nothing to fix." : `About ${f.memoryGb} GB${f.memoryGb < 4 ? ": close other apps and tabs during the mock." : "."}`,
+      detail: f.memoryGb === null ? L("Bu tarayıcı bildirmiyor; düzeltilecek bir şey yok.", "Not reported by this browser; nothing to fix.") : L(`Yaklaşık ${f.memoryGb} GB${f.memoryGb < 4 ? ": deneme sırasında diğer uygulamaları ve sekmeleri kapatın." : "."}`, `About ${f.memoryGb} GB${f.memoryGb < 4 ? ": close other apps and tabs during the mock." : "."}`),
     },
     {
       id: "disk",
-      label: "Disk space",
+      label: L("Disk alanı", "Disk space"),
       status: !f.storageWorks ? "fail" : f.storageFreeMb !== null && f.storageFreeMb < 50 ? "warn" : "ok",
-      detail: !f.storageWorks ? "The browser cannot save answers while offline. Turn off private browsing or allow site data." : f.storageFreeMb !== null && f.storageFreeMb < 50 ? "Very little space left for saving answers offline." : "Answers can be kept on this device if the connection drops.",
+      detail: !f.storageWorks ? L("Tarayıcı çevrimdışıyken cevapları kaydedemiyor. Gizli gezintiyi kapatın veya site verilerine izin verin.", "The browser cannot save answers while offline. Turn off private browsing or allow site data.") : f.storageFreeMb !== null && f.storageFreeMb < 50 ? L("Cevapları çevrimdışı kaydetmek için çok az yer kaldı.", "Very little space left for saving answers offline.") : L("Bağlantı koparsa cevaplar bu cihazda saklanabilir.", "Answers can be kept on this device if the connection drops."),
     },
-    { id: "cookies", label: "Sign-in cookies", status: f.cookies ? "ok" : "fail", detail: f.cookies ? "Allowed." : "Allow cookies for netfener.com so you stay signed in." },
+    { id: "cookies", label: L("Oturum çerezleri", "Sign-in cookies"), status: f.cookies ? "ok" : "fail", detail: f.cookies ? L("İzin verilmiş.", "Allowed.") : L("Oturumunuzun açık kalması için netfener.com çerezlerine izin verin.", "Allow cookies for netfener.com so you stay signed in.") },
     {
       id: "screen",
-      label: "Screen size",
+      label: L("Ekran boyutu", "Screen size"),
       status: shortSide >= 600 && longSide >= 1000 ? "ok" : "warn",
-      detail: `${f.screen.width} × ${f.screen.height}${shortSide >= 600 && longSide >= 1000 ? "" : ": a larger screen makes passages and graphs easier to read."}`,
+      detail: `${f.screen.width} × ${f.screen.height}${shortSide >= 600 && longSide >= 1000 ? "" : L(": daha büyük bir ekran metinleri ve grafikleri okumayı kolaylaştırır.", ": a larger screen makes passages and graphs easier to read.")}`,
     },
     {
       id: "network",
-      label: "Internet connection",
+      label: L("İnternet bağlantısı", "Internet connection"),
       status: !f.online || f.latencyMs === null ? "fail" : f.latencyMs > 1500 ? "warn" : "ok",
-      detail: !f.online || f.latencyMs === null ? "Could not reach Netfener. Check your connection." : `Reached Netfener in ${f.latencyMs} ms${f.latencyMs > 1500 ? ": a slow connection; answers still save when it catches up." : "."}`,
+      detail: !f.online || f.latencyMs === null ? L("Netfener’e ulaşılamadı. Bağlantınızı kontrol edin.", "Could not reach Netfener. Check your connection.") : L(`Netfener’e ${f.latencyMs} ms’de ulaşıldı${f.latencyMs > 1500 ? ": bağlantı yavaş; cevaplar yine de bağlantı yetişince kaydedilir." : "."}`, `Reached Netfener in ${f.latencyMs} ms${f.latencyMs > 1500 ? ": a slow connection; answers still save when it catches up." : "."}`),
     },
     {
       id: "clock",
-      label: "Device clock",
+      label: L("Cihaz saati", "Device clock"),
       status: f.clockSkewMs === null || Math.abs(f.clockSkewMs) < 120_000 ? "ok" : "warn",
-      detail: f.clockSkewMs === null || Math.abs(f.clockSkewMs) < 120_000 ? "In step with Netfener." : "Your clock is off; the exam timer uses Netfener's time, so this is fine, but set the clock to automatic.",
+      detail: f.clockSkewMs === null || Math.abs(f.clockSkewMs) < 120_000 ? L("Netfener ile uyumlu.", "In step with Netfener.") : L("Saatiniz kaymış; sınav sayacı Netfener’in saatini kullandığı için sorun değil, ama saati otomatiğe alın.", "Your clock is off; the exam timer uses Netfener's time, so this is fine, but set the clock to automatic."),
     },
   ];
 }
 
-export function deviceVerdict(checks: DeviceCheck[]) {
-  if (checks.some((c) => c.status === "fail")) return { title: "This device does not meet the requirements", tone: "fail" as const };
-  if (checks.some((c) => c.status === "warn")) return { title: "This device can be used, with notes", tone: "warn" as const };
-  return { title: "This device meets the listed requirements", tone: "ok" as const };
+export function deviceVerdict(checks: DeviceCheck[], locale: "tr" | "en" = "en") {
+  const L = (tr: string, en: string) => (locale === "tr" ? tr : en);
+  if (checks.some((c) => c.status === "fail")) return { title: L("Bu cihaz gereksinimleri karşılamıyor", "This device does not meet the requirements"), tone: "fail" as const };
+  if (checks.some((c) => c.status === "warn")) return { title: L("Bu cihaz kullanılabilir, notlarla", "This device can be used, with notes"), tone: "warn" as const };
+  return { title: L("Bu cihaz listelenen gereksinimleri karşılıyor", "This device meets the listed requirements"), tone: "ok" as const };
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
+import { getLocale, localizeMessage } from "@/lib/i18n-server";
 import { RosterError, createStudentAccounts, resendStudentVerification, type RosterResult } from "@/server/services/ap-roster.service";
 
 /** On errors the list comes back so the form can show it again for fixing; on success it is cleared. */
@@ -10,17 +11,18 @@ export type RosterState = { done: boolean; results: RosterResult[]; errors: stri
 /** "Add students": the passwords never come back to the page. */
 export async function createStudentAccountsAction(_prev: RosterState, formData: FormData): Promise<RosterState> {
   const user = await getAuthContext();
-  if (!user) return { done: true, results: [], errors: ["Your session has ended; please sign in again."] };
+  if (!user) return { done: true, results: [], errors: [await localizeMessage("Your session has ended; please sign in again.")] };
   const text = String(formData.get("roster") ?? "").slice(0, 200_000);
   const defaultPassword = String(formData.get("defaultPassword") ?? "");
   const subjectIds = formData.getAll("subjectId").map(String).filter(Boolean);
   const keep = { text, defaultPassword, subjectIds };
   try {
-    const out = await createStudentAccounts(user, { text, defaultPassword, subjectIds });
+    const out = await createStudentAccounts(user, { text, defaultPassword, subjectIds, locale: await getLocale() });
     revalidatePath("/admin/ap/ogrenciler");
-    return out.errors.length ? { done: true, ...out, ...keep } : { done: true, ...out, subjectIds };
+    const errors = await Promise.all(out.errors.map((e) => localizeMessage(e)));
+    return errors.length ? { done: true, ...out, errors, ...keep } : { done: true, ...out, subjectIds };
   } catch (e) {
-    return { done: true, results: [], errors: [e instanceof RosterError ? e.message : "Something went wrong. Please try again."], ...keep };
+    return { done: true, results: [], errors: [await localizeMessage(e instanceof RosterError ? e.message : "Something went wrong. Please try again.")], ...keep };
   }
 }
 

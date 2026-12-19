@@ -16,7 +16,10 @@ export async function getChosenLocale(): Promise<Locale | null> {
 export async function localizeMessage<T extends string | null | undefined>(message: T): Promise<T> {
   if (!message) return message;
   const locale = await getLocale();
-  if (locale !== "en") return message;
+  if (locale !== "en") {
+    const { toTurkish } = await import("@/lib/messages-tr");
+    return toTurkish(message) as T;
+  }
   const { MESSAGES_EN } = await import("@/lib/messages-en");
   return (MESSAGES_EN[message] ?? message) as T;
 }

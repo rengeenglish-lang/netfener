@@ -73,6 +73,14 @@ const NOTIFICATIONS_HREF = "/dashboard/notifications";
 /** Admin pages grouped by job; `adminOnly` pages are hidden from teachers. */
 /** English labels for the staff menu, keyed by group label and by link. */
 const STAFF_EN: Record<string, string> = {
+  "AP DENEMELERİ": "AP MOCKS",
+  "/admin/ap": "My AP exams & mocks",
+  "/ap": "Add AP exams",
+  "/admin/ap/ogrenciler": "AP students",
+  "/admin/ap/degerlendirme": "AP marking queue",
+  "/admin/ap/sonuclar": "AP results",
+  "/admin/ap/materyaller": "AP materials",
+  "/admin/ap/accommodations": "AP accommodations",
   GENEL: "GENERAL", "ÖĞRENCİLER": "STUDENTS", "KOÇLUK VE CANLI DERS": "COACHING AND LIVE LESSONS", "İÇERİK": "CONTENT", "SATIŞ": "SALES", PAZARLAMA: "MARKETING", AYARLAR: "SETTINGS",
   "/admin": "Overview", "/admin/analitik": "Analytics", [NOTIFICATIONS_HREF]: "Notifications", "/admin/students": "Students", "/admin/ogretmen-basvurulari": "Teacher applications",
   "/admin/mesajlar": "Student messages", "/admin/leads": "Incoming requests", "/admin/yorumlar": "Student reviews", "/admin/submissions": "Mock marking", "/admin/ielts-speaking": "IELTS Speaking marking",
@@ -104,15 +112,15 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
     ],
   },
   {
-    label: "AP MOCKS",
+    label: "AP DENEMELERİ",
     items: [
-      { href: "/admin/ap", label: "My AP exams & mocks", icon: ClipboardCheck },
-      { href: "/ap", label: "Add AP exams", icon: Plus },
-      { href: "/admin/ap/ogrenciler", label: "AP students", icon: Users },
-      { href: "/admin/ap/degerlendirme", label: "AP marking queue", icon: FileCheck2 },
-      { href: "/admin/ap/sonuclar", label: "AP results", icon: BarChart3 },
-      { href: "/admin/ap/materyaller", label: "AP materials", icon: BookOpen },
-      { href: "/admin/ap/accommodations", label: "AP accommodations", icon: Users, adminOnly: true },
+      { href: "/admin/ap", label: "AP sınavlarım ve denemelerim", icon: ClipboardCheck },
+      { href: "/ap", label: "AP sınavı ekle", icon: Plus },
+      { href: "/admin/ap/ogrenciler", label: "AP öğrencileri", icon: Users },
+      { href: "/admin/ap/degerlendirme", label: "AP değerlendirme sırası", icon: FileCheck2 },
+      { href: "/admin/ap/sonuclar", label: "AP sonuçları", icon: BarChart3 },
+      { href: "/admin/ap/materyaller", label: "AP materyalleri", icon: BookOpen },
+      { href: "/admin/ap/accommodations", label: "AP düzenlemeleri", icon: Users, adminOnly: true },
     ],
   },
   {

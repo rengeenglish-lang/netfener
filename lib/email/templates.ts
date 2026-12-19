@@ -248,7 +248,17 @@ function renderCartReminderEmailTr(input: { name: string; items: { title: string
 }
 
 /** An AP practice mock was marked. Only a link: the score is shown after signing in. */
-export function renderApMarkedEmail(input: { name: string; mockTitle: string; resultUrl: string; siteUrl: string }): EmailContent {
+export function renderApMarkedEmail(input: { name: string; mockTitle: string; resultUrl: string; siteUrl: string }, locale: EmailLocale = "en"): EmailContent {
+  if (locale === "tr") {
+    const { html, text } = frame({
+      heading: "AP denemen değerlendirildi",
+      intro: [`Merhaba ${firstName(input.name)},`, `Öğretmenin "${input.mockTitle}" denemeni değerlendirdi. Sonucunu görmek için giriş yap.`],
+      cta: { label: "Sonucunu gör", href: input.resultUrl },
+      siteUrl: input.siteUrl,
+      footer: "Bu e-postayı Netfener’de bir AP deneme sınavına girdiğin için aldın.",
+    });
+    return { subject: "AP denemen değerlendirildi", html, text };
+  }
   const { html, text } = frame({
     heading: "Your AP mock has been marked",
     intro: [`Hello ${firstName(input.name)},`, `Your teacher has marked "${input.mockTitle}". Sign in to see your result.`],
@@ -263,7 +273,23 @@ export function renderApMarkedEmail(input: { name: string; mockTitle: string; re
  * A teacher created the student's account (AP "Add students"). Carries the verification link; the
  * password is never in the email, the teacher gives it to the student.
  */
-export function renderTeacherCreatedAccountEmail(input: { name: string; teacherName: string; email: string; verifyUrl: string; signInUrl: string; siteUrl: string }): EmailContent {
+export function renderTeacherCreatedAccountEmail(input: { name: string; teacherName: string; email: string; verifyUrl: string; signInUrl: string; siteUrl: string }, locale: EmailLocale = "en"): EmailContent {
+  if (locale === "tr") {
+    const { html, text } = frame({
+      heading: "Başlamak için e-postanı doğrula",
+      intro: [
+        `Merhaba ${firstName(input.name)},`,
+        `Öğretmenin ${input.teacherName}, AP deneme sınavları için sana bir Netfener hesabı oluşturdu. Bu e-posta adresi ve öğretmeninin verdiği şifreyle giriş yap.`,
+        "AP denemelerini veya panelini açabilmek için önce bu e-posta adresinin sana ait olduğunu onayla. Bu önemli: yeni bir deneme hazır olduğunda, sonuçların çıktığında ve hesabınla ilgili diğer konularda sana bu adresten haber veririz; şifreni unutursan hesabına dönmenin tek yolu da budur.",
+      ],
+      rows: [{ label: "Giriş e-postan", value: input.email }],
+      cta: { label: "E-posta adresimi doğrula", href: input.verifyUrl },
+      outro: [`Sonra ${input.signInUrl} adresinden giriş yap. Şifreni istediğin zaman Hesap bölümünden değiştirebilirsin.`, "Bu bağlantı 7 gün geçerlidir. Bu öğretmeni tanımıyorsan bu e-postayı yok sayabilirsin."],
+      siteUrl: input.siteUrl,
+      footer: "Bu e-postayı, bir Netfener öğretmeni bu adresle hesap oluşturduğu için aldın.",
+    });
+    return { subject: `${input.teacherName} Netfener hesabını oluşturdu: e-postanı doğrula`, html, text };
+  }
   const subject = `${input.teacherName} created your Netfener account: verify your email`;
   const { html, text } = frame({
     heading: "Verify your email to start",
@@ -283,7 +309,17 @@ export function renderTeacherCreatedAccountEmail(input: { name: string; teacherN
 }
 
 /** A new AP mock was published for a subject the student added. */
-export function renderApNewMockEmail(input: { name: string; mockTitle: string; subjectName: string; mockUrl: string; siteUrl: string }): EmailContent {
+export function renderApNewMockEmail(input: { name: string; mockTitle: string; subjectName: string; mockUrl: string; siteUrl: string }, locale: EmailLocale = "en"): EmailContent {
+  if (locale === "tr") {
+    const { html, text } = frame({
+      heading: "Yeni bir AP denemesi hazır",
+      intro: [`Merhaba ${firstName(input.name)},`, `"${input.mockTitle}" artık ${input.subjectName} için açık. Tek oturumda çözebileceğin bir zamanda giriş yap.`],
+      cta: { label: "Denemeyi aç", href: input.mockUrl },
+      siteUrl: input.siteUrl,
+      footer: "Bu e-postayı Netfener’de bu AP dersini eklediğin için aldın.",
+    });
+    return { subject: `Yeni ${input.subjectName} denemesi: ${input.mockTitle}`, html, text };
+  }
   const subject = `New ${input.subjectName} mock: ${input.mockTitle}`;
   const { html, text } = frame({
     heading: "A new AP mock is ready",

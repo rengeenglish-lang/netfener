@@ -608,12 +608,13 @@ export async function setMockStatus(user: ApViewer, mockId: string, status: ApMo
 export async function announceNewMock(mockId: string) {
   const mock = await db.apMock.findUnique({ where: { id: mockId }, select: { id: true, title: true, status: true, subjectId: true, subject: { select: { name: true } } } });
   if (!mock || mock.status !== "PUBLISHED") return 0;
-  const students = await db.userApExam.findMany({ where: { subjectId: mock.subjectId, user: { role: "STUDENT", isActive: true } }, select: { user: { select: { id: true, name: true, email: true, emailVerifiedAt: true } } } });
+  const students = await db.userApExam.findMany({ where: { subjectId: mock.subjectId, user: { role: "STUDENT", isActive: true } }, select: { user: { select: { id: true, name: true, email: true, emailVerifiedAt: true, locale: true } } } });
   const href = `${AP_HOME}/deneme/${mock.id}`;
   const site = getSiteUrl().replace(/\/$/, "");
   for (const { user } of students) {
-    await notify(user.id, { title: "A new AP mock is ready", body: `"${mock.title}" is now open for ${mock.subject.name}.`, href, category: "LESSON", key: `ap-new-mock:${mock.id}` }).catch(() => undefined);
-    if (user.emailVerifiedAt) await sendOnce(`ap-new-mock:${mock.id}:${user.id}`, "AP_NEW_MOCK", user.email, renderApNewMockEmail({ name: user.name, mockTitle: mock.title, subjectName: mock.subject.name, mockUrl: `${site}${href}`, siteUrl: site })).catch(() => undefined);
+    const tr = user.locale !== "en";
+    await notify(user.id, { title: tr ? "Yeni bir AP denemesi hazır" : "A new AP mock is ready", body: tr ? `"${mock.title}" artık ${mock.subject.name} için açık.` : `"${mock.title}" is now open for ${mock.subject.name}.`, href, category: "LESSON", key: `ap-new-mock:${mock.id}` }).catch(() => undefined);
+    if (user.emailVerifiedAt) await sendOnce(`ap-new-mock:${mock.id}:${user.id}`, "AP_NEW_MOCK", user.email, renderApNewMockEmail({ name: user.name, mockTitle: mock.title, subjectName: mock.subject.name, mockUrl: `${site}${href}`, siteUrl: site }, tr ? "tr" : "en")).catch(() => undefined);
   }
   return students.length;
 }
@@ -905,7 +906,7 @@ export async function markQuestion(user: ApViewer, attemptId: string, questionId
 
 /** Once every question has a mark: total it, lock it as marked and tell the student (link only, no score). */
 async function finishIfComplete(attemptId: string) {
-  const attempt = await db.apAttempt.findUniqueOrThrow({ where: { id: attemptId }, include: { mock: { select: { title: true, _count: { select: { questions: true } } } }, user: { select: { id: true, name: true, email: true } } } });
+  const attempt = await db.apAttempt.findUniqueOrThrow({ where: { id: attemptId }, include: { mock: { select: { title: true, _count: { select: { questions: true } } } }, user: { select: { id: true, name: true, email: true, locale: true } } } });
   if (attempt.status !== "SUBMITTED") return false;
   const marks = await db.apMark.findMany({ where: { attemptId }, select: { score: true } });
   if (marks.length < attempt.mock._count.questions) return false;
@@ -914,9 +915,10 @@ async function finishIfComplete(attemptId: string) {
   if (!changed.count) return false;
   await logEvent(attemptId, "marked");
   const href = `${AP_HOME}/sonuc/${attemptId}`;
-  await notify(attempt.user.id, { title: "Your AP mock has been marked", body: `Your result for "${attempt.mock.title}" is ready.`, href, category: "RESULT", key: `ap-marked:${attemptId}` }).catch(() => undefined);
+  const tr = attempt.user.locale !== "en";
+  await notify(attempt.user.id, { title: tr ? "AP denemen değerlendirildi" : "Your AP mock has been marked", body: tr ? `"${attempt.mock.title}" sonucun hazır.` : `Your result for "${attempt.mock.title}" is ready.`, href, category: "RESULT", key: `ap-marked:${attemptId}` }).catch(() => undefined);
   const site = getSiteUrl().replace(/\/$/, "");
-  await sendOnce(`ap-marked:${attemptId}`, "AP_MARKED", attempt.user.email, renderApMarkedEmail({ name: attempt.user.name, mockTitle: attempt.mock.title, resultUrl: `${site}${href}`, siteUrl: site }));
+  await sendOnce(`ap-marked:${attemptId}`, "AP_MARKED", attempt.user.email, renderApMarkedEmail({ name: attempt.user.name, mockTitle: attempt.mock.title, resultUrl: `${site}${href}`, siteUrl: site }, tr ? "tr" : "en"));
   return true;
 }
 

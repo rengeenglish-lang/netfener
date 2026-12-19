@@ -20,6 +20,8 @@ import { CalculatorWindow } from "@/components/ap/CalculatorWindow";
 import { LineReader } from "@/components/ap/LineReader";
 import { ReadAloud } from "@/components/ap/ReadAloud";
 import { RichText } from "@/components/ap/RichText";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 type Answer = { response: string | null; flagged: boolean };
 type Pending = Record<string, { response?: string | null; flagged?: boolean }>;
@@ -42,6 +44,7 @@ const store = {
 
 const PREF_EVENT = "ap-pref";
 const PANEL_NAME = { notes: "Scratch notes", ref: "Reference", hl: "Highlights & Notes", help: "Help", shortcuts: "Shortcuts", assist: "Assistive Technology" } as const;
+const PANEL_NAME_TR: Record<keyof typeof PANEL_NAME, string> = { notes: "Karalama notları", ref: "Formül sayfası", hl: "Vurgular ve notlar", help: "Yardım", shortcuts: "Kısayollar", assist: "Erişilebilirlik araçları" };
 
 /**
  * The exam screen's own calm testing palette (white workspace, dark text, blue for actions and
@@ -113,6 +116,8 @@ const SERVER_API: RunnerApi = {
 
 /** `api` and `doneHref` are replaced by the test preview, which runs entirely in the browser. */
 export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { initial: RunnerState; api?: RunnerApi; doneHref?: string; banner?: React.ReactNode }) {
+  const locale = useLocale();
+  const L = useCallback((tr: string, en: string) => t(locale, tr, en), [locale]);
   const router = useRouter();
   const [state, setState] = useState(initial);
   const [answers, setAnswers] = useState<Record<string, Answer>>(initial.answers);
@@ -182,7 +187,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
       const r = await api.save(state.attemptId, list);
       if (!r.ok) {
         setSaveState("error");
-        setError(r.message ?? "Kaydedilemedi.");
+        setError(r.message ?? L("Kaydedilemedi.", "Couldn’t save."));
         return false;
       }
       for (const [id, p] of Object.entries(sent)) if (JSON.stringify(pending.current[id]) === JSON.stringify(p)) delete pending.current[id];
@@ -193,7 +198,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
       setSaveState("offline");
       return false;
     }
-  }, [api, pendingKey, pendingList, state.attemptId]);
+  }, [api, pendingKey, pendingList, state.attemptId, L]);
 
   const change = (questionId: string, patch: { response?: string | null; flagged?: boolean }) => {
     setAnswers((a) => ({ ...a, [questionId]: { response: patch.response !== undefined ? patch.response : a[questionId]?.response ?? null, flagged: patch.flagged ?? a[questionId]?.flagged ?? false } }));
@@ -252,12 +257,12 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
         setConfirm(null);
       } else setError(r.message);
     } catch {
-      setError("No connection. Try again when you are back online; your answers are kept in this browser.");
+      setError(L("Bağlantı yok. İnternet geri geldiğinde tekrar deneyin; cevaplarınız bu tarayıcıda saklanıyor.", "No connection. Try again when you are back online; your answers are kept in this browser."));
     } finally {
       setBusy(false);
       closing.current = false;
     }
-  }, [apply]);
+  }, [apply, L]);
 
   // The clock: warnings at 5 and 1 minutes; at zero the section closes (the server enforces it too).
   useEffect(() => {
@@ -269,14 +274,14 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
     for (const m of AP_WARNINGS_MIN) {
       if (left <= m * 60_000 && left > (m - 1) * 60_000 && !warned.current.has(m)) {
         warned.current.add(m);
-        setNotice(`${m} minute${m === 1 ? "" : "s"} left in this section.`);
+        setNotice(L(`Bu bölümde ${m} dakika kaldı.`, `${m} minute${m === 1 ? "" : "s"} left in this section.`));
       }
     }
     if (left <= 0 && !closing.current && !busy) {
       closing.current = true;
       void run(() => api.finishSection(state.attemptId, pendingList()));
     }
-  }, [api, busy, left, pendingList, run, state.attemptId]);
+  }, [api, busy, left, pendingList, run, state.attemptId, L]);
 
   // When a timed break ends, the server has started the next section: load it.
   useEffect(() => {
@@ -341,19 +346,19 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
       {/* Top bar: section and directions · timer · tools */}
       <header className={`relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b-2 border-dashed px-3 py-2 sm:px-5 ${bar}`}>
         <div className="min-w-0">
-          <p className="truncate text-base font-black sm:text-lg">{section ? `Section ${state.sectionIndex + 1}: ${section.title}` : state.mockTitle}</p>
+          <p className="truncate text-base font-black sm:text-lg">{section ? L(`Bölüm ${state.sectionIndex + 1}: ${section.title}`, `Section ${state.sectionIndex + 1}: ${section.title}`) : state.mockTitle}</p>
           {section?.directions ? (
             <button type="button" onClick={() => setMenu(menu === "directions" ? null : "directions")} aria-expanded={menu === "directions"} className="flex items-center gap-1 text-sm font-semibold focus-ring">
-              Directions <ChevronDown size={16} aria-hidden="true" className={menu === "directions" ? "rotate-180" : ""} />
+              {L("Yönergeler", "Directions")} <ChevronDown size={16} aria-hidden="true" className={menu === "directions" ? "rotate-180" : ""} />
             </button>
           ) : null}
         </div>
         <div className="flex flex-col items-center">
           {left !== null ? (
             timerHidden && left >= 300_000 ? (
-              <span className="flex items-center gap-1 text-sm font-bold opacity-70"><Clock size={16} aria-hidden="true" /> Timer hidden</span>
+              <span className="flex items-center gap-1 text-sm font-bold opacity-70"><Clock size={16} aria-hidden="true" /> {L("Süre gizli", "Timer hidden")}</span>
             ) : (
-              <span role="timer" aria-label={`Time remaining ${formatClock(left)}`} className={`rounded-md px-2 font-mono text-xl font-black tabular-nums sm:text-2xl ${left < 60_000 ? "bg-red-600 text-white" : left < 300_000 ? "bg-amber-300 text-black" : ""}`}>
+              <span role="timer" aria-label={L(`Kalan süre ${formatClock(left)}`, `Time remaining ${formatClock(left)}`)} className={`rounded-md px-2 font-mono text-xl font-black tabular-nums sm:text-2xl ${left < 60_000 ? "bg-red-600 text-white" : left < 300_000 ? "bg-amber-300 text-black" : ""}`}>
                 {formatClock(left)}
               </span>
             )
@@ -361,36 +366,36 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
             <span className="font-mono text-xl font-black tabular-nums">{formatClock(breakLeft)}</span>
           ) : null}
           {left !== null && left >= 300_000 ? (
-            <button type="button" onClick={() => setTimerHidden(!timerHidden)} aria-pressed={timerHidden} className="mt-0.5 rounded-full border border-current px-3 py-px text-xs font-bold focus-ring">{timerHidden ? "Show" : "Hide"}</button>
+            <button type="button" onClick={() => setTimerHidden(!timerHidden)} aria-pressed={timerHidden} className="mt-0.5 rounded-full border border-current px-3 py-px text-xs font-bold focus-ring">{timerHidden ? L("Göster", "Show") : L("Gizle", "Hide")}</button>
           ) : null}
         </div>
         <div className="flex items-start justify-end gap-0.5 sm:gap-1">
           {inSection ? (
             <>
-              <ToolButton icon={<Highlighter size={18} />} label="Highlights & Notes" pressed={panel === "hl"} onClick={() => setPanel(panel === "hl" ? null : "hl")} />
-              {state.reference ? <ToolButton icon={<Sigma size={18} />} label="Reference" pressed={panel === "ref"} onClick={() => setPanel(panel === "ref" ? null : "ref")} /> : null}
-              {state.calculator ? <ToolButton icon={<Calculator size={18} />} label="Calculator" pressed={calcOpen} onClick={() => setCalcOpen(!calcOpen)} /> : null}
-              {state.scratchNotes ? <ToolButton icon={<NotebookPen size={18} />} label="Notes" pressed={panel === "notes"} onClick={() => setPanel(panel === "notes" ? null : "notes")} /> : null}
+              <ToolButton icon={<Highlighter size={18} />} label={L("Vurgular ve notlar", "Highlights & Notes")} pressed={panel === "hl"} onClick={() => setPanel(panel === "hl" ? null : "hl")} />
+              {state.reference ? <ToolButton icon={<Sigma size={18} />} label={L("Formül sayfası", "Reference")} pressed={panel === "ref"} onClick={() => setPanel(panel === "ref" ? null : "ref")} /> : null}
+              {state.calculator ? <ToolButton icon={<Calculator size={18} />} label={L("Hesap makinesi", "Calculator")} pressed={calcOpen} onClick={() => setCalcOpen(!calcOpen)} /> : null}
+              {state.scratchNotes ? <ToolButton icon={<NotebookPen size={18} />} label={L("Notlar", "Notes")} pressed={panel === "notes"} onClick={() => setPanel(panel === "notes" ? null : "notes")} /> : null}
             </>
           ) : null}
-          <ToolButton icon={<MoreVertical size={18} />} label="More" pressed={menu === "more"} onClick={() => setMenu(menu === "more" ? null : "more")} />
+          <ToolButton icon={<MoreVertical size={18} />} label={L("Diğer", "More")} pressed={menu === "more"} onClick={() => setMenu(menu === "more" ? null : "more")} />
         </div>
 
         {menu === "directions" && section ? (
-          <div role="dialog" aria-label="Directions" className={`absolute left-3 top-full z-30 mt-2 w-[min(640px,calc(100vw-24px))] rounded-xl border p-5 shadow-2xl ${card}`} style={font}>
+          <div role="dialog" aria-label={L("Yönergeler", "Directions")} className={`absolute left-3 top-full z-30 mt-2 w-[min(640px,calc(100vw-24px))] rounded-xl border p-5 shadow-2xl ${card}`} style={font}>
             <p className="whitespace-pre-line leading-relaxed"><RichText text={section.directions} /></p>
-            <div className="mt-4 text-right"><button type="button" autoFocus onClick={() => setMenu(null)} className="rounded-full bg-[color:var(--brand)] px-5 py-2 text-sm font-black text-white">Close</button></div>
+            <div className="mt-4 text-right"><button type="button" autoFocus onClick={() => setMenu(null)} className="rounded-full bg-[color:var(--brand)] px-5 py-2 text-sm font-black text-white">{L("Kapat", "Close")}</button></div>
           </div>
         ) : null}
         {menu === "more" ? (
-          <div role="menu" aria-label="More" className={`absolute right-3 top-full z-30 mt-2 w-64 rounded-xl border py-2 shadow-2xl ${card}`}>
+          <div role="menu" aria-label={L("Diğer", "More")} className={`absolute right-3 top-full z-30 mt-2 w-64 rounded-xl border py-2 shadow-2xl ${card}`}>
             {[
-              { id: "help", label: "Help", icon: <HelpCircle size={18} />, run: () => setPanel("help") },
-              { id: "shortcuts", label: "Shortcuts", icon: <Keyboard size={18} />, run: () => setPanel("shortcuts") },
-              { id: "assist", label: "Assistive Technology", icon: <Accessibility size={18} />, run: () => setPanel("assist") },
-              { id: "line", label: lineReader ? "Line Reader (on)" : "Line Reader", icon: <ScanLine size={18} />, run: () => setLineReader(!lineReader) },
-              ...(inSection ? [{ id: "break", label: "Unscheduled Break", icon: <Coffee size={18} />, run: () => setConfirmMore("break") }] : []),
-              { id: "exit", label: "Exit the Exam", icon: <TriangleAlert size={18} />, run: () => setConfirmMore("exit") },
+              { id: "help", label: L("Yardım", "Help"), icon: <HelpCircle size={18} />, run: () => setPanel("help") },
+              { id: "shortcuts", label: L("Kısayollar", "Shortcuts"), icon: <Keyboard size={18} />, run: () => setPanel("shortcuts") },
+              { id: "assist", label: L("Erişilebilirlik araçları", "Assistive Technology"), icon: <Accessibility size={18} />, run: () => setPanel("assist") },
+              { id: "line", label: lineReader ? L("Satır okuyucu (açık)", "Line Reader (on)") : L("Satır okuyucu", "Line Reader"), icon: <ScanLine size={18} />, run: () => setLineReader(!lineReader) },
+              ...(inSection ? [{ id: "break", label: L("Plansız mola", "Unscheduled Break"), icon: <Coffee size={18} />, run: () => setConfirmMore("break") }] : []),
+              { id: "exit", label: L("Sınavdan çık", "Exit the Exam"), icon: <TriangleAlert size={18} />, run: () => setConfirmMore("exit") },
             ].map((item) => (
               <button key={item.id} role="menuitem" type="button" onClick={() => { setMenu(null); item.run(); }} className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-semibold hover:bg-black/5 focus-ring">
                 <span aria-hidden="true">{item.icon}</span>{item.label}
@@ -402,10 +407,10 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
 
       {/* Status strip: calculator rule · preview label · saving */}
       <div className={`grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 py-1 text-[11px] font-bold uppercase tracking-wide sm:px-5 ${contrast ? "" : "bg-slate-100"}`}>
-        <span className="flex items-center gap-1.5">{inSection && !state.calculator ? <><CalculatorOff /> No calculator allowed</> : null}</span>
+        <span className="flex items-center gap-1.5">{inSection && !state.calculator ? <><CalculatorOff /> {L("Hesap makinesi yok", "No calculator allowed")}</> : null}</span>
         <span className="text-center">{banner}</span>
         <span aria-live="polite" className="flex items-center justify-end gap-1 normal-case tracking-normal opacity-80">
-          {saveState === "offline" ? <><WifiOff size={13} aria-hidden="true" /> Offline: will save when reconnected</> : saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved"}
+          {saveState === "offline" ? <><WifiOff size={13} aria-hidden="true" /> {L("Çevrimdışı: bağlantı gelince kaydedilecek", "Offline: will save when reconnected")}</> : saveState === "saving" ? L("Kaydediliyor…", "Saving…") : saveState === "error" ? L("Kaydedilmedi", "Not saved") : L("Kaydedildi", "Saved")}
         </span>
       </div>
 
@@ -418,11 +423,11 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
             // The break screen between sections.
             <div className="flex min-h-full items-center justify-center">
               <div className={`max-w-xl rounded-2xl border p-6 ${card}`}>
-                <h1 className="text-xl font-black">Break</h1>
-                {breakLeft !== null ? <p role="timer" aria-label={`Break time remaining ${formatClock(breakLeft)}`} className="mt-3 font-mono text-4xl font-black tabular-nums">{formatClock(breakLeft)}</p> : null}
+                <h1 className="text-xl font-black">{L("Mola", "Break")}</h1>
+                {breakLeft !== null ? <p role="timer" aria-label={L(`Kalan mola süresi ${formatClock(breakLeft)}`, `Break time remaining ${formatClock(breakLeft)}`)} className="mt-3 font-mono text-4xl font-black tabular-nums">{formatClock(breakLeft)}</p> : null}
                 <p className="mt-2 opacity-80">
-                  Section {state.sectionIndex} is closed; its answers can no longer be changed.{" "}
-                  {breakLeft !== null ? "The next section starts by itself when the break ends, or you can resume now." : "Start the next section when you are ready. The timer starts when you begin."}
+                  {L(`Bölüm ${state.sectionIndex} kapandı; cevapları artık değiştirilemez.`, `Section ${state.sectionIndex} is closed; its answers can no longer be changed.`)}{" "}
+                  {breakLeft !== null ? L("Mola bitince sonraki bölüm kendiliğinden başlar; isterseniz şimdi devam edebilirsiniz.", "The next section starts by itself when the break ends, or you can resume now.") : L("Hazır olduğunuzda sonraki bölümü başlatın. Süre siz başlayınca işlemeye başlar.", "Start the next section when you are ready. The timer starts when you begin.")}
                 </p>
                 {section ? (
                   <div className="mt-4">
@@ -430,16 +435,16 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                     {section.directions ? <p className="mt-1 whitespace-pre-line text-sm opacity-80"><RichText text={section.directions} /></p> : null}
                   </div>
                 ) : null}
-                <button type="button" disabled={busy} onClick={() => void run(() => api.startNextSection(state.attemptId))} className="mt-5 rounded-full bg-[color:var(--brand)] px-6 py-2.5 font-black text-white disabled:opacity-60">{breakLeft !== null ? "Resume testing" : "Start next section"}</button>
+                <button type="button" disabled={busy} onClick={() => void run(() => api.startNextSection(state.attemptId))} className="mt-5 rounded-full bg-[color:var(--brand)] px-6 py-2.5 font-black text-white disabled:opacity-60">{breakLeft !== null ? L("Sınava devam et", "Resume testing") : L("Sonraki bölümü başlat", "Start next section")}</button>
               </div>
             </div>
           ) : reviewing ? (
             // Check your work: every question of the section, with its state; pick one to go back.
             <section aria-labelledby="review-title" className="mx-auto max-w-3xl text-center">
-              <h1 id="review-title" className="text-2xl font-black">Check your work</h1>
-              <p className="mt-2 text-sm opacity-80">On test day, you won&rsquo;t be able to move on to the next section until time expires. For this mock, select a question to go back to it, or finish the section when you are ready.</p>
+              <h1 id="review-title" className="text-2xl font-black">{L("Cevaplarınızı kontrol edin", "Check your work")}</h1>
+              <p className="mt-2 text-sm opacity-80">{L("Gerçek sınavda süre dolmadan sonraki bölüme geçemezsiniz. Bu denemede bir soruya dönmek için onu seçin ya da hazır olduğunuzda bölümü bitirin.", "On test day, you won’t be able to move on to the next section until time expires. For this mock, select a question to go back to it, or finish the section when you are ready.")}</p>
               <div className={`mt-6 rounded-2xl border p-6 text-left ${card}`}>
-                <QuestionGrid title={`Section ${state.sectionIndex + 1}: ${section?.title ?? ""}`} questions={questions} current={-1} answered={answered} flagged={(id) => Boolean(answers[id]?.flagged)} onPick={goTo} contrast={contrast} />
+                <QuestionGrid title={L(`Bölüm ${state.sectionIndex + 1}: ${section?.title ?? ""}`, `Section ${state.sectionIndex + 1}: ${section?.title ?? ""}`)} questions={questions} current={-1} answered={answered} flagged={(id) => Boolean(answers[id]?.flagged)} onPick={goTo} contrast={contrast} />
                 <p className="mt-4 text-center text-xs opacity-75">{questions.length - unanswered} answered · {unanswered} unanswered · {flaggedCount} for review</p>
               </div>
             </section>
@@ -447,8 +452,8 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
             <div className={hasStimulus ? "mx-auto grid max-w-[1400px] gap-6 lg:grid-cols-2" : ""}>
               {hasStimulus ? (
                 // Split screen: the passage or source on the left, the question on the right.
-                <section aria-label="Passage" className="lg:max-h-[calc(100dvh-210px)] lg:overflow-auto lg:border-r-2 lg:border-dashed lg:pr-6">
-                  {q.stimulus ? <Highlightable label="Passage text" text={q.stimulus} highlights={highlights[`${q.id}:stimulus`] ?? []} onChange={(list) => setHighlights({ ...highlights, [`${q.id}:stimulus`]: list })} /> : null}
+                <section aria-label={L("Metin", "Passage")} className="lg:max-h-[calc(100dvh-210px)] lg:overflow-auto lg:border-r-2 lg:border-dashed lg:pr-6">
+                  {q.stimulus ? <Highlightable label={L("Metin", "Passage text")} text={q.stimulus} highlights={highlights[`${q.id}:stimulus`] ?? []} onChange={(list) => setHighlights({ ...highlights, [`${q.id}:stimulus`]: list })} /> : null}
                   {q.stimulusImage ? <ApImage image={q.stimulusImage} className={q.stimulus ? "mt-4" : ""} /> : null}
                 </section>
               ) : null}
@@ -456,24 +461,24 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                 {/* Question header: number · Mark for Review · read aloud · answer eliminator */}
                 <div className={`flex items-center gap-2 border-b-2 border-dashed ${contrast ? "border-yellow-200" : "border-slate-800 bg-slate-100"}`}>
                   <h1 id={`q-${q.id}`} className={`grid min-w-9 place-items-center self-stretch px-2 text-base font-black ${contrast ? "bg-yellow-200 text-black" : "bg-slate-900 text-white"}`}>
-                    <span className="sr-only">Question </span>{current + 1}
+                    <span className="sr-only">{L("Soru", "Question")} </span>{current + 1}
                   </h1>
                   <button type="button" onClick={() => change(q.id, { flagged: !answers[q.id]?.flagged })} aria-pressed={Boolean(answers[q.id]?.flagged)} className="flex items-center gap-1.5 py-2 text-sm font-semibold focus-ring">
-                    <Bookmark size={17} aria-hidden="true" className={answers[q.id]?.flagged ? "fill-red-600 text-red-600" : ""} /> Mark for Review
+                    <Bookmark size={17} aria-hidden="true" className={answers[q.id]?.flagged ? "fill-red-600 text-red-600" : ""} /> {L("İncelemeye işaretle", "Mark for Review")}
                   </button>
                   <span className="ml-auto text-xs opacity-70">{q.marks} {q.marks === 1 ? "mark" : "marks"}</span>
                   {state.textToSpeech ? <ReadAloud contrast={contrast} text={[q.stimulus, q.prompt, ...q.choices.map((c, i) => `${"ABCDEF"[i]}. ${c}`)].filter(Boolean).map((t) => plainText(t as string)).join(". ")} /> : null}
                   {q.type === "MCQ" ? (
-                    <button type="button" onClick={() => setEliminator(!eliminator)} aria-pressed={eliminator} aria-label="Answer eliminator" title="Answer eliminator: cross out choices" className={`mr-1 rounded-md border px-1.5 py-0.5 text-xs font-black focus-ring ${eliminator ? (contrast ? "bg-yellow-200 text-black" : "border-[color:var(--brand)] bg-[color:var(--brand)] text-white") : ""}`}>
+                    <button type="button" onClick={() => setEliminator(!eliminator)} aria-pressed={eliminator} aria-label={L("Cevap eleyici", "Answer eliminator")} title={L("Cevap eleyici: seçeneklerin üstünü çizin", "Answer eliminator: cross out choices")} className={`mr-1 rounded-md border px-1.5 py-0.5 text-xs font-black focus-ring ${eliminator ? (contrast ? "bg-yellow-200 text-black" : "border-[color:var(--brand)] bg-[color:var(--brand)] text-white") : ""}`}>
                       <span className="line-through decoration-2">ABC</span>
                     </button>
                   ) : null}
                 </div>
-                <Highlightable className="mt-4" label="Question text" text={q.prompt} highlights={highlights[`${q.id}:prompt`] ?? []} onChange={(list) => setHighlights({ ...highlights, [`${q.id}:prompt`]: list })} />
+                <Highlightable className="mt-4" label={L("Soru metni", "Question text")} text={q.prompt} highlights={highlights[`${q.id}:prompt`] ?? []} onChange={(list) => setHighlights({ ...highlights, [`${q.id}:prompt`]: list })} />
                 {q.image ? <ApImage image={q.image} className="mt-4" /> : null}
                 {q.type === "MCQ" ? (
                   <fieldset className="mt-5 space-y-3">
-                    <legend className="sr-only">Choose one answer</legend>
+                    <legend className="sr-only">{L("Bir cevap seçin", "Choose one answer")}</legend>
                     {choiceLetters(q.choices.length).map((letter, i) => {
                       const on = answers[q.id]?.response === letter;
                       const out = (crossed[q.id] ?? []).includes(letter);
@@ -494,7 +499,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                             />
                             <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-full border-2 text-sm font-bold ${on ? (contrast ? "border-yellow-200 bg-yellow-200 text-black" : "border-[color:var(--brand)] bg-[color:var(--brand)] text-white") : "border-current"}`}>{letter}</span>
                             <span className={out ? "line-through" : ""}><span className="sr-only">{letter}) </span><RichText text={q.choices[i]} /></span>
-                            {out ? <span className="sr-only"> (crossed out)</span> : null}
+                            {out ? <span className="sr-only">{L(" (üstü çizili)", " (crossed out)")}</span> : null}
                           </label>
                           {eliminator ? (
                             <button
@@ -503,20 +508,20 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                                 if (!out && on) change(q.id, { response: null });
                                 toggleCross(q.id, letter);
                               }}
-                              aria-label={out ? `Undo cross-out of choice ${letter}` : `Cross out choice ${letter}`}
+                              aria-label={out ? L(`${letter} seçeneğinin üstünü çizmeyi geri al`, `Undo cross-out of choice ${letter}`) : L(`${letter} seçeneğinin üstünü çiz`, `Cross out choice ${letter}`)}
                               className="w-12 shrink-0 text-xs font-bold focus-ring"
                             >
-                              {out ? <span className="underline">Undo</span> : <span className="mx-auto grid size-6 place-items-center rounded-full border-2 border-current text-[11px] line-through decoration-2">{letter}</span>}
+                              {out ? <span className="underline">{L("Geri al", "Undo")}</span> : <span className="mx-auto grid size-6 place-items-center rounded-full border-2 border-current text-[11px] line-through decoration-2">{letter}</span>}
                             </button>
                           ) : null}
                         </div>
                       );
                     })}
-                    {answers[q.id]?.response ? <button type="button" onClick={() => change(q.id, { response: null })} className="text-xs font-bold underline">Clear selection</button> : null}
+                    {answers[q.id]?.response ? <button type="button" onClick={() => change(q.id, { response: null })} className="text-xs font-bold underline">{L("Seçimi temizle", "Clear selection")}</button> : null}
                   </fieldset>
                 ) : (
                   <div className="mt-5">
-                    <label htmlFor={`frq-${q.id}`} className="sr-only">Your answer</label>
+                    <label htmlFor={`frq-${q.id}`} className="sr-only">{L("Cevabınız", "Your answer")}</label>
                     <textarea
                       id={`frq-${q.id}`}
                       rows={12}
@@ -530,7 +535,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                       className={`w-full rounded-xl border-2 p-3 leading-relaxed ${contrast ? "border-yellow-200 bg-black text-yellow-100" : "border-slate-400 bg-white text-slate-900"}`}
                       style={font}
                     />
-                    <p id={`wc-${q.id}`} className="mt-1 text-xs opacity-75">{wordCount(answers[q.id]?.response ?? "")}{q.wordLimit ? ` / ${q.wordLimit}` : ""} words</p>
+                    <p id={`wc-${q.id}`} className="mt-1 text-xs opacity-75">{wordCount(answers[q.id]?.response ?? "")}{q.wordLimit ? ` / ${q.wordLimit}` : ""} {L("kelime", "words")}</p>
                   </div>
                 )}
               </article>
@@ -540,16 +545,20 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
         </main>
 
         {panel ? (
-          <aside aria-label={PANEL_NAME[panel]} className={`w-full max-w-[420px] shrink-0 overflow-auto border-l p-4 max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-20 max-md:max-w-[92vw] max-md:shadow-2xl ${card}`}>
+          <aside aria-label={locale === "tr" ? PANEL_NAME_TR[panel] : PANEL_NAME[panel]} className={`w-full max-w-[420px] shrink-0 overflow-auto border-l p-4 max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-20 max-md:max-w-[92vw] max-md:shadow-2xl ${card}`}>
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-base font-black">{PANEL_NAME[panel]}</p>
-              <button type="button" onClick={() => setPanel(null)} aria-label="Close" className="rounded p-1 focus-ring"><X size={18} aria-hidden="true" /></button>
+              <p className="text-base font-black">{locale === "tr" ? PANEL_NAME_TR[panel] : PANEL_NAME[panel]}</p>
+              <button type="button" onClick={() => setPanel(null)} aria-label={L("Kapat", "Close")} className="rounded p-1 focus-ring"><X size={18} aria-hidden="true" /></button>
             </div>
             {panel === "ref" && state.reference ? <ReferencePanel reference={state.reference} /> : null}
             {panel === "notes" ? <NotesPanel attemptId={state.attemptId} contrast={contrast} /> : null}
             {panel === "hl" ? (
               <div className="text-sm">
-                <p className="opacity-80">Select words in the passage or question, then choose <b>Highlight</b> or <b>Highlight and add a note</b>. Select a highlight to change its note or remove it.</p>
+                {locale === "tr" ? (
+                  <p className="opacity-80">Metinde ya da soruda kelimeleri seçin, sonra <b>Vurgula</b> ya da <b>Vurgula ve not ekle</b>’yi seçin. Notunu değiştirmek veya kaldırmak için bir vurguyu seçin.</p>
+                ) : (
+                  <p className="opacity-80">Select words in the passage or question, then choose <b>Highlight</b> or <b>Highlight and add a note</b>. Select a highlight to change its note or remove it.</p>
+                )}
                 {q && hlFor(q.id).length ? (
                   <ul className="mt-4 space-y-3">
                     {hlFor(q.id).map((h, i) => {
@@ -559,37 +568,49 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                         <li key={i} className="rounded-lg border p-3">
                           <p className="border-l-4 border-yellow-300 pl-2 italic">{plainText(src).slice(h.start, h.end)}</p>
                           {h.note ? <p className="mt-1">{h.note}</p> : null}
-                          <button type="button" onClick={() => setHighlights({ ...highlights, [key]: (highlights[key] ?? []).filter((x) => !(x.start === h.start && x.end === h.end)) })} className="mt-1 text-xs font-bold underline">Remove</button>
+                          <button type="button" onClick={() => setHighlights({ ...highlights, [key]: (highlights[key] ?? []).filter((x) => !(x.start === h.start && x.end === h.end)) })} className="mt-1 text-xs font-bold underline">{L("Kaldır", "Remove")}</button>
                         </li>
                       );
                     })}
                   </ul>
                 ) : (
-                  <p className="mt-4 opacity-70">No highlights on this question yet.</p>
+                  <p className="mt-4 opacity-70">{L("Bu soruda henüz vurgu yok.", "No highlights on this question yet.")}</p>
                 )}
               </div>
             ) : null}
             {panel === "help" ? (
               <div className="space-y-3 text-sm leading-relaxed">
+                {locale === "tr" ? (
+                  <>
+                    <p><b>Cevaplama.</b> Çoktan seçmeli sorularda bir cevap seçin; yazılı cevapları kutuya yazın. Cevaplar otomatik kaydedilir; bağlantı koparsa bu cihazda saklanır ve bağlantı gelince gönderilir.</p>
+                    <p><b>Gezinme.</b> <b>Geri</b> ve <b>İleri</b> düğmelerini kullanın ya da alttaki <b>Soru {current + 1} / {questions.length}</b>’i açıp istediğiniz soruya geçin. <b>İncelemeye işaretle</b> bir soruyu sonra dönmek için işaretler.</p>
+                    <p><b>Süre.</b> Her bölümün kendi süresi vardır ve Netfener sunucusunda tutulur. 5 ve 1 dakika kala uyarı alırsınız; süre bitince bölüm kapanır ve cevaplar kilitlenir.</p>
+                    <p><b>Araçlar.</b> Deneme izin veriyorsa Vurgular ve notlar, cevap eleyici (ABC), Formül sayfası, Hesap makinesi ve Notlar; Satır okuyucu, yazı boyutu ve yüksek kontrast Diğer menüsünde.</p>
+                    <p><b>Molalar.</b> Planlı molalar bölümler arasındadır. Plansız mola soruları gizler ama süre işlemeye devam eder.</p>
+                  </>
+                ) : (
+                  <>
                 <p><b>Answering.</b> Choose one answer for multiple-choice questions; type written answers in the box. Answers save automatically; if the connection drops they are kept on this device and sent when it is back.</p>
-                <p><b>Moving around.</b> Use <b>Back</b> and <b>Next</b>, or open <b>Question {current + 1} of {questions.length}</b> at the bottom to jump to any question. <b>Mark for Review</b> flags a question to come back to.</p>
+                <p><b>Moving around.</b> Use <b>{L("Geri", "Back")}</b> and <b>{L("İleri", "Next")}</b>, or open <b>Question {current + 1} of {questions.length}</b> at the bottom to jump to any question. <b>{L("İncelemeye işaretle", "Mark for Review")}</b> flags a question to come back to.</p>
                 <p><b>Timing.</b> Each section has its own time, kept on Netfener&rsquo;s server. At 5 and 1 minutes you get a warning; at zero the section closes and its answers lock.</p>
                 <p><b>Tools.</b> Highlights &amp; Notes, the answer eliminator (ABC), Reference, Calculator and Notes when the mock allows them; Line Reader, text size and high contrast under More.</p>
                 <p><b>Breaks.</b> Scheduled breaks come between sections. An unscheduled break hides the questions, but the clock keeps running.</p>
+                  </>
+                )}
               </div>
             ) : null}
             {panel === "shortcuts" ? (
               <table className="w-full text-sm">
                 <tbody>
                   {[
-                    ["Alt + →", "Next question"],
-                    ["Alt + ←", "Previous question"],
-                    ["Alt + F", "Mark for Review"],
-                    ["Alt + ↑ / ↓", "Move the line reader"],
-                    ["Alt + Shift + ↑ / ↓", "Make the line reader taller or shorter"],
-                    ["Tab / Shift + Tab", "Move between controls"],
-                    ["Space", "Choose the focused answer"],
-                    ["Esc", "Close menus and pop-ups"],
+                    ["Alt + →", L("Sonraki soru", "Next question")],
+                    ["Alt + ←", L("Önceki soru", "Previous question")],
+                    ["Alt + F", L("İncelemeye işaretle", "Mark for Review")],
+                    ["Alt + ↑ / ↓", L("Satır okuyucuyu taşı", "Move the line reader")],
+                    ["Alt + Shift + ↑ / ↓", L("Satır okuyucuyu uzat veya kısalt", "Make the line reader taller or shorter")],
+                    ["Tab / Shift + Tab", L("Kontroller arasında geç", "Move between controls")],
+                    ["Space", L("Odaktaki cevabı seç", "Choose the focused answer")],
+                    ["Esc", L("Menüleri ve pencereleri kapat", "Close menus and pop-ups")],
                   ].map(([k, v]) => (
                     <tr key={k} className="border-t"><td className="whitespace-nowrap py-2 pr-3 font-mono text-xs font-bold">{k}</td><td className="py-2">{v}</td></tr>
                   ))}
@@ -599,17 +620,17 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
             {panel === "assist" ? (
               <div className="space-y-4 text-sm">
                 <div>
-                  <p className="font-bold">Text size</p>
+                  <p className="font-bold">{L("Yazı boyutu", "Text size")}</p>
                   <div className="mt-1 flex items-center gap-2">
-                    <button type="button" onClick={() => setTextSize(Math.max(0.875, +(textSize - 0.125).toFixed(3)))} aria-label="Smaller text" className="rounded-lg border px-3 py-1 font-bold">A−</button>
+                    <button type="button" onClick={() => setTextSize(Math.max(0.875, +(textSize - 0.125).toFixed(3)))} aria-label={L("Daha küçük yazı", "Smaller text")} className="rounded-lg border px-3 py-1 font-bold">A−</button>
                     <span className="w-14 text-center tabular-nums">{Math.round(textSize * 100)}%</span>
-                    <button type="button" onClick={() => setTextSize(Math.min(1.75, +(textSize + 0.125).toFixed(3)))} aria-label="Larger text" className="rounded-lg border px-3 py-1 font-bold">A+</button>
+                    <button type="button" onClick={() => setTextSize(Math.min(1.75, +(textSize + 0.125).toFixed(3)))} aria-label={L("Daha büyük yazı", "Larger text")} className="rounded-lg border px-3 py-1 font-bold">A+</button>
                   </div>
                 </div>
-                <label className="flex items-center gap-2 font-bold"><input type="checkbox" checked={contrast} onChange={() => setContrast(!contrast)} /> High contrast</label>
-                <label className="flex items-center gap-2 font-bold"><input type="checkbox" checked={lineReader} onChange={() => setLineReader(!lineReader)} /> Line reader</label>
-                <p className="opacity-80">{state.textToSpeech ? "Read aloud is on for you: use the speaker button on each question." : "Read aloud is available as an approved accommodation; ask your school or Netfener."}{state.extraTimePercent ? ` Your extra time (+${state.extraTimePercent}%) is included in the timer.` : ""}</p>
-                <p className="opacity-80">Screen readers: questions, answers and tools have labels; the timer is announced on request.</p>
+                <label className="flex items-center gap-2 font-bold"><input type="checkbox" checked={contrast} onChange={() => setContrast(!contrast)} /> {L("Yüksek kontrast", "High contrast")}</label>
+                <label className="flex items-center gap-2 font-bold"><input type="checkbox" checked={lineReader} onChange={() => setLineReader(!lineReader)} /> {L("Satır okuyucu", "Line reader")}</label>
+                <p className="opacity-80">{state.textToSpeech ? L("Sesli okuma sizin için açık: her sorudaki hoparlör düğmesini kullanın.", "Read aloud is on for you: use the speaker button on each question.") : L("Sesli okuma onaylı bir düzenleme olarak sunulur; okulunuza veya Netfener’e sorun.", "Read aloud is available as an approved accommodation; ask your school or Netfener.")}{state.extraTimePercent ? L(` Ek süreniz (+%${state.extraTimePercent}) sayaca dahildir.`, ` Your extra time (+${state.extraTimePercent}%) is included in the timer.`) : ""}</p>
+                <p className="opacity-80">{L("Ekran okuyucular: sorular, cevaplar ve araçlar etiketlidir; süre istenince okunur.", "Screen readers: questions, answers and tools have labels; the timer is announced on request.")}</p>
               </div>
             ) : null}
           </aside>
@@ -622,33 +643,33 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
         <div className="flex justify-center">
           {inSection ? (
             <button type="button" onClick={() => setNavOpen(!navOpen)} aria-expanded={navOpen} className="flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-black text-white focus-ring">
-              {reviewing ? "Review page" : `Question ${current + 1} of ${questions.length}`} <ChevronUp size={16} aria-hidden="true" className={navOpen ? "" : "rotate-180"} />
+              {reviewing ? L("İnceleme sayfası", "Review page") : L(`Soru ${current + 1} / ${questions.length}`, `Question ${current + 1} of ${questions.length}`)} <ChevronUp size={16} aria-hidden="true" className={navOpen ? "" : "rotate-180"} />
             </button>
           ) : null}
         </div>
         <div className="flex justify-end gap-2">
           {inSection && reviewing ? (
             <>
-              <button type="button" onClick={() => goTo(questions.length - 1)} className="rounded-full border-2 border-[color:var(--brand)] px-5 py-2 text-sm font-black text-[color:var(--brand)]">Back</button>
-              <button type="button" disabled={busy} onClick={() => setConfirm("section")} className="rounded-full bg-[color:var(--brand)] px-5 py-2 text-sm font-black text-white disabled:opacity-60">{isLast ? "Submit" : "Next section"}</button>
+              <button type="button" onClick={() => goTo(questions.length - 1)} className="rounded-full border-2 border-[color:var(--brand)] px-5 py-2 text-sm font-black text-[color:var(--brand)]">{L("Geri", "Back")}</button>
+              <button type="button" disabled={busy} onClick={() => setConfirm("section")} className="rounded-full bg-[color:var(--brand)] px-5 py-2 text-sm font-black text-white disabled:opacity-60">{isLast ? L("Gönder", "Submit") : L("Sonraki bölüm", "Next section")}</button>
             </>
           ) : inSection ? (
             <>
-              {current > 0 ? <button type="button" onClick={() => setCurrent(current - 1)} className="rounded-full bg-[color:var(--brand)] px-5 py-2 text-sm font-black text-white">Back</button> : null}
-              <button type="button" onClick={() => (current >= questions.length - 1 ? setReviewing(true) : setCurrent(current + 1))} className="rounded-full bg-[color:var(--brand)] px-5 py-2 text-sm font-black text-white">Next</button>
+              {current > 0 ? <button type="button" onClick={() => setCurrent(current - 1)} className="rounded-full bg-[color:var(--brand)] px-5 py-2 text-sm font-black text-white">{L("Geri", "Back")}</button> : null}
+              <button type="button" onClick={() => (current >= questions.length - 1 ? setReviewing(true) : setCurrent(current + 1))} className="rounded-full bg-[color:var(--brand)] px-5 py-2 text-sm font-black text-white">{L("İleri", "Next")}</button>
             </>
           ) : null}
         </div>
 
         {navOpen && inSection ? (
-          <div role="dialog" aria-label="Questions" className={`absolute bottom-full left-1/2 z-30 mb-3 w-[min(560px,calc(100vw-24px))] -translate-x-1/2 rounded-xl border p-5 shadow-2xl ${card}`}>
+          <div role="dialog" aria-label={L("Sorular", "Questions")} className={`absolute bottom-full left-1/2 z-30 mb-3 w-[min(560px,calc(100vw-24px))] -translate-x-1/2 rounded-xl border p-5 shadow-2xl ${card}`}>
             <div className="flex items-center justify-between border-b pb-3">
               <p className="mx-auto font-black">Section {state.sectionIndex + 1} Questions</p>
-              <button type="button" onClick={() => setNavOpen(false)} aria-label="Close" className="rounded p-1 focus-ring"><X size={18} aria-hidden="true" /></button>
+              <button type="button" onClick={() => setNavOpen(false)} aria-label={L("Kapat", "Close")} className="rounded p-1 focus-ring"><X size={18} aria-hidden="true" /></button>
             </div>
             <QuestionGrid questions={questions} current={reviewing ? -1 : current} answered={answered} flagged={(id) => Boolean(answers[id]?.flagged)} onPick={goTo} contrast={contrast} />
             <div className="mt-4 text-center">
-              <button type="button" onClick={() => { setReviewing(true); setNavOpen(false); }} className="rounded-full border-2 border-[color:var(--brand)] px-5 py-1.5 text-sm font-black text-[color:var(--brand)]">Go to Review Page</button>
+              <button type="button" onClick={() => { setReviewing(true); setNavOpen(false); }} className="rounded-full border-2 border-[color:var(--brand)] px-5 py-1.5 text-sm font-black text-[color:var(--brand)]">{L("İnceleme sayfasına git", "Go to Review Page")}</button>
             </div>
           </div>
         ) : null}
@@ -661,10 +682,10 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
         <div role="dialog" aria-modal="true" aria-labelledby="ub-title" className="fixed inset-0 z-[85] flex items-center justify-center bg-[#1e3a8a] p-6 text-white">
           <div className="max-w-md text-center">
             <Coffee size={40} aria-hidden="true" className="mx-auto" />
-            <h2 id="ub-title" className="mt-3 text-2xl font-black">Unscheduled break</h2>
-            <p className="mt-2 opacity-90">The questions are hidden, but the clock keeps running.</p>
+            <h2 id="ub-title" className="mt-3 text-2xl font-black">{L("Plansız mola", "Unscheduled break")}</h2>
+            <p className="mt-2 opacity-90">{L("Sorular gizli ama süre işlemeye devam ediyor.", "The questions are hidden, but the clock keeps running.")}</p>
             {left !== null ? <p className="mt-4 font-mono text-5xl font-black tabular-nums">{formatClock(left)}</p> : null}
-            <button type="button" autoFocus onClick={() => { setOnBreak(false); void api.log(state.attemptId, "resume"); }} className="mt-6 rounded-full bg-white px-8 py-2.5 font-black text-[#1e3a8a]">Resume testing</button>
+            <button type="button" autoFocus onClick={() => { setOnBreak(false); void api.log(state.attemptId, "resume"); }} className="mt-6 rounded-full bg-white px-8 py-2.5 font-black text-[#1e3a8a]">{L("Sınava devam et", "Resume testing")}</button>
           </div>
         </div>
       ) : null}
@@ -672,14 +693,14 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
       {confirmMore ? (
         <div role="dialog" aria-modal="true" aria-labelledby="more-confirm" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4">
           <div className={`w-full max-w-md rounded-2xl border p-5 ${card}`}>
-            <h2 id="more-confirm" className="text-lg font-black">{confirmMore === "break" ? "Take an unscheduled break?" : "Exit the exam?"}</h2>
+            <h2 id="more-confirm" className="text-lg font-black">{confirmMore === "break" ? L("Plansız mola verilsin mi?", "Take an unscheduled break?") : L("Sınavdan çıkılsın mı?", "Exit the exam?")}</h2>
             <p className="mt-2 text-sm opacity-80">
               {confirmMore === "break"
-                ? "The questions will be hidden while you are away, but the section clock keeps running."
-                : "Your answers are saved. The section clock keeps running while you are away; open the mock again from My AP mocks to continue before time runs out."}
+                ? L("Siz yokken sorular gizlenir ama bölüm süresi işlemeye devam eder.", "The questions will be hidden while you are away, but the section clock keeps running.")
+                : L("Cevaplarınız kaydedildi. Siz yokken bölüm süresi işlemeye devam eder; süre bitmeden devam etmek için denemeyi AP denemelerim’den yeniden açın.", "Your answers are saved. The section clock keeps running while you are away; open the mock again from My AP mocks to continue before time runs out.")}
             </p>
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" autoFocus onClick={() => setConfirmMore(null)} className="rounded-lg border px-4 py-2 text-sm font-bold">Cancel</button>
+              <button type="button" autoFocus onClick={() => setConfirmMore(null)} className="rounded-lg border px-4 py-2 text-sm font-bold">{L("Vazgeç", "Cancel")}</button>
               <button
                 type="button"
                 onClick={() => {
@@ -692,7 +713,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                 }}
                 className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-black text-white"
               >
-                {confirmMore === "break" ? "Start break" : "Exit"}
+                {confirmMore === "break" ? L("Molayı başlat", "Start break") : L("Çık", "Exit")}
               </button>
             </div>
           </div>
@@ -702,20 +723,20 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
       {confirm ? (
         <div role="dialog" aria-modal="true" aria-labelledby="ap-confirm" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4">
           <div className={`w-full max-w-md rounded-2xl border p-5 ${card}`}>
-            <h2 id="ap-confirm" className="text-lg font-black">{confirm === "submit" || isLast ? "Submit the exam?" : "Finish this section?"}</h2>
+            <h2 id="ap-confirm" className="text-lg font-black">{confirm === "submit" || isLast ? L("Sınav gönderilsin mi?", "Submit the exam?") : L("Bu bölüm bitirilsin mi?", "Finish this section?")}</h2>
             <p className="mt-2 text-sm opacity-80">
-              {unanswered ? `${unanswered} question${unanswered === 1 ? " is" : "s are"} unanswered in this section. ` : ""}
-              {confirm === "submit" || isLast ? "After you submit, no answers can be changed; any remaining sections count as unanswered." : "This section will lock and its answers cannot be changed."}
+              {unanswered ? L(`Bu bölümde ${unanswered} soru cevapsız. `, `${unanswered} question${unanswered === 1 ? " is" : "s are"} unanswered in this section. `) : ""}
+              {confirm === "submit" || isLast ? L("Gönderdikten sonra hiçbir cevap değiştirilemez; kalan bölümler cevapsız sayılır.", "After you submit, no answers can be changed; any remaining sections count as unanswered.") : L("Bu bölüm kilitlenecek ve cevapları değiştirilemeyecek.", "This section will lock and its answers cannot be changed.")}
             </p>
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" autoFocus onClick={() => setConfirm(null)} className="rounded-lg border px-4 py-2 text-sm font-bold">Cancel</button>
+              <button type="button" autoFocus onClick={() => setConfirm(null)} className="rounded-lg border px-4 py-2 text-sm font-bold">{L("Vazgeç", "Cancel")}</button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void run(() => (confirm === "submit" ? api.submit(state.attemptId, pendingList()) : api.finishSection(state.attemptId, pendingList())))}
                 className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-black text-white disabled:opacity-60"
               >
-                {confirm === "submit" || isLast ? "Yes, submit" : "Yes, finish"}
+                {confirm === "submit" || isLast ? L("Evet, gönder", "Yes, submit") : L("Evet, bitir", "Yes, finish")}
               </button>
             </div>
           </div>
@@ -746,13 +767,15 @@ function CalculatorOff() {
 
 /** The question numbers with Current, Unanswered and For Review markers. */
 function QuestionGrid({ title, questions, current, answered, flagged, onPick, contrast }: { title?: string; questions: { id: string }[]; current: number; answered: (id: string) => boolean; flagged: (id: string) => boolean; onPick: (i: number) => void; contrast: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   return (
     <div>
       {title ? <p className="mb-3 text-center font-black">{title}</p> : null}
       <p className="flex flex-wrap justify-center gap-x-5 gap-y-1 border-b pb-3 text-sm">
-        <span className="flex items-center gap-1.5"><MapPin size={15} aria-hidden="true" /> Current</span>
-        <span className="flex items-center gap-1.5"><span className="inline-block size-4 border border-dashed border-current" /> Unanswered</span>
-        <span className="flex items-center gap-1.5"><Bookmark size={15} aria-hidden="true" className="fill-red-600 text-red-600" /> For Review</span>
+        <span className="flex items-center gap-1.5"><MapPin size={15} aria-hidden="true" /> {L("Şu anki", "Current")}</span>
+        <span className="flex items-center gap-1.5"><span className="inline-block size-4 border border-dashed border-current" /> {L("Cevapsız", "Unanswered")}</span>
+        <span className="flex items-center gap-1.5"><Bookmark size={15} aria-hidden="true" className="fill-red-600 text-red-600" /> {L("İncelenecek", "For Review")}</span>
       </p>
       <ol className="mt-4 flex flex-wrap justify-center gap-x-3 gap-y-6 pt-3">
         {questions.map((x, i) => {
@@ -764,7 +787,7 @@ function QuestionGrid({ title, questions, current, answered, flagged, onPick, co
               <button
                 type="button"
                 onClick={() => onPick(i)}
-                aria-label={`Question ${i + 1}: ${a ? "answered" : "unanswered"}${f ? ", marked for review" : ""}${i === current ? ", current" : ""}`}
+                aria-label={L(`Soru ${i + 1}: ${a ? "cevaplandı" : "cevapsız"}${f ? ", incelemeye işaretli" : ""}${i === current ? ", şu anki" : ""}`, `Question ${i + 1}: ${a ? "answered" : "unanswered"}${f ? ", marked for review" : ""}${i === current ? ", current" : ""}`)}
                 className={`relative grid size-9 place-items-center text-base font-black focus-ring ${a ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : `border border-dashed ${contrast ? "border-yellow-200" : "border-slate-700 text-[color:var(--brand)]"}`} ${i === current ? "underline" : ""}`}
               >
                 {i + 1}
@@ -789,14 +812,16 @@ function ReferencePanel({ reference }: { reference: NonNullable<RunnerState["ref
 
 /** Notes stay in this browser only; they are never sent or marked. */
 function NotesPanel({ attemptId, contrast }: { attemptId: string; contrast: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const key = `ap-notes:${attemptId}`;
   // Only rendered after a click, so reading the browser's copy on the first render is safe.
   const [text, setText] = useState(() => store.get(key, ""));
   return (
     <div>
-      <label htmlFor="ap-notes" className="sr-only">Scratch notes</label>
+      <label htmlFor="ap-notes" className="sr-only">{L("Karalama notları", "Scratch notes")}</label>
       <textarea id="ap-notes" rows={14} value={text} onChange={(e) => { setText(e.target.value); store.set(key, e.target.value); }} className={`w-full rounded-lg border p-2 text-sm ${contrast ? "border-yellow-200 bg-black" : "bg-white text-slate-900"}`} />
-      <p className="mt-1 text-[11px] opacity-70">Notes stay in this browser only; they are not sent to your teacher.</p>
+      <p className="mt-1 text-[11px] opacity-70">{L("Notlar yalnızca bu tarayıcıda kalır; öğretmeninize gönderilmez.", "Notes stay in this browser only; they are not sent to your teacher.")}</p>
     </div>
   );
 }
