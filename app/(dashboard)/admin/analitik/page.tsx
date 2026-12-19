@@ -9,6 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t(locale, "Analitik", "Analytics") };
 }
 
+const STATUS_LABEL_EN: Record<string, string> = { PENDING: "Pending", AWAITING_PAYMENT: "Awaiting payment", PAID: "Paid", FAILED: "Failed", CANCELLED: "Cancelled", REFUNDED: "Refunded" };
+
 const STATUS_LABEL: Record<string, string> = {
   PENDING: "Beklemede",
   AWAITING_PAYMENT: "Ödeme Bekleniyor",
@@ -19,6 +21,8 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default async function AdminAnalyticsPage() {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [revenue, statusBreakdown, weakestTopics, topProducts] = await Promise.all([
     getRevenueSummary(30),
     getOrderStatusBreakdown(),
@@ -28,73 +32,73 @@ export default async function AdminAnalyticsPage() {
 
   return (
     <div>
-      <p className="eyebrow">Yönetim</p>
-      <h1 className="page-title">Analitik</h1>
+      <p className="eyebrow">{L("Yönetim", "Admin")}</p>
+      <h1 className="page-title">{L("Analitik", "Analytics")}</h1>
 
       <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="rounded-2xl border border-[color:var(--border)] bg-white p-5">
           <p className="text-3xl font-extrabold text-[color:var(--brand)]">{formatTRY(String(revenue.recentRevenue))}</p>
-          <p className="mt-1 text-sm font-semibold text-[color:var(--muted)]">Son {revenue.days} Gün Gelir</p>
+          <p className="mt-1 text-sm font-semibold text-[color:var(--muted)]">{L(`Son ${revenue.days} Gün Gelir`, `Revenue, last ${revenue.days} days`)}</p>
         </div>
         <div className="rounded-2xl border border-[color:var(--border)] bg-white p-5">
           <p className="text-3xl font-extrabold text-[color:var(--brand)]">{revenue.recentOrderCount}</p>
-          <p className="mt-1 text-sm font-semibold text-[color:var(--muted)]">Son {revenue.days} Gün Ödenen Sipariş</p>
+          <p className="mt-1 text-sm font-semibold text-[color:var(--muted)]">{L(`Son ${revenue.days} Gün Ödenen Sipariş`, `Paid orders, last ${revenue.days} days`)}</p>
         </div>
         <div className="rounded-2xl border border-[color:var(--border)] bg-white p-5">
           <p className="text-3xl font-extrabold text-[color:var(--brand)]">{formatTRY(String(revenue.allTimeRevenue))}</p>
-          <p className="mt-1 text-sm font-semibold text-[color:var(--muted)]">Toplam Gelir</p>
+          <p className="mt-1 text-sm font-semibold text-[color:var(--muted)]">{L("Toplam Gelir", "Total revenue")}</p>
         </div>
         <div className="rounded-2xl border border-[color:var(--border)] bg-white p-5">
           <p className="text-3xl font-extrabold text-[color:var(--brand)]">{revenue.allTimeOrderCount}</p>
-          <p className="mt-1 text-sm font-semibold text-[color:var(--muted)]">Toplam Ödenen Sipariş</p>
+          <p className="mt-1 text-sm font-semibold text-[color:var(--muted)]">{L("Toplam Ödenen Sipariş", "Total paid orders")}</p>
         </div>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section className="dashboard-panel">
-          <h2 className="section-title !text-lg">Sipariş Durumu Dağılımı</h2>
+          <h2 className="section-title !text-lg">{L("Sipariş Durumu Dağılımı", "Orders by status")}</h2>
           <ul className="mt-4 divide-y divide-[color:var(--border)]">
             {statusBreakdown.map((row) => (
               <li key={row.status} className="flex items-center justify-between py-3 text-sm">
-                <span className="font-semibold">{STATUS_LABEL[row.status] ?? row.status}</span>
+                <span className="font-semibold">{(locale === "en" ? STATUS_LABEL_EN : STATUS_LABEL)[row.status] ?? row.status}</span>
                 <span className="font-bold text-[color:var(--foreground)]">{row.count}</span>
               </li>
             ))}
-            {statusBreakdown.length === 0 ? <li className="py-3 text-sm text-[color:var(--muted)]">Henüz sipariş yok.</li> : null}
+            {statusBreakdown.length === 0 ? <li className="py-3 text-sm text-[color:var(--muted)]">{L("Henüz sipariş yok.", "No orders yet.")}</li> : null}
           </ul>
         </section>
 
         <section className="dashboard-panel">
-          <h2 className="section-title !text-lg">En Çok Kazandıran Ürünler</h2>
+          <h2 className="section-title !text-lg">{L("En Çok Kazandıran Ürünler", "Top products by revenue")}</h2>
           <ul className="mt-4 divide-y divide-[color:var(--border)]">
             {topProducts.map((product) => (
               <li key={product.title} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <span className="max-w-[60%] truncate font-semibold">{product.title}</span>
                 <span className="text-right">
                   <span className="block font-bold text-[color:var(--foreground)]">{formatTRY(String(product.revenue))}</span>
-                  <span className="block text-xs text-[color:var(--muted)]">{product.orderCount} sipariş</span>
+                  <span className="block text-xs text-[color:var(--muted)]">{L(`${product.orderCount} sipariş`, `${product.orderCount} orders`)}</span>
                 </span>
               </li>
             ))}
-            {topProducts.length === 0 ? <li className="py-3 text-sm text-[color:var(--muted)]">Henüz ödenmiş sipariş yok.</li> : null}
+            {topProducts.length === 0 ? <li className="py-3 text-sm text-[color:var(--muted)]">{L("Henüz ödenmiş sipariş yok.", "No paid orders yet.")}</li> : null}
           </ul>
         </section>
       </div>
 
       <section className="dashboard-panel mt-6">
-        <h2 className="section-title !text-lg">En Çok Zorlanılan Konular (Platform Geneli)</h2>
-        <p className="mt-1 text-sm text-[color:var(--muted)]">En az 3 sonucu olan konular arasından, en düşük ortalama doğruluğa sahip olanlar.</p>
+        <h2 className="section-title !text-lg">{L("En Çok Zorlanılan Konular (Platform Geneli)", "Hardest topics (whole platform)")}</h2>
+        <p className="mt-1 text-sm text-[color:var(--muted)]">{L("En az 3 sonucu olan konular arasından, en düşük ortalama doğruluğa sahip olanlar.", "Of the topics with at least 3 results, those with the lowest average accuracy.")}</p>
         <ul className="mt-4 divide-y divide-[color:var(--border)]">
           {weakestTopics.map((row) => (
             <li key={row.topic.id} className="flex items-center justify-between gap-3 py-3 text-sm">
               <span className="font-semibold">{row.topic.name}</span>
               <span className="text-right">
-                <span className="block font-bold text-[color:var(--danger)]">%{Math.round(row.avgAccuracy * 100)}</span>
-                <span className="block text-xs text-[color:var(--muted)]">{row.sampleSize} sonuç</span>
+                <span className="block font-bold text-[color:var(--danger)]">{L(`%${Math.round(row.avgAccuracy * 100)}`, `${Math.round(row.avgAccuracy * 100)}%`)}</span>
+                <span className="block text-xs text-[color:var(--muted)]">{L(`${row.sampleSize} sonuç`, `${row.sampleSize} results`)}</span>
               </span>
             </li>
           ))}
-          {weakestTopics.length === 0 ? <li className="py-3 text-sm text-[color:var(--muted)]">Henüz yeterli veri yok.</li> : null}
+          {weakestTopics.length === 0 ? <li className="py-3 text-sm text-[color:var(--muted)]">{L("Henüz yeterli veri yok.", "Not enough data yet.")}</li> : null}
         </ul>
       </section>
     </div>

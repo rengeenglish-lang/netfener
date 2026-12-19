@@ -1,4 +1,5 @@
 "use server";
+import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { redirect, forbidden } from "next/navigation";
 import { cookies } from "next/headers";
@@ -46,12 +47,13 @@ export async function saveSlotAction(
     );
   } catch (e) {
     return {
-      error:
+      error: await localizeMessage(
         e instanceof z.ZodError
           ? "Lütfen alanları ve sayı sınırlarını kontrol edin."
           : e instanceof Error
             ? e.message
             : "Ders kaydedilemedi.",
+      ),
     };
   }
   refresh();
@@ -59,7 +61,7 @@ export async function saveSlotAction(
   // standalone page — so stay put and show a success message instead of forcing a navigation.
   // Creating (no id, only reachable from the separate "new slot" page) still redirects, since
   // there's no existing view to return the admin to.
-  if (id) return { success: "Ders kaydedildi." };
+  if (id) return { success: await localizeMessage("Ders kaydedildi.") };
   redirect(`/admin/group-availability`);
 }
 export async function manageSlotAction(
@@ -71,17 +73,17 @@ export async function manageSlotAction(
   const op = z
     .enum(["open", "close", "cancel", "duplicate", "delete"])
     .safeParse(form.get("operation"));
-  if (!op.success) return { error: "Geçersiz işlem." };
+  if (!op.success) return { error: await localizeMessage("Geçersiz işlem.") };
   try {
     await manageGroupSlot(id, op.data);
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "İşlem yapılamadı." };
+    return { error: await localizeMessage(e instanceof Error ? e.message : "İşlem yapılamadı.") };
   }
   refresh();
   // Both land back on the list — delete removes the card entirely, duplicate adds a new one the
   // admin can click straight into (consistent with managing everything from the list's dialog).
   if (op.data === "delete" || op.data === "duplicate") redirect("/admin/group-availability");
-  return { success: "Ders güncellendi." };
+  return { success: await localizeMessage("Ders güncellendi.") };
 }
 export async function bookSlotAction(
   id: string,
@@ -95,12 +97,12 @@ export async function bookSlotAction(
     await enrollGroupSlot(id, user.id);
   } catch (e) {
     refresh();
-    return { error: e instanceof Error ? e.message : "Kayıt tamamlanamadı." };
+    return { error: await localizeMessage(e instanceof Error ? e.message : "Kayıt tamamlanamadı.") };
   }
   (await cookies()).delete("selected-group-slot");
   refresh();
   return {
-    success: "Yeriniz ayrıldı. Ders kaydınız çalışma alanınızda görünüyor.",
+    success: await localizeMessage("Yeriniz ayrıldı. Ders kaydınız çalışma alanınızda görünüyor."),
   };
 }
 export async function cancelBookingAction(
@@ -112,7 +114,7 @@ export async function cancelBookingAction(
   if (!user) redirect("/sign-in");
   await cancelGroupBooking(id, user.id);
   refresh();
-  return { success: "Rezervasyonunuz iptal edildi." };
+  return { success: await localizeMessage("Rezervasyonunuz iptal edildi.") };
 }
 export async function purchaseSlotAction(id: string) {
   const slot = await getGroupSlot(id);

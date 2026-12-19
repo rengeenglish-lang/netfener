@@ -333,4 +333,8 @@ export const MESSAGES_EN: Record<string, string> = {
   "Şifreler birbiriyle aynı değil.": "The passwords don't match.",
   "Şifreniz güncellendi.": "Your password has been updated.",
   "Şu anda ayrılabilir kontenjan yok. Bekleme listesini kontrol edin.": "No places are available to book right now. Check the waiting list.",
+  "Ders kaydedilemedi.": "The lesson could not be saved.",
+  "Ders kaydedildi.": "Lesson saved.",
+  "Rezervasyonunuz iptal edildi.": "Your booking was cancelled.",
+  "Aktif bir hesap gerekiyor.": "An active account is needed.",
 };
