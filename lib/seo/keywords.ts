@@ -9,6 +9,20 @@ export const INTENT_LABELS: Record<string, string> = {
   PRACTICE: "Pratik yapma",
   EXAM_PREPARATION: "Sınava hazırlık",
 };
+export const INTENT_LABELS_EN: Record<string, string> = {
+  UNKNOWN: "Not assessed yet",
+  INFORMATIONAL: "Looking for information",
+  NAVIGATIONAL: "Finding a specific page",
+  COMMERCIAL: "Comparing options",
+  TRANSACTIONAL: "Buying",
+  PRACTICE: "Practising",
+  EXAM_PREPARATION: "Exam preparation",
+};
+export const SIGNAL_LABELS_EN: Record<string, string> = {
+  "Etkin sınavla ilişki": "Linked to an active exam",
+  "Mevcut içerikle destek": "Backed by existing content",
+  "Öğrenme/pratik amacı": "Learning/practice intent",
+};
 export function normalizeKeyword(value: string, language = "tr-TR") {
   return value
     .normalize("NFKC")

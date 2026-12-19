@@ -56,3 +56,10 @@ export const ACCESS_LABELS: Record<string, string> = {
   PREVIEW_OR_PLAN: "Önizleme / plan",
   PRODUCT: "Ürün sayfası; satın alma koşulları geçerli",
 };
+export const ACCESS_LABELS_EN: Record<string, string> = {
+  PUBLIC: "Public",
+  AUTH: "Sign-in needed",
+  PLAN: "Sign-in and plan needed",
+  PREVIEW_OR_PLAN: "Preview / plan",
+  PRODUCT: "Product page; purchase terms apply",
+};

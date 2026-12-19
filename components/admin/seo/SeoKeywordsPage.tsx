@@ -4,7 +4,9 @@ import { listSeoKeywords } from "@/server/services/seo/keywords.service";
 import { SeoKeywordForm } from "./SeoKeywordForm";
 import { SeoKeywordImport } from "./SeoKeywordImport";
 import { QueueGenerationButton } from "./SeoAutomationControls";
-import { INTENT_LABELS, type KeywordInput } from "@/lib/seo/keywords";
+import { INTENT_LABELS, INTENT_LABELS_EN, SIGNAL_LABELS_EN, type KeywordInput } from "@/lib/seo/keywords";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 export async function SeoKeywordsPage({
   actorId,
   opportunities,
@@ -14,6 +16,8 @@ export async function SeoKeywordsPage({
   opportunities: boolean;
   query: { q?: string; page?: string; archived?: string };
 }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const result = await listSeoKeywords(actorId, query);
   const section = opportunities ? "opportunities" : "keywords";
   const url = (page: number) =>
@@ -21,21 +25,20 @@ export async function SeoKeywordsPage({
   return (
     <section className="space-y-5">
       <h2 className="text-2xl font-bold">
-        {opportunities ? "İçerik fırsatları" : "Anahtar kelimeler"}
+        {opportunities ? L("İçerik fırsatları", "Content opportunities") : L("Anahtar kelimeler", "Keywords")}
       </h2>
       <p>
-        Öncelik değerlendirmesi mevcut envantere ve editörün seçtiği arama
-        amacına dayanır. Arama hacmi ve sıralama olasılığı henüz bağlı değildir.
+        {L("Öncelik değerlendirmesi mevcut envantere ve editörün seçtiği arama\n        amacına dayanır. Arama hacmi ve sıralama olasılığı henüz bağlı değildir.", "Priority is assessed from the current inventory and the search intent the editor picked. Search volume and ranking likelihood aren’t connected yet.")}
       </p>
       {result.truncated ? (
         <p role="status">
-          Değerlendirme ilk 2.000 envanter kaydıyla sınırlıdır.
+          {L("Değerlendirme ilk 2.000 envanter kaydıyla sınırlıdır.", "The assessment is limited to the first 2,000 inventory records.")}
         </p>
       ) : null}
       {!opportunities ? (
         <details className="dashboard-panel p-5">
           <summary className="cursor-pointer font-bold">
-            Anahtar kelime ekle
+            {L("Anahtar kelime ekle", "Add a keyword")}
           </summary>
           <div className="mt-4">
             <SeoKeywordForm exams={result.exams} />
@@ -44,19 +47,19 @@ export async function SeoKeywordsPage({
       ) : null}
       {!opportunities ? (
         <details className="dashboard-panel p-5">
-          <summary className="cursor-pointer font-bold">Toplu içe aktar (liste yapıştır)</summary>
+          <summary className="cursor-pointer font-bold">{L("Toplu içe aktar (liste yapıştır)", "Bulk import (paste a list)")}</summary>
           <div className="mt-4">
             <SeoKeywordImport />
           </div>
         </details>
       ) : (
         <Link className="ghost-button" href="/admin/seo/keywords">
-          Anahtar kelimeleri yönet
+          {L("Anahtar kelimeleri yönet", "Manage keywords")}
         </Link>
       )}
       <form className="flex flex-wrap items-end gap-3">
         <label>
-          Kelime ara
+          {L("Kelime ara", "Search keywords")}
           <input
             name="q"
             defaultValue={result.q}
@@ -71,12 +74,12 @@ export async function SeoKeywordsPage({
             value="true"
             defaultChecked={query.archived === "true"}
           />
-          Arşivlenenler
+          {L("Arşivlenenler", "Archived")}
         </label>
-        <button className="ghost-button">Filtrele</button>
+        <button className="ghost-button">{L("Filtrele", "Filter")}</button>
       </form>
       <p>
-        {result.count} kayıt · Sayfa {result.page}
+        {L(`${result.count} kayıt · Sayfa ${result.page}`, `${result.count} records · Page ${result.page}`)}
       </p>
       <ul className="space-y-4">
         {result.items.map((item) => (
@@ -90,29 +93,28 @@ export async function SeoKeywordsPage({
             ) : null}
             <p>
               {item.languageCode} · {item.market} ·{" "}
-              {INTENT_LABELS[item.intent] ?? item.intent}
+              {(locale === "en" ? INTENT_LABELS_EN : INTENT_LABELS)[item.intent] ?? item.intent}
             </p>
             <p className="whitespace-pre-wrap break-words">{item.sourceNote}</p>
             <p>
-              <strong>İçerik uygunluğu: {item.assessment.relevance}/100</strong>{" "}
-              · Arama hacmi: veri bağlı değil
+              <strong>{L("İçerik uygunluğu", "Content fit")}: {item.assessment.relevance}/100</strong>{" "}
+              · {L("Arama hacmi: veri bağlı değil", "Search volume: no data connected")}
             </p>
             <ul>
               {item.assessment.signals.map((s) => (
                 <li key={s.label}>
-                  {s.label}: {s.points}
+                  {locale === "en" ? SIGNAL_LABELS_EN[s.label] ?? s.label : s.label}: {s.points}
                 </li>
               ))}
             </ul>
             {item.assessment.duplicate ? (
               <p role="status" className="font-semibold">
-                Benzer başlık bulundu. Yeni içerik yazmadan önce mevcut sayfayı
-                güncelleme seçeneğini değerlendirin.
+                {L("Benzer başlık bulundu. Yeni içerik yazmadan önce mevcut sayfayı\n                güncelleme seçeneğini değerlendirin.", "A similar title was found. Consider updating the existing page before writing new content.")}
               </p>
             ) : null}
             <details>
               <summary className="cursor-pointer">
-                İlgili envanter sayfaları ({item.assessment.related.length})
+                {L("İlgili envanter sayfaları", "Related inventory pages")} ({item.assessment.related.length})
               </summary>
               <ul className="mt-2 space-y-2">
                 {item.assessment.related.map((r) => (
@@ -125,15 +127,14 @@ export async function SeoKeywordsPage({
               </ul>
               {!item.assessment.related.length ? (
                 <p>
-                  İlgili kayıt yok. Envanter taramasını ve sınav seçimini
-                  kontrol edin.
+                  {L("İlgili kayıt yok. Envanter taramasını ve sınav seçimini\n                  kontrol edin.", "No related records. Check the inventory scan and the exam choice.")}
                 </p>
               ) : null}
             </details>
             {!opportunities ? (
               <details>
                 <summary className="cursor-pointer font-semibold">
-                  Düzenle / arşivle
+                  {L("Düzenle / arşivle", "Edit / archive")}
                 </summary>
                 <div className="mt-4">
                   <SeoKeywordForm
@@ -159,19 +160,18 @@ export async function SeoKeywordsPage({
       </ul>
       {!result.items.length ? (
         <p className="dashboard-panel p-5">
-          Henüz kayıt yok. Araştırdığınız bir anahtar kelimeyi ve öğrenci
-          ihtiyacını ekleyerek başlayın.
+          {L("Henüz kayıt yok. Araştırdığınız bir anahtar kelimeyi ve öğrenci\n          ihtiyacını ekleyerek başlayın.", "No records yet. Start by adding a keyword you researched and the student need behind it.")}
         </p>
       ) : null}
-      <nav aria-label="Anahtar kelime sayfaları" className="flex gap-4">
+      <nav aria-label={L("Anahtar kelime sayfaları", "Keyword pages")} className="flex gap-4">
         {result.page > 1 ? (
           <Link className="ghost-button" href={url(result.page - 1)}>
-            Önceki
+            {L("Önceki", "Previous")}
           </Link>
         ) : null}
         {result.page * 30 < result.count ? (
           <Link className="ghost-button" href={url(result.page + 1)}>
-            Sonraki
+            {L("Sonraki", "Next")}
           </Link>
         ) : null}
       </nav>

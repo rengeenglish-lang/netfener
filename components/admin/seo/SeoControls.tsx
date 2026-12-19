@@ -5,8 +5,12 @@ import {
   refreshSeoInventoryAction,
   type SeoActionState,
 } from "@/app/actions/admin-seo";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 const initial: SeoActionState = { status: "idle" };
 export function SeoControls({ kind }: { kind: "refresh" | "pause" }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, action, pending] = useActionState(
     kind === "refresh" ? refreshSeoInventoryAction : pauseSeoAction,
     initial,
@@ -22,10 +26,10 @@ export function SeoControls({ kind }: { kind: "refresh" | "pause" }) {
         disabled={pending}
       >
         {pending
-          ? "İşleniyor…"
+          ? L("İşleniyor…", "Working…")
           : kind === "refresh"
-            ? "İçerik envanterini tara"
-            : "Autopilot'u duraklat"}
+            ? L("İçerik envanterini tara", "Scan the content inventory")
+            : L("Autopilot'u duraklat", "Pause Autopilot")}
       </button>
       {state.message ? (
         <p

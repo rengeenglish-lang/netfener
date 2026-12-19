@@ -11,21 +11,26 @@ import {
   SeoArticleForm,
   SeoReviewForm,
 } from "@/components/admin/seo/SeoStudioForms";
-import { STAGE_LABELS } from "@/lib/seo/studio";
+import { STAGE_LABELS, STAGE_LABELS_EN } from "@/lib/seo/studio";
+import { intlLocale, t, type Locale } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { getPublishingState } from "@/server/services/seo/publishing.service";
 import {
   PublishingStepForm,
   ScheduleForm,
   RestoreVersionForm,
 } from "@/components/admin/seo/SeoPublishingForms";
-import { VERSION_REASONS } from "@/lib/seo/publishing";
-const when = (v: string | Date) =>
-  new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(new Date(v));
+import { VERSION_REASONS, VERSION_REASONS_EN } from "@/lib/seo/publishing";
+const whenIn = (locale: Locale) => (v: string | Date) =>
+  new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(new Date(v));
 export default async function SeoArticlePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
+  const when = whenIn(locale);
   const actor = await getAuthContext();
   if (actor?.role !== "ADMIN") forbidden();
   const { id } = await params;
@@ -36,19 +41,18 @@ export default async function SeoArticlePage({
   return (
     <section className="max-w-4xl space-y-6">
       <Link className="ghost-button" href="/admin/seo/studio">
-        ← Makale stüdyosu
+        ← {L("Makale stüdyosu", "Article studio")}
       </Link>
       <h2 className="text-2xl font-bold">{item.post.title}</h2>
-      <p role="status">{STAGE_LABELS[item.stage]}</p>
+      <p role="status">{(locale === "en" ? STAGE_LABELS_EN : STAGE_LABELS)[item.stage]}</p>
       {item.published ? (
         <p className="dashboard-panel p-5">
-          Bu yazı yayında; stüdyo salt okunur. Düzenlemek için aşağıdaki “Yayın”
-          bölümünden yayından kaldırın; her sürüm geçmişte saklanır.
+          {L("Bu yazı yayında; stüdyo salt okunur. Düzenlemek için aşağıdaki “Yayın” bölümünden yayından kaldırın; her sürüm geçmişte saklanır.", "This post is published; the studio is read-only. To edit it, unpublish it under “Publishing” below; every version is kept in the history.")}
         </p>
       ) : null}
       <details open={!item.briefReady} className="dashboard-panel p-5">
         <summary className="cursor-pointer text-lg font-bold">
-          1. Brief ve kaynaklar
+          {L("1. Brief ve kaynaklar", "1. Brief and sources")}
         </summary>
         <div className="mt-4">
           {!item.published ? (
@@ -66,33 +70,32 @@ export default async function SeoArticlePage({
       </details>
       <SeoIntelligence actorId={actor.id} id={id} />
       <section className="dashboard-panel space-y-4 p-5">
-        <h3 className="text-lg font-bold">Onaylı iç bağlantılar</h3>
-        <p>En fazla 12 bağlantı. Kaydetme hedefleri yeniden doğrular ve önceki editör incelemesini kaldırır. Metne otomatik eklenmez; yayın aşamasında kullanılacak bağlantı planıdır.</p>
+        <h3 className="text-lg font-bold">{L("Onaylı iç bağlantılar", "Approved internal links")}</h3>
+        <p>{L("En fazla 12 bağlantı. Kaydetme hedefleri yeniden doğrular ve önceki editör incelemesini kaldırır. Metne otomatik eklenmez; yayın aşamasında kullanılacak bağlantı planıdır.", "Up to 12 links. Saving checks the targets again and clears the previous editor review. Links are not added to the text automatically; this is the link plan for publishing.")}</p>
         {!item.published ? <LinkPlanForm key={item.revision} id={id} revision={item.revision} links={item.approvedLinks.map(({itemId,label})=>({itemId,label}))} choices={choices}/> : null}
-        <ul>{item.approvedLinks.map(l=><li key={l.itemId}>{l.destination ? <Link className="underline" href={l.destination.url}>{l.label}</Link> : <span role="alert">{l.label} — hedef artık kullanılamıyor; kaldırın veya yeniden seçin.</span>}</li>)}</ul>
+        <ul>{item.approvedLinks.map(l=><li key={l.itemId}>{l.destination ? <Link className="underline" href={l.destination.url}>{l.label}</Link> : <span role="alert">{l.label} {L("— hedef artık kullanılamıyor; kaldırın veya yeniden seçin.", "— this target is no longer available; remove it or choose again.")}</span>}</li>)}</ul>
       </section>
       {item.missingCta ? (
         <p role="alert">
-          Seçilen bağlantı artık envanterde bulunmuyor. Briefteki bağlantıyı
-          güncelleyin.
+          {L("Seçilen bağlantı artık envanterde bulunmuyor. Briefteki bağlantıyı güncelleyin.", "The chosen link is no longer in the inventory. Update the link in the brief.")}
         </p>
       ) : null}
       {item.prompt ? (
         <details className="dashboard-panel p-5">
           <summary className="cursor-pointer text-lg font-bold">
-            2. ChatGPT ile taslak hazırla
+            {L("2. ChatGPT ile taslak hazırla", "2. Draft it with ChatGPT")}
           </summary>
           <div className="mt-4">
             <SeoManualPrompt text={item.prompt} />
           </div>
         </details>
       ) : (
-        <p>İstemi açmak için briefi tamamlayıp hazır olarak kaydedin.</p>
+        <p>{L("İstemi açmak için briefi tamamlayıp hazır olarak kaydedin.", "Finish the brief and save it as ready to open the prompt.")}</p>
       )}
       {item.briefReady && !item.published ? (
         <details open className="dashboard-panel p-5">
           <summary className="cursor-pointer text-lg font-bold">
-            3. Makale ve metaveriler
+            {L("3. Makale ve metaveriler", "3. Article and metadata")}
           </summary>
           <div className="mt-4">
             <SeoArticleForm
@@ -106,18 +109,18 @@ export default async function SeoArticlePage({
       ) : null}
       <section
         className="dashboard-panel space-y-4 p-5"
-        aria-label="Kaydedilmiş taslak kontrolleri"
+        aria-label={L("Kaydedilmiş taslak kontrolleri", "Saved draft checks")}
       >
-        <h3 className="text-lg font-bold">4. Kaydedilmiş taslağın kontrolü</h3>
+        <h3 className="text-lg font-bold">{L("4. Kaydedilmiş taslağın kontrolü", "4. Check the saved draft")}</h3>
         <p>
-          <strong>Kontrol listesi: {item.report.score}/100</strong> ·{" "}
-          {item.report.wordCount} kelime
+          <strong>{L("Kontrol listesi", "Checklist")}: {item.report.score}/100</strong> ·{" "}
+          {L(`${item.report.wordCount} kelime`, `${item.report.wordCount} words`)}
         </p>
         <ul className="space-y-2">
           {item.report.checks.map((c) => (
             <li key={c.id}>
-              {c.passed ? "✓ Tamam" : "Eksik"} — {c.label}
-              {c.critical ? " (zorunlu)" : ""}
+              {c.passed ? L("✓ Tamam", "✓ Done") : L("Eksik", "Missing")} — {c.label}
+              {c.critical ? L(" (zorunlu)", " (required)") : ""}
             </li>
           ))}
         </ul>
@@ -135,93 +138,92 @@ export default async function SeoArticlePage({
           />
         ) : null}
         <p className="text-sm">
-          İnceleme yayın izni değildir; yayın için aşağıdaki ayrı onay adımı gerekir.
+          {L("İnceleme yayın izni değildir; yayın için aşağıdaki ayrı onay adımı gerekir.", "A review is not permission to publish; publishing needs the separate approval step below.")}
         </p>
       </section>
       {publishing ? (
-        <section className="dashboard-panel space-y-4 p-5" aria-label="Yayın">
-          <h3 className="text-lg font-bold">5. Yayın</h3>
+        <section className="dashboard-panel space-y-4 p-5" aria-label={L("Yayın", "Publishing")}>
+          <h3 className="text-lg font-bold">{L("5. Yayın", "5. Publishing")}</h3>
           <p>
-            Yayın kapısı her işlemde güncel veriyle yeniden denetlenir; geçilemezse
-            yazı yayınlanmaz ve düzeltme beklenir. Zorlama seçeneği yoktur.
+            {L("Yayın kapısı her işlemde güncel veriyle yeniden denetlenir; geçilemezse yazı yayınlanmaz ve düzeltme beklenir. Zorlama seçeneği yoktur.", "The publishing gate is checked again with fresh data at every step; if it fails, the post isn’t published until it’s fixed. There is no override.")}
           </p>
           <ul className="space-y-1">
             {publishing.gate.checks.map((c) => (
               <li key={c.id}>
-                {c.passed ? "✓ Tamam" : "Eksik"} — {c.label}
+                {c.passed ? L("✓ Tamam", "✓ Done") : L("Eksik", "Missing")} — {c.label}
               </li>
             ))}
           </ul>
           {item.scheduleError ? (
-            <p role="alert">Zamanlanmış yayın durduruldu: {item.scheduleError}</p>
+            <p role="alert">{L("Zamanlanmış yayın durduruldu", "Scheduled publishing stopped")}: {item.scheduleError}</p>
           ) : null}
           {item.published ? (
             <div className="space-y-2">
               <p>
-                Yayında{publishing.publishedAt ? ` · ${when(publishing.publishedAt)}` : ""}.{" "}
-                <Link className="underline" href={`/blog/${item.post.slug}`}>Yazıyı aç</Link>
+                {L("Yayında", "Published")}{publishing.publishedAt ? ` · ${when(publishing.publishedAt)}` : ""}.{" "}
+                <Link className="underline" href={`/blog/${item.post.slug}`}>{L("Yazıyı aç", "Open the post")}</Link>
               </p>
               <PublishingStepForm
                 id={id}
                 revision={item.revision}
                 mode="unpublish"
-                label="Yayından kaldır ve düzenle"
-                confirmLabel="Yazının yayından kalkacağını ve bu adreste 404 döneceğini anlıyorum."
+                label={L("Yayından kaldır ve düzenle", "Unpublish and edit")}
+                confirmLabel={L("Yazının yayından kalkacağını ve bu adreste 404 döneceğini anlıyorum.", "I understand the post will be taken down and this address will return 404.")}
                 tone="ghost-button"
               />
             </div>
           ) : item.stage === "SCHEDULED" ? (
             <div className="space-y-3">
               <p>
-                Zamanlandı: <strong>{item.scheduledFor ? when(item.scheduledFor) : ""}</strong>.
-                Vercel Cron 3 saatte bir çalışır; yazı zamanı geçtikten sonraki ilk çalışmada yayınlanır.
+                {L("Zamanlandı", "Scheduled")}: <strong>{item.scheduledFor ? when(item.scheduledFor) : ""}</strong>.{" "}
+                {L("Vercel Cron 3 saatte bir çalışır; yazı zamanı geçtikten sonraki ilk çalışmada yayınlanır.", "Vercel Cron runs every 3 hours; the post is published on the first run after its time.")}
               </p>
-              <PublishingStepForm id={id} revision={item.revision} mode="cancel" label="Zamanlamayı iptal et" tone="ghost-button" />
+              <PublishingStepForm id={id} revision={item.revision} mode="cancel" label={L("Zamanlamayı iptal et", "Cancel the schedule")} tone="ghost-button" />
             </div>
           ) : item.stage === "APPROVED" ? (
             <div className="space-y-5">
-              <p>Onaylandı{publishing.approvedAt ? ` · ${when(publishing.approvedAt)}` : ""}. Yazı henüz yayınlanmadı.</p>
+              <p>{L("Onaylandı", "Approved")}{publishing.approvedAt ? ` · ${when(publishing.approvedAt)}` : ""}. {L("Yazı henüz yayınlanmadı.", "The post isn’t published yet.")}</p>
               <div>
-                <h4 className="font-bold">Zamanla</h4>
+                <h4 className="font-bold">{L("Zamanla", "Schedule")}</h4>
                 <ScheduleForm id={id} revision={item.revision} current={null} />
               </div>
               <div>
-                <h4 className="font-bold">Şimdi yayınla</h4>
+                <h4 className="font-bold">{L("Şimdi yayınla", "Publish now")}</h4>
                 <PublishingStepForm
                   id={id}
                   revision={item.revision}
                   mode="publish"
-                  label="Şimdi yayınla"
-                  confirmLabel="Yazı herkese açık olacak ve site haritasına girecek; bunu onaylıyorum."
+                  label={L("Şimdi yayınla", "Publish now")}
+                  confirmLabel={L("Yazı herkese açık olacak ve site haritasına girecek; bunu onaylıyorum.", "The post will be public and added to the sitemap; I confirm this.")}
                 />
               </div>
-              <PublishingStepForm id={id} revision={item.revision} mode="revoke" label="Onayı geri al" tone="ghost-button" />
+              <PublishingStepForm id={id} revision={item.revision} mode="revoke" label={L("Onayı geri al", "Withdraw approval")} tone="ghost-button" />
             </div>
           ) : item.stage === "REVIEWED" ? (
             <PublishingStepForm
               id={id}
               revision={item.revision}
               mode="approve"
-              label="Yayın için onayla"
-              confirmLabel="Metni, bağlantıları ve metaverileri yayınlanmaya hazır olarak onaylıyorum. Onay yazıyı yayınlamaz."
+              label={L("Yayın için onayla", "Approve for publishing")}
+              confirmLabel={L("Metni, bağlantıları ve metaverileri yayınlanmaya hazır olarak onaylıyorum. Onay yazıyı yayınlamaz.", "I approve the text, links and metadata as ready to publish. Approval does not publish the post.")}
               extra={{ postUpdatedAt: item.postUpdatedAt }}
               disabled={!publishing.gate.checks.filter((c) => c.id !== "approved").every((c) => c.passed)}
             />
           ) : (
-            <p>Onay için önce brief, makale ve editör incelemesi tamamlanmalı.</p>
+            <p>{L("Onay için önce brief, makale ve editör incelemesi tamamlanmalı.", "Approval needs the brief, the article and the editor review to be finished first.")}</p>
           )}
         </section>
       ) : null}
       {publishing ? (
-        <section className="dashboard-panel space-y-3 p-5" aria-label="Sürüm geçmişi">
-          <h3 className="text-lg font-bold">Sürüm geçmişi</h3>
+        <section className="dashboard-panel space-y-3 p-5" aria-label={L("Sürüm geçmişi", "Version history")}>
+          <h3 className="text-lg font-bold">{L("Sürüm geçmişi", "Version history")}</h3>
           {publishing.versions.length ? (
             <ol className="space-y-2">
               {publishing.versions.map((v) => (
                 <li key={v.id} className="flex flex-wrap items-center gap-3">
                   <span>
-                    Sürüm {v.version} · {VERSION_REASONS[v.reason] ?? v.reason} · {when(v.createdAt)} · {v.editor}
-                    {v.score !== null ? ` · kontrol listesi ${v.score}/100` : ""}
+                    {L("Sürüm", "Version")} {v.version} · {(locale === "en" ? VERSION_REASONS_EN : VERSION_REASONS)[v.reason] ?? v.reason} · {when(v.createdAt)} · {v.editor}
+                    {v.score !== null ? L(` · kontrol listesi ${v.score}/100`, ` · checklist ${v.score}/100`) : ""}
                   </span>
                   {!item.published ? (
                     <RestoreVersionForm
@@ -236,14 +238,14 @@ export default async function SeoArticlePage({
               ))}
             </ol>
           ) : (
-            <p>Henüz sürüm yok; ilk kayıttan sonra oluşur.</p>
+            <p>{L("Henüz sürüm yok; ilk kayıttan sonra oluşur.", "No versions yet; one is made after the first save.")}</p>
           )}
-          <p className="text-sm">Geri yükleme yalnızca taslak metni değiştirir ve yeniden inceleme/onay gerektirir. Performans bağlamı Faz 5’te (Search Console) eklenecek.</p>
+          <p className="text-sm">{L("Geri yükleme yalnızca taslak metni değiştirir ve yeniden inceleme/onay gerektirir. Performans bağlamı Faz 5’te (Search Console) eklenecek.", "Restoring only changes the draft text and needs a new review and approval. Performance context will come with Search Console.")}</p>
         </section>
       ) : null}
       <details className="dashboard-panel p-5">
         <summary className="cursor-pointer font-bold">
-          Kaydedilmiş metnin önizlemesi
+          {L("Kaydedilmiş metnin önizlemesi", "Preview of the saved text")}
         </summary>
         <article className="mt-4 space-y-4 break-words">
           <h3 className="text-xl font-bold">{item.post.title}</h3>
@@ -254,30 +256,30 @@ export default async function SeoArticlePage({
           ))}
         </article>
       </details>
-      <section className="dashboard-panel space-y-4 p-5" aria-label="Önizlemeler">
-        <h3 className="font-bold">Arama sonucu ve paylaşım önizlemesi</h3>
+      <section className="dashboard-panel space-y-4 p-5" aria-label={L("Önizlemeler", "Previews")}>
+        <h3 className="font-bold">{L("Arama sonucu ve paylaşım önizlemesi", "Search result and share preview")}</h3>
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <p className="text-sm font-semibold">Arama sonucu (masaüstü)</p>
+            <p className="text-sm font-semibold">{L("Arama sonucu (masaüstü)", "Search result (desktop)")}</p>
             <p className="break-all text-sm">netfener.com › blog › {item.post.slug}</p>
             <p className="font-bold">{item.post.seoTitle || item.post.title}</p>
-            <p>{item.post.seoDescription || "SEO açıklaması henüz yok."}</p>
+            <p>{item.post.seoDescription || L("SEO açıklaması henüz yok.", "No SEO description yet.")}</p>
           </div>
           <div className="max-w-[320px]">
-            <p className="text-sm font-semibold">Arama sonucu (mobil, dar)</p>
+            <p className="text-sm font-semibold">{L("Arama sonucu (mobil, dar)", "Search result (mobile, narrow)")}</p>
             <p className="break-all text-xs">netfener.com › blog › {item.post.slug}</p>
             <p className="font-bold leading-snug">{item.post.seoTitle || item.post.title}</p>
-            <p className="text-sm">{(item.post.seoDescription || "SEO açıklaması henüz yok.").slice(0, 120)}</p>
+            <p className="text-sm">{(item.post.seoDescription || L("SEO açıklaması henüz yok.", "No SEO description yet.")).slice(0, 120)}</p>
           </div>
         </div>
         <div className="max-w-md rounded-lg border border-[color:var(--border)] p-4">
-          <p className="text-sm font-semibold">Sosyal paylaşım kartı</p>
+          <p className="text-sm font-semibold">{L("Sosyal paylaşım kartı", "Social share card")}</p>
           <p className="text-xs uppercase">netfener.com</p>
           <p className="font-bold">{item.post.seoTitle || item.post.title}</p>
-          <p className="text-sm">{item.post.seoDescription || item.post.excerpt || "Açıklama yok."}</p>
+          <p className="text-sm">{item.post.seoDescription || item.post.excerpt || L("Açıklama yok.", "No description.")}</p>
         </div>
         <p className="text-sm">
-          Bunlar önizlemedir; Google görünümü, sıralama veya dizine eklenme garantisi değildir.
+          {L("Bunlar önizlemedir; Google görünümü, sıralama veya dizine eklenme garantisi değildir.", "These are previews; they don’t guarantee how Google shows, ranks or indexes the page.")}
         </p>
       </section>
     </section>

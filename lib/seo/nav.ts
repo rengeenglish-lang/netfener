@@ -58,3 +58,37 @@ export function isActive(pathname: string, href: string) {
 export function currentLabel(pathname: string) {
   return ALL_NAV_ITEMS.find((i) => isActive(pathname, i.href))?.label ?? "SEO Autopilot";
 }
+
+/** English labels and hints, by slug; the group titles by id. */
+const NAV_EN: Record<string, [string, string]> = {
+  overview: ["Start", "Status summary and what’s next"],
+  opportunities: ["Opportunities", "Which topics to write about"],
+  keywords: ["Keywords", "Keyword list and their intent"],
+  clusters: ["Topic clusters", "Pillar page and supporting pages"],
+  topics: ["Topic map", "How keywords spread across exams and languages"],
+  studio: ["Article studio", "Brief, writing, review, approval and publishing"],
+  links: ["Internal links", "Link suggestions for drafts"],
+  inventory: ["Current content", "Inventory of the site’s pages"],
+  calendar: ["Content calendar", "Approved, scheduled and published posts"],
+  performance: ["Performance", "Search Console data and falling pages"],
+  "quick-wins": ["Quick wins", "Clicks to gain from small changes"],
+  refresh: ["Content refresh", "Which pages need updating"],
+  conversions: ["Conversions", "Which posts bring sign-ups and sales"],
+  automation: ["Automation", "Background jobs, emergency stop, AI budget"],
+  settings: ["Settings", "Exams, limits, safety thresholds"],
+  activity: ["Activity log", "Who did what, when"],
+  competitors: ["Competitors", "Competitor topics, content gaps, SERP records"],
+};
+const GROUP_EN: Record<string, string> = { plan: "1 · Plan", write: "2 · Write", publish: "3 · Publish", measure: "4 · Measure and improve", system: "System" };
+
+export function navItemIn(item: NavItem, locale: "tr" | "en"): NavItem {
+  const en = locale === "en" ? NAV_EN[item.slug] : undefined;
+  return en ? { ...item, label: en[0], hint: en[1] } : item;
+}
+export function navGroupsIn(locale: "tr" | "en"): NavGroup[] {
+  return NAV_GROUPS.map((g) => ({ ...g, title: locale === "en" ? GROUP_EN[g.id] ?? g.title : g.title, items: g.items.map((i) => navItemIn(i, locale)) }));
+}
+export function currentLabelIn(pathname: string, locale: "tr" | "en") {
+  const found = ALL_NAV_ITEMS.find((i) => isActive(pathname, i.href));
+  return found ? navItemIn(found, locale).label : "SEO Autopilot";
+}
