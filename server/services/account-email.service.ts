@@ -79,13 +79,13 @@ export async function resendVerification(userId: string): Promise<"sent" | "veri
  * The email for an account a teacher created: who created it, the verification link and why
  * verifying matters. `limit` keeps a teacher's "Send again" from flooding the student.
  */
-export async function sendTeacherCreatedAccountEmail(user: { id: string; email: string; name: string }, teacherName: string, limit = false): Promise<"sent" | "verified" | "limited" | "failed"> {
+export async function sendTeacherCreatedAccountEmail(user: { id: string; email: string; name: string; locale?: string | null }, teacherName: string, limit = false): Promise<"sent" | "verified" | "limited" | "failed"> {
   if (limit) {
     const recent = await db.authToken.count({ where: { userId: user.id, kind: "EMAIL_VERIFY", createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } } });
     if (recent >= RESET_HOURLY_LIMIT) return "limited";
   }
   const token = await issueToken(user.id, "EMAIL_VERIFY", VERIFY_TTL_MS);
-  const content = renderTeacherCreatedAccountEmail({ name: user.name, teacherName, email: user.email, verifyUrl: `${site()}/api/email/verify?t=${token}`, signInUrl: `${site()}/sign-in`, siteUrl: site() });
+  const content = renderTeacherCreatedAccountEmail({ name: user.name, teacherName, email: user.email, verifyUrl: `${site()}/api/email/verify?t=${token}`, signInUrl: `${site()}/sign-in`, siteUrl: site() }, emailLocale(user.locale));
   return (await sendNow("TEACHER_CREATED_ACCOUNT", user.email, content)) ? "sent" : "failed";
 }
 

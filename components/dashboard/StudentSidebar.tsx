@@ -176,20 +176,22 @@ export function StudentSidebar({
 
 /** The whole menu for a student on the AP track only (no Netfener plan chosen): AP and nothing else. */
 function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate, hasPlan }: { pathname: string; firstName: string | null; unreadCount: number; onNavigate?: () => void; hasPlan: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const items = [
-    { href: AP_HOME, label: "My AP mocks", icon: ClipboardCheck },
-    { href: `${AP_HOME}#ap-report`, label: "My AP report", icon: LineChart },
-    { href: "/ap/preview", label: "AP exam tool preview", icon: MonitorPlay },
-    { href: AP_CATALOG, label: "Add AP exams", icon: Plus },
-    { href: NOTIFICATIONS_HREF, label: "Notifications", icon: Bell },
-    hasPlan ? { href: "/dashboard", label: "Back to Netfener", icon: Home } : { href: "/planlar?sec=1", label: "Choose a Netfener plan", icon: Sparkles },
+    { href: AP_HOME, label: L("AP denemelerim", "My AP mocks"), icon: ClipboardCheck },
+    { href: `${AP_HOME}#ap-report`, label: L("AP raporum", "My AP report"), icon: LineChart },
+    { href: "/ap/preview", label: L("AP sınav aracı önizlemesi", "AP exam tool preview"), icon: MonitorPlay },
+    { href: AP_CATALOG, label: L("AP sınavı ekle", "Add AP exams"), icon: Plus },
+    { href: NOTIFICATIONS_HREF, label: L("Bildirimler", "Notifications"), icon: Bell },
+    hasPlan ? { href: "/dashboard", label: L("Netfener’e dön", "Back to Netfener"), icon: Home } : { href: "/planlar?sec=1", label: L("Bir Netfener planı seç", "Choose a Netfener plan"), icon: Sparkles },
   ];
   return (
     <>
-      <p lang="en" className="mb-2.5 px-1 text-[13px] text-white/70">
-        Hello{firstName ? <> <b className="font-bold text-white">{firstName}</b></> : null}
+      <p className="mb-2.5 px-1 text-[13px] text-white/70">
+        {L("Merhaba", "Hello")}{firstName ? <> <b className="font-bold text-white">{firstName}</b></> : null}
       </p>
-      <nav lang="en" aria-label="AP menu" className="space-y-1">
+      <nav aria-label={L("AP menüsü", "AP menu")} className="space-y-1">
         {items.map(({ href, label, icon: Icon }) => {
           const on = pathname === href || (href === AP_HOME && pathname.startsWith(`${AP_HOME}/`));
           return (
@@ -197,7 +199,7 @@ function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate, hasPlan }: {
               <Icon size={20} aria-hidden="true" />
               <span className="text-sm font-bold">{label}</span>
               {href === NOTIFICATIONS_HREF && unreadCount > 0 ? (
-                <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-slate-900" aria-label={`${unreadCount} new notifications`}>{unreadCount > 99 ? "99+" : unreadCount}</span>
+                <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-slate-900" aria-label={L(`${unreadCount} yeni bildirim`, `${unreadCount} new notifications`)}>{unreadCount > 99 ? "99+" : unreadCount}</span>
               ) : null}
             </Link>
           );
@@ -209,17 +211,19 @@ function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate, hasPlan }: {
 
 /** AP items in the student menu: the AP dashboard, the report, the exam tool preview, adding exams. */
 function ApMenu({ pathname, hasAp, onNavigate }: { pathname: string; hasAp: boolean; onNavigate?: () => void }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const items = hasAp
     ? [
-        { href: AP_HOME, label: "My AP mocks", icon: ClipboardCheck },
-        { href: `${AP_HOME}#ap-report`, label: "My AP report", icon: LineChart },
-        { href: "/ap/preview", label: "AP exam tool preview", icon: MonitorPlay },
-        { href: AP_CATALOG, label: "Add AP exams", icon: Plus },
+        { href: AP_HOME, label: L("AP denemelerim", "My AP mocks"), icon: ClipboardCheck },
+        { href: `${AP_HOME}#ap-report`, label: L("AP raporum", "My AP report"), icon: LineChart },
+        { href: "/ap/preview", label: L("AP sınav aracı önizlemesi", "AP exam tool preview"), icon: MonitorPlay },
+        { href: AP_CATALOG, label: L("AP sınavı ekle", "Add AP exams"), icon: Plus },
       ]
-    : [{ href: AP_CATALOG, label: "College Board AP Exams", icon: Plus }];
+    : [{ href: AP_CATALOG, label: L("College Board AP sınavları", "College Board AP Exams"), icon: Plus }];
   return (
-    <div lang="en" className="mt-3">
-      <p className="mb-1 px-3 text-[10px] font-bold tracking-widest text-white/60">AP EXAMS</p>
+    <div className="mt-3">
+      <p className="mb-1 px-3 text-[10px] font-bold tracking-widest text-white/60">{L("AP SINAVLARI", "AP EXAMS")}</p>
       <div className="space-y-0.5">
         {items.map(({ href, label, icon: Icon }) => {
           const on = href === AP_HOME ? pathname === AP_HOME || pathname.startsWith(`${AP_HOME}/`) : pathname === href;

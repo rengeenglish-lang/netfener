@@ -6,8 +6,13 @@ import { ExamRunner } from "@/components/ap/ExamRunner";
 import { AP_HOME } from "@/lib/ap";
 import { needsEmailVerification } from "@/lib/ap-roster";
 import { ExamScreen } from "@/components/exam/ExamScreen";
+import { getLocale } from "@/lib/i18n-server";
+import { t } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "AP Mock", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "AP denemesi", "AP Mock"), robots: { index: false } };
+}
 
 /** The exam screen. Only the student who started the attempt can open it; a refresh resumes. */
 export default async function ApExamPage({ params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +24,7 @@ export default async function ApExamPage({ params }: { params: Promise<{ id: str
   if (!state) notFound();
   if (state.status !== "IN_PROGRESS") redirect(`${AP_HOME}/sonuc/${id}`);
   return (
-    <ExamScreen lang="en">
+    <ExamScreen lang={await getLocale()}>
       <ExamRunner initial={state} />
     </ExamScreen>
   );

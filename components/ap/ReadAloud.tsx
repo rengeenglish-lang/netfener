@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Square, Volume2 } from "lucide-react";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const supported = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
@@ -10,6 +12,8 @@ const supported = () => typeof window !== "undefined" && "speechSynthesis" in wi
  * choices in English. Nothing is sent anywhere.
  */
 export function ReadAloud({ text, contrast }: { text: string; contrast: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const available = useSyncExternalStore(() => () => {}, supported, () => false);
   const [speaking, setSpeaking] = useState(false);
 
@@ -42,7 +46,7 @@ export function ReadAloud({ text, contrast }: { text: string; contrast: boolean 
       aria-pressed={speaking}
       className={`flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold focus-ring ${speaking ? (contrast ? "bg-yellow-200 text-black" : "bg-[color:var(--brand)] text-white") : ""}`}
     >
-      {speaking ? <Square size={14} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />} {speaking ? "Stop reading" : "Read aloud"}
+      {speaking ? <Square size={14} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />} {speaking ? L("Okumayı durdur", "Stop reading") : L("Sesli oku", "Read aloud")}
     </button>
   );
 }

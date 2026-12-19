@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Highlighter, StickyNote, Trash2 } from "lucide-react";
 import { addHighlight, parseRich, richRuns, type Highlight } from "@/lib/ap";
 import { RichSpan } from "@/components/ap/RichText";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 /**
  * Highlights & Notes: select text to highlight it; select a highlight to add a note or remove it.
@@ -22,6 +24,8 @@ export function Highlightable({
   className?: string;
   label: string;
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const box = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState<{ start: number; end: number } | null>(null);
   const [open, setOpen] = useState<number | null>(null);
@@ -70,7 +74,7 @@ export function Highlightable({
               key={i}
               tabIndex={0}
               role="button"
-              aria-label={`Highlighted text${highlights[r.highlight].note ? ", with a note" : ""}. Press Enter to edit.`}
+              aria-label={L(`Vurgulanmış metin${highlights[r.highlight].note ? ", notlu" : ""}. Düzenlemek için Enter’a basın.`, `Highlighted text${highlights[r.highlight].note ? ", with a note" : ""}. Press Enter to edit.`)}
               title={highlights[r.highlight].note || undefined}
               onClick={() => setOpen(r.highlight)}
               onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setOpen(r.highlight))}
@@ -82,9 +86,9 @@ export function Highlightable({
         )}
       </div>
       {pending ? (
-        <div role="toolbar" aria-label="Annotate" className="mt-2 flex gap-2">
+        <div role="toolbar" aria-label={L("Not al", "Annotate")} className="mt-2 flex gap-2">
           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => add()} className="flex items-center gap-1 rounded-lg border bg-yellow-100 px-2.5 py-1 text-xs font-bold text-black focus-ring">
-            <Highlighter size={14} aria-hidden="true" /> Highlight
+            <Highlighter size={14} aria-hidden="true" /> {L("Vurgula", "Highlight")}
           </button>
           <button
             type="button"
@@ -95,7 +99,7 @@ export function Highlightable({
             }}
             className="flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold focus-ring"
           >
-            <StickyNote size={14} aria-hidden="true" /> Highlight and add a note
+            <StickyNote size={14} aria-hidden="true" /> {L("Vurgula ve not ekle", "Highlight and add a note")}
           </button>
         </div>
       ) : null}
@@ -120,19 +124,21 @@ export function Highlightable({
 }
 
 function NoteEditor({ quote, note, onSave, onDelete, onClose }: { quote: string; note: string; onSave: (note: string) => void; onDelete: () => void; onClose: () => void }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [value, setValue] = useState(note);
   return (
-    <div role="dialog" aria-label="Note" className="mt-2 rounded-xl border bg-white p-3 text-sm text-slate-900 shadow-lg">
+    <div role="dialog" aria-label={L("Not", "Note")} className="mt-2 rounded-xl border bg-white p-3 text-sm text-slate-900 shadow-lg">
       <p className="line-clamp-2 border-l-4 border-yellow-300 pl-2 text-xs italic">{quote}</p>
       <label className="mt-2 block text-xs font-bold">
-        Note
+        {L("Not", "Note")}
         <textarea autoFocus rows={3} value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === "Escape" && onClose()} className="mt-1 w-full rounded-lg border px-2 py-1.5 font-normal" />
       </label>
       <div className="mt-2 flex justify-between gap-2">
-        <button type="button" onClick={onDelete} className="flex items-center gap-1 text-xs font-bold text-red-700"><Trash2 size={14} aria-hidden="true" /> Remove highlight</button>
+        <button type="button" onClick={onDelete} className="flex items-center gap-1 text-xs font-bold text-red-700"><Trash2 size={14} aria-hidden="true" /> {L("Vurguyu kaldır", "Remove highlight")}</button>
         <div className="flex gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg border px-3 py-1 text-xs font-bold">Cancel</button>
-          <button type="button" onClick={() => onSave(value)} className="rounded-lg bg-[color:var(--brand)] px-3 py-1 text-xs font-bold text-white">Save</button>
+          <button type="button" onClick={onClose} className="rounded-lg border px-3 py-1 text-xs font-bold">{L("Vazgeç", "Cancel")}</button>
+          <button type="button" onClick={() => onSave(value)} className="rounded-lg bg-[color:var(--brand)] px-3 py-1 text-xs font-bold text-white">{L("Kaydet", "Save")}</button>
         </div>
       </div>
     </div>

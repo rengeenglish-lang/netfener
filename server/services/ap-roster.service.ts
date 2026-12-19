@@ -53,7 +53,7 @@ export type RosterResult = { line: number; name: string; email: string; status: 
  */
 export async function createStudentAccounts(
   teacher: Teacher,
-  input: { text: string; defaultPassword?: string; subjectIds: string[] },
+  input: { text: string; defaultPassword?: string; subjectIds: string[]; locale?: "tr" | "en" },
   resolveDomain: MailDomainResolver = dnsMailDomain,
 ): Promise<{ results: RosterResult[]; errors: string[] }> {
   if (!isStaff(teacher)) throw new RosterError("Only teachers can add student accounts.");
@@ -82,8 +82,8 @@ export async function createStudentAccounts(
     const out = [];
     for (const r of hashed) {
       const user = await tx.user.create({
-        data: { name: r.name, email: r.email, password: r.hash, role: "STUDENT", locale: "en", mustVerifyEmail: true, createdByTeacherId: teacher.id, apExams: subjects.length ? { create: subjects.map((s) => ({ subjectId: s.id })) } : undefined },
-        select: { id: true, name: true, email: true },
+        data: { name: r.name, email: r.email, password: r.hash, role: "STUDENT", locale: input.locale ?? "en", mustVerifyEmail: true, createdByTeacherId: teacher.id, apExams: subjects.length ? { create: subjects.map((s) => ({ subjectId: s.id })) } : undefined },
+        select: { id: true, name: true, email: true, locale: true },
       });
       out.push({ ...r, user });
     }
@@ -111,7 +111,7 @@ export async function myCreatedStudents(teacher: { id: string; role: string }) {
 /** "Send again" from the teacher's list: only for their own, still unverified students. */
 export async function resendStudentVerification(teacher: Teacher, studentId: string) {
   if (!isStaff(teacher)) throw new RosterError("Only teachers can do this.");
-  const student = await db.user.findFirst({ where: { id: studentId, ...(isAdmin(teacher) ? { createdByTeacherId: { not: null } } : { createdByTeacherId: teacher.id }) }, select: { id: true, name: true, email: true, emailVerifiedAt: true, createdByTeacher: { select: { name: true } } } });
+  const student = await db.user.findFirst({ where: { id: studentId, ...(isAdmin(teacher) ? { createdByTeacherId: { not: null } } : { createdByTeacherId: teacher.id }) }, select: { id: true, name: true, email: true, emailVerifiedAt: true, locale: true, createdByTeacher: { select: { name: true } } } });
   if (!student) throw new RosterError("Student not found.");
   if (student.emailVerifiedAt) return "verified" as const;
   return sendTeacherCreatedAccountEmail(student, student.createdByTeacher?.name || teacher.name, true);
