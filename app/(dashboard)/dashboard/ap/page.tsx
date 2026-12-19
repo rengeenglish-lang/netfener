@@ -10,7 +10,8 @@ import { CHOOSE_PLAN_HREF } from "@/server/services/plan-choice.service";
 import { NOTIFICATIONS_HREF } from "@/lib/student-nav";
 import { DeviceCheck } from "@/components/ap/DeviceCheck";
 import { ApTour } from "@/components/ap/ApTour";
-import { STUDENT_TOUR } from "@/lib/ap-tour";
+import { studentTour } from "@/lib/ap-tour";
+import { getLocale } from "@/lib/i18n-server";
 import { tourAutoStart } from "@/server/services/ap-tour.service";
 
 export const metadata: Metadata = { title: "My AP Mocks" };
@@ -32,7 +33,7 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
             <p className="eyebrow">AP</p>
             <h1 className="page-title mt-2">My AP mocks</h1>
           </div>
-          <ApTour steps={STUDENT_TOUR} autoStart={autoTour} className="text-xs" />
+          <ApTour steps={studentTour(await getLocale())} autoStart={autoTour} className="text-xs" />
         </div>
         <p className="page-copy mt-2">Mocks for your subjects are here. Your teacher marks each mock you submit; you get a notification and an email when your result is ready.</p>
         <ApPracticeNotice className="mt-3" />

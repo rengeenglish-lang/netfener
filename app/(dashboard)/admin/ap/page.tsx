@@ -7,7 +7,8 @@ import { removeApExamAction } from "@/app/actions/ap";
 import { ApPracticeNotice } from "@/components/ap/ApNotice";
 import { MOCK_STATUS_LABEL as STATUS_LABEL } from "@/lib/ap";
 import { ApTour } from "@/components/ap/ApTour";
-import { TEACHER_TOUR } from "@/lib/ap-tour";
+import { teacherTour } from "@/lib/ap-tour";
+import { getLocale } from "@/lib/i18n-server";
 import { tourAutoStart } from "@/server/services/ap-tour.service";
 
 export const metadata: Metadata = { title: "AP Mocks" };
@@ -27,7 +28,7 @@ export default async function AdminApMocksPage() {
             <ApPracticeNotice className="mt-2" />
           </div>
           <div className="flex flex-wrap gap-2">
-            <ApTour steps={TEACHER_TOUR} autoStart={autoTour} />
+            <ApTour steps={teacherTour(await getLocale())} autoStart={autoTour} />
             <Link href="/yardim#ap-ogretmen" data-tour="t-guide" className="ghost-button">Teacher guide</Link>
             <span data-tour="t-marking" className="inline-flex flex-wrap gap-2">
               <Link href="/admin/ap/degerlendirme" className="ghost-button">Marking queue</Link>
