@@ -22,9 +22,14 @@ export async function registerAction(_prev: RegisterFormState, formData: FormDat
     name: formData.get("name"),
     email: formData.get("email"),
     phone: formData.get("phone") || undefined,
+    city: formData.get("city") ?? "",
+    country: formData.get("country") ?? "",
     password: formData.get("password"),
   });
-  if (!parsed.success) return { status: "error", message: await localizeMessage("Lütfen bilgilerini kontrol et.")};
+  if (!parsed.success) {
+    const where = parsed.error.issues.some((i) => i.path[0] === "city" || i.path[0] === "country");
+    return { status: "error", message: await localizeMessage(where ? "Lütfen ülkeni ve şehrini yaz." : "Lütfen bilgilerini kontrol et.")};
+  }
   if (formData.get("terms") !== "on") return { status: "error", message: await localizeMessage("Devam etmek için Üyelik Sözleşmesi'ni kabul etmelisin.")};
   // Teachers sign up like everyone else and also file an application; an admin approves it.
   const asTeacher = formData.get("accountType") === "teacher";
@@ -38,7 +43,7 @@ export async function registerAction(_prev: RegisterFormState, formData: FormDat
 
   const password = await hashPassword(parsed.data.password);
   const user = await db.user.create({
-    data: { name: parsed.data.name, email, phone: parsed.data.phone, password, role: "STUDENT", locale: await getLocale() },
+    data: { name: parsed.data.name, email, phone: parsed.data.phone, city: parsed.data.city, country: parsed.data.country, password, role: "STUDENT", locale: await getLocale() },
   });
   if (teacher) await applyAsTeacher(user.id, teacher);
   const next = teacher ? TEACHER_APPLICATION_HREF : safeNextPath(formData.get("next"));

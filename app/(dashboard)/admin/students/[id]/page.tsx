@@ -1,3 +1,4 @@
+import { countryName } from "@/lib/geo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -57,7 +58,7 @@ export default async function AdminStudentDetailPage({ params, searchParams }: P
         <Link href="/admin/students" className="hover:underline">{L("Öğrenciler", "Students")}</Link> › {student.name}
       </p>
       <h1 className="page-title">{student.name}</h1>
-      <p className="page-copy">{student.email}</p>
+      <p className="page-copy">{student.email}{student.city || student.country ? ` · ${[student.city, countryName(student.country, locale)].filter(Boolean).join(", ")}` : ""}</p>
 
       {report ? <StudentActivityReport studentId={id} report={report} period={period} area={area} locale={locale} /> : null}
 

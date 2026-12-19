@@ -1,3 +1,4 @@
+import { countryName } from "@/lib/geo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { listStudentsForAdmin } from "@/server/services/admin-students.service";
@@ -34,13 +35,14 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
       <div className="dashboard-panel mt-6 overflow-x-auto">
         <table className="dashboard-table">
           <thead>
-            <tr><th>{L("Ad Soyad", "Full name")}</th><th>{L("E-posta", "Email")}</th><th>{L("Kayıt Tarihi", "Joined")}</th>{isAdministrator ? <th>{L("Son ziyaret", "Last visit")}</th> : null}<th></th></tr>
+            <tr><th>{L("Ad Soyad", "Full name")}</th><th>{L("E-posta", "Email")}</th><th>{L("Konum", "Location")}</th><th>{L("Kayıt Tarihi", "Joined")}</th>{isAdministrator ? <th>{L("Son ziyaret", "Last visit")}</th> : null}<th></th></tr>
           </thead>
           <tbody>
             {students.map((student) => (
               <tr key={student.id}>
                 <td className="font-bold text-[color:var(--foreground)]">{student.name}</td>
                 <td>{student.email}</td>
+                <td>{[student.city, countryName(student.country, locale)].filter(Boolean).join(", ") || "—"}</td>
                 <td>{format.format(student.createdAt)}</td>
                 {isAdministrator ? <td>{lastSeen.get(student.id) ? format.format(lastSeen.get(student.id)!) : "—"}</td> : null}
                 <td className="whitespace-nowrap">
@@ -50,7 +52,7 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
               </tr>
             ))}
             {students.length === 0 ? (
-              <tr><td colSpan={isAdministrator ? 5 : 4} className="py-8 text-center text-slate-400">{L("Öğrenci bulunamadı.", "No students found.")}</td></tr>
+              <tr><td colSpan={isAdministrator ? 6 : 5} className="py-8 text-center text-slate-400">{L("Öğrenci bulunamadı.", "No students found.")}</td></tr>
             ) : null}
           </tbody>
         </table>

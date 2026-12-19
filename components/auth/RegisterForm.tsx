@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
+import { TR_PROVINCES, countryOptions } from "@/lib/geo";
 import { registerAction, type RegisterFormState } from "@/app/actions/register";
 import { MARKETING_CHANNELS, MARKETING_CONSENT_TEXT } from "@/lib/consent";
 import { SubjectPicker, type SubjectGroup } from "@/components/auth/SubjectPicker";
@@ -14,6 +15,8 @@ export function RegisterForm({next, src, referral, bookFlow = false, teacher = f
   const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, formAction, pending] = useActionState(registerAction, initialState);
   const [type, setType] = useState<"student" | "teacher">(teacher ? "teacher" : "student");
+  const [country, setCountry] = useState("TR");
+  const countries = useMemo(() => countryOptions(locale), [locale]);
   return (
     <form action={formAction} className="panel space-y-4">
 <input type="hidden" name="next" value={next || ""} />
@@ -46,6 +49,19 @@ export function RegisterForm({next, src, referral, bookFlow = false, teacher = f
       <div>
         <label className="label" htmlFor="phone">{L("Telefon (opsiyonel)", "Phone (optional)")}</label>
         <input id="phone" name="phone" className="auth-input" />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="label" htmlFor="country">{L("Ülke", "Country")}</label>
+          <select id="country" name="country" required value={country} onChange={(e) => setCountry(e.target.value)} className="auth-input" autoComplete="country">
+            {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="city">{L("Şehir", "City")}</label>
+          <input id="city" name="city" required minLength={2} maxLength={80} list={country === "TR" ? "tr-provinces" : undefined} autoComplete="address-level2" className="auth-input" />
+          {country === "TR" ? <datalist id="tr-provinces">{TR_PROVINCES.map((p) => <option key={p} value={p} />)}</datalist> : null}
+        </div>
       </div>
       {type === "teacher" ? (
         <div className="space-y-4 rounded-lg border border-[color:var(--border)] p-3">
