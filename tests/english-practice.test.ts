@@ -154,8 +154,8 @@ test("every Kelime Motoru set has three well-formed idioms, unique across levels
     assert.deepEqual(keys, Array.from({ length: setCount(level as "A1") }, (_, index) => index + 1), `${level} covers every set`);
     for (const [set, idioms] of Object.entries(sets)) {
       assert.equal(idioms.length, 3, `${level} set ${set}`);
-      for (const [idiom, meaning, example, translation] of idioms) {
-        assert.ok(idiom && meaning && example && translation, `${level} ${set} ${idiom}`);
+      for (const [idiom, meaning, example, translation, meaningEn] of idioms) {
+        assert.ok(idiom && meaning && example && translation && meaningEn, `${level} ${set} ${idiom}`);
         assert.equal(example.match(/\[[^\]]+\]/g)?.length, 1, `${idiom}: mark the idiom once in its example`);
         const key = idiom.toLocaleLowerCase("en").replace(/[^a-z ]/g, "");
         assert.ok(!seen.has(key), `${idiom} repeats ${seen.get(key)}`);
@@ -192,5 +192,38 @@ test("Kelime Motoru sets get one mixed question per word and a review test after
       assert.ok(item.questions!.length >= 24 && item.questions!.length <= 30, item.id);
       assert.equal(new Set(item.questions!.map(question => question.prompt)).size, item.questions!.length, `${item.id} repeats a question`);
     });
+  }
+});
+
+test("every Kelime Motoru word has an English definition, in set order", async () => {
+  const { KELIME_MOTORU_DEFINITIONS } = await import("../content/vocabulary/definitions");
+  const { setCount, setWords } = await import("../lib/vocabulary/content");
+  for (const [level, sets] of Object.entries(KELIME_MOTORU_DEFINITIONS)) {
+    const code = level as "A1";
+    assert.equal(Object.keys(sets).length, setCount(code), `${level} covers every set`);
+    for (let n = 1; n <= setCount(code); n += 1) {
+      const words = setWords(code, n).map(word => word.word);
+      assert.deepEqual(sets[n].map(([word]) => word), words, `${level} set ${n}`);
+      for (const [word, definition] of sets[n]) assert.ok(definition.trim(), `${level} ${word}`);
+    }
+  }
+});
+
+test("Kelime Motoru practice questions are English only", async () => {
+  const { kelimeMotoruByLevel } = await import("../lib/daily-practice/kelime-motoru");
+  const { setQuestions, idiomQuestions, withReviewTests } = await import("../lib/daily-practice/kelime-motoru/practice");
+  for (const sets of Object.values(kelimeMotoruByLevel)) {
+    // Words that are spelt the same in both languages ("lira", "pizza") are not Turkish leaks.
+    const english = sets.flatMap(set => [...set.words.flatMap(word => [word.word, word.example]), ...(set.idioms ?? []).map(idiom => idiom.example)]).join(" | ").toLocaleLowerCase("en");
+    const words = (text: string) => text.toLocaleLowerCase("tr").replace(/[^\p{L}]+/gu, " ").trim();
+    const turkish = new Set(sets.flatMap(set => [...set.words.flatMap(word => [word.meaningTr, word.translation]), ...(set.idioms ?? []).flatMap(idiom => [idiom.meaningTr, idiom.translation])]).filter((text): text is string => Boolean(text && text.length > 3 && !english.includes(text.toLocaleLowerCase("en")))).map(words));
+    const lessons = withReviewTests<KelimeMotoruLesson>(sets);
+    const questions = lessons.flatMap(lesson => lesson.review ? lesson.questions! : [...setQuestions(lesson.words, lesson.id), ...idiomQuestions(lesson.idioms ?? [], lesson.id, sets.flatMap(set => set.idioms ?? []))]);
+    for (const question of questions) {
+      const text = [question.prompt, question.explanation, ...question.options].join(" | ");
+      const padded = ` ${words(text)} `;
+      for (const phrase of turkish) assert.ok(!padded.includes(` ${phrase} `), `Turkish “${phrase}” in: ${question.prompt}`);
+    }
+    for (const set of sets) for (const word of set.words) assert.notEqual(word.meaning, word.meaningTr, `${set.id} ${word.word} has no English definition`);
   }
 });

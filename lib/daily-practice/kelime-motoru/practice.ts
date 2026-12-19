@@ -14,8 +14,11 @@ export const SETS_PER_TEST = 3;
 export const TEST_WORD_QUESTIONS = 24;
 export const TEST_IDIOM_QUESTIONS = 6;
 
-/** An idiom or fixed expression. The example marks the idiom as used with [brackets]. */
-export type PracticeIdiom = { idiom: string; meaning: string; example: string; translation: string };
+/**
+ * An idiom or fixed expression. `meaning` is the English definition used everywhere; the Turkish
+ * meaning and translation are only shown on cards when the site language is Turkish.
+ */
+export type PracticeIdiom = { idiom: string; meaning: string; example: string; meaningTr?: string; translation?: string };
 
 export type KelimeMotoruLesson = {
   id: string; title: string; goal: string; canDo?: string; module?: string; mode?: CommunicationMode; task?: string;
@@ -49,33 +52,41 @@ function choose(answer: string, pool: string[], random: () => number, ordered = 
   return { options, answer: options.indexOf(answer) };
 }
 
-type Kind = "meaning" | "word" | "gap" | "translation";
-const ORDER: Kind[] = ["meaning", "gap", "word", "translation"];
+type Kind = "meaning" | "word" | "gap";
+const ORDER: Kind[] = ["meaning", "gap", "word"];
+
+const mentions = (text: string, word: string) => {
+  const target = core(word).toLocaleLowerCase("en");
+  return target.length > 2 && new RegExp(`(?<![\\w'])${escape(target)}`, "i").test(text);
+};
+
+/**
+ * A wrong option must really be wrong: not a word with the same definition, and not a word that the
+ * definition itself uses ("totally" = "completely" must never sit next to "completely").
+ */
+const safeDistractor = (item: PracticeVocabulary, other: PracticeVocabulary) =>
+  other.word !== item.word && other.meaning !== item.meaning && !mentions(other.meaning, item.word) && !mentions(item.meaning, other.word);
 
 function wordQuestion(item: PracticeVocabulary, kind: Kind, pool: PracticeVocabulary[], random: () => number): PracticeQuestion | null {
-  const explanation = `${item.word} = ${item.meaning}. ${item.example}${item.translation ? ` (${item.translation})` : ""}`;
+  const explanation = `${item.word}: ${item.meaning}. ${item.example}`;
   // Distractors of the same part of speech first, so the grammar of the sentence gives nothing away.
-  const others = shuffled(pool.filter(other => other.word !== item.word), random);
+  const others = shuffled(pool.filter(other => safeDistractor(item, other)), random);
   const words = [...others.filter(other => item.pos && other.pos === item.pos), ...others.filter(other => !item.pos || other.pos !== item.pos)].map(other => other.word);
   if (kind === "word") {
-    const pick = choose(item.meaning, pool.map(other => other.meaning), random);
+    const pick = choose(item.meaning, others.map(other => other.meaning), random);
     return pick && { prompt: `What does “${item.word}” mean?`, ...pick, explanation };
   }
   if (kind === "gap") {
+    // The definition is part of the prompt: in a set of synonyms or numbers, several words could fit the gap.
     const gap = gapSentence(item.word, item.example);
     const pick = gap && choose(item.word, words, random, true);
-    return pick ? { prompt: `Complete the sentence: ${gap}`, ...pick, explanation } : null;
-  }
-  if (kind === "translation") {
-    const gap = item.translation ? gapSentence(item.word, item.example) : null;
-    const pick = gap && choose(item.word, words, random, true);
-    return pick ? { prompt: `“${item.translation}” → ${gap}`, ...pick, explanation } : null;
+    return pick ? { prompt: `Complete the sentence (${item.meaning}): ${gap}`, ...pick, explanation } : null;
   }
   const pick = choose(item.word, words, random, true);
   return pick && { prompt: `Which word means “${item.meaning}”?`, ...pick, explanation };
 }
 
-/** One question per word, cycling through four kinds; a kind that does not fit falls back to the next. */
+/** One question per word, cycling through three kinds; a kind that does not fit falls back to the next. */
 export function setQuestions(words: PracticeVocabulary[], seed: string, pool: PracticeVocabulary[] = words): PracticeQuestion[] {
   const random = seededRandom(`${seed}:mix`);
   const questions: PracticeQuestion[] = [];
@@ -94,7 +105,7 @@ export function idiomQuestions(idioms: PracticeIdiom[], seed: string, pool: Prac
   const random = seededRandom(`${seed}:idioms`);
   const questions: PracticeQuestion[] = [];
   for (const idiom of idioms) {
-    const explanation = `${idiom.idiom} = ${idiom.meaning}. ${idiomExample(idiom.example)} (${idiom.translation})`;
+    const explanation = `${idiom.idiom}: ${idiom.meaning}. ${idiomExample(idiom.example)}`;
     if (kinds.includes("meaning")) {
       const pick = choose(idiom.meaning, pool.map(other => other.meaning), random);
       if (pick) questions.push({ prompt: `What does “${idiom.idiom}” mean?`, ...pick, explanation });
