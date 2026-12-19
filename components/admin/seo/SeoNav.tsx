@@ -1,12 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV_GROUPS, NAV_HOME, currentLabel, isActive } from "@/lib/seo/nav";
+import { NAV_HOME, currentLabelIn, isActive, navGroupsIn, navItemIn } from "@/lib/seo/nav";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { t } from "@/lib/i18n";
 
 function Groups({ pathname }: { pathname: string }) {
+  const locale = useLocale();
   return (
     <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-5">
-      {NAV_GROUPS.map((group) => (
+      {navGroupsIn(locale).map((group) => (
         <div key={group.id} className="min-w-0">
           <p className="mb-1 text-xs font-bold uppercase tracking-wide text-[color:var(--muted)]">{group.title}</p>
           <ul className="space-y-0.5">
@@ -36,22 +39,24 @@ function Groups({ pathname }: { pathname: string }) {
 }
 
 export function SeoNav() {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const pathname = usePathname();
   const home = isActive(pathname, NAV_HOME.href);
   return (
-    <nav aria-label="SEO bölümleri" className="rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] p-3">
+    <nav aria-label={L("SEO bölümleri", "SEO sections")} className="rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] p-3">
       <div className="flex items-center gap-3">
         <Link
           href={NAV_HOME.href}
           aria-current={home ? "page" : undefined}
           className={`rounded-lg px-3 py-1.5 text-sm font-bold ${home ? "bg-[color:var(--brand)] text-white" : "border border-[color:var(--border)]"}`}
         >
-          {NAV_HOME.label}
+          {navItemIn(NAV_HOME, locale).label}
         </Link>
-        <p className="text-sm text-[color:var(--muted)] lg:hidden">Şu an: <strong>{currentLabel(pathname)}</strong></p>
+        <p className="text-sm text-[color:var(--muted)] lg:hidden">{L("Şu an", "Now")}: <strong>{currentLabelIn(pathname, locale)}</strong></p>
       </div>
       <details className="mt-3 lg:hidden">
-        <summary className="cursor-pointer text-sm font-bold">Tüm bölümler</summary>
+        <summary className="cursor-pointer text-sm font-bold">{L("Tüm bölümler", "All sections")}</summary>
         <div className="mt-3">
           <Groups pathname={pathname} />
         </div>

@@ -1,6 +1,8 @@
 "use client";
 import { useActionState, useState } from "react";
 import { SeoForm } from "./SeoForm";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { t } from "@/lib/i18n";
 import {
   type PublishingState,
   publishingAction,
@@ -35,6 +37,8 @@ export function PublishingStepForm({
   tone?: string;
 }) {
   const [state, action, pending] = useActionState(publishingAction, initial);
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   return (
     <SeoForm
       pending={pending}
@@ -58,7 +62,7 @@ export function PublishingStepForm({
         </label>
       ) : null}
       <button className={tone} disabled={pending || disabled}>
-        {pending ? "İşleniyor…" : label}
+        {pending ? L("İşleniyor…", "Working…") : label}
       </button>
       <p role="status">{state.message}</p>
     </SeoForm>
@@ -71,6 +75,8 @@ export function ScheduleForm({
   current,
 }: Base & { current: string | null }) {
   const [state, action, pending] = useActionState(publishingAction, initial);
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [local, setLocal] = useState("");
   return (
     <SeoForm
@@ -84,18 +90,18 @@ export function ScheduleForm({
       }}
     >
       <label className="block">
-        Yayın zamanı (tarayıcınızın saat dilimi)
+        {L("Yayın zamanı (tarayıcınızın saat dilimi)", "Publish time (your browser’s time zone)")}
         <input
           type="datetime-local"
           required
           value={local}
           onChange={(e) => setLocal(e.target.value)}
           className={field}
-          aria-label="Yayın zamanı"
+          aria-label={L("Yayın zamanı", "Publish time")}
         />
       </label>
       <button className="primary-button" disabled={pending || !local}>
-        {pending ? "Planlanıyor…" : current ? "Zamanı değiştir" : "Yayını zamanla"}
+        {pending ? L("Planlanıyor…", "Scheduling…") : current ? L("Zamanı değiştir", "Change time") : L("Yayını zamanla", "Schedule publishing")}
       </button>
       <p role="status">{state.message}</p>
     </SeoForm>
@@ -110,6 +116,8 @@ export function RestoreVersionForm({
   version,
 }: Base & { postUpdatedAt: string; versionId: string; version: number }) {
   const [state, action, pending] = useActionState(publishingAction, initial);
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   return (
     <SeoForm
       pending={pending}
@@ -117,8 +125,8 @@ export function RestoreVersionForm({
       className="inline-flex items-center gap-3"
       onSave={() => action(body("restore", { id, revision, postUpdatedAt, versionId }))}
     >
-      <button className="ghost-button" disabled={pending} aria-label={`Sürüm ${version} geri yükle`}>
-        {pending ? "Yükleniyor…" : "Geri yükle"}
+      <button className="ghost-button" disabled={pending} aria-label={L(`Sürüm ${version} geri yükle`, `Restore version ${version}`)}>
+        {pending ? L("Yükleniyor…", "Restoring…") : L("Geri yükle", "Restore")}
       </button>
       <span role="status">{state.message}</span>
     </SeoForm>

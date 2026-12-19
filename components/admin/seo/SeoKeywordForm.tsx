@@ -2,7 +2,9 @@
 import { SeoForm } from "./SeoForm";
 import { useActionState } from "react";
 import { saveKeywordAction } from "@/app/actions/admin-seo-keywords";
-import { INTENT_LABELS, type KeywordInput } from "@/lib/seo/keywords";
+import { INTENT_LABELS, INTENT_LABELS_EN, type KeywordInput } from "@/lib/seo/keywords";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 export function SeoKeywordForm({
   exams,
   initial,
@@ -10,6 +12,8 @@ export function SeoKeywordForm({
   exams: { id: string; name: string }[];
   initial?: KeywordInput & { id: string; revision: number; archived: boolean };
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, action, pending] = useActionState(saveKeywordAction, {
     message: "",
     ok: false,
@@ -43,7 +47,7 @@ export function SeoKeywordForm({
       className="space-y-4"
     >
       <label className="block">
-        Anahtar kelime
+        {L("Anahtar kelime", "Keyword")}
         <input
           name="keyword"
           required
@@ -55,7 +59,7 @@ export function SeoKeywordForm({
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label>
-          Dil
+          {L("Dil", "Language")}
           <input
             name="languageCode"
             required
@@ -65,7 +69,7 @@ export function SeoKeywordForm({
           />
         </label>
         <label>
-          Pazar (ülke kodu)
+          {L("Pazar (ülke kodu)", "Market (country code)")}
           <input
             name="market"
             required
@@ -76,14 +80,14 @@ export function SeoKeywordForm({
         </label>
       </div>
       <label className="block">
-        Arama amacı (editör değerlendirmesi)
+        {L("Arama amacı (editör değerlendirmesi)", "Search intent (editor’s judgement)")}
         <select
-          aria-label="Arama amacı (editör değerlendirmesi)"
+          aria-label={L("Arama amacı (editör değerlendirmesi)", "Search intent (editor’s judgement)")}
           name="intent"
           defaultValue={initial?.intent ?? "UNKNOWN"}
           className={field}
         >
-          {Object.entries(INTENT_LABELS).map(([value, label]) => (
+          {Object.entries(locale === "en" ? INTENT_LABELS_EN : INTENT_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>
@@ -91,14 +95,14 @@ export function SeoKeywordForm({
         </select>
       </label>
       <label className="block">
-        Sınav
+        {L("Sınav", "Exam")}
         <select
-          aria-label="Sınav"
+          aria-label={L("Sınav", "Exam")}
           name="examId"
           defaultValue={initial?.examId ?? ""}
           className={field}
         >
-          <option value="">Genel / seçilmedi</option>
+          <option value="">{L("Genel / seçilmedi", "General / none chosen")}</option>
           {exams.map((e) => (
             <option key={e.id} value={e.id}>
               {e.name}
@@ -107,9 +111,9 @@ export function SeoKeywordForm({
         </select>
       </label>
       <label className="block">
-        Araştırma kaynağı ve öğrenci ihtiyacı
+        {L("Araştırma kaynağı ve öğrenci ihtiyacı", "Research source and student need")}
         <textarea
-          aria-label="Araştırma kaynağı ve öğrenci ihtiyacı"
+          aria-label={L("Araştırma kaynağı ve öğrenci ihtiyacı", "Research source and student need")}
           name="sourceNote"
           required
           minLength={5}
@@ -126,11 +130,11 @@ export function SeoKeywordForm({
             name="archived"
             defaultChecked={initial.archived}
           />
-          Arşivle
+          {L("Arşivle", "Archive")}
         </label>
       ) : null}
       <button disabled={pending} className="primary-button">
-        {pending ? "Kaydediliyor…" : "Anahtar kelimeyi kaydet"}
+        {pending ? L("Kaydediliyor…", "Saving…") : L("Anahtar kelimeyi kaydet", "Save keyword")}
       </button>
       <p role="status" aria-live="polite">
         {state.message}

@@ -35,6 +35,18 @@ export const STATUS_LABELS: Record<string, string> = {
   FAILED: "Başarısız",
   CANCELLED: "İptal edildi",
 };
+export const JOB_LABELS_EN: Record<string, string> = {
+  SEARCH_SYNC: "Search Console sync",
+  INVENTORY_REFRESH: "Content inventory scan",
+  GENERATE_ARTICLE: "Article writing (Claude)",
+};
+export const STATUS_LABELS_EN: Record<string, string> = {
+  QUEUED: "Queued",
+  RUNNING: "Running",
+  SUCCEEDED: "Done",
+  FAILED: "Failed",
+  CANCELLED: "Cancelled",
+};
 export const STALE_LOCK_MS = 10 * 60_000;
 
 /** 5 min, 30 min, 3 h … capped at 6 h. */

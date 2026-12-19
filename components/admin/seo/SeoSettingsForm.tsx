@@ -8,6 +8,8 @@ import {
   seoSettingsSchema,
   type SeoSettingsEnvelope,
 } from "@/lib/seo/settings";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 export function SeoSettingsForm({
   initial,
   exams,
@@ -15,6 +17,8 @@ export function SeoSettingsForm({
   initial: SeoSettingsEnvelope;
   exams: { id: string; name: string }[];
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [settings, setSettings] = useState(initial.settings);
   const [state, action, pending] = useActionState(saveSeoSettingsAction, {
     status: "idle",
@@ -34,10 +38,10 @@ export function SeoSettingsForm({
         })}
       />
       <fieldset disabled={pending} className="dashboard-panel space-y-5 p-5">
-        <legend className="px-2 text-lg font-bold">Çalışma tercihleri</legend>
+        <legend className="px-2 text-lg font-bold">{L("Çalışma tercihleri", "Working preferences")}</legend>
         <div className="grid gap-5 sm:grid-cols-2">
           <label>
-            Mod
+            {L("Mod", "Mode")}
             <select
               className={inputClass}
               value={settings.mode}
@@ -48,12 +52,12 @@ export function SeoSettingsForm({
                 })
               }
             >
-              <option value="ASSISTED">Yardımlı — insan onayı gerekir</option>
-              <option value="MANUAL">Manuel</option>
+              <option value="ASSISTED">{L("Yardımlı — insan onayı gerekir", "Assisted — needs human approval")}</option>
+              <option value="MANUAL">{L("Manuel", "Manual")}</option>
             </select>
           </label>
           <label>
-            Dil / bölge kodu
+            {L("Dil / bölge kodu", "Language / region code")}
             <input
               required
               maxLength={20}
@@ -66,7 +70,7 @@ export function SeoSettingsForm({
             />
           </label>
           <label>
-            Hedef pazarlar (TR, GB)
+            {L("Hedef pazarlar (TR, GB)", "Target markets (TR, GB)")}
             <input
               required
               className={inputClass}
@@ -79,15 +83,14 @@ export function SeoSettingsForm({
               }
             />
             <span className="text-xs">
-              İki harfli ülke kodları; virgülle ayırın.
+              {L("İki harfli ülke kodları; virgülle ayırın.", "Two-letter country codes, comma-separated.")}
             </span>
           </label>
         </div>
         <fieldset>
-          <legend className="font-bold">Etkin sınavlar</legend>
+          <legend className="font-bold">{L("Etkin sınavlar", "Active exams")}</legend>
           <p className="my-2 text-sm">
-            Canlı veritabanındaki etkin sınav kataloğundan alınır. Seçim olmadan
-            sınav hedeflenmez.
+            {L("Canlı veritabanındaki etkin sınav kataloğundan alınır. Seçim olmadan\n            sınav hedeflenmez.", "Taken from the active exam catalogue in the live database. With nothing selected, no exam is targeted.")}
           </p>
           <div className="flex flex-wrap gap-4">
             {exams.length ? (
@@ -114,23 +117,21 @@ export function SeoSettingsForm({
                 </label>
               ))
             ) : (
-              <p>Etkin sınav bulunamadı.</p>
+              <p>{L("Etkin sınav bulunamadı.", "No active exams found.")}</p>
             )}
           </div>
         </fieldset>
       </fieldset>
       <fieldset disabled={pending} className="dashboard-panel space-y-5 p-5">
         <legend className="px-2 text-lg font-bold">
-          AI tercihleri ve gelecekteki sınırlar
+          {L("AI tercihleri ve gelecekteki sınırlar", "AI preferences and future limits")}
         </legend>
         <p className="text-sm">
-          Bu seçimler yalnızca kaydedilir. Faz 1 hiçbir AI çağrısı yapmaz;
-          sağlayıcı adaptörleri ve bütçe muhasebesi sonraki fazda bağlanır. API
-          anahtarı girmeyin.
+          {L("Bu seçimler yalnızca kaydedilir. Faz 1 hiçbir AI çağrısı yapmaz;\n          sağlayıcı adaptörleri ve bütçe muhasebesi sonraki fazda bağlanır. API\n          anahtarı girmeyin.", "These choices are only saved here. Don’t enter an API key; keys are set on the server.")}
         </p>
         <div className="grid gap-5 sm:grid-cols-2">
           <label>
-            Sağlayıcı tercihi
+            {L("Sağlayıcı tercihi", "Provider preference")}
             <select
               className={inputClass}
               value={settings.provider}
@@ -143,13 +144,13 @@ export function SeoSettingsForm({
             >
               {["NONE", "OPENAI", "ANTHROPIC", "GOOGLE"].map((value) => (
                 <option key={value} value={value}>
-                  {value === "NONE" ? "Yapılandırılmadı" : value}
+                  {value === "NONE" ? L("Yapılandırılmadı", "Not set up") : value}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            Model adı
+            {L("Model adı", "Model name")}
             <input
               maxLength={100}
               className={inputClass}
@@ -161,11 +162,11 @@ export function SeoSettingsForm({
           </label>
           {(
             [
-              ["monthlyBudgetUsd", "Aylık bütçe (USD)", 10000],
-              ["dailyArticleLimit", "Günlük yayın üst sınırı", 20],
-              ["weeklyArticleLimit", "Haftalık yayın üst sınırı", 100],
-              ["minimumQualityScore", "Asgari kalite puanı", 100],
-              ["minimumRelevanceScore", "Asgari uygunluk puanı", 100],
+              ["monthlyBudgetUsd", L("Aylık bütçe (USD)", "Monthly budget (USD)"), 10000],
+              ["dailyArticleLimit", L("Günlük yayın üst sınırı", "Daily publishing cap"), 20],
+              ["weeklyArticleLimit", L("Haftalık yayın üst sınırı", "Weekly publishing cap"), 100],
+              ["minimumQualityScore", L("Asgari kalite puanı", "Minimum quality score"), 100],
+              ["minimumRelevanceScore", L("Asgari uygunluk puanı", "Minimum relevance score"), 100],
             ] as const
           ).map(([key, label, max]) => (
             <label key={key}>
@@ -186,23 +187,23 @@ export function SeoSettingsForm({
           ))}
         </div>
         <p className="text-sm">
-          Makale üretimi ve otomatik yayın Otomasyon sayfasındaki anahtarlarla açılır. Görsel üretimi ve otomatik bağlantı ekleme:{" "}
-          <strong>henüz kullanılamıyor.</strong>
+          {L("Makale üretimi ve otomatik yayın Otomasyon sayfasındaki anahtarlarla açılır. Görsel üretimi ve otomatik bağlantı ekleme:", "Article writing and auto-publishing are switched on from the Automation page. Image generation and automatic link insertion:")}{" "}
+          <strong>{L("henüz kullanılamıyor.", "not available yet.")}</strong>
         </p>
       </fieldset>
       <fieldset
         disabled={pending}
         className="dashboard-panel grid gap-5 p-5 sm:grid-cols-2"
       >
-        <legend className="px-2 text-lg font-bold">Hariç tutulanlar</legend>
+        <legend className="px-2 text-lg font-bold">{L("Hariç tutulanlar", "Exclusions")}</legend>
         {(
           [
-            ["excludedKeywords", "Anahtar kelimeler"],
-            ["excludedTopics", "Konular"],
+            ["excludedKeywords", L("Anahtar kelimeler", "Keywords")],
+            ["excludedTopics", L("Konular", "Topics")],
           ] as const
         ).map(([key, label]) => (
           <label key={key}>
-            {label} (virgülle ayırın)
+            {label} {L("(virgülle ayırın)", "(comma-separated)")}
             <textarea
               rows={4}
               maxLength={12000}
@@ -232,7 +233,7 @@ export function SeoSettingsForm({
         disabled={pending || !validation.success}
         className="primary-button"
       >
-        {pending ? "Kaydediliyor…" : "Ayarları kaydet"}
+        {pending ? L("Kaydediliyor…", "Saving…") : L("Ayarları kaydet", "Save settings")}
       </button>
     </form>
   );

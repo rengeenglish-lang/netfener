@@ -12,6 +12,12 @@ export const VERSION_REASONS: Record<string, string> = {
   UNPUBLISHED: "Yayından kaldırıldı",
   RESTORED: "Sürüm geri yüklendi",
 };
+export const VERSION_REASONS_EN: Record<string, string> = {
+  EDIT: "Edit",
+  PUBLISHED: "Published",
+  UNPUBLISHED: "Unpublished",
+  RESTORED: "Version restored",
+};
 
 export const scheduleInputSchema = z.object({
   id: z.string().min(1).max(100),

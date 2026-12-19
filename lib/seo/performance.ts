@@ -7,6 +7,11 @@ export const KIND_LABELS: Record<SnapshotKind, string> = {
   QUERIES: "Sorgular",
   PAGE_QUERIES: "Sayfa + sorgu",
 };
+export const KIND_LABELS_EN: Record<SnapshotKind, string> = {
+  PAGES: "Pages",
+  QUERIES: "Queries",
+  PAGE_QUERIES: "Page + query",
+};
 export const MAX_IMPORT_ROWS = 20000;
 export const MAX_CSV_BYTES = 2_000_000;
 /** Minimum evidence before any recommendation or decay alert is shown. */
@@ -154,6 +159,31 @@ export const ACTION_LABELS: Record<Action, string> = {
   ADD_INTERNAL_LINKS: "İç bağlantı ekle",
   NO_ACTION: "İşlem gerekmiyor",
 };
+
+export const ACTION_LABELS_EN: Record<Action, string> = {
+  UPDATE: "Update",
+  EXPAND: "Expand",
+  RE_TITLE: "Improve title/description",
+  ADD_INTERNAL_LINKS: "Add internal links",
+  NO_ACTION: "No action needed",
+};
+
+/** English rendering of the reason and signal sentences built below (they're stored/tested in Turkish). */
+const REASON_EN: [RegExp, string][] = [
+  [/^Ortalama konum ([\d.]+) için TO %([\d.]+); yaklaşık beklenti %([\d.]+)\. Başlık ve meta açıklamayı iyileştirin\.$/, "CTR $2% at average position $1; roughly $3% expected. Improve the title and meta description."],
+  [/^Ortalama konum ([\d.]+) \(ikinci sayfa\)\. İçeriği genişletin ve iç bağlantıları güçlendirin\.$/, "Average position $1 (page two). Expand the content and strengthen internal links."],
+  [/^Tıklama %(\d+) düştü \((.+)\)$/, "Clicks fell $1% ($2)"],
+  [/^Gösterim %(\d+) düştü \((.+)\)$/, "Impressions fell $1% ($2)"],
+  [/^TO %([\d.]+) → %([\d.]+)$/, "CTR $1% → $2%"],
+  [/^Ortalama konum (.+)$/, "Average position $1"],
+  [/^Metin kısa \((\d+) kelime\)\.$/, "Short text ($1 words)."],
+  [/^Envanterde bu sayfadan çıkan iç bağlantı bulunamadı\.$/, "No internal links out of this page were found in the inventory."],
+];
+export function perfTextIn(locale: "tr" | "en", s: string) {
+  if (locale !== "en") return s;
+  for (const [re, en] of REASON_EN) if (re.test(s)) return s.replace(re, en);
+  return s;
+}
 
 export type QuickWin = PerfRow & { action: Action; reason: string; expectedCtr: number };
 
