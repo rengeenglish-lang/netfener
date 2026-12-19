@@ -248,6 +248,23 @@ export function titleFromFileName(name: string) {
   return name.replace(/\.[^.]*$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
 }
 
+/** A yyyy-mm-dd date from a filter form as the start (or end) of that day in Turkey; anything else is ignored. */
+export function apDayBound(value: string | undefined, end = false) {
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T${end ? "23:59:59" : "00:00:00"}+03:00`) : undefined;
+}
+
+/** Results-page filters from the query string, shared by the page and its CSV download. */
+export function apResultsQuery(q: { mock?: string; subject?: string; from?: string; to?: string }) {
+  return { mockId: q.mock || undefined, subjectId: q.subject || undefined, from: apDayBound(q.from), to: apDayBound(q.to, true) };
+}
+
+/** Count, average, highest and lowest percentage of a set of marked attempts. */
+export function resultStats(percents: (number | null)[]) {
+  const xs = percents.filter((p): p is number => p !== null);
+  if (!xs.length) return { count: 0, average: null, high: null, low: null };
+  return { count: xs.length, average: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length), high: Math.max(...xs), low: Math.min(...xs) };
+}
+
 export function formatClock(ms: number) {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const h = Math.floor(total / 3600);

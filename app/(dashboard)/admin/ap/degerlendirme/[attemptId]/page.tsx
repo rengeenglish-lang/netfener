@@ -24,7 +24,7 @@ export default async function ApMarkAttemptPage({ params, searchParams }: { para
   const max = attempt.items.reduce((s, i) => s + i.marks, 0);
   return (
     <main lang="en" className="space-y-6">
-      <Link href={`/admin/ap/degerlendirme?mock=${attempt.mockId}`} className="text-sm font-bold underline">← Marking queue</Link>
+      {attempt.status === "MARKED" ? <Link href={`/admin/ap/sonuclar?mock=${attempt.mockId}`} className="text-sm font-bold underline">← Results</Link> : <Link href={`/admin/ap/degerlendirme?mock=${attempt.mockId}`} className="text-sm font-bold underline">← Marking queue</Link>}
       <FlashMessage ok={ok} error={hata} />
       <section className="dashboard-panel">
         <p className="eyebrow">{attempt.mockTitle}</p>

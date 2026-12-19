@@ -213,7 +213,7 @@ export const HELP_FAQ: FaqCategory[] = [
       },
       {
         q: "Öğrencilerimin sonuçlarını nerede görürüm?",
-        a: "“AP mocks” sayfasındaki “My AP exams” tablosunda her dersiniz için yayındaki deneme sayısını, öğrenci sayısını, değerlendirilmeyi bekleyen ve değerlendirilen denemeleri ve ortalama puanı görürsünüz. Tek tek denemeler ve cevaplar için “Marking queue”yu kullanın. Ek süre veya sesli okuma gibi sınav düzenlemesi gereken öğrenciler için Netfener yöneticisine yazın; bu ayarı yöneticiler yapar.",
+        a: "“AP mocks” sayfasında “Results” butonuna tıklayın (menüde “AP results” olarak da var): denemelerinizde tamamen puanlanmış her girişi öğrenci, deneme, ders, gönderim tarihi ve puanla (puan ve %) en yeniden eskiye görürsünüz. Ders, deneme ve tarihe göre süzebilirsiniz; özet, giriş sayısını ve ortalama, en yüksek ve en düşük puanı, her deneme için de ayrı bir satırı gösterir. “View answers” öğrencinin puanlanmış cevaplarını açar, “Download CSV” aynı listeyi tablo olarak indirir. “AP mocks” sayfasındaki “My AP exams” tablosunda her dersiniz için yayındaki deneme sayısını, öğrenci sayısını, değerlendirilmeyi bekleyen ve değerlendirilen denemeleri ve ortalama puanı görürsünüz. Tek tek denemeler ve cevaplar için “Marking queue”yu kullanın. Ek süre veya sesli okuma gibi sınav düzenlemesi gereken öğrenciler için Netfener yöneticisine yazın; bu ayarı yöneticiler yapar.",
       },
     ],
   },

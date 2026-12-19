@@ -5,6 +5,7 @@ import { db } from "../server/db";
 import {
   addApExam,
   addQuestion,
+  apResults,
   apStanding,
   attemptForMarking,
   createMaterial,
@@ -219,6 +220,13 @@ test("Değerlendir marks every submitted attempt's MCQs; written answers are mar
   assert.ok(note && !/\d/.test(note.body ?? ""), "notified, without the score");
   assert.equal((await resultForStudent(s2, attempts[1])).status, "SUBMITTED", "s2's written answer still waits");
   await assert.rejects(resultForStudent(s2, attempts[0]), "never another student's result");
+
+  // Results: only the fully marked attempt, only for the mock's owner.
+  const results = await apResults(teacher, { mockId: mock.id });
+  assert.deepEqual(results.map((r) => [r.id, r.score, r.maxScore, r.percent]), [[attempts[0], 5, 8, 63]]);
+  assert.equal((await apResults(otherTeacher, { mockId: mock.id })).length, 0);
+  assert.equal((await apResults(s1)).length, 0, "students get nothing");
+  assert.equal((await apResults(teacher, { mockId: mock.id, from: new Date(Date.now() + 86_400_000) })).length, 0, "date filter");
 });
 
 test("materials: free flag, paid plans, teachers see free ones and their own", async () => {

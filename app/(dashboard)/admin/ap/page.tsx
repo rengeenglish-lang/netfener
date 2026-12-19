@@ -26,6 +26,7 @@ export default async function AdminApMocksPage() {
           <div className="flex flex-wrap gap-2">
             <Link href="/yardim#ap-ogretmen" className="ghost-button">Teacher guide</Link>
             <Link href="/admin/ap/degerlendirme" className="ghost-button">Marking queue</Link>
+            <Link href="/admin/ap/sonuclar" className="ghost-button">Results</Link>
             <Link href="/admin/ap/yeni" className="primary-button inline-flex items-center gap-1.5"><Plus size={16} aria-hidden="true" /> New mock</Link>
           </div>
         </div>
@@ -46,8 +47,8 @@ export default async function AdminApMocksPage() {
                     <td>{r.mocks} ({r.published})</td>
                     <td>{r.students}</td>
                     <td>{r.waiting ? <Link href="/admin/ap/degerlendirme" className="font-bold underline">{r.waiting}</Link> : 0}</td>
-                    <td>{r.marked}</td>
-                    <td>{r.average !== null ? `${r.average}%` : "—"}</td>
+                    <td>{r.marked ? <Link href={`/admin/ap/sonuclar?subject=${r.subjectId}`} className="font-bold underline">{r.marked}</Link> : 0}</td>
+                    <td>{r.average !== null ? <Link href={`/admin/ap/sonuclar?subject=${r.subjectId}`} className="underline">{r.average}%</Link> : "—"}</td>
                     <td className="text-right"><form action={removeApExamAction.bind(null, r.subjectId)}><button type="submit" className="text-xs font-bold text-[color:var(--muted)] underline" aria-label={`Remove ${r.name}`}>Remove</button></form></td>
                   </tr>
                 ))}
