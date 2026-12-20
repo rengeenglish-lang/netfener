@@ -231,7 +231,7 @@ function SidebarContent({
         onClick={onNavigate}
         className="mb-7 flex items-center gap-3 px-3 py-2 text-white"
       >
-        <span><Logo size={40} tone="dark" subtitle={isAdmin ? L("Yönetim paneli", "Admin panel") : apOnly ? L("AP çalışması", "AP practice") : L("Öğrenme alanınız", "Your study space")} /></span>
+        <span><Logo size={40} tone="dark" subtitle={role === "SUPER_ADMIN" ? L("Süper yönetici paneli", "Super admin panel") : role === "AP_ADMIN" ? L("AP yönetim paneli", "AP admin panel") : isAdmin ? L("Yönetim paneli", "Admin panel") : apOnly ? L("AP çalışması", "AP practice") : L("Öğrenme alanınız", "Your study space")} /></span>
       </Link>
       {isAdmin ? null : <StudentSidebar examFamily={examFamily} unreadCount={unreadCount} info={studentInfo} onNavigate={onNavigate} />}
       <nav aria-label={L("Yönetim menüsü", "Admin menu")} className={isAdmin ? "space-y-4" : "mt-4 space-y-3"}>
