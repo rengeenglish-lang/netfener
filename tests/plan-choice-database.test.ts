@@ -2,7 +2,7 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db } from "../server/db";
-import { CHOOSE_PLAN_HREF, chooseFreePlan, hasChosenPlan } from "../server/services/plan-choice.service";
+import { CHOOSE_PLAN_HREF, chooseFreePlan, hasChosenPlan, joinFreePlan } from "../server/services/plan-choice.service";
 import { studentLandingPath } from "../server/services/exam-subsite.service";
 
 const target = new URL(process.env.DATABASE_URL!);
@@ -20,13 +20,24 @@ async function newMember() {
   return user;
 }
 
-test("a new member picks a plan before adding anything; the Ücretsiz plan counts", async () => {
+test("everyone is on the free plan: signing in or adding an exam never sends them to Planlar first", async () => {
   const user = await newMember();
   assert.equal(await hasChosenPlan(user), false);
-  assert.equal(await studentLandingPath(user.id), CHOOSE_PLAN_HREF, "they land on Planlar after signing in");
-  await chooseFreePlan(user.id);
+  assert.notEqual(await studentLandingPath(user.id), CHOOSE_PLAN_HREF, "signing in puts them on the free plan");
   assert.equal(await hasChosenPlan({ ...user, planChosenAt: null }), true);
-  assert.notEqual(await studentLandingPath(user.id), CHOOSE_PLAN_HREF);
+  const other = await newMember();
+  await joinFreePlan(other);
+  assert.equal(await hasChosenPlan({ ...other, planChosenAt: null }), true, "adding an exam puts them on the free plan");
+  await chooseFreePlan(other.id);
+});
+
+test("an AP-track student without a Netfener exam keeps the AP-only dashboard", async () => {
+  const user = await newMember();
+  const subject = await db.apSubject.findFirst({ select: { id: true } });
+  if (!subject) return;
+  await db.userApExam.create({ data: { userId: user.id, subjectId: subject.id } });
+  assert.equal(await studentLandingPath(user.id), "/dashboard/ap");
+  assert.equal(await hasChosenPlan(user), false);
 });
 
 test("a paid plan counts as choosing; staff are never asked", async () => {
