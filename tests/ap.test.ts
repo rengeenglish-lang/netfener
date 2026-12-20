@@ -132,3 +132,22 @@ test("LaTeX formulas are kept whole: typeset, highlighted as one piece and read 
   assert.deepEqual(runs.map((r) => [r.text, r.highlight]), [["ab ", null], ["xyz", 0], [" ", 0], ["cd", null]]);
   assert.equal(spokenText(String.raw`Find $\lim_{x \to 4} \frac{x^2-16}{x-4}$.`), "Find the limit as x approaches 4 of (x squared -16) over (x-4) .");
 });
+
+test("tables: | rows | become a table (header from a |---| line), counted whole for highlights", async () => {
+  const { parseRich, plainText, spokenText } = await import("@/lib/ap");
+  const src = "The table gives values of f.\n| $x$ | $f(x)$ |\n|---|---|\n| 0.9 | 6.80 |\n| 1.1 | 7.20 |\nWhich is true?";
+  const segs = parseRich(src);
+  const table = segs.find((s) => s.table)!;
+  assert.deepEqual(table.table, { head: ["$x$", "$f(x)$"], rows: [["0.9", "6.80"], ["1.1", "7.20"]] });
+  assert.equal(segs[0].text, "The table gives values of f.\n");
+  assert.equal(segs.at(-1)!.text, "Which is true?");
+  assert.ok(plainText(src).includes("0.9, 6.80"));
+  assert.ok(spokenText(src).includes("x, f(x). 0.9, 6.80. 1.1, 7.20"));
+  // A single |x| line or an absolute value is not a table.
+  assert.ok(!parseRich("Find $|x-2|$ when\n|x| < 3").some((s) => s.table));
+});
+
+test("tables typed in the editor (Windows line ends) still become tables", async () => {
+  const { parseRich } = await import("@/lib/ap");
+  assert.ok(parseRich("Values:\r\n| x | f(x) |\r\n|---|---|\r\n| 1 | 2 |").some((s) => s.table));
+});

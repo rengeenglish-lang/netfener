@@ -506,7 +506,11 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                               className="sr-only"
                             />
                             <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-full border-2 text-sm font-bold ${on ? (contrast ? "border-yellow-200 bg-yellow-200 text-black" : "border-[color:var(--brand)] bg-[color:var(--brand)] text-white") : "border-current"}`}>{letter}</span>
-                            <span className={out ? "line-through" : ""}><span className="sr-only">{letter}) </span><RichText text={q.choices[i]} /></span>
+                            <span className={`min-w-0 ${out ? "line-through" : ""}`}>
+                              <span className="sr-only">{letter}) </span>
+                              <RichText text={q.choices[i]} />
+                              {q.choiceImages?.[i] ? <ApImage image={q.choiceImages[i]!} className={`${q.choices[i] ? "mt-2" : ""} block max-h-56 w-auto`} /> : null}
+                            </span>
                             {out ? <span className="sr-only">{L(" (üstü çizili)", " (crossed out)")}</span> : null}
                           </label>
                           {eliminator ? (

@@ -45,9 +45,16 @@ export function parseSections(raw: unknown): ApSection[] {
 
 export const totalMinutes = (sections: ApSection[]) => sections.reduce((sum, s) => sum + s.minutes, 0);
 
+/** Choice texts in order. A choice may have no text when it is a picture (e.g. a graph). */
 export function parseChoices(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
-  return raw.map((c) => String(c ?? "").trim()).filter(Boolean).slice(0, CHOICE_LETTERS.length);
+  return raw.map((c) => String(c ?? "").trim()).slice(0, CHOICE_LETTERS.length);
+}
+
+/** Image ids per choice, lined up with parseChoices (null where a choice has no picture). */
+export function parseChoiceImageIds(raw: unknown, count: number): (string | null)[] {
+  const list = Array.isArray(raw) ? raw : [];
+  return Array.from({ length: count }, (_, i) => (typeof list[i] === "string" && list[i] ? (list[i] as string) : null));
 }
 
 export function choiceLetters(count: number) {
@@ -487,7 +494,17 @@ export function deviceVerdict(checks: DeviceCheck[], locale: "tr" | "en" = "en")
 // Rich text in questions: ```code block```, `code`, **bold**, *italic*, x^{2}, H_{2}O
 // ---------------------------------------------------------------------------------------------
 
-export type RichSeg = { text: string; block?: boolean; code?: boolean; bold?: boolean; italic?: boolean; sup?: boolean; sub?: boolean; math?: boolean; display?: boolean };
+export type RichSeg = { text: string; block?: boolean; code?: boolean; bold?: boolean; italic?: boolean; sup?: boolean; sub?: boolean; math?: boolean; display?: boolean; table?: { head: string[] | null; rows: string[][] } };
+
+/** Two or more lines that start and end with "|": a table. A "|---|---|" line under the first row makes it the header. */
+const TABLE = /(?:^|\n)((?:[ \t]*\|[^\n]*\|[ \t]*(?:\n|$)){2,})/g;
+
+function parseTable(src: string): { head: string[] | null; rows: string[][] } {
+  const lines = src.trim().split("\n").map((l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim()));
+  const isRule = (cells: string[]) => cells.every((c) => /^:?-{2,}:?$/.test(c));
+  if (lines.length > 1 && isRule(lines[1])) return { head: lines[0], rows: lines.slice(2) };
+  return { head: null, rows: lines.filter((l) => !isRule(l)) };
+}
 
 /**
  * Code first (so a $ inside code stays literal), then LaTeX maths: $$…$$ and \[…\] on their own
@@ -497,7 +514,25 @@ export type RichSeg = { text: string; block?: boolean; code?: boolean; bold?: bo
 const RICH = /```\n?([\s\S]*?)\n?```|`([^`\n]+)`|\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$(?=[^\s$])([^$\n]*?[^\s$])\$(?!\d)|\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*?)\*|\^\{([^}\n]+)\}|_\{([^}\n]+)\}/g;
 
 /** Splits question text into styled pieces; the markers themselves are not shown. */
-export function parseRich(src: string): RichSeg[] {
+export function parseRich(raw: string): RichSeg[] {
+  // Form fields arrive with Windows line ends (\r\n); count and match on plain \n.
+  const src = raw.includes("\r") ? raw.replace(/\r\n?/g, "\n") : raw;
+  if (!src.includes("|")) return parseInline(src);
+  const out: RichSeg[] = [];
+  let at = 0;
+  for (const m of src.matchAll(TABLE)) {
+    const start = m.index + (m[0].startsWith("\n") ? 1 : 0);
+    if (start > at) out.push(...parseInline(src.slice(at, start)));
+    const table = parseTable(m[1]);
+    // Counted (for highlights) and read aloud as its cells, row by row.
+    out.push({ text: [table.head, ...table.rows].filter(Boolean).map((r) => r!.join(", ")).join(". "), table });
+    at = m.index + m[0].length;
+  }
+  if (at < src.length) out.push(...parseInline(src.slice(at)));
+  return out;
+}
+
+function parseInline(src: string): RichSeg[] {
   const out: RichSeg[] = [];
   let at = 0;
   for (const m of src.matchAll(RICH)) {
@@ -547,7 +582,7 @@ export function spokenMath(tex: string) {
 }
 
 /** The text as read aloud: formulas in words, formatting markers dropped. */
-export const spokenText = (src: string) => parseRich(src).map((s) => (s.math ? ` ${spokenMath(s.text)} ` : s.text)).join("").replace(/ {2,}/g, " ");
+export const spokenText = (src: string): string => parseRich(src).map((s) => (s.math ? ` ${spokenMath(s.text)} ` : s.table ? ` ${[s.table.head, ...s.table.rows].filter(Boolean).map((r): string => r!.map((c): string => spokenText(c).trim()).join(", ")).join(". ")}. ` : s.text)).join("").replace(/ {2,}/g, " ");
 
 /** Styled pieces cut at highlight edges: each run carries its style and highlight (or null). */
 export function richRuns(segs: RichSeg[], list: Highlight[]) {
@@ -557,8 +592,8 @@ export function richRuns(segs: RichSeg[], list: Highlight[]) {
   let at = 0;
   for (const seg of segs) {
     const end = at + seg.text.length;
-    if (seg.math) {
-      // A formula is never cut: it is highlighted whole when a highlight touches it.
+    if (seg.math || seg.table) {
+      // A formula or table is never cut: it is highlighted whole when a highlight touches it.
       const hi = list.findIndex((h) => h.start < end && h.end > at);
       runs.push({ ...seg, highlight: hi >= 0 ? hi : null });
       at = end;
