@@ -61,6 +61,7 @@ export async function getStudentActivityReport(userId: string, period: ReportPer
     practiceDays, writing, speaking, vocabReviewed, mistakesMastered,
     lessons, submissions, completions, groupLessons, cohorts, clubVisits,
     orders, certificates, badges, messages,
+    lexiconWords, practiceItems, topicNotes, explanationViews, checkIns, goals,
   ] = await Promise.all([
     db.authSession.findMany({ where: { userId, createdAt: range }, orderBy: { createdAt: "desc" }, take, select: { createdAt: true, deviceName: true } }),
     db.userVisit.findMany({ where: { userId, lastSeen: range }, orderBy: { day: "desc" }, take, select: { day: true, pageViews: true, lastSeen: true } }),
@@ -92,8 +93,17 @@ export async function getStudentActivityReport(userId: string, period: ReportPer
     db.certificate.findMany({ where: { userId, issuedAt: range }, orderBy: { issuedAt: "desc" }, take, select: { issuedAt: true, title: true } }),
     db.userBadge.findMany({ where: { userId, earnedAt: range }, orderBy: { earnedAt: "desc" }, take, select: { earnedAt: true, badgeKey: true } }),
     db.teacherMessage.findMany({ where: { studentId: userId, createdAt: range }, orderBy: { createdAt: "desc" }, take, select: { createdAt: true, body: true, repliedAt: true } }),
+    // Kelime Motoru: each word the student marked, saw or noted, by its last change.
+    db.lexiconWordState.findMany({ where: { userId, updatedAt: range }, orderBy: { updatedAt: "desc" }, take: LIMIT * 5, select: { updatedAt: true, level: true, status: true, note: true } }),
+    // Practice studio: one row per lesson, game, reading or speaking item the student worked on.
+    db.practiceProgress.findMany({ where: { userId, updatedAt: range }, orderBy: { updatedAt: "desc" }, take, select: { key: true, updatedAt: true } }),
+    db.topicNote.findMany({ where: { userId, updatedAt: range }, orderBy: { updatedAt: "desc" }, take, select: { updatedAt: true, topic: { select: { name: true } } } }),
+    db.mistakeExplanationView.findMany({ where: { userId, createdAt: range }, orderBy: { createdAt: "desc" }, take, select: { createdAt: true } }),
+    db.coachingCheckIn.findMany({ where: { userId, createdAt: range }, orderBy: { createdAt: "desc" }, take, select: { createdAt: true, manageable: true } }),
+    db.studyGoal.findMany({ where: { userId, OR: [{ reachedAt: range }, { failedAt: range }] }, orderBy: { periodEnd: "desc" }, take, select: { period: true, reachedAt: true, failedAt: true } }),
   ]);
-  [sessions, visits, diagnostics, roadmap, topicLessons, topicTime, tasks, denemes, cambridge, apAttempts, placements, lexicon, practiceDays, writing, speaking, lessons, submissions, completions, groupLessons, cohorts, clubVisits, orders, certificates, badges, messages].forEach((rows) => cap(rows as unknown[]));
+  [sessions, visits, diagnostics, roadmap, topicLessons, topicTime, tasks, denemes, cambridge, apAttempts, placements, lexicon, practiceDays, writing, speaking, lessons, submissions, completions, groupLessons, cohorts, clubVisits, orders, certificates, badges, messages, practiceItems, topicNotes, explanationViews, checkIns, goals].forEach((rows) => cap(rows as unknown[]));
+  if (lexiconWords.length >= LIMIT * 5) truncated = true;
 
   const events: ActivityEvent[] = [];
   const push = (at: Date | null | undefined, area: ActivityArea, title: string, detail?: string) => {
@@ -130,6 +140,9 @@ export async function getStudentActivityReport(userId: string, period: ReportPer
   const tasksSkipped = tasks.filter((task) => task.status === "SKIPPED");
   const tasksDue = tasks.filter((task) => task.date <= now);
   for (const task of tasksDone) push(task.completedAt ?? task.date, "study", L("Çalışma planı görevini tamamladı", "Completed a study-plan task"), task.title);
+  for (const note of topicNotes) push(note.updatedAt, "study", L("Konu notu yazdı", "Wrote a topic note"), note.topic.name);
+  for (const checkIn of checkIns) push(checkIn.createdAt, "study", L("Haftalık koçluk değerlendirmesi doldurdu", "Filled in the weekly coaching check-in"), checkIn.manageable);
+  for (const goal of goals) push(goal.reachedAt ?? goal.failedAt, "study", goal.reachedAt ? L("Çalışma hedefine ulaştı", "Reached a study goal") : L("Çalışma hedefine ulaşamadı", "Missed a study goal"), goal.period);
   for (const task of tasksSkipped) push(task.date, "study", L("Çalışma planı görevini atladı", "Skipped a study-plan task"), `${task.title}${task.skipReason ? ` · ${task.skipReason}` : ""}`);
 
   // Exams
@@ -151,6 +164,30 @@ export async function getStudentActivityReport(userId: string, period: ReportPer
   // Practice
   const practiceXp = practiceDays.reduce((sum, day) => sum + day.xp, 0);
   for (const day of practiceDays) push(new Date(`${day.day}T12:00:00+03:00`), "practice", L("İngilizce pratik yaptı", "Did English practice"), `${day.xp} XP`);
+  // Practice studio items, one timeline row per item and day.
+  const practiceSeen = new Set<string>();
+  for (const item of practiceItems) {
+    const label = practiceItemLabel(item.key, locale);
+    const id = `${dayKey(item.updatedAt)}|${label}`;
+    if (practiceSeen.has(id)) continue;
+    practiceSeen.add(id);
+    push(item.updatedAt, "practice", L("Pratik stüdyosunda çalıştı", "Worked in the practice studio"), label);
+  }
+  // Kelime Motoru words, grouped per day and level.
+  const wordDays = new Map<string, { at: Date; level: string; words: number; known: number; learning: number; notes: number }>();
+  for (const word of lexiconWords) {
+    const id = `${dayKey(word.updatedAt)}|${word.level}`;
+    const row = wordDays.get(id) ?? { at: word.updatedAt, level: word.level, words: 0, known: 0, learning: 0, notes: 0 };
+    row.words += 1;
+    if (word.status === "KNOWN") row.known += 1;
+    if (word.status === "LEARNING") row.learning += 1;
+    if (word.note) row.notes += 1;
+    wordDays.set(id, row);
+  }
+  for (const row of wordDays.values()) push(row.at, "practice", L(`Kelime Motoru: ${row.words} kelime çalıştı (${row.level})`, `Kelime Motoru: studied ${row.words} words (${row.level})`), L(`${row.known} biliyorum, ${row.learning} öğreniyorum${row.notes ? `, ${row.notes} not` : ""}`, `${row.known} known, ${row.learning} learning${row.notes ? `, ${row.notes} notes` : ""}`));
+  const wordsKnown = lexiconWords.filter((word) => word.status === "KNOWN").length;
+  const wordsLearning = lexiconWords.filter((word) => word.status === "LEARNING").length;
+  for (const view of explanationViews) push(view.createdAt, "practice", L("Hata açıklamasını açtı", "Opened a mistake explanation"));
   for (const feedback of writing) push(feedback.createdAt, "practice", L("Yazma geri bildirimi istedi", "Requested writing feedback"), `${feedback.kind} · ${feedback.status}`);
   for (const submission of speaking) push(submission.submittedAt, "practice", L("IELTS konuşma kaydı gönderdi", "Sent an IELTS speaking recording"), `${submission.testId}${submission.overall !== null ? ` · ${L("Bant", "Band")} ${submission.overall}` : ` · ${submission.status}`}`);
 
@@ -201,6 +238,8 @@ export async function getStudentActivityReport(userId: string, period: ReportPer
       L(`${practiceDays.length} gün İngilizce pratik, ${practiceXp} XP`, `${practiceDays.length} days of English practice, ${practiceXp} XP`),
       L(`${writing.length} yazma, ${speaking.length} konuşma gönderimi`, `${writing.length} writing, ${speaking.length} speaking submissions`),
       L(`${vocabReviewed} kelime kartı tekrar edildi, ${mistakesMastered} hata öğrenildi`, `${vocabReviewed} vocab cards reviewed, ${mistakesMastered} mistakes mastered`),
+      L(`Kelime Motoru: ${lexiconWords.length} kelime çalışıldı (${wordsKnown} biliyorum, ${wordsLearning} öğreniyorum), ${lexicon.length} set testi`, `Kelime Motoru: ${lexiconWords.length} words studied (${wordsKnown} known, ${wordsLearning} learning), ${lexicon.length} set tests`),
+      L(`Pratik stüdyosu: ${practiceItems.length} öğe, ${explanationViews.length} hata açıklaması`, `Practice studio: ${practiceItems.length} items, ${explanationViews.length} mistake explanations`),
     ] },
     { area: "courses", count: count("courses"), facts: [
       L(`${lessons.length} ders videosu bitirildi`, `${lessons.length} recorded lessons finished`),
@@ -214,6 +253,19 @@ export async function getStudentActivityReport(userId: string, period: ReportPer
   ];
 
   return { from, to: now, joinedAt: user.createdAt, lastActiveAt, activeDays, pageViews, summary, events, truncated };
+}
+
+/** "grammar:B1:present-perfect" → "Grammar · B1 · present perfect"; "2026-12-18:A2" → "Daily practice · A2". */
+export function practiceItemLabel(key: string, locale: Locale) {
+  const [kind = "", ...rest] = key.split(":");
+  const KINDS: Record<string, [string, string]> = {
+    grammar: ["Dilbilgisi", "Grammar"], reading: ["Okuma", "Reading"], listening: ["Dinleme", "Listening"], writing: ["Yazma", "Writing"],
+    speaking: ["Konuşma", "Speaking"], "speaking-notes": ["Konuşma notları", "Speaking notes"], vocab: ["Kelime", "Vocabulary"], words: ["Kelime oyunları", "Word games"],
+    story: ["Hikâye", "Story"], lesson: ["Ders", "Lesson"], "cefr-reflection": ["CEFR değerlendirmesi", "CEFR reflection"], transfer: ["Aktarım görevi", "Transfer task"],
+    ielts: ["IELTS", "IELTS"], toefl: ["TOEFL", "TOEFL"],
+  };
+  const name = /^\d{4}-\d{2}-\d{2}$/.test(kind) ? t(locale, "Günlük pratik", "Daily practice") : KINDS[kind] ? t(locale, ...KINDS[kind]) : kind.replace(/[-_]/g, " ");
+  return [name, ...rest.map((part) => part.replace(/[-_]/g, " "))].filter(Boolean).join(" · ");
 }
 
 export function activityAreaLabel(area: ActivityArea, locale: Locale) {
