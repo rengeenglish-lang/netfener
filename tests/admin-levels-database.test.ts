@@ -121,3 +121,30 @@ test("the make-admin picker lists active AP teachers only", async () => {
   for (const u of [otherTeacher, inactive, student]) assert.ok(!ids.includes(u.id));
   await assert.rejects(listApTeacherCandidates(apTeacher), /süper yönetici/);
 });
+
+test("suggestion screenshots: stored re-encoded, owner-only, gone within 72 hours, text kept", async () => {
+  const { purgeOldSuggestionImages, suggestionImageFor } = await import("../server/services/suggestions.service");
+  const sharp = (await import("sharp")).default;
+  const png = new Uint8Array(await sharp({ create: { width: 2400, height: 1200, channels: 3, background: "#3366cc" } }).png().toBuffer());
+  const tag = randomUUID().slice(0, 8);
+  const owner = await db.user.create({ data: { name: "Owner", email: `shot-o-${tag}@example.test`, role: "SUPER_ADMIN", isActive: true } });
+  const student = await db.user.create({ data: { name: "Stu", email: `shot-s-${tag}@example.test` } });
+
+  await assert.rejects(sendSuggestion(student, { body: `four shots ${tag}`, screenshots: [png, png, png, png] }), /En fazla 3/);
+  await assert.rejects(sendSuggestion(student, { body: `not an image ${tag}`, screenshots: [new TextEncoder().encode("hello")] }), /okunabilen/);
+  const id = await sendSuggestion(student, { body: `With a screenshot ${tag}`, screenshots: [png] });
+  const image = await db.suggestionImage.findFirstOrThrow({ where: { suggestionId: id } });
+  assert.equal(image.mime, "image/webp");
+  assert.equal(image.width, 1600, "resized");
+
+  assert.ok(await suggestionImageFor(owner, image.id));
+  assert.equal(await suggestionImageFor(student, image.id), null, "owner only");
+  const in73h = new Date(Date.now() + 73 * 3_600_000);
+  assert.equal(await suggestionImageFor(owner, image.id, in73h), null, "refused after 72 hours even before the clean-up");
+
+  assert.equal(await purgeOldSuggestionImages(new Date(Date.now() + 70 * 3_600_000)) >= 0, true);
+  assert.ok(await db.suggestionImage.findUnique({ where: { id: image.id } }), "kept at 70 hours");
+  await purgeOldSuggestionImages(new Date(Date.now() + 71.5 * 3_600_000));
+  assert.equal(await db.suggestionImage.findUnique({ where: { id: image.id } }), null, "deleted after 71 hours");
+  assert.ok(await db.suggestion.findUnique({ where: { id } }), "the text stays");
+});

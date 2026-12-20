@@ -3427,8 +3427,27 @@ model Suggestion {
   readAt    DateTime?
   createdAt DateTime  @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  images SuggestionImage[]
 
   @@index([createdAt])
   @@map("suggestions")
+}
+
+/// A screenshot sent with a suggestion. Deleted automatically within 72 hours (hourly clean-up);
+/// the suggestion's text stays.
+model SuggestionImage {
+  id           String   @id @default(cuid())
+  suggestionId String
+  mime         String
+  bytes        Bytes
+  width        Int
+  height       Int
+  createdAt    DateTime @default(now())
+
+  suggestion Suggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([suggestionId])
+  @@map("suggestion_images")
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireOwner } from "@/server/auth/context";
-import { listSuggestions } from "@/server/services/suggestions.service";
+import { listSuggestions, SCREENSHOT_TTL_HOURS } from "@/server/services/suggestions.service";
 import { markSuggestionReadAction } from "@/app/actions/suggestions";
 import { ROLE_LABEL } from "@/lib/roles";
 import { intlLocale, t } from "@/lib/i18n";
@@ -42,6 +42,19 @@ export default async function SuggestionsPage({ searchParams }: { searchParams: 
                 <span>{when.format(s.createdAt)}{s.page ? ` · ${s.page}` : ""}</span>
               </div>
               <p className="mt-2 whitespace-pre-line text-sm">{s.body}</p>
+              {s.images.length ? (
+                <div className="mt-3">
+                  <div className="flex flex-wrap gap-2">
+                    {s.images.map((img) => (
+                      <a key={img.id} href={`/admin/oneriler/gorsel/${img.id}`} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- private, short-lived image */}
+                        <img src={`/admin/oneriler/gorsel/${img.id}`} alt={L("Öneriyle gönderilen ekran görüntüsü", "Screenshot sent with the suggestion")} width={img.width} height={img.height} className="h-28 w-auto object-contain" loading="lazy" />
+                      </a>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-xs text-[color:var(--muted)]">{L(`Ekran görüntüleri ${when.format(new Date(s.images[0].createdAt.getTime() + SCREENSHOT_TTL_HOURS * 3_600_000))} tarihine kadar otomatik silinir.`, `Screenshots are deleted automatically by ${when.format(new Date(s.images[0].createdAt.getTime() + SCREENSHOT_TTL_HOURS * 3_600_000))}.`)}</p>
+                </div>
+              ) : null}
               <form action={markSuggestionReadAction.bind(null, s.id, !s.readAt)} className="mt-3">
                 <button type="submit" className="text-xs font-bold underline">{s.readAt ? L("Okunmadı olarak işaretle", "Mark as unread") : L("Okundu olarak işaretle", "Mark as read")}</button>
               </form>
