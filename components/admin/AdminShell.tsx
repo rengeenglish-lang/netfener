@@ -173,7 +173,7 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
   {
     label: "PAZARLAMA",
     items: [
-      { href: "/admin/blog", label: "Blog", icon: Newspaper },
+      { href: "/admin/blog", label: "Blog", icon: Newspaper, adminOnly: true },
       { href: "/admin/seo", label: "SEO Autopilot", icon: Search, ownerOnly: true },
       { href: "/admin/testimonials", label: "Referanslar (katılımcı görüşleri)", icon: Quote, adminOnly: true },
       // HubSpot refuses to load inside another site's frame, so it opens in a new tab.
