@@ -247,6 +247,34 @@ function renderCartReminderEmailTr(input: { name: string; items: { title: string
   };
 }
 
+/** The discount wheel's prize, sent as soon as it is confirmed, with the link that applies it. */
+export function renderWheelPrizeEmail(input: { prizeTitle: string; code: string; claimUrl: string; expiresAt: Date; freePass: boolean; siteUrl: string }, locale: EmailLocale = "tr"): EmailContent {
+  const date = input.expiresAt.toLocaleDateString(locale === "en" ? "en-GB" : "tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" });
+  if (locale === "en") {
+    const { html, text } = frame({
+      heading: `You won: ${input.prizeTitle}`,
+      intro: ["Hello,", `Your prize from the Netfener wheel is confirmed: ${input.prizeTitle}. Open the link below and it is applied for you${input.freePass ? " (sign in or create a free account first)" : ": the discount goes straight into your cart"}.`],
+      rows: [{ label: "Your code", value: input.code }, { label: "Valid until", value: date }],
+      cta: { label: input.freePass ? "Claim my free access" : "Apply my discount", href: input.claimUrl },
+      outro: ["The code works once. You can also type it yourself in the cart or on Testlerim."],
+      siteUrl: input.siteUrl,
+      footer: "You received this email because you spun the Netfener discount wheel with this address.",
+      lang: "en",
+    });
+    return { subject: `Your Netfener prize: ${input.prizeTitle}`, html, text };
+  }
+  const { html, text } = frame({
+    heading: `Kazandın: ${input.prizeTitle}`,
+    intro: ["Merhaba,", `Netfener çarkındaki ödülün onaylandı: ${input.prizeTitle}. Aşağıdaki bağlantıyı aç, ödülün senin için uygulansın${input.freePass ? " (önce giriş yap ya da ücretsiz hesap aç)" : ": indirim doğrudan sepetine eklenir"}.`],
+    rows: [{ label: "Kodun", value: input.code }, { label: "Son kullanma", value: date }],
+    cta: { label: input.freePass ? "Ücretsiz erişimimi al" : "İndirimimi uygula", href: input.claimUrl },
+    outro: ["Kod bir kez kullanılabilir. İstersen kodu sepette ya da Testlerim sayfasında kendin de yazabilirsin."],
+    siteUrl: input.siteUrl,
+    footer: "Bu e-postayı Netfener indirim çarkını bu adresle çevirdiğin için aldın.",
+  });
+  return { subject: `Netfener ödülün: ${input.prizeTitle}`, html, text };
+}
+
 /** An AP practice mock was marked. Only a link: the score is shown after signing in. */
 export function renderApMarkedEmail(input: { name: string; mockTitle: string; resultUrl: string; siteUrl: string }, locale: EmailLocale = "en"): EmailContent {
   if (locale === "tr") {

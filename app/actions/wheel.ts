@@ -30,7 +30,7 @@ export async function enterWheelAction(input: { email: string; consent: boolean 
   const parsed = schemaFor(locale).safeParse(input);
   if (!parsed.success) return { status: "error", message: await localizeMessage(parsed.error.issues[0]?.message ?? t(locale, "Bilgileri kontrol et.", "Check your details."))};
   try {
-    const { prizeIndex } = await enterWheel(parsed.data.email, await requestIp());
+    const { prizeIndex } = await enterWheel(parsed.data.email, await requestIp(), locale === "en" ? "en" : "tr");
     return { status: "success", prizeIndex };
   } catch (error) {
     if (error instanceof WheelError) return { status: "error", message: await localizeMessage(t(locale, error.message, "This email address or this connection has already spun the wheel."))};
