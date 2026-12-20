@@ -3034,6 +3034,15 @@ model WheelEntry {
   prize           String
   consentAt       DateTime
   createdAt       DateTime @default(now())
+  /// Secret in the prize email's link; opening it applies the prize.
+  claimToken      String?   @unique
+  /// The personal coupon or free-pass code the prize became.
+  couponCode      String?
+  claimedAt       DateTime?
+  /// The language the visitor saw the wheel in (the prize email follows it).
+  locale          String?
+  /// Added to HubSpot marketing contacts (the wheel's consent covers campaign emails).
+  hubspotSyncedAt DateTime?
 
   @@index([ipHash, createdAt])
   @@map("wheel_entries")
