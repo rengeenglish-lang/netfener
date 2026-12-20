@@ -16,6 +16,12 @@ function owner(actor: Actor) {
   if (!isOwner(actor.role)) throw new AdminLevelError("Yöneticileri yalnızca süper yönetici yönetebilir.");
 }
 
+/** Every active teacher, for the Super Admin's "view their panel". */
+export async function listTeachersForViewing(actor: Actor) {
+  owner(actor);
+  return db.user.findMany({ where: { role: "TEACHER", isActive: true }, orderBy: { name: "asc" }, take: 1000, select: { id: true, name: true, email: true } });
+}
+
 /** Approved, active AP teachers (teacher role, with an AP subject or an AP mock) for the "make admin" picker. */
 export async function listApTeacherCandidates(actor: Actor) {
   owner(actor);

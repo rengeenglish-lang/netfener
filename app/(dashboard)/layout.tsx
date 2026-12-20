@@ -1,3 +1,4 @@
+import { stopViewAsAction } from "@/app/actions/view-as";
 import { DashboardHelp } from "@/components/dashboard/DashboardHelp";
 import { WHATSAPP_NUMBER, whatsappLink } from "@/lib/social";
 import { redirect } from "next/navigation";
@@ -91,6 +92,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const freeBookAccess = user.role === "STUDENT" && Boolean(await db.userEbookSelection.findFirst({ where: { userId: user.id }, select: { userId: true } }));
   return (
     <DashboardShell role={user.role} examFamily={examFamily} unreadCount={unreadCount} studentInfo={studentInfo}>
+      {user.viewingAs ? (
+        <div role="status" className="-mx-4 -mt-4 mb-5 flex flex-wrap items-center justify-between gap-3 bg-amber-300 px-4 py-2.5 text-sm font-bold text-slate-900 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8">
+          <span>{(await getLocale()) === "en" ? `You are viewing ${user.name}’s panel as they see it. View only: nothing is saved in their name.` : `${user.name} adlı öğretmenin panelini onun gördüğü gibi görüntülüyorsunuz. Yalnızca görüntüleme: onun adına hiçbir şey kaydedilmez.`}</span>
+          <form action={stopViewAsAction}><button type="submit" className="rounded-full bg-slate-900 px-4 py-1.5 text-xs font-black text-white">{(await getLocale()) === "en" ? "Stop viewing" : "Görüntülemeyi bitir"}</button></form>
+        </div>
+      ) : null}
       <OutsideExamScreen>
         {user.role === "STUDENT" && goal ? <HideOnAp><ActiveExamBar examTypeId={goal.examTypeId} wrapperClassName="-mx-4 -mt-4 mb-6 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8" /></HideOnAp> : null}
         {user.role === "STUDENT" && !apOnly ? <HideOnAp><div className="mb-4 flex justify-end"><UpgradeButton user={user} /></div></HideOnAp> : null}
