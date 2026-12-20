@@ -4,6 +4,9 @@
  * anything not listed (or dynamic) as it is.
  */
 export const MESSAGES_EN: Record<string, string> = {
+  "Ekran görüntüsü en fazla 4 MB olabilir.": "A screenshot can be at most 4 MB.",
+  "Bu dosya okunabilen bir görsel değil (PNG, JPG veya WebP kullan).": "That file is not an image we can read (use PNG, JPG or WebP).",
+  "En fazla 3 ekran görüntüsü ekleyebilirsin.": "You can add at most 3 screenshots.",
   "Lütfen ülkeni ve şehrini yaz.": "Please enter your country and city.",
   "Bunu yalnızca AP yöneticileri yapabilir.": "Only AP admins can do this.",
   "En az bir AP dersi seçin.": "Choose at least one AP subject.",
