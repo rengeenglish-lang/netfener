@@ -52,7 +52,7 @@ export default async function ApMarkAttemptPage({ params, searchParams }: { para
               <p className="mt-2 whitespace-pre-line font-semibold"><RichText text={q.prompt} /></p>
               {q.imageId ? <ApImageById id={q.imageId} /> : null}
               {q.type === "MCQ" ? (
-                <ul className="mt-2 space-y-0.5 text-sm">{q.choices.map((c, ci) => { const l = "ABCDEF"[ci]; return <li key={l} className={l === q.answerKey ? "font-bold text-emerald-700" : ""}>{l}) <RichText text={c} />{l === q.answerKey ? " ✓" : ""}</li>; })}</ul>
+                <ul className="mt-2 space-y-0.5 text-sm">{q.choices.map((c, ci) => { const l = "ABCDEF"[ci]; return <li key={l} className={l === q.answerKey ? "font-bold text-emerald-700" : ""}>{l}) <RichText text={c} />{l === q.answerKey ? " ✓" : ""}{q.choiceImageIds[ci] ? <ApImageById id={q.choiceImageIds[ci]!} /> : null}</li>; })}</ul>
               ) : q.rubric ? (
                 <p className="mt-2 whitespace-pre-line rounded-lg bg-slate-50 px-3 py-2 text-sm"><b>{L("Puanlama ölçütü: ", "Rubric: ")}</b>{q.rubric}</p>
               ) : null}

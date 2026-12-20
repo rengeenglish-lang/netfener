@@ -50,7 +50,7 @@ export default async function ApResultPage({ params }: { params: Promise<{ id: s
               {q.stimulusImageId ? <ApImageById id={q.stimulusImageId} /> : null}
               <p className="mt-2 whitespace-pre-line font-semibold"><RichText text={q.prompt} /></p>
               {q.imageId ? <ApImageById id={q.imageId} /> : null}
-              <p className="mt-2 text-sm"><span className="font-bold">{L("Cevabınız: ", "Your answer: ")}</span>{q.type === "MCQ" ? (q.response ? `${q.response}) ${q.choices["ABCDEF".indexOf(q.response)] ?? ""}` : L("Cevap yok", "No answer")) : <span className="whitespace-pre-line">{q.response || L("Cevap yok", "No answer")}</span>}</p>
+              <p className="mt-2 text-sm"><span className="font-bold">{L("Cevabınız: ", "Your answer: ")}</span>{q.type === "MCQ" ? (q.response ? <>{q.response}) <RichText text={q.choices["ABCDEF".indexOf(q.response)] ?? ""} />{q.choiceImageIds["ABCDEF".indexOf(q.response)] ? <ApImageById id={q.choiceImageIds["ABCDEF".indexOf(q.response)]!} /> : null}</> : L("Cevap yok", "No answer")) : <span className="whitespace-pre-line">{q.response || L("Cevap yok", "No answer")}</span>}</p>
               {q.comment ? <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm"><span className="font-bold">{L("Öğretmen yorumu: ", "Teacher’s comment: ")}</span>{q.comment}</p> : null}
             </li>
           ))}

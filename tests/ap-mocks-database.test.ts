@@ -406,3 +406,22 @@ test("reports: students per AP exam, teachers over their own mocks; teachers try
   await assert.rejects(mockForTeacherPreview(otherTeacher, mock.id));
   await assert.rejects(mockForTeacherPreview(student, mock.id));
 });
+
+test("choices can be pictures: graphs line up with their letters and reach every screen", async () => {
+  const [teacher, admin] = await Promise.all([account("TEACHER"), account("ADMIN")]);
+  const mock = await createMock(teacher, { subjectId: CALC, title: "Graphs", sections: [{ title: "S", directions: "", minutes: 5 }] });
+  const png = new Uint8Array(await sharp({ create: { width: 200, height: 100, channels: 3, background: "#cc3366" } }).png().toBuffer());
+  const [a, c] = [(await uploadImage(teacher, mock.id, { bytes: png, alt: "Graph A" })).id, (await uploadImage(teacher, mock.id, { bytes: png, alt: "Graph C" })).id];
+  // B is text only, D is blank and dropped; A and C are pictures without text.
+  await addQuestion(teacher, mock.id, { section: 0, type: "MCQ", prompt: "Which could be the graph of f?", choices: ["", "None of these", "", ""], choiceImageIds: [a, null, c, null], answerKey: "A" });
+  const q = (await mockForEditing(teacher, mock.id)).questions[0];
+  assert.deepEqual(q.choices, ["", "None of these", ""]);
+  assert.deepEqual(q.choiceImageIds, [a, null, c]);
+  const preview = await mockForTeacherPreview(teacher, mock.id);
+  assert.deepEqual(preview.questions[0][0].choiceImages?.map((i) => i?.alt ?? null), ["Graph A", null, "Graph C"]);
+  await assert.rejects(deleteImage(teacher, c), /used in the mock/, "a picture used on a choice cannot be deleted");
+  // Images from another mock are refused on choices too.
+  const other = await createMock(teacher, { subjectId: CALC, title: "Other", sections: [{ title: "S", directions: "", minutes: 5 }] });
+  await assert.rejects(addQuestion(teacher, other.id, { section: 0, type: "MCQ", prompt: "?", choices: ["x", ""], choiceImageIds: [null, a] }), /uploaded to this mock/);
+  void admin;
+});
