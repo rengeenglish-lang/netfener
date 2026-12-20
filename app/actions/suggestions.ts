@@ -11,7 +11,7 @@ export async function sendSuggestionAction(_prev: SuggestionState, formData: For
   const user = await getAuthContext();
   if (!user) return { status: "error", message: await localizeMessage("Oturumunuz sona erdi; lütfen yeniden giriş yapın.") };
   try {
-    await sendSuggestion(user, { body: String(formData.get("body") ?? ""), page: String(formData.get("page") ?? "") });
+    await sendSuggestion(user, { body: String(formData.get("suggestion") ?? ""), page: String(formData.get("page") ?? "") });
     return { status: "sent", message: await localizeMessage("Teşekkürler! Önerin Netfener’e ulaştı.") };
   } catch (e) {
     return { status: "error", message: await localizeMessage(e instanceof SuggestionError ? e.message : "Bir sorun oluştu. Lütfen tekrar deneyin.") };

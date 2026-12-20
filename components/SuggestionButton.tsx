@@ -40,7 +40,7 @@ export function SuggestionButton({ className = "dashboard-nav-item w-full" }: { 
           <p className="text-sm text-[color:var(--muted)]">{L("Bir fikir, eksik ya da sorun mu var? Yaz; doğrudan Netfener yönetimine ulaşır.", "An idea, something missing or a problem? Write it here; it goes straight to Netfener’s management.")}</p>
           <input type="hidden" name="page" value={pathname} />
           <label htmlFor="suggestion-body" className="sr-only">{L("Önerin", "Your suggestion")}</label>
-          <textarea id="suggestion-body" name="body" required minLength={5} maxLength={MAX} rows={6} className="auth-input w-full" placeholder={L("Önerin…", "Your suggestion…")} />
+          <textarea id="suggestion-body" name="suggestion" required minLength={5} maxLength={MAX} rows={6} className="auth-input w-full" placeholder={L("Önerin…", "Your suggestion…")} />
           {state.message ? <p role={state.status === "error" ? "alert" : "status"} className={`text-sm font-semibold ${state.status === "error" ? "text-red-700" : "text-emerald-700"}`}>{state.message}</p> : null}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => dialog.current?.close()} className="ghost-button">{L("Kapat", "Close")}</button>
