@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireStaff } from "@/server/auth/context";
+import { apViewer, requireApStaff } from "@/server/auth/context";
 import { db } from "@/server/db";
 import { listSubjects, materialsFor } from "@/server/services/ap.service";
 import { createMaterialAction, deleteMaterialAction, setMaterialFreeAction } from "@/app/actions/ap";
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminApMaterialsPage({ searchParams }: { searchParams: Promise<{ ok?: string; hata?: string }> }) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const user = await requireStaff();
+  const user = await apViewer(await requireApStaff());
   const { ok, hata } = await searchParams;
   const admin = user.role !== "TEACHER";
   const [{ items }, subjects, teachers] = await Promise.all([

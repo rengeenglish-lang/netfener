@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireAdministrator } from "@/server/auth/context";
+import { requireApAdmin } from "@/server/auth/context";
 import { listAccommodations } from "@/server/services/ap.service";
 import { setAccommodationAction } from "@/app/actions/ap";
 import { FlashMessage } from "@/components/ap/ApNotice";
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ApAccommodationsPage({ searchParams }: { searchParams: Promise<{ ok?: string; hata?: string }> }) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const user = await requireAdministrator();
+  const user = await requireApAdmin();
   const [{ ok, hata }, rows] = await Promise.all([searchParams, listAccommodations(user)]);
   return (
     <main lang={locale} className="space-y-6">

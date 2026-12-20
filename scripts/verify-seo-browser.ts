@@ -49,7 +49,7 @@ async function main() {
     data: {
       email,
       password: await hashPassword(password),
-      role: "ADMIN",
+      role: "SUPER_ADMIN",
       name: "SEO UI Test",
     },
   });

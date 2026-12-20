@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,7 +22,7 @@ export default async function TeacherApplicationPage({ searchParams }: { searchP
   const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
-  if (user.role === "TEACHER" || user.role === "ADMIN" || user.role === "SUPER_ADMIN") redirect("/admin/ap");
+  if (user.role === "TEACHER" || isAdmin(user.role)) redirect("/admin/ap");
   const [{ hata }, app, ap] = await Promise.all([searchParams, myTeacherApplication(user.id), listSubjects()]);
   const groups = teacherSubjectGroups(ap.map((s) => s.name));
   return (

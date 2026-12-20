@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/roles";
 import { after } from "next/server";
 import { cookies } from "next/headers";
 import { getAuthContext } from "@/server/auth/context";
@@ -9,7 +10,7 @@ import { getSiteUrl } from "@/server/env";
 export async function GET(request: Request) {
   const site = getSiteUrl().replace(/\/$/, "");
   const user = await getAuthContext();
-  if (user?.role !== "ADMIN") return Response.redirect(`${site}/sign-in`, 303);
+  if (!isAdmin(user?.role)) return Response.redirect(`${site}/sign-in`, 303);
   const url = new URL(request.url);
   const jar = await cookies();
   const expected = jar.get("nf_drive_state")?.value;

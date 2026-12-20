@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { requireStaff } from "@/server/auth/context";
+import { apViewer, requireApStaff } from "@/server/auth/context";
 import { listManagedMocks, teacherReport } from "@/server/services/ap.service";
 import { removeApExamAction } from "@/app/actions/ap";
 import { ApPracticeNotice } from "@/components/ap/ApNotice";
 import { mockStatusLabel } from "@/lib/ap";
 import { ApTour } from "@/components/ap/ApTour";
 import { teacherTour } from "@/lib/ap-tour";
+import { setApViewAction } from "@/app/actions/ap-view";
 import { getLocale } from "@/lib/i18n-server";
 import { tourAutoStart } from "@/server/services/ap-tour.service";
 import { t } from "@/lib/i18n";
@@ -20,12 +21,19 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminApMocksPage() {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const user = await requireStaff();
+  const user = await apViewer(await requireApStaff());
   const [mocks, report, autoTour] = await Promise.all([listManagedMocks(user), teacherReport(user), tourAutoStart(user.id).catch(() => false)]);
   const admin = user.role !== "TEACHER";
   const review = mocks.filter((m) => m.status === "REVIEW");
   return (
     <main lang={locale} className="space-y-6">
+      {user.canSwitchView ? (
+        <div role="group" aria-label={L("Görünüm", "View")} className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-bold">{L("Görünüm:", "View:")}</span>
+          <form action={setApViewAction.bind(null, "admin")}><button type="submit" aria-pressed={!user.teacherView} className={user.teacherView ? "ghost-button text-xs" : "primary-button text-xs"}>{L("Yönetici", "Admin")}</button></form>
+          <form action={setApViewAction.bind(null, "teacher")}><button type="submit" aria-pressed={user.teacherView} className={user.teacherView ? "primary-button text-xs" : "ghost-button text-xs"}>{L("Öğretmen", "Teacher")}</button></form>
+        </div>
+      ) : null}
       <section className="dashboard-panel">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -41,6 +49,8 @@ export default async function AdminApMocksPage() {
               <Link href="/admin/ap/sonuclar" className="ghost-button">{L("Sonuçlar", "Results")}</Link>
             </span>
             <Link href="/admin/ap/ogrenciler" data-tour="t-students" className="ghost-button">{L("Öğrenci ekle", "Add students")}</Link>
+            {admin ? <Link href="/admin/ap/ogretmenler" className="ghost-button">{L("AP öğretmenleri", "AP teachers")}</Link> : null}
+            {admin ? <Link href="/admin/ap/duyuru" className="ghost-button">{L("Duyuru gönder", "Send a notice")}</Link> : null}
             <Link href="/admin/ap/yeni" data-tour="t-new" className="primary-button inline-flex items-center gap-1.5"><Plus size={16} aria-hidden="true" /> {L("Yeni deneme", "New mock")}</Link>
           </div>
         </div>

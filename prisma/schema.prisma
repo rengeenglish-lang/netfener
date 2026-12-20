@@ -12,11 +12,14 @@ datasource db {
 // ENUMS
 // ====================================================================
 
+/// ADMIN is a Level 2 admin (everything except the owner tools); AP_ADMIN is a Level 3 admin (the AP
+/// section only); SUPER_ADMIN is the owner.
 enum UserRole {
   STUDENT
   TEACHER
   ADMIN
   SUPER_ADMIN
+  AP_ADMIN
 }
 
 enum ExamCode {
@@ -358,6 +361,8 @@ model User {
   /// Site language for emails and notifications ("tr" or "en"); follows the TR/EN switch.
   locale             String    @default("tr")
   role               UserRole  @default(STUDENT)
+  /// An admin who also teaches: their AP dashboard can switch to the teacher view.
+  alsoTeaches        Boolean   @default(false)
   image              String?
   isActive           Boolean   @default(true)
   /// Set when the user proved they own the address (verification link, password reset or Google).
@@ -479,6 +484,7 @@ model User {
 
   @@index([familyOwnerId])
   @@index([createdByTeacherId])
+  suggestions              Suggestion[]
   @@map("users")
 }
 
@@ -3392,4 +3398,22 @@ model PracticeDay {
 
   @@id([userId, day])
   @@map("practice_days")
+}
+
+/// "Suggestion to Netfener": any signed-in user can send one; the Super Admin reads them.
+model Suggestion {
+  id        String    @id @default(cuid())
+  userId    String
+  /// The sender's role when they wrote it.
+  role      UserRole
+  body      String
+  /// The page they were on, for context.
+  page      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("suggestions")
 }

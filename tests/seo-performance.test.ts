@@ -127,7 +127,7 @@ test("Search Console client signs a verifiable JWT, pages results, refuses parti
 test("snapshots import, replace, authorize and drive decay/quick-win reports", async () => {
   await db.seoSearchSnapshot.deleteMany({});
   const stamp = randomUUID();
-  const admin = await db.user.create({ data: { name: "Perf admin", email: `perf-${stamp}@example.test`, role: "ADMIN" } });
+  const admin = await db.user.create({ data: { name: "Perf admin", email: `perf-${stamp}@example.test`, role: "SUPER_ADMIN" } });
   const teacher = await db.user.create({ data: { name: "Perf teacher", email: `perf-t-${stamp}@example.test`, role: "TEACHER" } });
   const SITE = new URL(process.env.AUTH_URL!).origin;
   const header = "Top pages,Clicks,Impressions,CTR,Position\n";

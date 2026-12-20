@@ -13,6 +13,7 @@ export const MESSAGES_TR: Record<string, string> = {
   "Choose a CSV file.": "Bir CSV dosyası seçin.",
   "The file is larger than 1 MB.": "Dosya 1 MB’tan büyük.",
   "Moved back to draft.": "Taslağa geri alındı.",
+  "Sent back to the teacher.": "Öğretmene geri gönderildi.",
   "Sent for approval.": "Onaya gönderildi.",
   "Published.": "Yayınlandı.",
   "Archived.": "Arşivlendi.",

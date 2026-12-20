@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Download } from "lucide-react";
-import { requireStaff } from "@/server/auth/context";
+import { apViewer, requireApStaff } from "@/server/auth/context";
 import { apResults, listManagedMocks } from "@/server/services/ap.service";
 import { apResultsQuery, resultStats } from "@/lib/ap";
 import { t } from "@/lib/i18n";
@@ -21,7 +21,7 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 export default async function ApResultsPage({ searchParams }: { searchParams: Promise<Query> }) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const user = await requireStaff();
+  const user = await apViewer(await requireApStaff());
   const query = await searchParams;
   const when = whenIn(locale);
   const [mocks, rows] = await Promise.all([listManagedMocks(user), apResults(user, apResultsQuery(query))]);

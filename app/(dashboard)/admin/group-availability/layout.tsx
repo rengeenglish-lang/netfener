@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/roles";
 import { forbidden } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
 export default async function GroupAdminLayout({
@@ -6,6 +7,6 @@ export default async function GroupAdminLayout({
   children: React.ReactNode;
 }) {
   const user = await getAuthContext();
-  if (user?.role !== "ADMIN") forbidden();
+  if (!isAdmin(user?.role)) forbidden();
   return children;
 }

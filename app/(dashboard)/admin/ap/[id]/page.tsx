@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCheck } from "lucide-react";
 import { CsvDropzone } from "@/components/ap/CsvDropzone";
-import { requireStaff } from "@/server/auth/context";
+import { apViewer, requireApStaff } from "@/server/auth/context";
 import { listImages, listSubjects, mockForEditing } from "@/server/services/ap.service";
 import {
   addQuestionAction,
@@ -11,6 +11,7 @@ import {
   deleteQuestionAction,
   importCsvAction,
   markMultipleChoiceAction,
+  rejectMockAction,
   setMockStatusAction,
   updateMockAction,
   updateQuestionAction,
@@ -31,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function EditApMockPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; hata?: string }> }) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const user = await requireStaff();
+  const user = await apViewer(await requireApStaff());
   const [{ id }, { ok, hata }] = await Promise.all([params, searchParams]);
   const mock = await mockForEditing(user, id).catch(() => null);
   if (!mock) notFound();
@@ -58,12 +59,23 @@ export default async function EditApMockPage({ params, searchParams }: { params:
           <div className="flex flex-wrap gap-2">
             {mock.questions.length ? <Link href={`/ap/try/${mock.id}`} className="ghost-button text-xs">{L("Sınav aracında dene", "Try in the exam tool")}</Link> : null}
             {mock.status === "DRAFT" ? (admin ? status("PUBLISHED", L("Yayınla", "Publish"), true) : status("REVIEW", L("Onaya gönder", "Send for approval"), true)) : null}
-            {mock.status === "REVIEW" ? <>{admin ? status("PUBLISHED", L("Onayla ve yayınla", "Approve and publish"), true) : null}{status("DRAFT", L("Taslağa geri al", "Back to draft"))}</> : null}
+            {mock.status === "REVIEW" ? <>{admin ? status("PUBLISHED", L("Onayla ve yayınla", "Approve and publish"), true) : null}{admin && mock.ownerTeacherId !== user.id ? null : status("DRAFT", L("Taslağa geri al", "Back to draft"))}</> : null}
             {mock.status === "ARCHIVED" ? status("DRAFT", L("Arşivden geri al", "Restore from archive")) : status("ARCHIVED", L("Arşivle", "Archive"))}
           </div>
         </div>
       </section>
 
+      {mock.status === "REVIEW" && admin && mock.ownerTeacherId !== user.id ? (
+        <section className="dashboard-panel" aria-labelledby="reject">
+          <h2 id="reject" className="text-lg font-black">{L("Reddet ve öğretmene geri gönder", "Reject and send back to the teacher")}</h2>
+          <form action={rejectMockAction.bind(null, mock.id)} className="mt-3 space-y-2">
+            <label className="block text-sm font-bold">{L("Neden (öğretmen bildirimde görür)", "Reason (the teacher sees it in a notification)")}
+              <textarea name="reason" rows={3} maxLength={500} required className="mt-1 w-full rounded-lg border px-3 py-2 font-normal" />
+            </label>
+            <button type="submit" className="ghost-button border border-red-300 text-red-700">{L("Reddet", "Reject")}</button>
+          </form>
+        </section>
+      ) : null}
       <section className="dashboard-panel" aria-labelledby="mark-all">
         <h2 id="mark-all" className="text-lg font-black">{L("Değerlendir", "Mark")}</h2>
         <p className="mt-1 text-sm text-[color:var(--muted)]">

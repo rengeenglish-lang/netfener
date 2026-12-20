@@ -1,4 +1,5 @@
 "use server";
+import { isOwner } from "@/lib/roles";
 import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
@@ -10,7 +11,7 @@ export async function saveKeywordAction(
 ): Promise<KeywordState> {
   try {
     const actor = await getAuthContext();
-    if (actor?.role !== "ADMIN") throw new Error("Unauthorized");
+    if (!isOwner(actor?.role)) throw new Error("Unauthorized");
     const payload = String(form.get("payload") || "");
     if (payload.length > 10000) throw new Error("Invalid payload");
     const input = JSON.parse(payload);
@@ -43,7 +44,7 @@ export async function saveKeywordAction(
 export async function importKeywordsAction(_: KeywordState, form: FormData): Promise<KeywordState> {
   try {
     const actor = await getAuthContext();
-    if (actor?.role !== "ADMIN") throw new Error("Unauthorized");
+    if (!isOwner(actor?.role)) throw new Error("Unauthorized");
     const { created, skipped } = await importSeoKeywords(actor.id, String(form.get("keywords") || ""));
     revalidatePath("/admin/seo", "layout");
     const detail = skipped.slice(0, 5).map((s) => `satır ${s.line}: ${s.message}`).join("; ");

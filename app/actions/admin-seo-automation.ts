@@ -1,4 +1,5 @@
 "use server";
+import { isOwner } from "@/lib/roles";
 import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
@@ -7,7 +8,7 @@ import { cancelJob, queueArticleGeneration, retryJob, runOneJobNow } from "@/ser
 export type AutomationActionState = { ok: boolean; message: string };
 async function actor() {
   const a = await getAuthContext();
-  if (a?.role !== "ADMIN") throw new Error("Unauthorized");
+  if (!isOwner(a?.role)) throw new Error("Unauthorized");
   return a.id;
 }
 const KNOWN = ["Ayarlar başka", "İş yeniden", "Yalnızca sıradaki", "Çok sık", "Başka bir SEO", "Otomasyon acil", "Yalnızca mevcut", "Yalnızca taslağı"];

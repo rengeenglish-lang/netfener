@@ -1,4 +1,5 @@
 import "server-only";
+import { isOwner } from "@/lib/roles";
 import { createHash } from "node:crypto";
 import { cache } from "react";
 import { z } from "zod";
@@ -11,7 +12,7 @@ import { LEGAL_CONTENT_KEY, initialLegalBundle, resolveLegalDocuments, validateL
 
 async function requireAdmin(actorId: string, client: TransactionClient = db) {
   const user = await client.user.findUnique({ where: { id: actorId }, select: { role: true, isActive: true } });
-  if (!user?.isActive || user.role !== "ADMIN") throw new Error("Bu işlem için yönetici yetkisi gerekiyor.");
+  if (!user?.isActive || !isOwner(user.role)) throw new Error("Bu işlem için yönetici yetkisi gerekiyor.");
 }
 async function readBundle(client: TransactionClient = db): Promise<LegalBundle> {
   const row = await client.appSetting.findUnique({ where: { key: LEGAL_CONTENT_KEY } });

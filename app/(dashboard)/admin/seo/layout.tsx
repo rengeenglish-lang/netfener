@@ -1,3 +1,4 @@
+import { isOwner } from "@/lib/roles";
 import { forbidden, redirect } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
 import { SeoNav } from "@/components/admin/seo/SeoNav";
@@ -18,7 +19,7 @@ export default async function SeoLayout({
   const L = (tr: string, en: string) => t(locale, tr, en);
   const actor = await getAuthContext();
   if (!actor) redirect("/sign-in");
-  if (actor.role !== "ADMIN") forbidden();
+  if (!isOwner(actor.role)) forbidden();
   const automation = await readAutomation();
   return (
     <div className="space-y-6">

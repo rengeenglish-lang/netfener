@@ -220,6 +220,11 @@ export async function updateMockAction(mockId: string, formData: FormData) {
   await onMock(mockId, "Saved.", (user) => updateMock(user, mockId, mockInput(formData)));
 }
 
+/** An admin sends a mock awaiting approval back to its teacher, with a reason they will see. */
+export async function rejectMockAction(mockId: string, formData: FormData) {
+  await onMock(mockId, "Sent back to the teacher.", (user) => setMockStatus(user, mockId, "DRAFT", str(formData, "reason")));
+}
+
 export async function setMockStatusAction(mockId: string, status: ApMockStatus) {
   const text: Record<ApMockStatus, string> = { DRAFT: "Moved back to draft.", REVIEW: "Sent for approval.", PUBLISHED: "Published.", ARCHIVED: "Archived." };
   await onMock(mockId, text[status], (user) => setMockStatus(user, mockId, status));

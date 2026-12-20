@@ -1,4 +1,5 @@
 "use server";
+import { isAdmin } from "@/lib/roles";
 
 import { revalidatePath } from "next/cache";
 import { forbidden } from "next/navigation";
@@ -8,7 +9,7 @@ import { markOrderPaid, markOrderCancelled, markOrderRefunded } from "@/server/s
 /** Payment decisions (approve, cancel, refund) are administrator-only; teachers can't move money. */
 async function requireAdministrator() {
   const user = await getAuthContext();
-  if (!user || (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN")) forbidden();
+  if (!user || (!isAdmin(user.role))) forbidden();
   return user;
 }
 

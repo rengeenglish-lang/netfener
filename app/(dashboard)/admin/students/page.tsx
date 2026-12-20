@@ -1,4 +1,5 @@
 import { countryName } from "@/lib/geo";
+import { isAdmin } from "@/lib/roles";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { listStudentsForAdmin } from "@/server/services/admin-students.service";
@@ -17,7 +18,7 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
   const L = (tr: string, en: string) => t(locale, tr, en);
   const { q } = await searchParams;
   const [students, viewer] = await Promise.all([listStudentsForAdmin(q), getAuthContext()]);
-  const isAdministrator = viewer?.role === "ADMIN" || viewer?.role === "SUPER_ADMIN";
+  const isAdministrator = isAdmin(viewer?.role);
   const lastSeen = isAdministrator && students.length
     ? new Map((await db.userVisit.groupBy({ by: ["userId"], where: { userId: { in: students.map((student) => student.id) } }, _max: { lastSeen: true } })).map((row) => [row.userId, row._max.lastSeen]))
     : new Map<string, Date | null>();

@@ -67,6 +67,8 @@ export async function countExamPractice(exam: SubsiteExam) {
 /** Where a student lands after signing in: their active exam's subsite, or the dashboard to pick one. */
 /** Staff land in the admin panel; teachers who teach AP exams go straight to their AP area. */
 export async function staffLandingPath(user: { id: string; role: string }) {
+  // Level 3 admins run the AP section only: their home is the AP admin dashboard.
+  if (user.role === "AP_ADMIN") return "/admin/ap";
   if (user.role === "TEACHER" && (await db.userApExam.findFirst({ where: { userId: user.id }, select: { userId: true } }))) return "/admin/ap";
   return "/admin";
 }

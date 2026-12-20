@@ -1,4 +1,5 @@
 "use server";
+import { isAdmin } from "@/lib/roles";
 import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
@@ -10,7 +11,7 @@ export type InvoiceActionState = { status: "idle" | "error" | "success"; message
 
 async function requireAdmin() {
   const actor = await getAuthContext();
-  return actor?.role === "ADMIN" ? actor : null;
+  return isAdmin(actor?.role) ? actor : null;
 }
 
 const text = (formData: FormData, name: string, max = 300) => String(formData.get(name) ?? "").trim().slice(0, max);

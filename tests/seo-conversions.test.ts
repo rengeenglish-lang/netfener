@@ -47,7 +47,7 @@ const req = (body: unknown, headers: Record<string, string> = {}) =>
 
 test("view counter is aggregate-only, honors privacy signals and ignores bots and non-public posts", async () => {
   const stamp = randomUUID();
-  const author = await db.user.create({ data: { name: "View author", email: `view-${stamp}@example.test`, role: "ADMIN" } });
+  const author = await db.user.create({ data: { name: "View author", email: `view-${stamp}@example.test`, role: "SUPER_ADMIN" } });
   const live = await db.blogPost.create({ data: { title: "Live", slug: `live-${stamp}`, excerpt: "", content: "", authorId: author.id, status: "PUBLISHED", publishedAt: new Date() } });
   const draft = await db.blogPost.create({ data: { title: "Draft", slug: `draft-${stamp}`, excerpt: "", content: "", authorId: author.id } });
   try {
@@ -74,7 +74,7 @@ test("view counter is aggregate-only, honors privacy signals and ignores bots an
 
 test("attribution is first-touch and the report ties registrations, practice and revenue to the article", async () => {
   const stamp = randomUUID();
-  const admin = await db.user.create({ data: { name: "Conv admin", email: `conv-${stamp}@example.test`, role: "ADMIN" } });
+  const admin = await db.user.create({ data: { name: "Conv admin", email: `conv-${stamp}@example.test`, role: "SUPER_ADMIN" } });
   const teacher = await db.user.create({ data: { name: "Conv teacher", email: `conv-t-${stamp}@example.test`, role: "TEACHER" } });
   const buyer = await db.user.create({ data: { name: "Buyer", email: `buyer-${stamp}@example.test` } });
   const reader = await db.user.create({ data: { name: "Reader", email: `reader-${stamp}@example.test` } });

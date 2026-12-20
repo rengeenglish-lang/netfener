@@ -60,6 +60,7 @@ import { Logo } from "@/components/brand/Logo";
 import { StudentSidebar, type StudentSidebarInfo } from "@/components/dashboard/StudentSidebar";
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { SuggestionButton } from "@/components/SuggestionButton";
 
 const defaultStudentInfo = (en: boolean): StudentSidebarInfo => ({
   firstName: null,
@@ -67,7 +68,7 @@ const defaultStudentInfo = (en: boolean): StudentSidebarInfo => ({
   steps: [],
 });
 
-type Role = "STUDENT" | "TEACHER" | "ADMIN" | "SUPER_ADMIN";
+type Role = "STUDENT" | "TEACHER" | "ADMIN" | "SUPER_ADMIN" | "AP_ADMIN";
 
 const NOTIFICATIONS_HREF = "/dashboard/notifications";
 /** Admin pages grouped by job; `adminOnly` pages are hidden from teachers. */
@@ -81,6 +82,10 @@ const STAFF_EN: Record<string, string> = {
   "/admin/ap/sonuclar": "AP results",
   "/admin/ap/materyaller": "AP materials",
   "/admin/ap/accommodations": "AP accommodations",
+  "/admin/ap/ogretmenler": "AP teachers",
+  "/admin/ap/duyuru": "AP notices",
+  "/admin/yoneticiler": "Admins",
+  "/admin/oneriler": "Suggestions",
   GENEL: "GENERAL", "ÖĞRENCİLER": "STUDENTS", "KOÇLUK VE CANLI DERS": "COACHING AND LIVE LESSONS", "İÇERİK": "CONTENT", "SATIŞ": "SALES", PAZARLAMA: "MARKETING", AYARLAR: "SETTINGS",
   "/admin": "Overview", "/admin/analitik": "Analytics", [NOTIFICATIONS_HREF]: "Notifications", "/admin/students": "Students", "/admin/ogretmen-basvurulari": "Teacher applications",
   "/admin/mesajlar": "Student messages", "/admin/leads": "Incoming requests", "/admin/yorumlar": "Student reviews", "/admin/submissions": "Mock marking", "/admin/ielts-speaking": "IELTS Speaking marking",
@@ -90,7 +95,7 @@ const STAFF_EN: Record<string, string> = {
   "/admin/testimonials": "Testimonials", "/admin/settings": "Payment settings", "/admin/legal": "Legal documents",
 };
 
-const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon: LucideIcon; adminOnly?: boolean; external?: boolean }[] }[] = [
+const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon: LucideIcon; adminOnly?: boolean; ownerOnly?: boolean; external?: boolean }[] }[] = [
   {
     label: "GENEL",
     items: [
@@ -121,6 +126,8 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
       { href: "/admin/ap/sonuclar", label: "AP sonuçları", icon: BarChart3 },
       { href: "/admin/ap/materyaller", label: "AP materyalleri", icon: BookOpen },
       { href: "/admin/ap/accommodations", label: "AP düzenlemeleri", icon: Users, adminOnly: true },
+      { href: "/admin/ap/ogretmenler", label: "AP öğretmenleri", icon: UserRound, adminOnly: true },
+      { href: "/admin/ap/duyuru", label: "AP duyuruları", icon: Bell, adminOnly: true },
     ],
   },
   {
@@ -156,7 +163,7 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
     label: "PAZARLAMA",
     items: [
       { href: "/admin/blog", label: "Blog", icon: Newspaper },
-      { href: "/admin/seo", label: "SEO Autopilot", icon: Search, adminOnly: true },
+      { href: "/admin/seo", label: "SEO Autopilot", icon: Search, ownerOnly: true },
       { href: "/admin/testimonials", label: "Katılımcı görüşleri", icon: Quote },
       // HubSpot refuses to load inside another site's frame, so it opens in a new tab.
       { href: "https://app.hubspot.com/", label: "HubSpot", icon: ExternalLink, adminOnly: true, external: true },
@@ -165,8 +172,10 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
   {
     label: "AYARLAR",
     items: [
-      { href: "/admin/settings", label: "Ödeme ayarları", icon: Settings },
-      { href: "/admin/legal", label: "Hukuki belgeler", icon: Scale, adminOnly: true },
+      { href: "/admin/settings", label: "Ödeme ayarları", icon: Settings, ownerOnly: true },
+      { href: "/admin/legal", label: "Hukuki belgeler", icon: Scale, ownerOnly: true },
+      { href: "/admin/yoneticiler", label: "Yöneticiler", icon: Users, ownerOnly: true },
+      { href: "/admin/oneriler", label: "Öneriler", icon: MessageCircle, ownerOnly: true },
     ],
   },
 ];
@@ -197,7 +206,7 @@ function SidebarContent({
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const pathname = usePathname();
-  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
+  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN" || role === "AP_ADMIN";
   // AP-only students, and students on AP pages, see the AP track in English.
   const apOnly = Boolean(studentInfo.apOnly) || (role === "STUDENT" && (pathname === "/dashboard/ap" || pathname.startsWith("/dashboard/ap/")));
   // Staff groups start open; a group holding the current page cannot be collapsed.
@@ -218,17 +227,21 @@ function SidebarContent({
   return (
     <>
       <Link
-        href={isAdmin ? "/admin" : apOnly ? "/dashboard/ap" : "/dashboard"}
+        href={role === "AP_ADMIN" ? "/admin/ap" : isAdmin ? "/admin" : apOnly ? "/dashboard/ap" : "/dashboard"}
         onClick={onNavigate}
         className="mb-7 flex items-center gap-3 px-3 py-2 text-white"
       >
-        <span lang={apOnly ? "en" : undefined}><Logo size={40} tone="dark" subtitle={isAdmin ? L("Yönetim paneli", "Admin panel") : apOnly ? "AP practice" : L("Öğrenme alanınız", "Your study space")} /></span>
+        <span><Logo size={40} tone="dark" subtitle={isAdmin ? L("Yönetim paneli", "Admin panel") : apOnly ? L("AP çalışması", "AP practice") : L("Öğrenme alanınız", "Your study space")} /></span>
       </Link>
       {isAdmin ? null : <StudentSidebar examFamily={examFamily} unreadCount={unreadCount} info={studentInfo} onNavigate={onNavigate} />}
       <nav aria-label={L("Yönetim menüsü", "Admin menu")} className={isAdmin ? "space-y-4" : "mt-4 space-y-3"}>
         {role !== "STUDENT"
           ? STAFF_GROUPS.map((group) => {
-              const items = group.items.filter((item) => role === "ADMIN" || role === "SUPER_ADMIN" || !item.adminOnly);
+              // Level 3 admins see the AP section only; owner tools are for the Super Admin.
+              if (role === "AP_ADMIN" && group.label !== "AP DENEMELERİ") return null;
+              const items = group.items.filter((item) =>
+                item.ownerOnly ? role === "SUPER_ADMIN" : role === "ADMIN" || role === "SUPER_ADMIN" || role === "AP_ADMIN" || !item.adminOnly,
+              );
               if (!items.length) return null;
               const hasActive = items.some((item) => active(item.href));
               const open = hasActive || !closedGroups.has(group.label);
@@ -273,13 +286,16 @@ function SidebarContent({
             })
           : null}
       </nav>
+      <div className="mt-auto pt-8">
+        <SuggestionButton />
+      </div>
       <form
         action={signOutAction}
-        className="mt-auto border-t border-white/15 pt-5 mt-8"
+        className="mt-3 border-t border-white/15 pt-5"
       >
         <button type="submit" className="dashboard-nav-item w-full">
           <LogOut size={18} aria-hidden="true" />
-          {apOnly ? "Sign out" : L("Çıkış yap", "Sign out")}
+          {L("Çıkış yap", "Sign out")}
         </button>
       </form>
     </>
@@ -304,7 +320,7 @@ export function DashboardShell({
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const close = () => dialog.current?.close();
-  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
+  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN" || role === "AP_ADMIN";
   const menuLabel = isAdmin ? L("Yönetim menüsü", "Admin menu") : L("Öğrenci menüsü", "Student menu");
   const pathname = usePathname();
   // Exam screens are full screen: the runner renders on its own, without the sidebar or menu.

@@ -1,3 +1,4 @@
+import { isOwner } from "@/lib/roles";
 import { LinkPlanForm } from "@/components/admin/seo/SeoPlanningForms";
 import { getPlanningChoices } from "@/server/services/seo/planning.service";
 import { SeoIntelligence } from "@/components/admin/seo/SeoIntelligence";
@@ -32,7 +33,7 @@ export default async function SeoArticlePage({
   const L = (tr: string, en: string) => t(locale, tr, en);
   const when = whenIn(locale);
   const actor = await getAuthContext();
-  if (actor?.role !== "ADMIN") forbidden();
+  if (!isOwner(actor?.role)) forbidden();
   const { id } = await params;
   const item = await getSeoDraft(actor.id, id);
   if (!item) notFound();

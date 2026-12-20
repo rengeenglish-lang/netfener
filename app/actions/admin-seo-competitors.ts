@@ -1,4 +1,5 @@
 "use server";
+import { isOwner } from "@/lib/roles";
 import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
@@ -15,7 +16,7 @@ export type CompetitorState = { ok: boolean; message: string };
 export async function competitorAction(_: CompetitorState, form: FormData): Promise<CompetitorState> {
   try {
     const a = await getAuthContext();
-    if (a?.role !== "ADMIN") throw new Error("Unauthorized");
+    if (!isOwner(a?.role)) throw new Error("Unauthorized");
     const mode = String(form.get("mode"));
     const text = String(form.get("text") || "");
     if (text.length > 120_000) throw new CompetitorError("Metin çok uzun.");

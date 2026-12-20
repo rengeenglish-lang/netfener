@@ -1,3 +1,4 @@
+import { isOwner } from "@/lib/roles";
 import Link from "next/link";
 import { forbidden, notFound, redirect } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
@@ -14,7 +15,7 @@ export default async function AdminLegalPage({ searchParams }: { searchParams: P
   const L = (tr: string, en: string) => t(locale, tr, en);
   const actor = await getAuthContext();
   if (!actor) redirect("/sign-in");
-  if (actor.role !== "ADMIN") forbidden();
+  if (!isOwner(actor.role)) forbidden();
   const { bundle, documents, history } = await getLegalEditor(actor.id);
   const target = (await searchParams).document ?? "mesafeli-satis-sozlesmesi";
   if (target !== "checkout" && !Object.hasOwn(documents, target)) notFound();

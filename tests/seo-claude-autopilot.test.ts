@@ -229,7 +229,7 @@ const fake = (pkg: (kw: string) => unknown) => {
 
 before(async () => {
   for (const k of KEYS) saved[k] = (await db.appSetting.findUnique({ where: { key: k } }))?.value ?? null;
-  admin = await db.user.create({ data: { name: "Autopilot admin", email: `ap-${stamp}@example.test`, role: "ADMIN" } });
+  admin = await db.user.create({ data: { name: "Autopilot admin", email: `ap-${stamp}@example.test`, role: "SUPER_ADMIN" } });
 });
 after(async () => {
   for (const [key, value] of Object.entries(saved)) {

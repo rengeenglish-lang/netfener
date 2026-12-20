@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireStaff } from "@/server/auth/context";
+import { apViewer, requireApStaff } from "@/server/auth/context";
 import { attemptForMarking } from "@/server/services/ap.service";
 import { markQuestionAction } from "@/app/actions/ap";
 import { FlashMessage } from "@/components/ap/ApNotice";
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ApMarkAttemptPage({ params, searchParams }: { params: Promise<{ attemptId: string }>; searchParams: Promise<{ ok?: string; hata?: string }> }) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const user = await requireStaff();
+  const user = await apViewer(await requireApStaff());
   const [{ attemptId }, { ok, hata }] = await Promise.all([params, searchParams]);
   const attempt = await attemptForMarking(user, attemptId).catch(() => null);
   if (!attempt) notFound();
