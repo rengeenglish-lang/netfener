@@ -11,7 +11,6 @@ import {
   ShoppingBag,
   Calculator,
   HelpCircle,
-  LogOut,
   Menu,
   X,
   Settings,
@@ -54,9 +53,8 @@ import {
   Wallet,
   GraduationCap,
 ExternalLink } from "lucide-react";
-import { signOutAction } from "@/app/actions/sign-out";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
-import { Logo } from "@/components/brand/Logo";
+import { LogoMark } from "@/components/brand/Logo";
 import { StudentSidebar, type StudentSidebarInfo } from "@/components/dashboard/StudentSidebar";
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -75,7 +73,7 @@ const NOTIFICATIONS_HREF = "/dashboard/notifications";
 /** English labels for the staff menu, keyed by group label and by link. */
 const STAFF_EN: Record<string, string> = {
   "AP DENEMELERİ": "AP MOCKS",
-  "/admin/ap": "My AP exams & mocks",
+  "/admin/ap": "AP mocks",
   "/ap": "Add AP exams",
   "/admin/ap/ogrenciler": "AP students",
   "/admin/ap/degerlendirme": "AP marking queue",
@@ -85,14 +83,14 @@ const STAFF_EN: Record<string, string> = {
   "/admin/ap/ogretmenler": "AP teachers",
   "/admin/ap/duyuru": "AP notices",
   "/admin/yoneticiler": "Admins",
-  "/admin/oneriler": "Suggestions",
+  "/admin/oneriler": "Suggestion box", "GELEN KUTUSU": "INBOX", "DEĞERLENDİRME": "MARKING",
   GENEL: "GENERAL", "ÖĞRENCİLER": "STUDENTS", "KOÇLUK VE CANLI DERS": "COACHING AND LIVE LESSONS", "İÇERİK": "CONTENT", "SATIŞ": "SALES", PAZARLAMA: "MARKETING", AYARLAR: "SETTINGS",
   "/admin": "Overview", "/admin/analitik": "Analytics", [NOTIFICATIONS_HREF]: "Notifications", "/admin/students": "Students", "/admin/ogretmen-basvurulari": "Teacher applications",
-  "/admin/mesajlar": "Student messages", "/admin/leads": "Incoming requests", "/admin/yorumlar": "Student reviews", "/admin/submissions": "Mock marking", "/admin/ielts-speaking": "IELTS Speaking marking",
-  "/admin/kocluk/oneriler": "Coaching suggestions", "/admin/group-availability": "Group availability", "/admin/konu-anlatim": "Topic lessons", "/admin/diagnostik/konular": "Placement: topics",
-  "/admin/diagnostik/sorular": "Placement: questions", "/admin/diagnostik/degerlendirmeler": "Placement: results", "/admin/kaynaklar": "Resources", "/admin/curricula": "250-hour programmes",
+  "/admin/mesajlar": "Student messages", "/admin/leads": "Contact form requests", "/admin/yorumlar": "Site reviews (to approve)", "/admin/submissions": "Mock writing/speaking marking", "/admin/ielts-speaking": "IELTS Speaking marking",
+  "/admin/kocluk/oneriler": "Coaching feedback", "/admin/group-availability": "Group availability", "/admin/konu-anlatim": "Topic lessons", "/admin/diagnostik/konular": "Placement: topics",
+  "/admin/diagnostik/sorular": "Placement: questions", "/admin/diagnostik/degerlendirmeler": "Placement results", "/admin/kaynaklar": "Resources", "/admin/curricula": "250-hour programmes",
   "/admin/orders": "Orders", "/admin/commerce": "Membership sales", "/admin/products": "Products", "/admin/coupons": "Coupons", "/admin/faturalar": "Invoices",
-  "/admin/testimonials": "Testimonials", "/admin/settings": "Payment settings", "/admin/legal": "Legal documents",
+  "/admin/testimonials": "Testimonials (published quotes)", "/admin/settings": "Payment settings", "/admin/legal": "Legal documents",
 };
 
 const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon: LucideIcon; adminOnly?: boolean; ownerOnly?: boolean; external?: boolean }[] }[] = [
@@ -109,17 +107,32 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
     items: [
       { href: "/admin/students", label: "Öğrenciler", icon: Users },
       { href: "/admin/ogretmen-basvurulari", label: "Öğretmen başvuruları", icon: UserRound, adminOnly: true },
+    ],
+  },
+  // Everything that arrives from people, in one place, each named by where it comes from.
+  {
+    label: "GELEN KUTUSU",
+    items: [
       { href: "/admin/mesajlar", label: "Öğrenci mesajları", icon: MessageCircle },
-      { href: "/admin/leads", label: "Gelen talepler", icon: Inbox },
-      { href: "/admin/yorumlar", label: "Öğrenci yorumları", icon: Star, adminOnly: true },
-      { href: "/admin/submissions", label: "Deneme değerlendirmeleri", icon: FileCheck2 },
-      { href: "/admin/ielts-speaking", label: "IELTS Speaking değerlendirmeleri", icon: Mic2 },
+      { href: "/admin/leads", label: "İletişim formu talepleri", icon: Inbox },
+      { href: "/admin/yorumlar", label: "Site yorumları (onay)", icon: Star, adminOnly: true },
+      { href: "/admin/kocluk/oneriler", label: "Koçluk geri bildirimleri", icon: Sparkles, adminOnly: true },
+      { href: "/admin/oneriler", label: "Öneri kutusu", icon: MessageCircle, ownerOnly: true },
+    ],
+  },
+  // Every queue of answers waiting for a teacher's mark (AP's own queue stays in the AP group).
+  {
+    label: "DEĞERLENDİRME",
+    items: [
+      { href: "/admin/submissions", label: "Deneme yazılı/konuşma değerlendirme", icon: FileCheck2 },
+      { href: "/admin/ielts-speaking", label: "IELTS Speaking değerlendirme", icon: Mic2 },
+      { href: "/admin/diagnostik/degerlendirmeler", label: "Seviye tespit sonuçları", icon: ClipboardList },
     ],
   },
   {
     label: "AP DENEMELERİ",
     items: [
-      { href: "/admin/ap", label: "AP sınavlarım ve denemelerim", icon: ClipboardCheck },
+      { href: "/admin/ap", label: "AP denemeleri", icon: ClipboardCheck },
       { href: "/ap", label: "AP sınavı ekle", icon: Plus },
       { href: "/admin/ap/ogrenciler", label: "AP öğrencileri", icon: Users },
       { href: "/admin/ap/degerlendirme", label: "AP değerlendirme sırası", icon: FileCheck2 },
@@ -133,7 +146,6 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
   {
     label: "KOÇLUK VE CANLI DERS",
     items: [
-      { href: "/admin/kocluk/oneriler", label: "Gelen koçluk önerileri", icon: Sparkles, adminOnly: true },
       { href: "/admin/speaking-club", label: "Speaking Club", icon: Mic2, adminOnly: true },
       { href: "/admin/group-availability", label: "Grup uygunluğu", icon: CalendarDays, adminOnly: true },
     ],
@@ -144,7 +156,6 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
       { href: "/admin/konu-anlatim", label: "Konu anlatımı", icon: Library },
       { href: "/admin/diagnostik/konular", label: "Seviye tespit: konular", icon: ClipboardCheck },
       { href: "/admin/diagnostik/sorular", label: "Seviye tespit: sorular", icon: ListChecks },
-      { href: "/admin/diagnostik/degerlendirmeler", label: "Seviye tespit: sonuçlar", icon: ClipboardList },
       { href: "/admin/kaynaklar", label: "Kaynaklar", icon: BookOpen },
       { href: "/admin/curricula", label: "250 saatlik programlar", icon: GraduationCap, adminOnly: true },
     ],
@@ -154,8 +165,8 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
     items: [
       { href: "/admin/orders", label: "Siparişler", icon: ShoppingBag, adminOnly: true },
       { href: "/admin/commerce", label: "Üyelik satışları", icon: Wallet, adminOnly: true },
-      { href: "/admin/products", label: "Ürünler", icon: Package },
-      { href: "/admin/coupons", label: "Kuponlar", icon: TicketPercent },
+      { href: "/admin/products", label: "Ürünler", icon: Package, adminOnly: true },
+      { href: "/admin/coupons", label: "Kuponlar", icon: TicketPercent, adminOnly: true },
       { href: "/admin/faturalar", label: "Faturalar", icon: FileText, adminOnly: true },
     ],
   },
@@ -164,7 +175,7 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
     items: [
       { href: "/admin/blog", label: "Blog", icon: Newspaper },
       { href: "/admin/seo", label: "SEO Autopilot", icon: Search, ownerOnly: true },
-      { href: "/admin/testimonials", label: "Katılımcı görüşleri", icon: Quote },
+      { href: "/admin/testimonials", label: "Referanslar (katılımcı görüşleri)", icon: Quote, adminOnly: true },
       // HubSpot refuses to load inside another site's frame, so it opens in a new tab.
       { href: "https://app.hubspot.com/", label: "HubSpot", icon: ExternalLink, adminOnly: true, external: true },
     ],
@@ -175,7 +186,6 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
       { href: "/admin/settings", label: "Ödeme ayarları", icon: Settings, ownerOnly: true },
       { href: "/admin/legal", label: "Hukuki belgeler", icon: Scale, ownerOnly: true },
       { href: "/admin/yoneticiler", label: "Yöneticiler", icon: Users, ownerOnly: true },
-      { href: "/admin/oneriler", label: "Öneriler", icon: MessageCircle, ownerOnly: true },
     ],
   },
 ];
@@ -227,15 +237,22 @@ function SidebarContent({
   return (
     <>
       <Link
-        href={role === "AP_ADMIN" ? "/admin/ap" : isAdmin ? "/admin" : apOnly ? "/dashboard/ap" : "/dashboard"}
+        href={role === "AP_ADMIN" ? "/admin/ap" : isAdmin || role === "TEACHER" ? "/admin" : apOnly ? "/dashboard/ap" : "/dashboard"}
         onClick={onNavigate}
         className="mb-7 flex items-center gap-3 px-3 py-2 text-white"
       >
-        <span><Logo size={40} tone="dark" subtitle={role === "SUPER_ADMIN" ? L("Süper yönetici paneli", "Super admin panel") : role === "AP_ADMIN" ? L("AP yönetim paneli", "AP admin panel") : isAdmin ? L("Yönetim paneli", "Admin panel") : apOnly ? L("AP çalışması", "AP practice") : L("Öğrenme alanınız", "Your study space")} /></span>
+        {/* The site header already carries the Netfener logo; the sidebar names the panel you are in. */}
+        <span className="flex items-center gap-2 text-sm font-black uppercase tracking-[.14em] text-white"><LogoMark size={26} tone="dark" />{role === "SUPER_ADMIN" ? L("Süper yönetici paneli", "Super admin panel") : role === "AP_ADMIN" ? L("AP yönetim paneli", "AP admin panel") : isAdmin ? L("Yönetim paneli", "Admin panel") : role === "TEACHER" ? L("Öğretmen paneli", "Teacher panel") : apOnly ? L("AP çalışması", "AP practice") : L("Öğrenme alanınız", "Your study space")}</span>
       </Link>
       {/* Up top and in bright yellow so everyone sees it, not tucked away above Sign out. */}
       <SuggestionButton className="mb-6 flex w-full items-center gap-2.5 rounded-xl bg-amber-300 px-3 py-2.5 text-left text-sm font-black text-[#1f2937] shadow-[0_8px_20px_rgba(0,0,0,.18)] transition hover:-translate-y-0.5 hover:bg-amber-200 focus-ring" />
-      {isAdmin ? null : <StudentSidebar examFamily={examFamily} unreadCount={unreadCount} info={studentInfo} onNavigate={onNavigate} />}
+      {isAdmin ? null : role === "TEACHER" ? (
+        // A teacher's own study area is folded away so the teaching tools come first.
+        <details className="mb-2 rounded-xl border border-white/15 px-2 py-1.5" open={pathname.startsWith("/dashboard") && pathname !== "/dashboard/notifications"}>
+          <summary className="cursor-pointer px-1 py-1 text-[11px] font-bold uppercase tracking-widest text-white/75">{L("Kendi çalışmam", "My own study")}</summary>
+          <div className="mt-2"><StudentSidebar examFamily={examFamily} unreadCount={unreadCount} info={studentInfo} onNavigate={onNavigate} /></div>
+        </details>
+      ) : <StudentSidebar examFamily={examFamily} unreadCount={unreadCount} info={studentInfo} onNavigate={onNavigate} />}
       <nav aria-label={L("Yönetim menüsü", "Admin menu")} className={isAdmin ? "space-y-4" : "mt-4 space-y-3"}>
         {role !== "STUDENT"
           ? STAFF_GROUPS.map((group) => {
@@ -288,15 +305,8 @@ function SidebarContent({
             })
           : null}
       </nav>
-      <form
-        action={signOutAction}
-        className="mt-auto border-t border-white/15 pt-5"
-      >
-        <button type="submit" className="dashboard-nav-item w-full">
-          <LogOut size={18} aria-hidden="true" />
-          {L("Çıkış yap", "Sign out")}
-        </button>
-      </form>
+      {/* Signing out is in the site header (and its phone menu), so the sidebar has no second button. */}
+      <div className="mt-auto" />
     </>
   );
 }

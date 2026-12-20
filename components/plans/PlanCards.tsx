@@ -98,6 +98,9 @@ export async function PlanCards({
             <div className="flex items-center gap-2 pr-12">
               {tier === "UZMAN" ? <Crown size={20} className="text-amber-500" aria-hidden="true" /> : null}
               <h3 className="text-2xl font-black">{plans.names[tier]}</h3>
+              {/* Says which of the paid plans is the bigger one, so "Pro" vs "Premium" is never a guess. */}
+              {tier === "CIRAK" ? <span className="rounded-full bg-[color:var(--canvas)] px-2 py-0.5 text-[11px] font-bold text-[color:var(--muted)]">{L("Orta paket", "Middle plan")}</span> : null}
+              {tier === "UZMAN" ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">{L("En kapsamlı", "Most complete")}</span> : null}
             </div>
             <p className="mt-1 text-sm text-[color:var(--muted)]">{copy.tagline}</p>
             <div className="mt-5">
@@ -152,7 +155,7 @@ export async function FamilyPlanCard({ products, activeUntil, favoriteIds = new 
       <div className="absolute right-4 top-4"><FavoriteButton productId={product.id} initial={favoriteIds.has(product.id)} title="Gold" /></div>
       <div className="flex items-center gap-2 pr-12">
         <Users size={20} className="text-amber-600" aria-hidden="true" />
-        <h3 className="text-2xl font-black">Gold</h3>
+        <h3 className="text-2xl font-black">Gold <span className="text-base font-bold text-[color:var(--muted)]">{L("(Aile)", "(Family)")}</span></h3>
       </div>
       <p className="mt-1 text-sm text-[color:var(--muted)]">{plans.family.tagline}</p>
       <div className="mt-5">

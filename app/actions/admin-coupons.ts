@@ -3,7 +3,7 @@ import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireStaff } from "@/server/auth/context";
+import { requireAdministrator } from "@/server/auth/context";
 import { createCoupon, updateCoupon, deleteCoupon } from "@/server/services/coupons.service";
 import type { AdminFormState } from "@/app/actions/admin-testimonials";
 import { errorText } from "@/lib/form-error";
@@ -17,7 +17,7 @@ function formDataToObject(formData: FormData) {
 }
 
 export async function createCouponAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
-  await requireStaff();
+  await requireAdministrator();
   try {
     await createCoupon(formDataToObject(formData));
   } catch (error) {
@@ -28,7 +28,7 @@ export async function createCouponAction(_prev: AdminFormState, formData: FormDa
 }
 
 export async function updateCouponAction(id: string, _prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
-  await requireStaff();
+  await requireAdministrator();
   try {
     await updateCoupon(id, formDataToObject(formData));
   } catch (error) {
@@ -39,7 +39,7 @@ export async function updateCouponAction(id: string, _prev: AdminFormState, form
 }
 
 export async function deleteCouponAction(id: string) {
-  await requireStaff();
+  await requireAdministrator();
   await deleteCoupon(id);
   revalidatePath("/admin/coupons");
 }

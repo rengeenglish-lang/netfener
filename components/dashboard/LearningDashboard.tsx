@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, CheckCircle2, CalendarDays, ArrowRight, ClipboardList, Shield, TrendingUp } from "lucide-react";
+import { BookOpen, CheckCircle2, CalendarDays, ArrowRight } from "lucide-react";
 import { lessonDate, lessonTime } from "@/lib/availability";
 import { PrepJourney } from "./PrepJourney";
 import { TodayWidget } from "./TodayWidget";
@@ -11,14 +11,6 @@ import { getLocale } from "@/lib/i18n-server";
 type ResumeCourse = { id: string; nextLesson: { id: string; title: string } | null } | null;
 type NextLesson = { title: string; startsAt: string } | null;
 
-const QUICK_ACTIONS = (L: (tr: string, en: string) => string) => [
-  { href: "/dashboard/books", label: L("Kitaplarım", "My books"), icon: BookOpen },
-  { href: "/dashboard/practice", label: L("Pratik Sorular", "Practice questions"), icon: ClipboardList },
-  { href: "/dashboard/progress", label: L("İlerlemeyi Gör", "See progress"), icon: TrendingUp },
-  { href: "/dashboard/cambridge-raporlarim", label: L("Cambridge Raporlarım", "My Cambridge reports"), icon: Shield },
-  { href: "/dashboard/lessons", label: L("Derslerim", "My courses"), icon: BookOpen },
-];
-
 export async function LearningDashboard({
   name,
   userId,
@@ -28,6 +20,7 @@ export async function LearningDashboard({
   resumeCourse,
   nextLesson,
   speakingClub,
+  needsExam = false,
 }: {
   name: string;
   userId: string;
@@ -37,6 +30,8 @@ export async function LearningDashboard({
   resumeCourse: ResumeCourse;
   nextLesson: NextLesson;
   speakingClub: SpeakingClubInfo;
+  /** No exam picked yet: the one next step is choosing it. */
+  needsExam?: boolean;
 }) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
@@ -49,24 +44,28 @@ export async function LearningDashboard({
           <p className="mt-4 text-sm leading-7 text-blue-100">
             {resumeCourse
               ? L("Küçük adımlar, düzenli ilerleme. Çalışmanıza kaldığınız yerden devam edin.", "Small steps, steady progress. Pick up where you left off.")
-              : L("Çalışma alanınıza hoş geldiniz. Konuları keşfedin, hedefinize uygun bir başlangıç yapın.", "Welcome to your study space. Explore the topics and make a start that fits your goal.")}
+              : needsExam
+                ? L("Çalışma alanınıza hoş geldiniz. Önce hazırlandığınız sınavı seçin; içerikler ve geri sayım ona göre gelsin.", "Welcome to your study space. First choose the exam you are preparing for; content and the countdown follow it.")
+                : L("Çalışma alanınıza hoş geldiniz. Konuları keşfedin, hedefinize uygun bir başlangıç yapın.", "Welcome to your study space. Explore the topics and make a start that fits your goal.")}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">
-          <SpeakingClubButton club={speakingClub} />
+          {/* Speaking Club only for plans that include it; one main button: the learner's next step. */}
+          {speakingClub.included ? <SpeakingClubButton club={speakingClub} /> : null}
           <Link
-            href={resumeCourse?.nextLesson ? `/dashboard/courses/${resumeCourse.id}#lesson-${resumeCourse.nextLesson.id}` : "/konu-anlatim"}
+            href={needsExam ? "/dashboard/sinavlarim" : resumeCourse?.nextLesson ? `/dashboard/courses/${resumeCourse.id}#lesson-${resumeCourse.nextLesson.id}` : "/konu-anlatim"}
             className="primary-button shrink-0"
           >
-            {resumeCourse ? L("Çalışmaya devam et", "Continue studying") : L("Öğrenmeye başla", "Start learning")}
+            {needsExam ? L("Sınavını seç", "Choose your exam") : resumeCourse ? L("Çalışmaya devam et", "Continue studying") : L("Öğrenmeye başla", "Start learning")}
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      {/* Only counts that mean something: a new learner sees no row of zeros. */}
+      {activeCourseCount + completedLessonCount + upcomingSessionCount > 0 ? <div className="grid gap-4 sm:grid-cols-3">
         {[
-          { value: activeCourseCount, label: L("Aktif kurs", "Active courses"), icon: BookOpen },
+          { value: activeCourseCount, label: L("Kayıtlı kurs", "Enrolled courses"), icon: BookOpen },
           { value: completedLessonCount, label: L("Tamamlanan ders", "Lessons completed"), icon: CheckCircle2 },
           { value: upcomingSessionCount, label: L("Yaklaşan canlı ders", "Upcoming live lessons"), icon: CalendarDays },
         ].map(({ value, label, icon: Icon }) => (
@@ -80,10 +79,10 @@ export async function LearningDashboard({
             </div>
           </div>
         ))}
-      </div>
+      </div> : null}
 
       <CoachingWidget userId={userId} />
-      <PrepJourney userId={userId} />
+      {needsExam ? null : <PrepJourney userId={userId} />}
       <TodayWidget userId={userId} />
 
       {nextLesson ? (
@@ -98,21 +97,6 @@ export async function LearningDashboard({
         </Link>
       ) : null}
 
-      <section aria-labelledby="quick-actions-title">
-        <p id="quick-actions-title" className="eyebrow">{L("Hızlı Erişim", "Quick access")}</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          {QUICK_ACTIONS(L).map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="focus-ring flex items-center gap-3 rounded-xl border border-[color:var(--border)] p-4 font-bold text-[color:var(--foreground)] transition hover:border-[color:var(--accent)] hover:bg-[color:var(--brand-soft)]"
-            >
-              <Icon size={20} className="text-[color:var(--accent)]" aria-hidden="true" />
-              {label}
-            </Link>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
