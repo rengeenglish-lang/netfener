@@ -487,9 +487,14 @@ export function deviceVerdict(checks: DeviceCheck[], locale: "tr" | "en" = "en")
 // Rich text in questions: ```code block```, `code`, **bold**, *italic*, x^{2}, H_{2}O
 // ---------------------------------------------------------------------------------------------
 
-export type RichSeg = { text: string; block?: boolean; code?: boolean; bold?: boolean; italic?: boolean; sup?: boolean; sub?: boolean };
+export type RichSeg = { text: string; block?: boolean; code?: boolean; bold?: boolean; italic?: boolean; sup?: boolean; sub?: boolean; math?: boolean; display?: boolean };
 
-const RICH = /```\n?([\s\S]*?)\n?```|`([^`\n]+)`|\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*?)\*|\^\{([^}\n]+)\}|_\{([^}\n]+)\}/g;
+/**
+ * Code first (so a $ inside code stays literal), then LaTeX maths: $$…$$ and \[…\] on their own
+ * line, \(…\) and $…$ inline. An inline $…$ must not start or end with a space and must not be
+ * followed by a digit, so prices such as "$5 and $10" stay plain text.
+ */
+const RICH = /```\n?([\s\S]*?)\n?```|`([^`\n]+)`|\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$(?=[^\s$])([^$\n]*?[^\s$])\$(?!\d)|\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*?)\*|\^\{([^}\n]+)\}|_\{([^}\n]+)\}/g;
 
 /** Splits question text into styled pieces; the markers themselves are not shown. */
 export function parseRich(src: string): RichSeg[] {
@@ -499,18 +504,50 @@ export function parseRich(src: string): RichSeg[] {
     if (m.index > at) out.push({ text: src.slice(at, m.index) });
     if (m[1] !== undefined) out.push({ text: m[1], block: true });
     else if (m[2] !== undefined) out.push({ text: m[2], code: true });
-    else if (m[3] !== undefined) out.push({ text: m[3], bold: true });
-    else if (m[4] !== undefined) out.push({ text: m[4], italic: true });
-    else if (m[5] !== undefined) out.push({ text: m[5], sup: true });
-    else out.push({ text: m[6], sub: true });
+    else if (m[3] !== undefined || m[4] !== undefined) out.push({ text: (m[3] ?? m[4]).trim(), math: true, display: true });
+    else if (m[5] !== undefined || m[6] !== undefined) out.push({ text: (m[5] ?? m[6]).trim(), math: true });
+    else if (m[7] !== undefined) out.push({ text: m[7], bold: true });
+    else if (m[8] !== undefined) out.push({ text: m[8], italic: true });
+    else if (m[9] !== undefined) out.push({ text: m[9], sup: true });
+    else out.push({ text: m[10], sub: true });
     at = m.index + m[0].length;
   }
   if (at < src.length) out.push({ text: src.slice(at) });
   return out;
 }
 
-/** The text as shown (and as read aloud, and as counted for highlights). */
+/** The text as shown (and as counted for highlights); a formula counts as its LaTeX source. */
 export const plainText = (src: string) => parseRich(src).map((s) => s.text).join("");
+
+/** A formula said in words, roughly, for read aloud: "\\frac{x-4}{2}" becomes "(x-4) over (2)". */
+export function spokenMath(tex: string) {
+  let s = tex;
+  for (let i = 0; i < 4; i++) {
+    s = s
+      .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, " ($1) over ($2) ")
+      .replace(/\\sqrt\[([^\]]*)\]\{([^{}]*)\}/g, " the $1 root of ($2) ")
+      .replace(/\\sqrt\{([^{}]*)\}/g, " the square root of ($1) ")
+      .replace(/\\lim_\{([^{}]*)\}/g, " the limit as $1 of ")
+      .replace(/\\(?:int)_\{([^{}]*)\}\^\{([^{}]*)\}/g, " the integral from $1 to $2 of ")
+      .replace(/\\sum_\{([^{}]*)\}\^\{([^{}]*)\}/g, " the sum from $1 to $2 of ");
+  }
+  const words: Record<string, string> = { to: "approaches", rightarrow: "approaches", infty: "infinity", int: "the integral of", sum: "the sum of", pi: "pi", theta: "theta", alpha: "alpha", beta: "beta", Delta: "delta", delta: "delta", lambda: "lambda", mu: "mu", sigma: "sigma", omega: "omega", cdot: "times", times: "times", div: "divided by", pm: "plus or minus", le: "is at most", leq: "is at most", ge: "is at least", geq: "is at least", ne: "is not equal to", neq: "is not equal to", approx: "is approximately", ln: "ln", log: "log", sin: "sine", cos: "cosine", tan: "tangent", lim: "the limit of" };
+  return s
+    .replace(/\^\{?2\}?/g, " squared ")
+    .replace(/\^\{?3\}?/g, " cubed ")
+    .replace(/\^\{([^{}]*)\}/g, " to the power $1 ")
+    .replace(/\^(\w)/g, " to the power $1 ")
+    .replace(/_\{([^{}]*)\}/g, " sub $1 ")
+    .replace(/\\(left|right)/g, "")
+    .replace(/\\([A-Za-z]+)/g, (_, w: string) => ` ${words[w] ?? w} `)
+    .replace(/[{}\\]/g, " ")
+    .replace(/=/g, " equals ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** The text as read aloud: formulas in words, formatting markers dropped. */
+export const spokenText = (src: string) => parseRich(src).map((s) => (s.math ? ` ${spokenMath(s.text)} ` : s.text)).join("").replace(/ {2,}/g, " ");
 
 /** Styled pieces cut at highlight edges: each run carries its style and highlight (or null). */
 export function richRuns(segs: RichSeg[], list: Highlight[]) {
@@ -520,6 +557,13 @@ export function richRuns(segs: RichSeg[], list: Highlight[]) {
   let at = 0;
   for (const seg of segs) {
     const end = at + seg.text.length;
+    if (seg.math) {
+      // A formula is never cut: it is highlighted whole when a highlight touches it.
+      const hi = list.findIndex((h) => h.start < end && h.end > at);
+      runs.push({ ...seg, highlight: hi >= 0 ? hi : null });
+      at = end;
+      continue;
+    }
     const points = [at, ...[...cuts].filter((c) => c > at && c < end).sort((a, b) => a - b), end];
     for (let i = 0; i < points.length - 1; i++) {
       const from = points[i];

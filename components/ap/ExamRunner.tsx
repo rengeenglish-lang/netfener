@@ -12,7 +12,7 @@ import {
   apSubmitAction,
   apTabAction,
 } from "@/app/actions/ap";
-import { type Highlight, plainText, AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, choiceLetters, formatClock, wordCount } from "@/lib/ap";
+import { type Highlight, plainText, spokenText, AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, choiceLetters, formatClock, wordCount } from "@/lib/ap";
 import type { AnswerInput, RunnerState } from "@/server/services/ap.service";
 import { ApImage } from "@/components/ap/ApMedia";
 import { Highlightable } from "@/components/ap/Highlightable";
@@ -57,6 +57,14 @@ const EXAM_THEME = {
   "--surface": "#ffffff",
   "--border": "#d1d5db",
   "--foreground": "#111827",
+  // Dark mode recolours grey and white utility classes through these tokens; pin them to light too.
+  "--background": "#ffffff",
+  "--surface-raised": "#f1f5f9",
+  "--border-strong": "#94a3b8",
+  "--muted": "#4b5563",
+  "--brand-ink": "#1d4ed8",
+  "--accent": "#1d4ed8",
+  "--on-accent": "#ffffff",
   colorScheme: "light",
 } as React.CSSProperties;
 
@@ -467,7 +475,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                     <Bookmark size={17} aria-hidden="true" className={answers[q.id]?.flagged ? "fill-red-600 text-red-600" : ""} /> {L("İncelemeye işaretle", "Mark for Review")}
                   </button>
                   <span className="ml-auto text-xs opacity-70">{q.marks} {q.marks === 1 ? "mark" : "marks"}</span>
-                  {state.textToSpeech ? <ReadAloud contrast={contrast} text={[q.stimulus, q.prompt, ...q.choices.map((c, i) => `${"ABCDEF"[i]}. ${c}`)].filter(Boolean).map((t) => plainText(t as string)).join(". ")} /> : null}
+                  {state.textToSpeech ? <ReadAloud contrast={contrast} text={[q.stimulus, q.prompt, ...q.choices.map((c, i) => `${"ABCDEF"[i]}. ${c}`)].filter(Boolean).map((t) => spokenText(t as string)).join(". ")} /> : null}
                   {q.type === "MCQ" ? (
                     <button type="button" onClick={() => setEliminator(!eliminator)} aria-pressed={eliminator} aria-label={L("Cevap eleyici", "Answer eliminator")} title={L("Cevap eleyici: seçeneklerin üstünü çizin", "Answer eliminator: cross out choices")} className={`mr-1 rounded-md border px-1.5 py-0.5 text-xs font-black focus-ring ${eliminator ? (contrast ? "bg-yellow-200 text-black" : "border-[color:var(--brand)] bg-[color:var(--brand)] text-white") : ""}`}>
                       <span className="line-through decoration-2">ABC</span>

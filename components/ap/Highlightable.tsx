@@ -8,6 +8,38 @@ import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
 /**
+ * Where a point in the DOM falls in the shown text. A formula counts as one piece as long as its
+ * LaTeX source (its rendered glyphs and hidden MathML are not counted), so a selection that starts
+ * or ends inside a formula takes in the whole formula.
+ */
+function textOffset(root: HTMLElement, node: Node, offset: number, isEnd: boolean) {
+  const mathOf = (n: Node | null) => (n instanceof Element ? n : n?.parentElement)?.closest<HTMLElement>("[data-math-len]") ?? null;
+  const target = mathOf(node);
+  // An element-level point (offset counts child nodes): measure up to that child instead.
+  let stopNode: Node | null = node;
+  let stopOffset = offset;
+  if (node.nodeType !== Node.TEXT_NODE) {
+    stopNode = node.childNodes[offset] ?? null;
+    stopOffset = 0;
+  }
+  let count = 0;
+  const seen = new Set<HTMLElement>();
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+    const math = mathOf(t);
+    if (target && math === target) return count + (isEnd ? Number(target.dataset.mathLen) : 0);
+    if (stopNode && (t === stopNode || (stopNode.nodeType !== Node.TEXT_NODE && stopNode.contains(t)))) {
+      return count + (t === node ? stopOffset : 0);
+    }
+    if (math) {
+      if (!seen.has(math)) count += Number(math.dataset.mathLen);
+      seen.add(math);
+    } else count += t.textContent?.length ?? 0;
+  }
+  return count;
+}
+
+/**
  * Highlights & Notes: select text to highlight it; select a highlight to add a note or remove it.
  * Works with the keyboard too (Shift + arrows to select, then the Highlight button appears).
  */
@@ -38,11 +70,8 @@ export function Highlightable({
       if (!sel || !el || sel.rangeCount === 0 || sel.isCollapsed) return setPending(null);
       const range = sel.getRangeAt(0);
       if (!el.contains(range.startContainer) || !el.contains(range.endContainer)) return setPending(null);
-      const before = document.createRange();
-      before.selectNodeContents(el);
-      before.setEnd(range.startContainer, range.startOffset);
-      const start = before.toString().length;
-      const end = start + range.toString().length;
+      const start = textOffset(el, range.startContainer, range.startOffset, false);
+      const end = textOffset(el, range.endContainer, range.endOffset, true);
       setPending(end > start ? { start, end } : null);
     };
     document.addEventListener("selectionchange", read);
