@@ -19,7 +19,7 @@ test("every wheel prize has a rule", async () => {
 test("a spin's prize becomes one personal code, and the claim link applies it once", async () => {
   const tag = randomUUID().slice(0, 8);
   await enterWheel(`wheel-${tag}@example.test`, null, "en");
-  const entry = await db.wheelEntry.findUniqueOrThrow({ where: { email: `wheel-${tag}@example.test` } });
+  const entry = await db.wheelEntry.findFirstOrThrow({ where: { email: `wheel-${tag}@example.test` } });
   assert.equal(entry.locale, "en");
   assert.ok(entry.claimToken && entry.claimToken.length >= 20);
   await confirmWheelPrize(entry.id);
@@ -86,4 +86,53 @@ test("the prize email carries the code, the expiry and the claim link, in either
   const en = renderWheelPrizeEmail({ ...input, prizeTitle: "1 month of free access", freePass: true }, "en");
   assert.match(en.subject, /Your Netfener prize/);
   assert.match(en.text, /Claim my free access/);
+});
+
+test("re-spins: members spin again, but not on an unused code or a wheel plan with more than 5 days left", async () => {
+  const { wheelEligibility, isWheelCode, WheelError } = await import("../server/services/wheel.service");
+  const tag = randomUUID().slice(0, 8);
+  const member = await db.user.create({ data: { name: "Member", email: `member-${tag}@example.test` } });
+
+  // A guest typing a member's email is sent to sign in.
+  await assert.rejects(enterWheel(member.email, null, "tr", null), (e: unknown) => e instanceof WheelError && /giriş yap/.test(e.message));
+
+  // The free plan (no subscription) never blocks.
+  assert.deepEqual(await wheelEligibility(member.id), { ok: true });
+
+  // First spin as a member; until the code is used, no second spin.
+  await enterWheel("ignored@example.test", null, "tr", { id: member.id, email: member.email });
+  const entry = await db.wheelEntry.findFirstOrThrow({ where: { userId: member.id } });
+  assert.equal(entry.email, member.email, "a member always spins with the account email");
+  await confirmWheelPrize(entry.id);
+  const blocked = await wheelEligibility(member.id);
+  assert.equal(blocked.ok, false);
+  assert.equal(!blocked.ok && blocked.reason, "unused-code");
+  await assert.rejects(enterWheel("", null, "tr", { id: member.id, email: member.email }), /Kullanmadığın/);
+
+  // Use the code: a won free pass is a plan from the wheel.
+  const coupon = await db.coupon.findUniqueOrThrow({ where: { code: (await db.wheelEntry.findUniqueOrThrow({ where: { id: entry.id } })).couponCode! } });
+  assert.ok(isWheelCode(coupon.code));
+  let expiresAt: Date;
+  if (coupon.type === "FREE_PASS") {
+    const r = await redeemFreePass(member.id, coupon.code);
+    assert.ok(r.ok);
+    expiresAt = r.ok ? r.expiresAt : new Date();
+  } else {
+    // A discount prize: mark it used and give a plan "paid" with it.
+    await db.coupon.update({ where: { id: coupon.id }, data: { redemptionCount: 1 } });
+    const sub = await db.planSubscription.create({ data: { userId: member.id, tier: "UZMAN", startsAt: new Date(), expiresAt: new Date(Date.now() + 30 * 86_400_000) } });
+    await db.couponPassRedemption.create({ data: { couponId: coupon.id, userId: member.id, subscriptionId: sub.id } });
+    expiresAt = sub.expiresAt;
+  }
+  const waiting = await wheelEligibility(member.id);
+  assert.equal(!waiting.ok && waiting.reason, "wheel-plan");
+  if (!waiting.ok && waiting.reason === "wheel-plan") assert.equal(waiting.from.getTime(), expiresAt.getTime() - 5 * 86_400_000);
+  await assert.rejects(enterWheel("", null, "tr", { id: member.id, email: member.email }), /Planın çarktan geldi/);
+  // Four days before the end, spinning is open again.
+  assert.deepEqual(await wheelEligibility(member.id, new Date(expiresAt.getTime() - 4 * 86_400_000)), { ok: true });
+
+  // A plan that did not come from the wheel never blocks.
+  const other = await db.user.create({ data: { name: "Payer", email: `payer-${tag}@example.test` } });
+  await db.planSubscription.create({ data: { userId: other.id, tier: "UZMAN", startsAt: new Date(), expiresAt: new Date(Date.now() + 90 * 86_400_000) } });
+  assert.deepEqual(await wheelEligibility(other.id), { ok: true });
 });
