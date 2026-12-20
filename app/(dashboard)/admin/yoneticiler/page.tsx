@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireOwner } from "@/server/auth/context";
-import { listAdmins, listApTeacherCandidates, PASSWORD_MIN } from "@/server/services/admin-levels.service";
+import { listAdmins, listApTeacherCandidates, listTeachersForViewing, PASSWORD_MIN } from "@/server/services/admin-levels.service";
+import { startViewAsAction } from "@/app/actions/view-as";
 import { makeAdminAction, removeAdminAction, setAdminLevelAction } from "@/app/actions/admin-levels";
 import { FlashMessage } from "@/components/ap/ApNotice";
 import { ROLE_LABEL } from "@/lib/roles";
@@ -17,7 +18,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Promi
   const owner = await requireOwner();
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const [{ ok, hata }, admins, teachers] = await Promise.all([searchParams, listAdmins(owner), listApTeacherCandidates(owner)]);
+  const [{ ok, hata }, admins, teachers, allTeachers] = await Promise.all([searchParams, listAdmins(owner), listApTeacherCandidates(owner), listTeachersForViewing(owner)]);
   const label = (role: string) => t(locale, ...(ROLE_LABEL[role] ?? [role, role]));
   const levels = (
     <>
@@ -53,6 +54,19 @@ export default async function AdminsPage({ searchParams }: { searchParams: Promi
           <label className="font-bold">{L(`Şifre (yeni hesap, en az ${PASSWORD_MIN} karakter)`, `Password (new account, at least ${PASSWORD_MIN} characters)`)}<input name="password" type="text" autoComplete="off" minLength={PASSWORD_MIN} maxLength={128} className="auth-input mt-1 font-normal" /></label>
           <label className="flex items-center gap-2 font-bold sm:col-span-2"><input type="checkbox" name="alsoTeaches" /> {L("Aynı zamanda öğretmen (AP panelinde öğretmen görünümüne geçebilir)", "Also a teacher (can switch to the teacher view in the AP panel)")}</label>
           <button type="submit" className="primary-button w-fit">{L("Yönetici yap", "Make admin")}</button>
+        </form>
+      </section>
+      <section className="dashboard-panel">
+        <h2 className="text-lg font-black">{L("Bir öğretmenin panelini görüntüle", "View a teacher’s panel")}</h2>
+        <p className="mt-1 text-sm text-[color:var(--muted)]">{L("Öğretmenin panelini onun gördüğü gibi açar: denemeleri, öğrencileri, değerlendirme sırası, sonuçları ve bildirimleri. Yalnızca görüntülemedir; onun adına hiçbir şey kaydedilmez veya gönderilmez. 2 saat sonra ya da “Görüntülemeyi bitir” ile kapanır.", "Opens the teacher’s panel as they see it: their mocks, students, marking queue, results and notifications. View only: nothing is saved or sent in their name. It ends after 2 hours or with “Stop viewing”.")}</p>
+        <form action={startViewAsAction} className="mt-3 flex flex-wrap items-end gap-3 text-sm">
+          <label className="min-w-[260px] flex-1 font-bold">{L("Öğretmen", "Teacher")}
+            <select name="teacherId" required defaultValue="" className="auth-input mt-1 font-normal">
+              <option value="" disabled>{allTeachers.length ? L("— Öğretmen seç —", "— Choose a teacher —") : L("Henüz öğretmen yok", "No teachers yet")}</option>
+              {allTeachers.map((tc) => <option key={tc.id} value={tc.id}>{tc.name} · {tc.email}</option>)}
+            </select>
+          </label>
+          <button type="submit" className="primary-button" disabled={!allTeachers.length}>{L("Panelini görüntüle", "View their panel")}</button>
         </form>
       </section>
       <section className="dashboard-panel overflow-x-auto">

@@ -1,12 +1,35 @@
 import "server-only";
 import { OWNER_EMAIL, isAdmin, isApAdmin, isApStaff, isOwner } from "@/lib/roles";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { forbidden, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/server/db";
+import { VIEW_AS_COOKIE, readViewAsToken } from "@/server/auth/view-as-token";
 
-export const getAuthContext = cache(async () => {
+export { VIEW_AS_COOKIE, VIEW_AS_MAX_AGE, viewAsToken } from "@/server/auth/view-as-token";
+
+const USER_SELECT = {
+  id: true,
+  email: true,
+  name: true,
+  role: true,
+  alsoTeaches: true,
+  isActive: true,
+  phone: true,
+  nationalId: true,
+  birthDate: true,
+  occupation: true,
+  educationLevel: true,
+  emailVerifiedAt: true,
+  mustVerifyEmail: true,
+  familyOwnerId: true,
+  planChosenAt: true,
+  locale: true,
+} as const;
+
+/** The signed-in person themselves, never someone they are viewing as. */
+export const getRealUser = cache(async () => {
   const session = await auth();
   if (!session?.user?.id) return null;
   const user = await db.user.findUnique({
@@ -37,6 +60,24 @@ export const getAuthContext = cache(async () => {
     return { ...user, role: "SUPER_ADMIN" as const };
   }
   return user;
+});
+
+/* ---------- "View as teacher": the Super Admin sees a teacher's panel as theirs, read-only ---------- */
+
+/**
+ * The user the page should be rendered for. Normally the signed-in person; for a Super Admin who
+ * chose "view as" a teacher, that teacher, marked `viewingAs`. Viewing is read-only: a server
+ * action (a save, a send, a mark) gets no user, so nothing can be done in the teacher's name.
+ */
+export const getAuthContext = cache(async () => {
+  const real = await getRealUser();
+  if (!real || !isOwner(real.role)) return real ? { ...real, viewingAs: null } : null;
+  const teacherId = readViewAsToken((await cookies()).get(VIEW_AS_COOKIE)?.value, real.id);
+  if (!teacherId) return { ...real, viewingAs: null };
+  const teacher = await db.user.findFirst({ where: { id: teacherId, role: "TEACHER", isActive: true }, select: USER_SELECT });
+  if (!teacher) return { ...real, viewingAs: null };
+  if ((await headers()).get("next-action")) return null;
+  return { ...teacher, viewingAs: { ownerId: real.id, ownerName: real.name } };
 });
 
 export async function requireStaff() {
