@@ -3022,15 +3022,17 @@ model OnlineDenemeAnswer {
 /// Spin-the-wheel popup: one entry per email, with the prize drawn and when consent was given.
 model WheelEntry {
   id              String   @id @default(cuid())
-  email           String   @unique
+  email           String
   /**
    * Gmail dots and +tags removed, so one mailbox can't spin twice.
    */
-  normalizedEmail String?  @unique
+  normalizedEmail String?
   /**
    * Salted SHA-256 of the request IP; never the raw address.
    */
   ipHash          String?
+  /// The account that spun, when signed in (registered users may spin again; see wheel.service).
+  userId          String?
   prize           String
   consentAt       DateTime
   createdAt       DateTime @default(now())
@@ -3046,6 +3048,10 @@ model WheelEntry {
 
   @@index([ipHash, createdAt])
   @@map("wheel_entries")
+
+  @@index([email])
+  @@index([normalizedEmail])
+  @@index([userId])
 }
 
 enum SpeakingReviewStatus {

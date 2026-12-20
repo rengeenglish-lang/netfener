@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { useCookieConsent } from "@/components/consent/cookie-consent-store";
-import { enterWheelAction, wheelStatusAction } from "@/app/actions/wheel";
+import { enterWheelAction, wheelAccessAction, type WheelAccess } from "@/app/actions/wheel";
 import { WHEEL_PRIZES } from "@/lib/wheel-prizes";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { t } from "@/lib/i18n";
@@ -13,6 +13,8 @@ const SEEN_KEY = "netfener-wheel-seen";
 const SHOW_AFTER_MS = 8000;
 const SPIN_MS = 4600;
 const SEGMENT = 360 / WHEEL_PRIZES.length;
+/** Dispatched by the "Spin the wheel" button (WheelButton) to open the wheel on demand. */
+export const OPEN_WHEEL_EVENT = "netfener:open-wheel";
 
 function wasSeen() {
   try {
@@ -55,14 +57,18 @@ export function SpinWheelPopup() {
   const [spinning, setSpinning] = useState(false);
   const [winner, setWinner] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
+  const [access, setAccess] = useState<WheelAccess | null>(null);
 
   // Wait until the visitor has answered the cookie banner, so the two never overlap.
   useEffect(() => {
     if (!consent || wasSeen()) return;
     let timer: number | undefined;
     let cancelled = false;
-    wheelStatusAction().then((enabled) => {
-      if (cancelled || !enabled) return;
+    wheelAccessAction().then((a) => {
+      // A signed-in member who cannot spin yet is not interrupted; the button explains why.
+      if (cancelled || !a.enabled || !a.canSpin) return;
+      setAccess(a);
+      if (a.email) setEmail(a.email);
       timer = window.setTimeout(() => setOpen(true), SHOW_AFTER_MS);
     });
     return () => {
@@ -70,6 +76,22 @@ export function SpinWheelPopup() {
       window.clearTimeout(timer);
     };
   }, [consent]);
+
+  // Opened on demand (renewing or upgrading): always shows, with the reason if spinning must wait.
+  useEffect(() => {
+    const onOpen = () => {
+      wheelAccessAction().then((a) => {
+        if (!a.enabled) return;
+        setAccess(a);
+        if (a.email) setEmail(a.email);
+        setWinner(null);
+        setError(null);
+        setOpen(true);
+      });
+    };
+    window.addEventListener(OPEN_WHEEL_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_WHEEL_EVENT, onOpen);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -148,10 +170,14 @@ export function SpinWheelPopup() {
             <>
               <h2 id="wheel-title" className="text-2xl font-extrabold leading-tight text-slate-900">{t(locale, "Çarkı çevir, ödülünü kap", "Spin the wheel, grab your prize")}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                {t(locale, "E-posta adresini gir, çarkı bir kez çevir. Her e-posta adresi çarkı yalnızca bir kez çevirebilir.", "Enter your email address and spin the wheel once. Each email address can spin only once.")}
+                {access?.signedIn
+                  ? t(locale, "Planını yenilerken ya da yükseltirken çarkı çevirebilirsin. Çarktan gelen bir planın varsa, bitmesine 5 gün kala yeniden çevirebilirsin.", "You can spin when renewing or upgrading your plan. If your plan came from the wheel, you can spin again 5 days before it ends.")
+                  : t(locale, "E-posta adresini gir, çarkı bir kez çevir. Her e-posta adresi çarkı yalnızca bir kez çevirebilir.", "Enter your email address and spin the wheel once. Each email address can spin only once.")}
               </p>
 
-              {hasSpun ? (
+              {access && !access.canSpin ? (
+                <p role="status" className="mt-6 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">{access.message}</p>
+              ) : hasSpun ? (
                 <p role="status" className="mt-6 text-base font-bold text-slate-800">{t(locale, "Çark dönüyor…", "The wheel is spinning…")}</p>
               ) : (
                 <form onSubmit={submit} className="mt-5 space-y-3" noValidate>
@@ -161,6 +187,7 @@ export function SpinWheelPopup() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      readOnly={Boolean(access?.signedIn)}
                       placeholder={t(locale, "ornek@eposta.com", "you@example.com")}
                       autoComplete="email"
                       className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base font-normal outline-none focus:border-[color:var(--accent)]"

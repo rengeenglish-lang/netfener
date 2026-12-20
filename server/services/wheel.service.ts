@@ -9,46 +9,100 @@ import { sendOnce } from "@/server/email/transactional";
 import { getSiteUrl } from "@/server/env";
 import { addMarketingContact } from "@/server/services/hubspot.service";
 
-export class WheelError extends Error {}
+/** A refusal, worded in both languages (the action picks one). */
+export class WheelError extends Error {
+  constructor(message: string, readonly en: string) {
+    super(message);
+  }
+}
 
-/** One spin per connection within this many days. */
+/** One spin per connection within this many days (guests). */
 const IP_WINDOW_DAYS = 30;
-const DUPLICATE_MESSAGE = "Bu e-posta adresi ya da bu bağlantı çarkı daha önce çevirdi.";
+/** A plan won or bought on the wheel lets its owner spin again this many days before it ends. */
+export const RESPIN_DAYS_BEFORE_END = 5;
+const DAY_MS = 86_400_000;
+const duplicate = () => new WheelError("Bu e-posta adresi ya da bu bağlantı çarkı daha önce çevirdi.", "This email address or this connection has already spun the wheel.");
 
 function hashIp(ip: string) {
   return createHash("sha256").update(`${process.env.AUTH_SECRET ?? ""}:${ip}`).digest("hex");
 }
 
-/** Draws a prize and records it, unless this mailbox or connection has already spun. */
-export async function enterWheel(rawEmail: string, ip: string | null, locale: "tr" | "en" = "tr"): Promise<{ prizeIndex: number }> {
-  const email = rawEmail.trim().toLowerCase();
+const dateIn = (d: Date, locale: "tr" | "en") => d.toLocaleDateString(locale === "en" ? "en-GB" : "tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" });
+
+/** Codes the wheel hands out start with this; a plan paid or redeemed with one came from the wheel. */
+export const isWheelCode = (code: string | null | undefined) => Boolean(code && code.toUpperCase().startsWith("CARK-"));
+
+/**
+ * May this registered user spin again? Not while they hold an unused wheel code, and not while a
+ * plan that came from the wheel (a won free pass, or a plan bought with a wheel discount) has more
+ * than RESPIN_DAYS_BEFORE_END days left. The free plan is no subscription, so it never blocks.
+ */
+export async function wheelEligibility(userId: string, now = new Date()): Promise<{ ok: true } | { ok: false; reason: "unused-code"; code: string } | { ok: false; reason: "wheel-plan"; from: Date }> {
+  const user = await db.user.findUnique({ where: { id: userId }, select: { email: true } });
+  if (!user) return { ok: true };
+  const entries = await db.wheelEntry.findMany({ where: { OR: [{ userId }, { email: user.email.toLowerCase() }], couponCode: { not: null } }, select: { couponCode: true } });
+  if (entries.length) {
+    const codes = entries.map((e) => e.couponCode!);
+    const unused = await db.coupon.findFirst({
+      where: { code: { in: codes }, isActive: true, redemptionCount: 0, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+      select: { code: true },
+    });
+    if (unused) return { ok: false, reason: "unused-code", code: unused.code };
+  }
+  const plans = await db.planSubscription.findMany({
+    where: { userId, status: "ACTIVE", expiresAt: { gt: now } },
+    select: { expiresAt: true, couponPassRedemption: { select: { coupon: { select: { code: true } } } }, orderItem: { select: { order: { select: { couponCode: true } } } } },
+  });
+  const fromWheel = plans.filter((p) => isWheelCode(p.couponPassRedemption?.coupon.code) || isWheelCode(p.orderItem?.order.couponCode));
+  const latest = fromWheel.sort((a, b) => b.expiresAt.getTime() - a.expiresAt.getTime())[0];
+  if (latest) {
+    const from = new Date(latest.expiresAt.getTime() - RESPIN_DAYS_BEFORE_END * DAY_MS);
+    if (from > now) return { ok: false, reason: "wheel-plan", from };
+  }
+  return { ok: true };
+}
+
+/**
+ * Draws a prize and records it. Guests spin once per mailbox and connection, and an email that
+ * belongs to an account must sign in. Signed-in users spin with their account email, as often as
+ * `wheelEligibility` allows (renewing or upgrading).
+ */
+export async function enterWheel(rawEmail: string, ip: string | null, locale: "tr" | "en" = "tr", user: { id: string; email: string } | null = null): Promise<{ prizeIndex: number }> {
+  const email = (user ? user.email : rawEmail).trim().toLowerCase();
   const normalizedEmail = normalizeWheelEmail(email);
   const ipHash = ip ? hashIp(ip) : null;
-  const since = new Date(Date.now() - IP_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  const since = new Date(Date.now() - IP_WINDOW_DAYS * DAY_MS);
 
-  const existing = await db.wheelEntry.findFirst({
-    where: {
-      OR: [{ normalizedEmail }, { email }, ...(ipHash ? [{ ipHash, createdAt: { gte: since } }] : [])],
-    },
-    select: { id: true },
-  });
-  if (existing) throw new WheelError(DUPLICATE_MESSAGE);
-
-  const prizeIndex = randomInt(WHEEL_PRIZES.length);
-  let entryId: string;
-  try {
-    const entry = await db.wheelEntry.create({
-      data: { email, normalizedEmail, ipHash, prize: WHEEL_PRIZES[prizeIndex].id, consentAt: new Date(), locale, claimToken: randomBytes(24).toString("base64url") },
+  if (user) {
+    const verdict = await wheelEligibility(user.id);
+    if (!verdict.ok && verdict.reason === "unused-code") {
+      throw new WheelError(`Kullanmadığın bir çark ödülün var (${verdict.code}). Önce onu kullan ya da süresinin dolmasını bekle.`, `You have an unused wheel prize (${verdict.code}). Use it first, or wait until it expires.`);
+    }
+    if (!verdict.ok && verdict.reason === "wheel-plan") {
+      throw new WheelError(`Planın çarktan geldi. Çarkı, plan bitmeden ${RESPIN_DAYS_BEFORE_END} gün önce, ${dateIn(verdict.from, "tr")} tarihinden itibaren yeniden çevirebilirsin.`, `Your plan came from the wheel. You can spin again from ${dateIn(verdict.from, "en")}, ${RESPIN_DAYS_BEFORE_END} days before it ends.`);
+    }
+  } else {
+    const account = await db.user.findUnique({ where: { email }, select: { id: true } });
+    if (account) throw new WheelError("Bu e-posta bir Netfener hesabına ait. Çarkı çevirmek için giriş yap.", "This email belongs to a Netfener account. Sign in to spin the wheel.");
+    const existing = await db.wheelEntry.findFirst({
+      where: { OR: [{ normalizedEmail }, { email }, ...(ipHash ? [{ ipHash, createdAt: { gte: since } }] : [])] },
       select: { id: true },
     });
-    entryId = entry.id;
-  } catch (error) {
-    // Two spins at once: the unique constraint rejects the second one.
-    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
-      throw new WheelError(DUPLICATE_MESSAGE);
-    }
-    throw error;
+    if (existing) throw duplicate();
   }
+
+  const prizeIndex = randomInt(WHEEL_PRIZES.length);
+  // One spin at a time per mailbox: a second request waits here, then sees the first one's entry.
+  const entryId = await db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`wheel:${normalizedEmail ?? email}`}))`;
+    const recent = await tx.wheelEntry.findFirst({ where: { OR: [{ normalizedEmail }, { email }], createdAt: { gt: new Date(Date.now() - 60_000) } }, select: { id: true } });
+    if (recent) throw duplicate();
+    const entry = await tx.wheelEntry.create({
+      data: { email, normalizedEmail, ipHash, userId: user?.id ?? null, prize: WHEEL_PRIZES[prizeIndex].id, consentAt: new Date(), locale, claimToken: randomBytes(24).toString("base64url") },
+      select: { id: true },
+    });
+    return entry.id;
+  });
   // The prize becomes a personal code; the email with the link that applies it, and the HubSpot
   // contact, go out after the response so the wheel never waits on them.
   const follow = () => confirmWheelPrize(entryId).catch((e) => console.error("[wheel] prize follow-up failed", e));
