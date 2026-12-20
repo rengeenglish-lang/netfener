@@ -42,15 +42,16 @@ export async function registerAction(_prev: RegisterFormState, formData: FormDat
   if (existing) return { status: "error", message: await localizeMessage("Bu e-posta adresi zaten kayıtlı.")};
 
   const password = await hashPassword(parsed.data.password);
+  // Everyone starts on the free plan, except a sign-up from an AP page, who gets the AP-only dashboard.
+  const fromAp = /^\/(ap|dashboard\/ap)(\/|\?|#|$)/.test(String(formData.get("next") ?? ""));
   const user = await db.user.create({
-    data: { name: parsed.data.name, email, phone: parsed.data.phone, city: parsed.data.city, country: parsed.data.country, password, role: "STUDENT", locale: await getLocale() },
+    data: { name: parsed.data.name, email, phone: parsed.data.phone, city: parsed.data.city, country: parsed.data.country, password, role: "STUDENT", locale: await getLocale(), planChosenAt: fromAp ? null : new Date() },
   });
   if (teacher) await applyAsTeacher(user.id, teacher);
   const next = teacher ? TEACHER_APPLICATION_HREF : safeNextPath(formData.get("next"));
   const book = ebookFromNextPath(next);
   if (book) await rememberEbook(user.id, book.slug);
 
-  // Exams are added after picking a plan (Planlar → Sınavlar), not on the sign-up form.
   // First-touch attribution to the article whose register link was used. Never blocks signup.
   await recordRegistrationAttribution(user.id, formData.get("src")).catch(() => undefined);
   // Proof of the sign-up boxes: the required agreement and each optional marketing channel.

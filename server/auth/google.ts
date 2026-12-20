@@ -31,7 +31,7 @@ export async function resolveGoogleUser(profile: GoogleProfile): Promise<GoogleR
   }
   const name = (profile.name?.trim() || email.split("@")[0]).slice(0, 120);
   try {
-    const user = await db.user.create({ data: { email, name, image: profile.image ?? null, role: "STUDENT", emailVerifiedAt: new Date() }, select: { id: true } });
+    const user = await db.user.create({ data: { email, name, image: profile.image ?? null, role: "STUDENT", emailVerifiedAt: new Date(), planChosenAt: new Date() }, select: { id: true } });
     return { ok: true, userId: user.id, created: true, passwordCleared: false };
   } catch {
     // A concurrent first sign-in created the account; resolve against it instead of failing.
