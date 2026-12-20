@@ -1,3 +1,4 @@
+import { isOwner } from "@/lib/roles";
 import { ClusterForm } from "@/components/admin/seo/SeoPlanningForms";
 import { getClusters, getPlanningChoices } from "@/server/services/seo/planning.service";
 import Link from "next/link";
@@ -10,7 +11,7 @@ export default async function TopicMapPage() {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const actor = await getAuthContext();
-  if (actor?.role !== "ADMIN") forbidden();
+  if (!isOwner(actor?.role)) forbidden();
   const plan = await getClusters(actor.id);
   const choices = await getPlanningChoices(actor.id, plan.clusters.flatMap(c=>[c.pillarId,...c.supportingIds]));
   const map = await getTopicMap(actor.id);

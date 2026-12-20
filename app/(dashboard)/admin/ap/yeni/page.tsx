@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireStaff } from "@/server/auth/context";
+import { apViewer, requireApStaff } from "@/server/auth/context";
 import { listSubjects, myApSubjectIds } from "@/server/services/ap.service";
 import { createMockAction, createMockFromCsvAction } from "@/app/actions/ap";
 import { CSV_HEADER, CSV_SECTION_COLUMNS, CSV_TEMPLATE } from "@/lib/ap";
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NewApMockPage({ searchParams }: { searchParams: Promise<{ hata?: string }> }) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const user = await requireStaff();
+  const user = await apViewer(await requireApStaff());
   const [{ hata }, all, mine] = await Promise.all([searchParams, listSubjects(), myApSubjectIds(user.id)]);
   // The teacher's own AP exams come first.
   const subjects = [...all.filter((s) => mine.includes(s.id)), ...all.filter((s) => !mine.includes(s.id))];

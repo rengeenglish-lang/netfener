@@ -1,3 +1,4 @@
+import { isOwner } from "@/lib/roles";
 import { SeoKeywordsPage } from "@/components/admin/seo/SeoKeywordsPage";
 import { SeoAutomationPage } from "@/components/admin/seo/SeoAutomationPage";
 import { SeoCompetitorsPage } from "@/components/admin/seo/SeoCompetitorsPage";
@@ -79,7 +80,7 @@ export default async function SeoSection({
   const L = (tr: string, en: string) => t(locale, tr, en);
   const date = dateIn(locale);
   const actor = await getAuthContext();
-  if (!actor || actor.role !== "ADMIN") forbidden();
+  if (!actor || !isOwner(actor.role)) forbidden();
   const { section } = await params;
   const query = await searchParams;
   if (section === "performance" || section === "refresh" || section === "quick-wins")

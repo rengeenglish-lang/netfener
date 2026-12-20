@@ -111,7 +111,7 @@ test("manual studio isolation, revisions, review invalidation, slug uniqueness a
     data: {
       name: "Studio test",
       email: `studio-${stamp}@example.test`,
-      role: "ADMIN",
+      role: "SUPER_ADMIN",
     },
   });
   const teacher = await db.user.create({

@@ -49,9 +49,9 @@ async function buildStudentInfo(user: { id: string; name: string | null }, hasGo
 }
 
 /** AP-only students (AP subjects added, no Netfener plan yet) see AP and nothing else. */
-const AP_ONLY_INFO = (name: string | null): StudentSidebarInfo => ({
+const AP_ONLY_INFO = (name: string | null, en: boolean): StudentSidebarInfo => ({
   firstName: name?.trim().split(/\s+/)[0] ?? null,
-  today: { eyebrow: "AP", label: "Go to my AP mocks", href: AP_HOME },
+  today: { eyebrow: "AP", label: en ? "Go to my AP mocks" : "AP denemelerime git", href: AP_HOME },
   steps: [],
   apOnly: true,
 });
@@ -70,7 +70,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const unreadCount = await countUnreadNotifications(user.id).catch(() => 0);
   const standing = user.role === "STUDENT" ? await apStanding(user).catch(() => null) : null;
   const apOnly = standing?.apOnly === true;
-  const studentInfo = user.role === "STUDENT" ? (apOnly ? AP_ONLY_INFO(user.name) : { ...(await buildStudentInfo(user, Boolean(goal))), hasAp: Boolean(standing?.hasAp) }) : undefined;
+  const studentInfo = user.role === "STUDENT" ? (apOnly ? AP_ONLY_INFO(user.name, (await getLocale()) === "en") : { ...(await buildStudentInfo(user, Boolean(goal))), hasAp: Boolean(standing?.hasAp) }) : undefined;
   const examFamily = goal ? examFamilyForCode(goal.examType.code) : null;
   // Coaching follow-ups run after the response is sent, so they never slow a page down. The
   // daily cron covers students who don't visit; the delivery log's unique key stops duplicates.

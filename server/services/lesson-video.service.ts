@@ -1,4 +1,5 @@
 import "server-only";
+import { isAdmin } from "@/lib/roles";
 import { canPreviewFirstTopic } from "@/server/services/exam-access";
 import { db } from "@/server/db";
 import { getPlanAccess } from "@/server/services/plans.service";
@@ -92,7 +93,7 @@ export async function removeLessonVideo(kind: LessonVideoKind, id: string) {
  * Course lessons: staff, sample ("örnek") lessons, or students whose enrollment grants access.
  */
 export async function lessonVideoPlaybackUrl(kind: LessonVideoKind, id: string, viewer: { id: string; role: string } | null) {
-  const staff = viewer?.role === "ADMIN" || viewer?.role === "TEACHER";
+  const staff = isAdmin(viewer?.role) || viewer?.role === "TEACHER";
   if (kind === "konu") {
     const lesson = await db.topicLesson.findUnique({ where: { id }, select: { videoUrl: true, topicId: true, topic: { select: { examTypeId: true, examType: { select: { slug: true } } } } } });
     if (!lesson || !isStoredVideo(lesson.videoUrl)) return null;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireStaff } from "@/server/auth/context";
+import { apViewer, requireApStaff } from "@/server/auth/context";
 import { listManagedMocks, markingQueue } from "@/server/services/ap.service";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -16,7 +16,7 @@ const day = (v?: string, end = false) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? n
 export default async function ApMarkingQueuePage({ searchParams }: { searchParams: Promise<{ mock?: string; from?: string; to?: string }> }) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const user = await requireStaff();
+  const user = await apViewer(await requireApStaff());
   const filter = await searchParams;
   const [mocks, queue] = await Promise.all([listManagedMocks(user), markingQueue(user, { mockId: filter.mock || undefined, from: day(filter.from), to: day(filter.to, true) })]);
   return (

@@ -1,3 +1,4 @@
+import * as roles from "@/lib/roles";
 import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs/promises";
@@ -162,6 +163,7 @@ test("the print queue export carries the address and only the printed lines", as
   const exported: { GET?: () => Promise<Response> } = {};
   vm.runInNewContext(code, { exports: exported, Response, Date, require(name: string) {
     if (name === "@/server/auth/context") return { getAuthContext: async () => ({ id: "u", role }) };
+    if (name === "@/lib/roles") return roles;
     if (name === "@/server/services/orders.service") return { listPrintOrders: async () => orders };
     if (name === "@/lib/shipping") return { isShippedProduct, parseShippingAddress };
     throw new Error(`Unexpected dependency: ${name}`);

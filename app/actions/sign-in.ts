@@ -1,4 +1,5 @@
 "use server";
+import { isAdmin } from "@/lib/roles";
 import { localizeMessage } from "@/lib/i18n-server";
 
 import { safeNextPath } from "@/lib/availability";
@@ -13,7 +14,7 @@ export async function signInAction(_prev: SignInFormState, formData: FormData): 
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   try {
     const user = email ? await db.user.findUnique({ where: { email }, select: { id: true, role: true } }) : null;
-    const isStaff = user?.role === "TEACHER" || user?.role === "ADMIN";
+    const isStaff = user?.role === "TEACHER" || user?.role === "AP_ADMIN" || isAdmin(user?.role);
     // Students land in their own exam's subsite (exam-first); staff in the admin panel (AP teachers in their AP area).
     const landing = user && isStaff ? await staffLandingPath(user) : user ? await studentLandingPath(user.id) : "/dashboard";
     await signIn("credentials", {

@@ -1,4 +1,5 @@
 import "server-only";
+import { isOwner } from "@/lib/roles";
 import { db, type TransactionClient } from "@/server/db";
 export async function requireSeoAdmin(
   actorId: string,
@@ -8,7 +9,7 @@ export async function requireSeoAdmin(
     where: { id: actorId },
     select: { id: true, role: true, isActive: true },
   });
-  if (!actor?.isActive || actor.role !== "ADMIN")
+  if (!actor?.isActive || !isOwner(actor.role))
     throw new Error("SEO yönetimi için etkin yönetici hesabı gerekir.");
   return actor;
 }

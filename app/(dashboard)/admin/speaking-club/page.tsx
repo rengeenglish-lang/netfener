@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/roles";
 import type { Metadata } from "next";
 import { forbidden, redirect } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
@@ -13,7 +14,7 @@ export default async function AdminSpeakingClubPage() {
   const L = (tr: string, en: string) => t(locale, tr, en);
   const actor = await getAuthContext();
   if (!actor) redirect("/sign-in");
-  if (actor.role !== "ADMIN") forbidden();
+  if (!isAdmin(actor.role)) forbidden();
   const [{ rooms, note }, counts] = await Promise.all([getSpeakingClubRooms(), speakingClubGroupCounts()]);
   return (
     <div>

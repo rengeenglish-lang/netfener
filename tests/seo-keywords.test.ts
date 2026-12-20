@@ -64,7 +64,7 @@ test("keyword admin boundaries, deduplication, optimistic revisions and archive"
     data: {
       name: "SEO keyword test",
       email: `kw-${suffix}@example.test`,
-      role: "ADMIN",
+      role: "SUPER_ADMIN",
     },
   });
   const student = await db.user.create({

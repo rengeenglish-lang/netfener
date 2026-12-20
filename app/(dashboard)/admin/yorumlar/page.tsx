@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Star } from "lucide-react";
@@ -25,7 +26,7 @@ const TABS = [
 export default async function AdminReviewsPage({ searchParams }: { searchParams: Promise<{ durum?: string }> }) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  if ((await requireStaff()).role !== "ADMIN") forbidden();
+  if (!isAdmin((await requireStaff()).role)) forbidden();
   const { durum } = await searchParams;
   const status = TABS.find((t) => t.status === durum)?.status ?? "PENDING";
   const [reviews, promotionOn, counts] = await Promise.all([

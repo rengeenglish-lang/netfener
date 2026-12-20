@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
@@ -27,7 +28,7 @@ export default async function AdminInvoicesPage({ searchParams }: { searchParams
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await requireStaff();
-  if (user.role !== "ADMIN") forbidden();
+  if (!isAdmin(user.role)) forbidden();
   const { drive: driveParam } = await searchParams;
   const [drive, settings, invoices, unbilled] = await Promise.all([
     driveStatus(),

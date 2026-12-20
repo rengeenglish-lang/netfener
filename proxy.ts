@@ -1,6 +1,8 @@
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 import { authConfig } from "@/auth.config";
+import { apAdminMayOpen } from "@/lib/roles";
+import { db } from "@/server/db";
 
 const { auth } = NextAuth(authConfig);
 
@@ -9,6 +11,9 @@ const { auth } = NextAuth(authConfig);
  * College Board AP Exams cards (Ekle / Add asks guests to sign up).
  */
 const PUBLIC_PAGES = ["/exams", "/ap"];
+
+/** Set on every matched request; read with `requestPath()`. */
+const PATH_HEADER = "x-nf-path";
 
 /** Account areas: signing in brings the member back here. */
 const ACCOUNT_AREAS = ["/dashboard", "/admin", "/seviye-tespit", "/cocuk", "/ap/sinav"];
@@ -21,9 +26,21 @@ const ACCOUNT_AREAS = ["/dashboard", "/admin", "/seviye-tespit", "/cocuk", "/ap/
  * Visitors who are not signed in may use only Sözlük and Thesaurus among the tools and services; every
  * study service below sends them to sign up (marketing pages, the shop, Planlar and the blog stay open).
  */
-export default auth((req) => {
+export default auth(async (req) => {
   const path = req.nextUrl.pathname;
-  if (req.auth || PUBLIC_PAGES.includes(path)) return;
+  // Level 3 admins run the AP section only. Checked here because client-side navigations do not
+  // re-run the admin layout; the role is read fresh, so a change applies at once.
+  const userId = req.auth?.user?.id;
+  if (userId && path.startsWith("/admin") && !apAdminMayOpen(path)) {
+    const user = await db.user.findUnique({ where: { id: userId }, select: { role: true } });
+    if (user?.role === "AP_ADMIN") return NextResponse.redirect(new URL("/admin/ap", req.url));
+  }
+  if (req.auth || PUBLIC_PAGES.includes(path)) {
+    // Lets layouts see the page being opened (the admin layout keeps Level 3 admins inside AP).
+    const headers = new Headers(req.headers);
+    headers.set(PATH_HEADER, path);
+    return NextResponse.next({ request: { headers } });
+  }
   const next = path + req.nextUrl.search;
   const account = ACCOUNT_AREAS.some((p) => path === p || path.startsWith(`${p}/`));
   const url = new URL(account ? "/sign-in" : "/register", req.url);

@@ -1,4 +1,5 @@
 import "server-only";
+import { isApAdmin } from "@/lib/roles";
 import { promises as dns } from "node:dns";
 import { db } from "@/server/db";
 import { hashPassword } from "@/server/auth/password";
@@ -12,8 +13,8 @@ import { ROSTER_MAX_ROWS, parseRoster } from "@/lib/ap-roster";
  */
 
 type Teacher = { id: string; role: string; name: string };
-const isStaff = (u: { role: string }) => u.role === "TEACHER" || u.role === "ADMIN" || u.role === "SUPER_ADMIN";
-const isAdmin = (u: { role: string }) => u.role === "ADMIN" || u.role === "SUPER_ADMIN";
+const isStaff = (u: { role: string }) => u.role === "TEACHER" || isApAdmin(u.role);
+const isAdmin = (u: { role: string }) => isApAdmin(u.role);
 
 export class RosterError extends Error {}
 

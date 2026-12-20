@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireStaff } from "@/server/auth/context";
+import { requireOwner } from "@/server/auth/context";
 import { getTryToUsdRate, getWheelEnabled } from "@/server/services/settings.service";
 import { TryUsdRateForm } from "@/components/admin/TryUsdRateForm";
 import { WheelToggleForm } from "@/components/admin/WheelToggleForm";
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminSettingsPage() {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  await requireStaff();
+  await requireOwner();
   const rate = await getTryToUsdRate();
   const wheelEnabled = await getWheelEnabled();
 

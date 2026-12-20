@@ -1,4 +1,5 @@
 import { countryName } from "@/lib/geo";
+import { isAdmin } from "@/lib/roles";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -35,7 +36,7 @@ export default async function AdminStudentDetailPage({ params, searchParams }: P
   if (!student) notFound();
 
   const viewer = await getAuthContext();
-  const isAdministrator = viewer?.role === "ADMIN" || viewer?.role === "SUPER_ADMIN";
+  const isAdministrator = isAdmin(viewer?.role);
   const [access, grantable] = isAdministrator ? await Promise.all([listStudentAccess(id), listGrantableProducts()]) : [[], []];
   const report = isAdministrator ? await getStudentActivityReport(id, period, locale) : null;
 

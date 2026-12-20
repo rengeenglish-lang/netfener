@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/roles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { forbidden, redirect } from "next/navigation";
@@ -25,7 +26,7 @@ export default async function CoachingSuggestionsPage({ searchParams }: { search
   const L = (tr: string, en: string) => t(locale, tr, en);
   const actor = await getAuthContext();
   if (!actor) redirect("/sign-in");
-  if (actor.role !== "ADMIN") forbidden();
+  if (!isAdmin(actor.role)) forbidden();
   const handled = (await searchParams).durum === "islendi";
   const items = await listSuggestions(handled);
 

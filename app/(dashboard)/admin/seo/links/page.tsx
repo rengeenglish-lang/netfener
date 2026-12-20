@@ -1,3 +1,4 @@
+import { isOwner } from "@/lib/roles";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { getAuthContext } from "@/server/auth/context";
@@ -7,7 +8,7 @@ import { getLocale } from "@/lib/i18n-server";
 export default async function LinksPage({searchParams}:{searchParams:Promise<{page?:string}>}) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
- const actor=await getAuthContext(); if(actor?.role!=="ADMIN") forbidden();
+ const actor=await getAuthContext(); if(!isOwner(actor?.role)) forbidden();
  const query=await searchParams; const data=await getSeoStudio(actor.id,query.page);
  return <section className="max-w-4xl space-y-4"><h2 className="text-2xl font-bold">{L("İç bağlantı onayları", "Internal link approvals")}</h2>
  <p>{L("Makalenizi açın, önerileri inceleyin ve bağlantı planını kaydedin. Hedefler onay sırasında ve editör incelemesinde kaynak kayıtlardan doğrulanır. Yayın otomasyonu kapalıdır.", "Open your article, review the suggestions and save the link plan. Targets are checked against the source records at approval and at editor review. Publishing automation is off.")}</p>

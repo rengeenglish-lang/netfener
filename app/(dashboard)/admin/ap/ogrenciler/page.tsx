@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, Clock3 } from "lucide-react";
-import { requireStaff } from "@/server/auth/context";
+import { apViewer, requireApStaff } from "@/server/auth/context";
 import { listSubjects, myApSubjectIds } from "@/server/services/ap.service";
 import { myCreatedStudents } from "@/server/services/ap-roster.service";
 import { RosterForm } from "@/components/ap/RosterForm";
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ApStudentsPage() {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const user = await requireStaff();
+  const user = await apViewer(await requireApStaff());
   const admin = user.role !== "TEACHER";
   const [all, mine, students] = await Promise.all([listSubjects(), myApSubjectIds(user.id), myCreatedStudents(user)]);
   const subjects = [...all.filter((s) => mine.includes(s.id)), ...all.filter((s) => !mine.includes(s.id))].map((s) => ({ id: s.id, name: s.name, mine: mine.includes(s.id) }));

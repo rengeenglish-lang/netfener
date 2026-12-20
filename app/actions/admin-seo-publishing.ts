@@ -1,4 +1,5 @@
 "use server";
+import { isOwner } from "@/lib/roles";
 import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
@@ -15,7 +16,7 @@ import {
 export type PublishingState = { ok: boolean; message: string };
 async function actor() {
   const a = await getAuthContext();
-  if (a?.role !== "ADMIN") throw new Error("Unauthorized");
+  if (!isOwner(a?.role)) throw new Error("Unauthorized");
   return a.id;
 }
 function feedback(error: unknown): PublishingState {

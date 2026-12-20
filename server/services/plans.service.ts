@@ -1,4 +1,5 @@
 import "server-only";
+import { isAdmin } from "@/lib/roles";
 import { TRACKS, denemeNo } from "@/lib/online-denemeler/tracks";
 import { cache } from "react";
 import { db, type TransactionClient } from "@/server/db";
@@ -71,7 +72,7 @@ export type PlanAccess = {
 
 export async function getPlanAccess(user: { id: string; role: string } | null): Promise<PlanAccess> {
   if (!user) return { plan: null, isStaff: false, can: () => false };
-  const isStaff = user.role === "ADMIN" || user.role === "TEACHER";
+  const isStaff = isAdmin(user.role) || user.role === "TEACHER";
   const [plan, family] = await Promise.all([getActivePlan(user.id), getFamilyPlan(user.id)]);
   return { plan, isStaff, can: (feature) => isStaff || planAllows(plan?.tier, feature) || (Boolean(family) && FAMILY_FEATURES.includes(feature)) };
 }

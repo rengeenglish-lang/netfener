@@ -1,4 +1,5 @@
 import "server-only";
+import { isAdmin } from "@/lib/roles";
 import { randomBytes } from "node:crypto";
 import { db } from "@/server/db";
 import { getSetting, setSetting } from "@/server/services/settings.service";
@@ -246,7 +247,7 @@ export async function listPublishedSiteReviews(take = 60) {
 export async function siteReviewVideoUrl(id: string, viewer: { id: string; role: string } | null) {
   const review = await db.siteReview.findUnique({ where: { id }, select: { userId: true, status: true, videoKey: true } });
   if (!review?.videoKey) return null;
-  const staff = viewer && (viewer.role === "ADMIN" || viewer.role === "TEACHER");
+  const staff = viewer && (isAdmin(viewer.role) || viewer.role === "TEACHER");
   if (review.status !== "APPROVED" && !staff && viewer?.id !== review.userId) return null;
   return presignDownload("reviews", review.videoKey);
 }

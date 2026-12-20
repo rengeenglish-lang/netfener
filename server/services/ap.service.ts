@@ -1,4 +1,5 @@
 import "server-only";
+import { isApAdmin } from "@/lib/roles";
 import { db } from "@/server/db";
 import { Prisma } from "@/lib/generated/prisma/client";
 import type { ApMockStatus } from "@/lib/generated/prisma/enums";
@@ -37,7 +38,8 @@ export type ApViewer = { id: string; role: string; familyOwnerId?: string | null
 
 export class ApError extends Error {}
 
-const isAdmin = (u: ApViewer) => u.role === "ADMIN" || u.role === "SUPER_ADMIN";
+/** Admin powers in AP: Level 3 (AP_ADMIN), Level 2 and the owner. */
+const isAdmin = (u: ApViewer) => isApAdmin(u.role);
 const isTeacher = (u: ApViewer) => u.role === "TEACHER";
 const isStudent = (u: ApViewer) => u.role === "STUDENT";
 
@@ -580,8 +582,9 @@ export async function updateMock(user: ApViewer, mockId: string, input: MockInpu
  * Teachers: draft → review (asks an admin to publish), review → draft, anything → archived.
  * Admins: may also publish (approve). Publishing needs questions in every section.
  */
-export async function setMockStatus(user: ApViewer, mockId: string, status: ApMockStatus) {
+export async function setMockStatus(user: ApViewer, mockId: string, status: ApMockStatus, note?: string | null) {
   const mock = await manageableMock(user, mockId);
+  const wasInReview = mock.status === "REVIEW";
   if (status === "PUBLISHED" || status === "REVIEW") {
     const sections = parseSections(mock.sections);
     const counts = await db.apMockQuestion.groupBy({ by: ["section"], where: { mockId }, _count: true });
@@ -593,6 +596,22 @@ export async function setMockStatus(user: ApViewer, mockId: string, status: ApMo
     where: { id: mockId },
     data: { status, ...(status === "PUBLISHED" ? { publishedAt: mock.publishedAt ?? new Date(), approvedById: user.id } : {}) },
   });
+  // An admin's decision on a mock sent for approval goes back to its teacher.
+  if (wasInReview && isAdmin(user) && mock.ownerTeacherId !== user.id && (status === "PUBLISHED" || status === "DRAFT")) {
+    const reason = (note ?? "").trim().slice(0, 500);
+    const approved = status === "PUBLISHED";
+    await notify(mock.ownerTeacherId, {
+      category: "LESSON",
+      title: approved ? `Denemeniz onaylandı: ${mock.title}` : `Denemeniz geri gönderildi: ${mock.title}`,
+      body: approved ? "Deneme yayında; dersi ekleyen öğrenciler görebilir." : reason || "Düzenleyip yeniden onaya gönderin.",
+      href: `/admin/ap/${mockId}`,
+      key: `ap-review:${mockId}`,
+      en: {
+        title: approved ? `Your mock was approved: ${mock.title}` : `Your mock was sent back: ${mock.title}`,
+        body: approved ? "It is published; students who added the subject can see it." : reason || "Edit it and send it for approval again.",
+      },
+    }).catch(() => undefined);
+  }
   // The first time a mock is published, everyone who added its subject hears about it.
   if (status === "PUBLISHED" && !mock.publishedAt) {
     const send = () => announceNewMock(mockId).catch((e) => console.error("AP new-mock notice failed", e));
