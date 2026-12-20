@@ -1,9 +1,24 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { isApPath } from "@/lib/ap";
 import { LOCALE_COOKIE, toLocale, type Locale } from "@/lib/i18n";
 
-/** The visitor's chosen site language (Turkish unless they switched to English). */
+/**
+ * The page's language: the one the visitor chose with the switch; without a choice, English on the
+ * AP track (its pages open in English) and Turkish everywhere else.
+ */
 export async function getLocale(): Promise<Locale> {
-  return toLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const chosen = (await cookies()).get(LOCALE_COOKIE)?.value;
+  if (chosen) return toLocale(chosen);
+  return isApPath(await currentPath()) ? "en" : toLocale(undefined);
+}
+
+/** The path the proxy saw for this request (empty outside its matched paths or outside a request). */
+async function currentPath() {
+  try {
+    return (await headers()).get("x-nf-path") ?? "";
+  } catch {
+    return "";
+  }
 }
 
 /** The language the visitor explicitly picked with the switch, or null if they never did. */
