@@ -14,6 +14,7 @@ test("book registration, email confirmation, first PDF, review unlock and print 
   const email = `book-browser-${Date.now()}@example.test`;
   await page.getByLabel("Adın Soyadın", { exact: true }).fill("Kitap Test Kullanıcısı");
   await page.getByLabel("E-posta", { exact: true }).fill(email);
+  await page.getByLabel("Şehir", { exact: true }).fill("Ankara");
   await page.getByLabel("Şifre", { exact: true }).fill("TestPassword-2026!");
   await page.locator('input[name="terms"]').check();
   await page.getByRole("button", { name: "Kitabım için kaydol", exact: true }).click();
