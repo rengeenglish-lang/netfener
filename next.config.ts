@@ -31,9 +31,6 @@ const nextConfig: NextConfig = {
     formats: ["image/webp"],
   },
   poweredByHeader: false,
-  // A tab still running an older deployment does a full reload on its next navigation or Server
-  // Action, instead of carrying stale code (and its bugs) on through client-side navigations.
-  deploymentId: process.env.VERCEL_GIT_COMMIT_SHA || undefined,
   // AP mock images are uploaded through a Server Action (up to 3.5 MB; Vercel caps bodies at 4.5 MB).
   experimental: { authInterrupts: true, serverActions: { bodySizeLimit: "4mb" } },
   async headers() {

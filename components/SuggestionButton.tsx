@@ -27,7 +27,7 @@ async function shrink(file: File): Promise<Blob> {
 }
 
 /** "Suggestion to Netfener": opens a small form; the Super Admin receives it. */
-export function SuggestionButton({ className = "dashboard-nav-item w-full" }: { className?: string }) {
+export function SuggestionButton({ className = "dashboard-nav-item w-full", compact = false }: { className?: string; compact?: boolean }) {
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const pathname = usePathname();
@@ -80,8 +80,9 @@ export function SuggestionButton({ className = "dashboard-nav-item w-full" }: { 
   return (
     <>
       <button type="button" onClick={() => dialog.current?.showModal()} className={className}>
-        <Lightbulb size={18} aria-hidden="true" />
-        {L("Netfener’e öneri gönder", "Send a suggestion")}
+        <Lightbulb size={compact ? 15 : 18} aria-hidden="true" className="shrink-0" />
+        {compact ? <span aria-hidden="true">{L("Öneri", "Suggest")}</span> : null}
+        <span className={compact ? "sr-only" : ""}>{L("Netfener’e öneri gönder", "Send a suggestion")}</span>
       </button>
       <dialog
         ref={dialog}

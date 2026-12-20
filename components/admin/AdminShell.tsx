@@ -233,6 +233,8 @@ function SidebarContent({
       >
         <span><Logo size={40} tone="dark" subtitle={role === "SUPER_ADMIN" ? L("Süper yönetici paneli", "Super admin panel") : role === "AP_ADMIN" ? L("AP yönetim paneli", "AP admin panel") : isAdmin ? L("Yönetim paneli", "Admin panel") : apOnly ? L("AP çalışması", "AP practice") : L("Öğrenme alanınız", "Your study space")} /></span>
       </Link>
+      {/* Up top and in bright yellow so everyone sees it, not tucked away above Sign out. */}
+      <SuggestionButton className="mb-6 flex w-full items-center gap-2.5 rounded-xl bg-amber-300 px-3 py-2.5 text-left text-sm font-black text-[#1f2937] shadow-[0_8px_20px_rgba(0,0,0,.18)] transition hover:-translate-y-0.5 hover:bg-amber-200 focus-ring" />
       {isAdmin ? null : <StudentSidebar examFamily={examFamily} unreadCount={unreadCount} info={studentInfo} onNavigate={onNavigate} />}
       <nav aria-label={L("Yönetim menüsü", "Admin menu")} className={isAdmin ? "space-y-4" : "mt-4 space-y-3"}>
         {role !== "STUDENT"
@@ -286,12 +288,9 @@ function SidebarContent({
             })
           : null}
       </nav>
-      <div className="mt-auto pt-8">
-        <SuggestionButton />
-      </div>
       <form
         action={signOutAction}
-        className="mt-3 border-t border-white/15 pt-5"
+        className="mt-auto border-t border-white/15 pt-5"
       >
         <button type="submit" className="dashboard-nav-item w-full">
           <LogOut size={18} aria-hidden="true" />
@@ -367,6 +366,7 @@ export function DashboardShell({
             <Menu size={21} />
           </button>
           <span className="text-sm font-bold">{isAdmin ? L("Yönetim Paneli", "Admin Panel") : L("Çalışma alanım", "My study space")}</span>
+          <SuggestionButton compact className="ml-auto flex items-center gap-1.5 rounded-full bg-amber-300 px-3 py-1.5 text-xs font-black text-[#1f2937] focus-ring" />
         </div>
         <main className="dashboard-main">{children}</main>
       </div>
