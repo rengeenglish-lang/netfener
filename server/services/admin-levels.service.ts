@@ -16,6 +16,17 @@ function owner(actor: Actor) {
   if (!isOwner(actor.role)) throw new AdminLevelError("Yöneticileri yalnızca süper yönetici yönetebilir.");
 }
 
+/** Approved, active AP teachers (teacher role, with an AP subject or an AP mock) for the "make admin" picker. */
+export async function listApTeacherCandidates(actor: Actor) {
+  owner(actor);
+  return db.user.findMany({
+    where: { role: "TEACHER", isActive: true, OR: [{ apExams: { some: {} } }, { apMocks: { some: {} } }] },
+    orderBy: { name: "asc" },
+    take: 500,
+    select: { id: true, name: true, email: true },
+  });
+}
+
 export async function listAdmins(actor: Actor) {
   owner(actor);
   return db.user.findMany({

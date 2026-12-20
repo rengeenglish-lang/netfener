@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireOwner } from "@/server/auth/context";
-import { listAdmins, PASSWORD_MIN } from "@/server/services/admin-levels.service";
+import { listAdmins, listApTeacherCandidates, PASSWORD_MIN } from "@/server/services/admin-levels.service";
 import { makeAdminAction, removeAdminAction, setAdminLevelAction } from "@/app/actions/admin-levels";
 import { FlashMessage } from "@/components/ap/ApNotice";
 import { ROLE_LABEL } from "@/lib/roles";
@@ -17,7 +17,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Promi
   const owner = await requireOwner();
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const [{ ok, hata }, admins] = await Promise.all([searchParams, listAdmins(owner)]);
+  const [{ ok, hata }, admins, teachers] = await Promise.all([searchParams, listAdmins(owner), listApTeacherCandidates(owner)]);
   const label = (role: string) => t(locale, ...(ROLE_LABEL[role] ?? [role, role]));
   const levels = (
     <>
@@ -41,7 +41,13 @@ export default async function AdminsPage({ searchParams }: { searchParams: Promi
         <h2 className="text-lg font-black">{L("Yönetici ekle", "Add an admin")}</h2>
         <p className="mt-1 text-sm text-[color:var(--muted)]">{L("E-posta zaten kayıtlıysa o hesap yönetici yapılır (ad ve şifre gerekmez). Değilse yeni hesap açılır; şifreyi kişiye kendiniz iletin.", "If the email already has an account, that account becomes an admin (no name or password needed). Otherwise a new account is made; give the person the password yourself.")}</p>
         <form action={makeAdminAction} className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-          <label className="font-bold">{L("E-posta", "Email")}<input type="email" name="email" required className="auth-input mt-1 font-normal" /></label>
+          <label className="font-bold sm:col-span-2">{L("AP öğretmeni seç", "Pick an AP teacher")}
+            <select name="teacherEmail" defaultValue="" className="auth-input mt-1 font-normal">
+              <option value="">{teachers.length ? L("— Listeden seç ya da aşağıya e-posta yaz —", "— Pick from the list, or type an email below —") : L("Henüz AP öğretmeni yok; aşağıya e-posta yaz", "No AP teachers yet; type an email below")}</option>
+              {teachers.map((tc) => <option key={tc.id} value={tc.email}>{tc.name} · {tc.email}</option>)}
+            </select>
+          </label>
+          <label className="font-bold">{L("E-posta (listede yoksa)", "Email (if not in the list)")}<input type="email" name="email" className="auth-input mt-1 font-normal" /></label>
           <label className="font-bold">{L("Seviye", "Level")}<select name="level" defaultValue="AP_ADMIN" className="auth-input mt-1 font-normal">{levels}</select></label>
           <label className="font-bold">{L("Ad soyad (yeni hesap)", "Full name (new account)")}<input name="name" maxLength={120} className="auth-input mt-1 font-normal" /></label>
           <label className="font-bold">{L(`Şifre (yeni hesap, en az ${PASSWORD_MIN} karakter)`, `Password (new account, at least ${PASSWORD_MIN} characters)`)}<input name="password" type="text" autoComplete="off" minLength={PASSWORD_MIN} maxLength={128} className="auth-input mt-1 font-normal" /></label>
