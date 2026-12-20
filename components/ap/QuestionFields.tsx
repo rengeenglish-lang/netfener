@@ -59,7 +59,7 @@ export async function QuestionFields({ sections, images, q, locked = false }: { 
       <label className="block text-xs font-bold">
         {L("Soru", "Question")}
         <textarea name="prompt" required rows={3} defaultValue={q?.prompt} className="mt-1 w-full rounded-lg border px-3 py-2 font-normal" />
-        <span className="mt-1 block font-normal text-[color:var(--muted)]">{L("Biçimlendirme (sorular, seçenekler, metinler):", "Formatting (questions, choices, passages):")} {L("```kod bloğu``` (ayrı satırlarda) · `kod` · **kalın** · *italik*", "```code block``` (on its own lines) · `code` · **bold** · *italic*")} · x^{"{2}"} · H_{"{2}"}O</span>
+        <span className="mt-1 block font-normal text-[color:var(--muted)]">{L("Biçimlendirme (sorular, seçenekler, metinler):", "Formatting (questions, choices, passages):")} {L("```kod bloğu``` (ayrı satırlarda) · `kod` · **kalın** · *italik*", "```code block``` (on its own lines) · `code` · **bold** · *italic*")} · x^{"{2}"} · H_{"{2}"}O · {L("matematik (LaTeX):", "maths (LaTeX):")} {"$\\frac{1}{2}$"} · {"$$\\int_{0}^{1} x\\,dx$$"}</span>
       </label>
       <label className="flex items-center gap-2 text-xs font-bold">
         {L("Soru görseli (grafik, şema, tablo)", "Question image (graph, diagram, table)")}

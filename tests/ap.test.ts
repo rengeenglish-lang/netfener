@@ -112,3 +112,23 @@ test("results summary and filters", async () => {
   assert.equal(apDayBound("not-a-date"), undefined);
   assert.deepEqual(apResultsQuery({ mock: "", subject: "s1" }), { mockId: undefined, subjectId: "s1", from: undefined, to: undefined });
 });
+
+test("LaTeX formulas are kept whole: typeset, highlighted as one piece and read aloud in words", async () => {
+  const { parseRich, plainText, richRuns, spokenText } = await import("@/lib/ap");
+  const src = String.raw`If $f(x) = \frac{x-4}{\sqrt{x}-2}$, then $\lim_{x \to 4} f(x)$ is? It costs $5 and $10. $$x^2$$ \(a\) \[b\] \`$y$\``;
+  const segs = parseRich(src);
+  assert.deepEqual(segs.filter((s) => s.math), [
+    { text: String.raw`f(x) = \frac{x-4}{\sqrt{x}-2}`, math: true },
+    { text: String.raw`\lim_{x \to 4} f(x)`, math: true },
+    { text: "x^2", math: true, display: true },
+    { text: "a", math: true },
+    { text: "b", math: true, display: true },
+  ]);
+  // Prices stay plain text; a subscript inside a formula is not turned into <sub>.
+  assert.ok(plainText(src).includes("It costs $5 and $10."));
+  assert.ok(!segs.some((s) => s.sub));
+  // A highlight touching a formula covers the whole formula, never half of it.
+  const runs = richRuns(parseRich("ab $xyz$ cd"), [{ start: 4, end: 7 }]);
+  assert.deepEqual(runs.map((r) => [r.text, r.highlight]), [["ab ", null], ["xyz", 0], [" ", 0], ["cd", null]]);
+  assert.equal(spokenText(String.raw`Find $\lim_{x \to 4} \frac{x^2-16}{x-4}$.`), "Find the limit as x approaches 4 of (x squared -16) over (x-4) .");
+});
