@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { useCookieConsent } from "@/components/consent/cookie-consent-store";
 import { enterWheelAction, wheelAccessAction, type WheelAccess } from "@/app/actions/wheel";
 import { WHEEL_PRIZES } from "@/lib/wheel-prizes";
@@ -47,7 +47,12 @@ function slicePath(index: number) {
 
 export function SpinWheelPopup() {
   const locale = useLocale();
-  const consent = useCookieConsent();
+  // useCookieConsent returns a new object on every render: depend on a plain boolean, or the
+  // effect below re-runs (and calls the server) after every state change.
+  const hasConsent = Boolean(useCookieConsent());
+  const checked = useRef(false);
+  const mounted = useRef(false);
+  const autoTimer = useRef<number | undefined>(undefined);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -60,22 +65,25 @@ export function SpinWheelPopup() {
   const [access, setAccess] = useState<WheelAccess | null>(null);
 
   // Wait until the visitor has answered the cookie banner, so the two never overlap.
+  // Asked once per page load: the guard, not the effect's dependencies, stops repeat calls.
   useEffect(() => {
-    if (!consent || wasSeen()) return;
-    let timer: number | undefined;
-    let cancelled = false;
+    if (!hasConsent || checked.current || wasSeen()) return;
+    checked.current = true;
     wheelAccessAction().then((a) => {
       // A signed-in member who cannot spin yet is not interrupted; the button explains why.
-      if (cancelled || !a.enabled || !a.canSpin) return;
+      if (!mounted.current || !a.enabled || !a.canSpin) return;
       setAccess(a);
       if (a.email) setEmail(a.email);
-      timer = window.setTimeout(() => setOpen(true), SHOW_AFTER_MS);
-    });
+      autoTimer.current = window.setTimeout(() => setOpen(true), SHOW_AFTER_MS);
+    }).catch(() => undefined);
+  }, [hasConsent]);
+  useEffect(() => {
+    mounted.current = true;
     return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
+      mounted.current = false;
+      window.clearTimeout(autoTimer.current);
     };
-  }, [consent]);
+  }, []);
 
   // Opened on demand (renewing or upgrading): always shows, with the reason if spinning must wait.
   useEffect(() => {
