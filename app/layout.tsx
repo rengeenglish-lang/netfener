@@ -12,7 +12,7 @@ import { SpinWheelPopup } from "@/components/promo/SpinWheelPopup";
 import { getSiteUrl } from "@/server/env";
 import { OutsideExamScreen } from "@/components/exam/OutsideExamScreen";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
-import { getLocale } from "@/lib/i18n-server";
+import { getChosenLocale, getLocale } from "@/lib/i18n-server";
 import { t } from "@/lib/i18n";
 
 // Inter (variable) with Latin Extended for Turkish characters (ğ, ş, ı, İ).
@@ -43,14 +43,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
+  const [locale, chosen] = await Promise.all([getLocale(), getChosenLocale()]);
   return (
     <html lang={locale} className={bodyFont.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
-        <LocaleProvider locale={locale}>
+        <LocaleProvider locale={locale} chosen={chosen}>
         <OutsideExamScreen>
           <ChromeSwitch site={<Navbar />} ap={<ApNavbar />} />
         </OutsideExamScreen>
