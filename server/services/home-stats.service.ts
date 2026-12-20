@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/server/db";
-import { PLATFORM_EXAMS } from "@/lib/platform";
+import { HOME_EXAMS } from "@/lib/platform";
 import { availableLevels } from "@/lib/vocabulary/content";
 import type { HomeStatsInput } from "@/lib/home-stats";
 
@@ -18,7 +18,7 @@ export async function getHomeStats(): Promise<HomeStatsInput> {
   } catch {
     // Counts stay 0 and their tiles are omitted rather than guessed.
   }
-  const value = { exams: PLATFORM_EXAMS.length, topics, questions, words };
+  const value = { exams: HOME_EXAMS.length, topics, questions, words };
   memo = { at: Date.now(), value };
   return value;
 }

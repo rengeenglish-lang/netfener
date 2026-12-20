@@ -3,7 +3,7 @@ import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireStaff } from "@/server/auth/context";
+import { requireAdministrator } from "@/server/auth/context";
 import { createTestimonial, updateTestimonial, deleteTestimonial } from "@/server/services/admin-testimonials.service";
 import { errorText } from "@/lib/form-error";
 
@@ -18,7 +18,7 @@ function formDataToObject(formData: FormData) {
 }
 
 export async function createTestimonialAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
-  await requireStaff();
+  await requireAdministrator();
   try {
     await createTestimonial(formDataToObject(formData));
   } catch (error) {
@@ -29,7 +29,7 @@ export async function createTestimonialAction(_prev: AdminFormState, formData: F
 }
 
 export async function updateTestimonialAction(id: string, _prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
-  await requireStaff();
+  await requireAdministrator();
   try {
     await updateTestimonial(id, formDataToObject(formData));
   } catch (error) {
@@ -40,7 +40,7 @@ export async function updateTestimonialAction(id: string, _prev: AdminFormState,
 }
 
 export async function deleteTestimonialAction(id: string) {
-  await requireStaff();
+  await requireAdministrator();
   await deleteTestimonial(id);
   revalidatePath("/admin/testimonials");
 }

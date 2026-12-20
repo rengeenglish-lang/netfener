@@ -53,7 +53,8 @@ export async function Footer() {
             {PLATFORM_EXAMS.map((exam) => (
               <li key={exam.slug}><Link href={`/exams/${exam.slug}`} className="transition hover:text-white">{exam.name}</Link></li>
             ))}
-            <li><Link href="/esol" className="transition hover:text-white">ESOL (Cambridge)</Link></li>
+            <li><Link href="/esol" className="transition hover:text-white">Cambridge (ESOL)</Link></li>
+            <li><Link href="/ap" className="transition hover:text-white">AP &amp; Pre-AP</Link></li>
           </ul>
         </div>
         <div>
@@ -62,7 +63,7 @@ export async function Footer() {
             <li><Link href="/konu-anlatim" className="transition hover:text-white">{t(locale, "Konu Anlatımları", "Lessons")}</Link></li>
             <li><Link href="/planlar" className="transition hover:text-white">{t(locale, "Planlar", "Plans")}</Link></li>
             <li><Link href="/kocluk" className="transition hover:text-white">{t(locale, "Ücretsiz Öğrenci Koçluğu", "Free Student Coaching")}</Link></li>
-            <li><Link href="/dashboard/mock-exam" className="transition hover:text-white">{t(locale, "Deneme Sınavları", "Mock Exams")}</Link></li>
+            <li><Link href="/denemeler" className="transition hover:text-white">{t(locale, "Deneme Sınavları", "Mock Exams")}</Link></li>
             <li><Link href="/group-lessons" className="transition hover:text-white">{t(locale, "Canlı Grup Dersleri", "Live Group Lessons")}</Link></li>
             <li><Link href="/kaynaklar/e-kitaplar" className="transition hover:text-white">{t(locale, "E-kitaplar", "E-books")}</Link></li>
           </ul>

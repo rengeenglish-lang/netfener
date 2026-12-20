@@ -49,7 +49,7 @@ export type StudentSection = {
 
 export const NOTIFICATIONS_HREF = "/dashboard/notifications";
 
-export const STUDENT_HOME = { href: "/dashboard", label: "Ana sayfa", desc: "Planın ve günün özeti", icon: Home };
+export const STUDENT_HOME = { href: "/dashboard", label: "Ana sayfa", desc: "Günün özeti ve sıradaki adım", icon: Home };
 export const STUDENT_HELP = { href: "/yardim", label: "Yardım al", icon: HelpCircle };
 /** İngilizce pratik has its own place in the main menu, right under the learning sections. */
 export const STUDENT_PRACTICE = { href: "/ingilizce-pratik", label: "İngilizce pratik", desc: "Hikâye, dil bilgisi, kelime, konuşma", icon: Mic };
@@ -215,7 +215,7 @@ function sectionEn(s: StudentSection): StudentSection {
 }
 
 export function studentHome(locale: "tr" | "en") {
-  return locale === "en" ? { ...STUDENT_HOME, label: "Home", desc: "Your plan and today at a glance" } : STUDENT_HOME;
+  return locale === "en" ? { ...STUDENT_HOME, label: "Home", desc: "Today at a glance and your next step" } : STUDENT_HOME;
 }
 export function studentPractice(locale: "tr" | "en") {
   return locale === "en" ? { ...STUDENT_PRACTICE, label: "English practice", desc: "Stories, grammar, vocabulary, speaking" } : STUDENT_PRACTICE;

@@ -10,7 +10,6 @@ import { Heart, LogIn, LogOut, Search, ShoppingCart, UserRound } from "lucide-re
 import { FamilyProfileBar } from "@/components/family/FamilyProfileBar";
 import { db } from "@/server/db";
 import { Logo } from "@/components/brand/Logo";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { PaletteSwitcher } from "@/components/theme/PaletteSwitcher";
 import { getAuthContext } from "@/server/auth/context";
 import { examCountdownBar } from "@/server/services/exam-interests.service";
@@ -61,7 +60,7 @@ export async function Navbar() {
           ))}
         </nav>
         <div className="hidden shrink-0 flex-col items-end gap-0.5 xl:flex">
-          {/* One account button: "Giriş Yap" for visitors (the sign-in page offers sign-up), "Çıkış Yap" once signed in. */}
+          {/* Visitors: "Giriş Yap" and "Ücretsiz üye ol" (everyone starts on the free plan); "Çıkış Yap" once signed in. */}
           {session?.user ? (
             <form action={signOutAction}>
               <button type="submit" className="secondary-button !min-h-8 whitespace-nowrap !px-4 !py-1">
@@ -69,14 +68,18 @@ export async function Navbar() {
               </button>
             </form>
           ) : (
-            <Link href="/sign-in" className="primary-button !min-h-8 whitespace-nowrap !px-4 !py-1">
-              <LogIn size={15} aria-hidden="true" /> {t(locale, "Giriş Yap", "Sign in")}
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link href="/sign-in" className="secondary-button !min-h-8 whitespace-nowrap !px-4 !py-1">
+                <LogIn size={15} aria-hidden="true" /> {t(locale, "Giriş Yap", "Sign in")}
+              </Link>
+              <Link href="/register" className="primary-button !min-h-8 whitespace-nowrap !px-4 !py-1">
+                {t(locale, "Ücretsiz üye ol", "Sign up free")}
+              </Link>
+            </div>
           )}
           <div className="flex items-center gap-0.5 [&_.ghost-button]:!min-h-8 [&_.ghost-button]:!py-1 [&_.ghost-button]:!px-2 [&_button.h-10]:!h-8 [&_button.h-10]:!w-8">
             <LanguageSwitch className="mr-1" />
             <PaletteSwitcher />
-            <ThemeToggle />
             <Link href="/ara" className="ghost-button" aria-label={t(locale, "Sitede ara", "Search the site")}>
               <Search size={17} aria-hidden="true" />
             </Link>
@@ -117,7 +120,6 @@ export async function Navbar() {
             <Search size={18} aria-hidden="true" />
           </Link>
           <PaletteSwitcher />
-          <ThemeToggle />
           <MobileNavToggle
             links={NAV_LINKS}
             isSignedIn={Boolean(session?.user)}

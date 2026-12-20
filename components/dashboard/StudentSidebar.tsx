@@ -23,7 +23,7 @@ export type StudentSidebarInfo = {
 
 const GUIDE_KEY = "netfener-first-visit-guide-dismissed";
 
-function Guide({ steps, onNavigate }: { steps: StudentSidebarInfo["steps"]; onNavigate?: () => void }) {
+function Guide({ steps }: { steps: StudentSidebarInfo["steps"] }) {
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   // Server render and first paint assume "dismissed" so the guide never flashes for students who closed it.
@@ -60,7 +60,7 @@ function Guide({ steps, onNavigate }: { steps: StudentSidebarInfo["steps"]; onNa
           <X size={14} aria-hidden="true" />
         </button>
       </div>
-      <p className="mt-1 text-xs leading-5 text-white/70">{L("Üç adımda başla. Bitirince bu kutu kaybolur.", "Start in three steps. This box disappears when you finish.")}</p>
+      <p className="mt-1 text-xs leading-5 text-white/70">{L("Üç adımda başla; sıradaki adım yukarıdaki “Bugün için” kutusunda. Bitirince bu kutu kaybolur.", "Start in three steps; the next one is in the “For today” box above. This box disappears when you finish.")}</p>
       <ol className="mt-2.5">
         {steps.map((s, i) => (
           <li key={s.label} className="flex items-center gap-2.5 border-t border-white/10 py-2 text-[13px] text-white/90">
@@ -71,9 +71,6 @@ function Guide({ steps, onNavigate }: { steps: StudentSidebarInfo["steps"]; onNa
           </li>
         ))}
       </ol>
-      <Link href={steps[next].href} onClick={onNavigate} className="glass-button mt-2.5 block text-center">
-        {locale === "en" ? `Go to step ${next + 1}` : `${next + 1}. adıma geç`}
-      </Link>
     </section>
   );
 }
@@ -106,9 +103,6 @@ export function StudentSidebar({
   const HomeIcon = STUDENT_HOME.icon;
   return (
     <>
-      <p className="mb-2.5 px-1 text-[13px] text-white/70">
-        {L("Merhaba", "Hello")}{info.firstName ? <> <b className="font-bold text-white">{info.firstName}</b></> : null}
-      </p>
       <Link href={info.today.href} onClick={onNavigate} className="glass-today mb-3 block">
         <span className="block text-[11px] font-semibold text-white/75">{info.today.eyebrow}</span>
         <span className="flex items-center justify-between gap-2 text-[15px] font-extrabold text-white">
@@ -169,7 +163,7 @@ export function StudentSidebar({
           <span className="text-[13px] font-semibold">{STUDENT_HELP.label}</span>
         </Link>
       </div>
-      <Guide steps={info.steps} onNavigate={onNavigate} />
+      <Guide steps={info.steps} />
     </>
   );
 }
@@ -213,6 +207,8 @@ function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate, hasPlan }: {
 function ApMenu({ pathname, hasAp, onNavigate }: { pathname: string; hasAp: boolean; onNavigate?: () => void }) {
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
+  // Students who have not added AP exams don't see an AP section; AP is listed with the other exams.
+  if (!hasAp) return null;
   const items = hasAp
     ? [
         { href: AP_HOME, label: L("AP denemelerim", "My AP mocks"), icon: ClipboardCheck },
