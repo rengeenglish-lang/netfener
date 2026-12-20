@@ -16,7 +16,8 @@ export async function makeAdminAction(formData: FormData) {
   try {
     const out = await makeAdmin(owner, {
       name: String(formData.get("name") ?? ""),
-      email: String(formData.get("email") ?? ""),
+      // A teacher picked from the list wins over a typed email.
+      email: String(formData.get("teacherEmail") || formData.get("email") || ""),
       password: String(formData.get("password") ?? "") || undefined,
       level: String(formData.get("level") ?? ""),
       alsoTeaches: formData.get("alsoTeaches") === "on",

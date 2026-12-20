@@ -106,3 +106,18 @@ test("suggestions reach the owner only, with a notification and an hourly limit"
   for (let i = 0; i < 4; i++) await sendSuggestion(student, { body: `More ideas number ${i} ${tag}` });
   await assert.rejects(sendSuggestion(student, { body: `One too many ${tag}` }), /saat/);
 });
+
+test("the make-admin picker lists active AP teachers only", async () => {
+  const { listApTeacherCandidates } = await import("../server/services/admin-levels.service");
+  const tag = randomUUID().slice(0, 8);
+  const owner = await db.user.create({ data: { name: "Owner", email: `pk-o-${tag}@example.test`, role: "SUPER_ADMIN" } });
+  const subject = await db.apSubject.create({ data: { name: `AP Pick ${tag}`, slug: `ap-pick-${tag}` } });
+  const apTeacher = await db.user.create({ data: { name: "AP Teacher", email: `pk-t-${tag}@example.test`, role: "TEACHER", apExams: { create: { subjectId: subject.id } } } });
+  const otherTeacher = await db.user.create({ data: { name: "Other Teacher", email: `pk-x-${tag}@example.test`, role: "TEACHER" } });
+  const inactive = await db.user.create({ data: { name: "Gone", email: `pk-g-${tag}@example.test`, role: "TEACHER", isActive: false, apExams: { create: { subjectId: subject.id } } } });
+  const student = await db.user.create({ data: { name: "AP Student", email: `pk-s-${tag}@example.test`, apExams: { create: { subjectId: subject.id } } } });
+  const ids = (await listApTeacherCandidates(owner)).map((u) => u.id);
+  assert.ok(ids.includes(apTeacher.id));
+  for (const u of [otherTeacher, inactive, student]) assert.ok(!ids.includes(u.id));
+  await assert.rejects(listApTeacherCandidates(apTeacher), /süper yönetici/);
+});
