@@ -53,7 +53,7 @@ import {
   Languages,
   Wallet,
   GraduationCap,
-} from "lucide-react";
+ExternalLink } from "lucide-react";
 import { signOutAction } from "@/app/actions/sign-out";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
 import { Logo } from "@/components/brand/Logo";
@@ -90,7 +90,7 @@ const STAFF_EN: Record<string, string> = {
   "/admin/testimonials": "Testimonials", "/admin/settings": "Payment settings", "/admin/legal": "Legal documents",
 };
 
-const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon: LucideIcon; adminOnly?: boolean }[] }[] = [
+const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon: LucideIcon; adminOnly?: boolean; external?: boolean }[] }[] = [
   {
     label: "GENEL",
     items: [
@@ -158,6 +158,8 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
       { href: "/admin/blog", label: "Blog", icon: Newspaper },
       { href: "/admin/seo", label: "SEO Autopilot", icon: Search, adminOnly: true },
       { href: "/admin/testimonials", label: "Katılımcı görüşleri", icon: Quote },
+      // HubSpot refuses to load inside another site's frame, so it opens in a new tab.
+      { href: "https://app.hubspot.com/", label: "HubSpot", icon: ExternalLink, adminOnly: true, external: true },
     ],
   },
   {
@@ -243,7 +245,14 @@ function SidebarContent({
                   </button>
                   {open ? (
                     <div className="space-y-0.5">
-                      {items.map(({ href, label, icon: Icon }) => (
+                      {items.map(({ href, label, icon: Icon, external }) =>
+                        external ? (
+                          <a key={href} href={href} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className="dashboard-nav-item">
+                            <Icon size={17} aria-hidden="true" />
+                            {label}
+                            <span className="sr-only">{L(" (yeni sekmede açılır)", " (opens in a new tab)")}</span>
+                          </a>
+                        ) : (
                         <Link
                           key={href}
                           href={href}
@@ -255,7 +264,8 @@ function SidebarContent({
                           {locale === "en" ? STAFF_EN[href] ?? label : label}
                           <UnreadBadge href={href} count={unreadCount} />
                         </Link>
-                      ))}
+                        ),
+                      )}
                     </div>
                   ) : null}
                 </div>
