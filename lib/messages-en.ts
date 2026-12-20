@@ -4,6 +4,7 @@
  * anything not listed (or dynamic) as it is.
  */
 export const MESSAGES_EN: Record<string, string> = {
+  "Lütfen ülkeni ve şehrini yaz.": "Please enter your country and city.",
   " (aynı dönemin önceki anlık görüntüsü değiştirildi)": "(the earlier snapshot for the same period was replaced)",
   "1 ile 5 arasında bir puan seç.": "Choose a rating from 1 to 5.",
   "1 ile 5 arasında bir puan seçin.": "Choose a rating from 1 to 5.",

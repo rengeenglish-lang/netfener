@@ -348,6 +348,9 @@ model User {
   password           String?
   name               String
   phone              String?
+  /// Entered on the sign-up form: where the user joins from. Country is an ISO 3166 two-letter code.
+  city               String?
+  country            String?
   nationalId         String?
   birthDate          DateTime?
   occupation         String?
