@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
-import { Lightbulb, X } from "lucide-react";
+import { ImagePlus, Lightbulb, X } from "lucide-react";
 import { sendSuggestionAction, type SuggestionState } from "@/app/actions/suggestions";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { t } from "@/lib/i18n";
@@ -35,21 +35,46 @@ export function SuggestionButton({ className = "dashboard-nav-item w-full" }: { 
   const [state, action, pending] = useActionState(sendSuggestionAction, { status: "idle" } as SuggestionState);
   const form = useRef<HTMLFormElement>(null);
   const [shotError, setShotError] = useState<string | null>(null);
+  const [shots, setShots] = useState<{ file: File; url: string }[]>([]);
+  const [dragOver, setDragOver] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (state.status === "sent") form.current?.reset();
   }, [state]);
+  // A sent suggestion clears its screenshots (state adjusted during render, as React recommends).
+  const [seenState, setSeenState] = useState(state);
+  if (seenState !== state) {
+    setSeenState(state);
+    if (state.status === "sent" && shots.length) {
+      shots.forEach((s) => URL.revokeObjectURL(s.url));
+      setShots([]);
+    }
+  }
+
+  /** Adds images from the picker, a drop or a paste, up to the limit. */
+  function addShots(list: FileList | File[] | null | undefined) {
+    const images = Array.from(list ?? []).filter((f) => /^image\/(png|jpeg|webp)$/.test(f.type));
+    if (!images.length) return;
+    setShotError(null);
+    setShots((old) => {
+      const room = MAX_SHOTS - old.length;
+      if (images.length > room) setShotError(L(`En fazla ${MAX_SHOTS} ekran görüntüsü ekleyebilirsin.`, `You can add at most ${MAX_SHOTS} screenshots.`));
+      return [...old, ...images.slice(0, Math.max(room, 0)).map((file) => ({ file, url: URL.createObjectURL(file) }))];
+    });
+  }
+  function removeShot(index: number) {
+    setShots((old) => {
+      URL.revokeObjectURL(old[index].url);
+      return old.filter((_, i) => i !== index);
+    });
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setShotError(null);
     const data = new FormData(event.currentTarget);
-    const files = data.getAll("screenshots").filter((f): f is File => f instanceof File && f.size > 0);
-    if (files.length > MAX_SHOTS) {
-      setShotError(L(`En fazla ${MAX_SHOTS} ekran görüntüsü ekleyebilirsin.`, `You can add at most ${MAX_SHOTS} screenshots.`));
-      return;
-    }
     data.delete("screenshots");
-    for (const [i, file] of files.entries()) data.append("screenshots", await shrink(file), `screenshot-${i + 1}.jpg`);
+    for (const [i, shot] of shots.entries()) data.append("screenshots", await shrink(shot.file), `screenshot-${i + 1}.jpg`);
     startTransition(() => action(data));
   }
   return (
@@ -64,7 +89,7 @@ export function SuggestionButton({ className = "dashboard-nav-item w-full" }: { 
         className="m-auto w-[min(520px,calc(100vw-32px))] rounded-2xl border-0 bg-[color:var(--surface)] p-0 text-[color:var(--foreground)] shadow-2xl backdrop:bg-black/50"
         onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}
       >
-        <form ref={form} onSubmit={submit} className="space-y-3 p-5">
+        <form ref={form} onSubmit={submit} onPaste={(e) => addShots(e.clipboardData?.files)} className="space-y-3 p-5">
           <div className="flex items-start justify-between gap-3">
             <h2 id="suggestion-title" className="text-lg font-black">{L("Netfener’e öneri", "Suggestion to Netfener")}</h2>
             <button type="button" onClick={() => dialog.current?.close()} aria-label={L("Kapat", "Close")} className="rounded p-1 focus-ring"><X size={18} aria-hidden="true" /></button>
@@ -73,11 +98,37 @@ export function SuggestionButton({ className = "dashboard-nav-item w-full" }: { 
           <input type="hidden" name="page" value={pathname} />
           <label htmlFor="suggestion-body" className="sr-only">{L("Önerin", "Your suggestion")}</label>
           <textarea id="suggestion-body" name="suggestion" required minLength={5} maxLength={MAX} rows={6} className="auth-input w-full" placeholder={L("Önerin…", "Your suggestion…")} />
-          <label className="block text-sm font-semibold">
-            {L(`Ekran görüntüsü (isteğe bağlı, en fazla ${MAX_SHOTS})`, `Screenshots (optional, up to ${MAX_SHOTS})`)}
-            <input type="file" name="screenshots" accept="image/png,image/jpeg,image/webp" multiple className="mt-1 block w-full text-sm font-normal" />
-            <span className="mt-1 block text-xs font-normal text-[color:var(--muted)]">{L("Ekran görüntüleri 72 saat içinde sunucudan otomatik olarak silinir; yazdığın öneri kalır.", "Screenshots are deleted from the server automatically within 72 hours; your written suggestion stays.")}</span>
-          </label>
+          <div>
+            <input ref={picker} type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { addShots(e.target.files); e.target.value = ""; }} />
+            {shots.length < MAX_SHOTS ? (
+              <button
+                type="button"
+                onClick={() => picker.current?.click()}
+                onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(e) => { e.preventDefault(); setDragOver(false); addShots(e.dataTransfer.files); }}
+                className={`flex w-full items-center gap-3 rounded-xl border-2 border-dashed px-4 py-4 text-left transition-colors focus-ring ${dragOver ? "border-[color:var(--brand)] bg-[color:var(--brand-soft)]" : "border-[color:var(--brand)]/60 bg-[color:var(--brand-soft)]/50 hover:bg-[color:var(--brand-soft)]"}`}
+              >
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[color:var(--brand)] text-white"><ImagePlus size={22} aria-hidden="true" /></span>
+                <span>
+                  <span className="block text-sm font-black text-[color:var(--brand)]">{L("Ekran görüntüsü ekle", "Add a screenshot")}</span>
+                  <span className="block text-xs text-[color:var(--muted)]">{L(`Tıkla, sürükle-bırak ya da yapıştır (Ctrl+V). En fazla ${MAX_SHOTS}.`, `Click, drag and drop, or paste (Ctrl+V). Up to ${MAX_SHOTS}.`)}</span>
+                </span>
+              </button>
+            ) : null}
+            {shots.length ? (
+              <ul className="mt-2 flex flex-wrap gap-2" aria-label={L("Eklenen ekran görüntüleri", "Added screenshots")}>
+                {shots.map((s, i) => (
+                  <li key={s.url} className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- local preview of the chosen file */}
+                    <img src={s.url} alt={L(`Ekran görüntüsü ${i + 1}`, `Screenshot ${i + 1}`)} className="h-20 w-28 rounded-lg border object-cover" />
+                    <button type="button" onClick={() => removeShot(i)} aria-label={L(`Ekran görüntüsü ${i + 1}’i kaldır`, `Remove screenshot ${i + 1}`)} className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-slate-900 text-white shadow focus-ring"><X size={14} aria-hidden="true" /></button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <p className="mt-1.5 text-xs text-[color:var(--muted)]">{L("Ekran görüntüleri 72 saat içinde sunucudan otomatik olarak silinir; yazdığın öneri kalır.", "Screenshots are deleted from the server automatically within 72 hours; your written suggestion stays.")}</p>
+          </div>
           {shotError ? <p role="alert" className="text-sm font-semibold text-red-700">{shotError}</p> : null}
           {state.message ? <p role={state.status === "error" ? "alert" : "status"} className={`text-sm font-semibold ${state.status === "error" ? "text-red-700" : "text-emerald-700"}`}>{state.message}</p> : null}
           <div className="flex justify-end gap-2">
