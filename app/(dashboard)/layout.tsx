@@ -27,7 +27,7 @@ import { VerifyRequired } from "@/components/auth/VerifyRequired";
 import { HideOnAp } from "@/components/ap/HideOnAp";
 import { OutsideExamScreen } from "@/components/exam/OutsideExamScreen";
 import { t } from "@/lib/i18n";
-import { getChosenLocale, getLocale } from "@/lib/i18n-server";
+import { getChosenLocaleForPage, getLocale } from "@/lib/i18n-server";
 
 /** Name, the one "next step", and the three first-visit steps shown in the student sidebar. */
 async function buildStudentInfo(user: { id: string; name: string | null }, examChosen: boolean): Promise<StudentSidebarInfo> {
@@ -78,7 +78,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Coaching follow-ups run after the response is sent, so they never slow a page down. The
   // daily cron covers students who don't visit; the delivery log's unique key stops duplicates.
   // The account keeps the language of the TR/EN switch, for emails and notifications.
-  const siteLocale = await getChosenLocale();
+  const siteLocale = await getChosenLocaleForPage();
   if (siteLocale && user.locale !== siteLocale) after(() => db.user.update({ where: { id: user.id }, data: { locale: siteLocale } }).then(() => undefined, () => undefined));
   after(async () => {
     const coaching = await db.coachingProfile.findUnique({ where: { userId: user.id }, select: { enabled: true } });
