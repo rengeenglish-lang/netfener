@@ -1,15 +1,25 @@
 import { cookies, headers } from "next/headers";
 import { isApPath } from "@/lib/ap";
-import { LOCALE_COOKIE, toLocale, type Locale } from "@/lib/i18n";
+import { AP_LOCALE_COOKIE, LOCALE_COOKIE, toLocale, type Locale } from "@/lib/i18n";
 
 /**
- * The page's language: the one the visitor chose with the switch; without a choice, English on the
- * AP track (its pages open in English) and Turkish everywhere else.
+ * The page's language. The AP track and the rest of the site keep separate choices: AP pages are
+ * English unless the visitor switched to Turkish on an AP page; other pages are Turkish unless they
+ * switched to English there.
  */
 export async function getLocale(): Promise<Locale> {
-  const chosen = (await cookies()).get(LOCALE_COOKIE)?.value;
-  if (chosen) return toLocale(chosen);
-  return isApPath(await currentPath()) ? "en" : toLocale(undefined);
+  return (await getChosenLocaleForPage()) ?? (isApPath(await currentPath()) ? "en" : toLocale(undefined));
+}
+
+/** The choice made with the switch for this page's area (AP or the rest of the site), or null. */
+export async function getChosenLocaleForPage(): Promise<Locale | null> {
+  return isApPath(await currentPath()) ? getChosenApLocale() : getChosenLocale();
+}
+
+/** The language the visitor picked with the switch on an AP page, or null if they never did. */
+export async function getChosenApLocale(): Promise<Locale | null> {
+  const value = (await cookies()).get(AP_LOCALE_COOKIE)?.value;
+  return value ? toLocale(value) : null;
 }
 
 /** The path the proxy saw for this request (empty outside its matched paths or outside a request). */
@@ -21,7 +31,7 @@ async function currentPath() {
   }
 }
 
-/** The language the visitor explicitly picked with the switch, or null if they never did. */
+/** The language the visitor picked with the switch outside AP, or null if they never did. */
 export async function getChosenLocale(): Promise<Locale | null> {
   const value = (await cookies()).get(LOCALE_COOKIE)?.value;
   return value ? toLocale(value) : null;

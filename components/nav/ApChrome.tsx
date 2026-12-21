@@ -4,6 +4,8 @@ import { auth } from "@/auth";
 import { signOutAction } from "@/app/actions/sign-out";
 import { Logo } from "@/components/brand/Logo";
 import { CookiePreferencesLink } from "@/components/consent/CookieBanner";
+import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { PaletteSwitcher } from "@/components/theme/PaletteSwitcher";
 import { AP_CATALOG, AP_HOME, AP_PRACTICE_LABEL } from "@/lib/ap";
 import { t, type Locale } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -40,6 +42,8 @@ export async function ApNavbar() {
           ))}
         </nav>
         <div className="flex items-center gap-1.5">
+          <LanguageSwitch className="mr-1" />
+          <PaletteSwitcher />
           {session?.user ? (
             <>
               <Link href={AP_HOME} className="ghost-button !min-h-8 !px-2" aria-label={L("Hesabım", "My account")} title={L("Hesabım", "My account")}>
