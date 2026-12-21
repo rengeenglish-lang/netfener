@@ -267,7 +267,7 @@ export async function monitor(user: Staff, assignmentId: string) {
     db.apCourseStudent.findMany({ where: { courseId: a.courseId }, orderBy: { student: { name: "asc" } }, select: { student: { select: { id: true, name: true, email: true } } } }),
     db.apAttempt.findMany({
       where: { assignmentId },
-      select: { id: true, userId: true, status: true, sectionIndex: true, sectionEndsAt: true, breakEndsAt: true, stopAt: true, lastSeenAt: true, currentQuestion: true, tabSwitches: true, fullscreenExits: true, blockedActions: true, startedAt: true, submittedAt: true, _count: { select: { answers: { where: { response: { not: null } } } } } },
+      select: { id: true, userId: true, status: true, sectionIndex: true, sectionEndsAt: true, breakEndsAt: true, stopAt: true, lastSeenAt: true, currentQuestion: true, tabSwitches: true, fullscreenExits: true, blockedActions: true, focusLosses: true, startedAt: true, submittedAt: true, _count: { select: { answers: { where: { response: { not: null } } } } } },
     }),
     db.apMockQuestion.count({ where: { mockId: a.mockId } }),
   ]);
@@ -290,6 +290,7 @@ export async function monitor(user: Staff, assignmentId: string) {
       tabSwitches: t?.tabSwitches ?? 0,
       fullscreenExits: t?.fullscreenExits ?? 0,
       blockedActions: t?.blockedActions ?? 0,
+      focusLosses: t?.focusLosses ?? 0,
       attemptId: t?.id ?? null,
       submittedAt: t?.submittedAt ?? null,
     } as const;
@@ -312,3 +313,54 @@ export async function monitor(user: Staff, assignmentId: string) {
 }
 
 export type MonitorView = Awaited<ReturnType<typeof monitor>>;
+
+// ------------------------------------------------------------------ watching one student
+
+/** How long one "watch" call keeps a student's pointer streaming (the panel renews it every second). */
+const WATCH_MS = 8_000;
+const ALERT_MAX = 300;
+
+type PointerTrail = { vw: number; vh: number; q: number | null; over: string | null; points: { x: number; y: number; t: number }[]; at: number };
+
+/**
+ * The teacher's close-up of one student: keeps their pointer streaming for a few seconds and
+ * returns the latest trail, the question on their screen, their answer to it, and their warnings.
+ */
+export async function watchStudent(user: Staff, assignmentId: string, studentId: string) {
+  const a = await ownAssignment(user, assignmentId);
+  const attempt = await db.apAttempt.findFirst({ where: { assignmentId, userId: studentId }, orderBy: { startedAt: "desc" } });
+  const student = await db.user.findUnique({ where: { id: studentId }, select: { id: true, name: true } });
+  need(student, "Student not found.");
+  if (!attempt) return { student, status: "not-started" as const, pointer: null, question: null, events: [] };
+  if (attempt.status === "IN_PROGRESS") await settleAttempts([attempt.id]);
+  const fresh = await db.apAttempt.findUniqueOrThrow({ where: { id: attempt.id } });
+  if (fresh.status === "IN_PROGRESS") await db.apAttempt.update({ where: { id: attempt.id }, data: { watchUntil: new Date(Date.now() + WATCH_MS) } });
+  const pointer = (fresh.pointer as PointerTrail | null) ?? null;
+  // The question on their screen (n-th question of the open section) and what they answered.
+  const n = pointer?.q ?? fresh.currentQuestion;
+  const inSection = await db.apMockQuestion.findMany({ where: { mockId: a.mockId, section: fresh.sectionIndex }, orderBy: { order: "asc" }, select: { id: true, prompt: true, type: true, choices: true } });
+  const q = n ? inSection[n - 1] : undefined;
+  const answer = q ? await db.apAttemptAnswer.findUnique({ where: { attemptId_questionId: { attemptId: fresh.id, questionId: q.id } }, select: { response: true, flagged: true } }) : null;
+  const events = await db.apAttemptEvent.findMany({ where: { attemptId: fresh.id, kind: { in: ["tab", "fullscreen-exit", "blocked", "other-window", "teacher-alert"] } }, orderBy: { at: "desc" }, take: 12, select: { kind: true, at: true } });
+  return {
+    student,
+    status: fresh.status === "IN_PROGRESS" ? ("writing" as const) : ("submitted" as const),
+    pointer: pointer && Date.now() - pointer.at < 15_000 ? pointer : null,
+    question: q ? { number: n!, prompt: q.prompt, type: q.type, choices: Array.isArray(q.choices) ? (q.choices as string[]) : [], answer: answer?.response ?? null, flagged: answer?.flagged ?? false } : null,
+    events: events.map((e) => ({ kind: e.kind, at: e.at.toISOString() })),
+    warnings: { tab: fresh.tabSwitches, fullscreen: fresh.fullscreenExits, blocked: fresh.blockedActions, focus: fresh.focusLosses },
+  };
+}
+
+export type WatchView = Awaited<ReturnType<typeof watchStudent>>;
+
+/** A private warning shown on one student's exam screen. */
+export async function alertStudent(user: Staff, assignmentId: string, studentId: string, text: string) {
+  await ownAssignment(user, assignmentId);
+  const clean = text.trim().slice(0, ALERT_MAX);
+  need(clean, "Write the warning first.");
+  const attempt = await db.apAttempt.findFirst({ where: { assignmentId, userId: studentId, status: "IN_PROGRESS" }, select: { id: true } });
+  need(attempt, "This student has no exam running.");
+  await db.apAttempt.update({ where: { id: attempt.id }, data: { studentAlert: clean, studentAlertAt: new Date() } });
+  await db.apAttemptEvent.create({ data: { attemptId: attempt.id, kind: "teacher-alert", detail: { text: clean } } });
+}

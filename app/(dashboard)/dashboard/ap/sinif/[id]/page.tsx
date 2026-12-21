@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Clock, Lock, Maximize, Video } from "lucide-react";
+import { Clock, Eye, Lock, Maximize, Video } from "lucide-react";
 import { getAuthContext } from "@/server/auth/context";
 import { ClassExamError, lobbyFor } from "@/server/services/ap-class-exams.service";
 import { startClassExamAction } from "@/app/actions/ap-class-exams";
@@ -50,7 +50,8 @@ export default async function ClassExamLobby({ params, searchParams }: { params:
         {lobby.dueAt ? <p className="text-sm font-bold">{L("Son teslim", "Deadline")}: {when(lobby.dueAt)} <span className="font-normal text-[color:var(--muted)]">{L("(bu saatte yaptıklarınız otomatik gönderilir)", "(whatever you have done is submitted automatically then)")}</span></p> : null}
         {!lobby.dueAt && lobby.opensAt && live ? <p className="text-sm">{L("Planlanan başlangıç", "Planned start")}: <b>{when(lobby.opensAt)}</b></p> : null}
         <ul className="space-y-1 text-sm text-[color:var(--muted)]">
-          <li className="flex items-start gap-2"><Maximize size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> {L("Sınav tam ekranda açılır. Tam ekrandan çıkmak, sekme değiştirmek, kopyala-yapıştır ve yazdırma öğretmeninize bildirilir.", "The exam opens in full screen. Leaving full screen, switching tabs, copy/paste and printing are reported to your teacher.")}</li>
+          <li className="flex items-start gap-2"><Maximize size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> {L("Sınav tam ekranda açılır. Tam ekrandan çıkmak, pencereyi küçültmek, başka bir pencereye ya da sekmeye geçmek, kopyala-yapıştır ve yazdırma ekranınızda uyarı olarak çıkar ve öğretmeninize bildirilir.", "The exam opens in full screen. Leaving full screen, minimising, switching to another window or tab, copy/paste and printing show a warning on your screen and are reported to your teacher.")}</li>
+          <li className="flex items-start gap-2"><Eye size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> {L("Sınav sırasında öğretmeniniz sınav sayfasındaki imlecinizi ve ekranınızdaki soruyu görebilir (masaüstünüzü ya da diğer uygulamaları göremez).", "During the exam your teacher can see your pointer on the exam page and the question on your screen (not your desktop or other apps).")}</li>
           <li className="flex items-start gap-2"><Lock size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> {L("Cevaplarınız birkaç saniyede bir kaydedilir; bağlantı koparsa geri geldiğinde gönderilir.", "Your answers save every few seconds; if the connection drops they are sent when it returns.")}</li>
         </ul>
       </section>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Play, Square, Clock, Send, Video, AlertTriangle } from "lucide-react";
 import { addTimeAction, announceAction, endLiveAction, monitorAction, startLiveAction, stopStudentAction, type LiveResult } from "@/app/actions/ap-class-exams";
 import type { MonitorView } from "@/server/services/ap-class-exams.service";
+import { WatchPanel } from "@/components/ap/WatchPanel";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { t } from "@/lib/i18n";
 
@@ -19,6 +20,7 @@ export function LiveMonitor({ initial }: { initial: MonitorView }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(initial.announcement ?? "");
   const [extra, setExtra] = useState(5);
+  const [watching, setWatching] = useState<string | null>(null);
   const live = view.mode === "LIVE";
 
   const take = useCallback((r: LiveResult) => {
@@ -111,19 +113,19 @@ export function LiveMonitor({ initial }: { initial: MonitorView }) {
           <thead className="text-xs text-[color:var(--muted)]">
             <tr>
               <th className="py-2">{L("Öğrenci", "Student")}</th><th>{L("Durum", "Status")}</th><th>{L("Bölüm · soru", "Section · question")}</th><th>{L("Cevaplanan", "Answered")}</th><th>{L("Kalan süre", "Time left")}</th>
-              <th title={L("Sekme/pencere değiştirme", "Left the tab or window")}>{L("Sekme", "Tab")}</th><th title={L("Tam ekrandan çıkma", "Left full screen")}>{L("Tam ekran", "Full screen")}</th><th title={L("Engellenen kopyala/yapıştır/yazdır", "Blocked copy/paste/print")}>{L("Engellenen", "Blocked")}</th><th><span className="sr-only">{L("İşlem", "Action")}</span></th>
+              <th title={L("Sekme/pencere değiştirme", "Left the tab or window")}>{L("Sekme", "Tab")}</th><th title={L("Başka pencere ya da uygulamaya geçme", "Switched to another window or app")}>{L("Pencere", "Window")}</th><th title={L("Tam ekrandan çıkma", "Left full screen")}>{L("Tam ekran", "Full screen")}</th><th title={L("Engellenen kopyala/yapıştır/yazdır", "Blocked copy/paste/print")}>{L("Engellenen", "Blocked")}</th><th><span className="sr-only">{L("İşlem", "Action")}</span></th>
             </tr>
           </thead>
           <tbody>
             {view.students.map((s) => {
-              const warn = s.tabSwitches + s.fullscreenExits + s.blockedActions;
+              const warn = s.tabSwitches + s.fullscreenExits + s.blockedActions + s.focusLosses;
               const running = s.status === "writing" || s.status === "break";
               return (
                 <tr key={s.id} className={`border-t border-[color:var(--border)] align-middle ${warn >= 3 ? "bg-amber-50" : ""}`}>
                   <td className="py-2.5">
                     <span className="flex items-center gap-2 font-bold">
                       <span aria-hidden="true" className={`size-2.5 rounded-full ${s.online ? "bg-emerald-500" : running ? "bg-red-500" : "bg-slate-300"}`} />
-                      {s.name}
+                      <button type="button" onClick={() => setWatching(s.id)} className="text-left underline decoration-dotted underline-offset-4 hover:decoration-solid" title={L("Canlı izle", "Watch live")}>{s.name}</button>
                     </span>
                     <span className="text-xs text-[color:var(--muted)]">{running ? (s.online ? L("çevrimiçi", "online") : L("bağlantı yok", "not connected")) : s.email}</span>
                   </td>
@@ -132,6 +134,7 @@ export function LiveMonitor({ initial }: { initial: MonitorView }) {
                   <td>{s.status === "not-started" ? "—" : `${s.answered}/${view.questions}`}</td>
                   <td className="tabular-nums">{running ? clock(s.secondsLeft) : "—"}</td>
                   <td>{s.tabSwitches || "—"}</td>
+                  <td>{s.focusLosses || "—"}</td>
                   <td>{s.fullscreenExits || "—"}</td>
                   <td>{s.blockedActions || "—"}{warn >= 3 ? <AlertTriangle size={14} className="ml-1 inline text-amber-600" aria-label={L("Çok uyarı", "Many warnings")} /> : null}</td>
                   <td className="whitespace-nowrap text-right">
@@ -150,7 +153,8 @@ export function LiveMonitor({ initial }: { initial: MonitorView }) {
           </tbody>
         </table>
         {!view.students.length ? <p className="mt-2 text-sm text-[color:var(--muted)]">{L("Bu sınıfta öğrenci yok.", "This class has no students.")}</p> : null}
-        <p className="mt-3 text-xs text-[color:var(--muted)]">{L("Liste birkaç saniyede bir yenilenir. Yeşil: sınav ekranı açık. Kırmızı: sınav sürüyor ama ekran bağlı değil. Sarı satır: 3 ya da daha çok güvenlik uyarısı.", "The list refreshes every few seconds. Green: exam screen open. Red: exam running but the screen is not connected. Yellow row: 3 or more safety warnings.")}</p>
+        {watching ? <WatchPanel assignmentId={id} studentId={watching} onClose={() => setWatching(null)} /> : null}
+        <p className="mt-3 text-xs text-[color:var(--muted)]">{L("Bir öğrencinin adına tıklayarak imlecini ve ekranındaki soruyu canlı izleyin ve ona özel uyarı gönderin. ", "Click a student's name to watch their pointer and the question on their screen live, and to send them a private warning. ")}{L("Liste birkaç saniyede bir yenilenir. Yeşil: sınav ekranı açık. Kırmızı: sınav sürüyor ama ekran bağlı değil. Sarı satır: 3 ya da daha çok güvenlik uyarısı.", "The list refreshes every few seconds. Green: exam screen open. Red: exam running but the screen is not connected. Yellow row: 3 or more safety warnings.")}</p>
       </section>
     </div>
   );
