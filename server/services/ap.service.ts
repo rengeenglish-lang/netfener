@@ -112,13 +112,13 @@ export async function listMocksForStudent(user: ApViewer) {
   if (!isStudent(user)) return [];
   const subjectIds = await myApSubjectIds(user.id);
   if (!subjectIds.length) return [];
-  return db.apMock.findMany({ where: { status: "PUBLISHED", subjectId: { in: subjectIds } }, select: publicMockSelect, orderBy: [{ subject: { sortOrder: "asc" } }, { publishedAt: "desc" }] });
+  return db.apMock.findMany({ where: { status: "PUBLISHED", classOnly: false, subjectId: { in: subjectIds } }, select: publicMockSelect, orderBy: [{ subject: { sortOrder: "asc" } }, { publishedAt: "desc" }] });
 }
 
 /** A published mock in one of the student's subjects (pre-exam screen); null otherwise. */
 export async function mockForStudent(user: ApViewer, mockId: string) {
   if (!isStudent(user)) return null;
-  const mock = await db.apMock.findFirst({ where: { id: mockId, status: "PUBLISHED", subject: { students: { some: { userId: user.id } } } }, select: publicMockSelect });
+  const mock = await db.apMock.findFirst({ where: { id: mockId, status: "PUBLISHED", classOnly: false, subject: { students: { some: { userId: user.id } } } }, select: publicMockSelect });
   return mock ? { ...mock, sections: parseSections(mock.sections) } : null;
 }
 
@@ -136,7 +136,10 @@ async function settleOverdue<T extends AttemptRow>(attempt: T): Promise<T> {
   for (let step = 0; step < 50 && current.status === "IN_PROGRESS"; step++) {
     const now = Date.now();
     const sections = parseSections(current.mock.sections);
-    if (current.sectionEndsAt) {
+    // A class exam's deadline, or the teacher ending a live exam, submits whatever is done.
+    if (current.stopAt && now > current.stopAt.getTime() + AP_GRACE_MS) {
+      await submitInternal(current.id, "time");
+    } else if (current.sectionEndsAt) {
       if (now <= current.sectionEndsAt.getTime() + AP_GRACE_MS) break;
       if (current.sectionIndex >= sections.length - 1) await submitInternal(current.id, "time");
       else await closeSection(current, current.sectionEndsAt, "time");
@@ -196,24 +199,49 @@ export async function startAttempt(user: ApViewer, mockId: string) {
     if (settled.mockId === mockId) return settled.id;
     throw new ApError(`Finish the mock you have in progress first: ${settled.mock.title}.`);
   }
+  return createAttempt(user.id, mockId, mock.sections);
+}
+
+/** A new attempt with the first section's clock running (the student's extra time included). */
+export async function createAttempt(userId: string, mockId: string, sections: ApSection[], classExam?: { assignmentId: string; stopAt: Date | null }) {
   const now = Date.now();
-  const [first, total] = await Promise.all([sectionMinutes(user.id, mock.sections[0].minutes), sectionMinutes(user.id, totalMinutes(mock.sections))]);
+  const [first, total] = await Promise.all([sectionMinutes(userId, sections[0].minutes), sectionMinutes(userId, totalMinutes(sections))]);
   try {
     const attempt = await db.apAttempt.create({
       data: {
         mockId,
-        userId: user.id,
+        userId,
         sectionIndex: 0,
         sectionEndsAt: new Date(now + first * 60_000),
         deadlineAt: new Date(now + total * 60_000),
+        assignmentId: classExam?.assignmentId ?? null,
+        stopAt: classExam?.stopAt ?? null,
+        lastSeenAt: new Date(now),
       },
     });
-    await logEvent(attempt.id, "start");
+    await logEvent(attempt.id, "start", classExam ? { assignmentId: classExam.assignmentId } : undefined);
     return attempt.id;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) throw new ApError("The mock could not be started. Please try again.");
     throw error;
   }
+}
+
+/** Brings attempts up to date with their clocks (sections closing, deadlines passing). */
+export async function settleAttempts(ids: string[]) {
+  if (!ids.length) return;
+  const rows = await db.apAttempt.findMany({ where: { id: { in: ids }, status: "IN_PROGRESS" }, include: { mock: { select: { sections: true, ownerTeacherId: true, title: true, breakMinutes: true } } } });
+  await Promise.all(rows.map((r) => settleOverdue(r)));
+}
+
+/** A running attempt's clocks moved by some minutes (teacher adds time in a live exam). */
+export async function extendAttempt(attemptId: string, minutes: number) {
+  const a = await db.apAttempt.findUnique({ where: { id: attemptId } });
+  if (!a || a.status !== "IN_PROGRESS") return false;
+  const add = (d: Date | null) => (d ? new Date(d.getTime() + minutes * 60_000) : d);
+  await db.apAttempt.update({ where: { id: attemptId }, data: { sectionEndsAt: add(a.sectionEndsAt), breakEndsAt: add(a.breakEndsAt), deadlineAt: add(a.deadlineAt) ?? a.deadlineAt } });
+  await logEvent(attemptId, "extra-time", { minutes });
+  return true;
 }
 
 export type RunnerState = {
@@ -241,7 +269,38 @@ export type RunnerState = {
   /** Only the open section's questions; closed and later sections are never sent. No answer keys. */
   questions: { id: string; type: "MCQ" | "FRQ"; prompt: string; choices: string[]; marks: number; wordLimit: number | null; stimulus: string | null; stimulusImage: ApImageRef | null; image: ApImageRef | null; choiceImages?: (ApImageRef | null)[] }[];
   answers: Record<string, { response: string | null; flagged: boolean }>;
+  /** A class exam: its hard stop and the teacher's latest message (live exams). */
+  classExam?: ClassExamInfo | null;
 };
+
+export type ClassExamInfo = { mode: "LIVE" | "SELF_PACED"; stopAt: string | null; announcement: string | null; announcedAt: string | null };
+
+const capAt = (at: Date | null, stop: Date | null) => (at && stop && stop < at ? stop : at);
+
+async function classExamInfo(assignmentId: string, stopAt: Date | null): Promise<ClassExamInfo | null> {
+  const a = await db.apAssignment.findUnique({ where: { id: assignmentId }, select: { mode: true, announcement: true, announcedAt: true } });
+  return a ? { mode: a.mode, stopAt: stopAt?.toISOString() ?? null, announcement: a.announcement, announcedAt: a.announcedAt?.toISOString() ?? null } : null;
+}
+
+/**
+ * The exam screen's heartbeat (class exams): marks the student as online on the question they are
+ * on, and brings back the hard stop and the teacher's latest message.
+ */
+export async function examHeartbeat(user: ApViewer, attemptId: string, currentQuestion: number | null) {
+  const attempt = await ownAttempt(user, attemptId);
+  if (attempt.status !== "IN_PROGRESS") return { status: attempt.status, classExam: null };
+  const q = currentQuestion && Number.isInteger(currentQuestion) && currentQuestion > 0 && currentQuestion < 1000 ? currentQuestion : null;
+  await db.apAttempt.update({ where: { id: attemptId }, data: { lastSeenAt: new Date(), ...(q ? { currentQuestion: q } : {}) } });
+  return { status: attempt.status, classExam: attempt.assignmentId ? await classExamInfo(attempt.assignmentId, attempt.stopAt) : null };
+}
+
+/** Safety warnings from the exam screen: leaving full screen, or a blocked copy/paste/print/devtools key. */
+export async function reportViolation(user: ApViewer, attemptId: string, kind: "fullscreen" | "blocked") {
+  const attempt = await ownAttempt(user, attemptId);
+  if (attempt.status !== "IN_PROGRESS") return;
+  await db.apAttempt.update({ where: { id: attemptId }, data: kind === "fullscreen" ? { fullscreenExits: { increment: 1 } } : { blockedActions: { increment: 1 } } });
+  await logEvent(attemptId, kind === "fullscreen" ? "fullscreen-exit" : "blocked");
+}
 
 export async function runnerState(user: ApViewer, attemptId: string): Promise<RunnerState> {
   const attempt = await ownAttempt(user, attemptId);
@@ -263,9 +322,10 @@ export async function runnerState(user: ApViewer, attemptId: string): Promise<Ru
     status: attempt.status,
     sections,
     sectionIndex: attempt.sectionIndex,
-    sectionEndsAt: attempt.sectionEndsAt?.toISOString() ?? null,
-    breakEndsAt: attempt.breakEndsAt?.toISOString() ?? null,
+    sectionEndsAt: capAt(attempt.sectionEndsAt, attempt.stopAt)?.toISOString() ?? null,
+    breakEndsAt: capAt(attempt.breakEndsAt, attempt.stopAt)?.toISOString() ?? null,
     serverNow: new Date().toISOString(),
+    classExam: attempt.assignmentId ? await classExamInfo(attempt.assignmentId, attempt.stopAt) : null,
     calculator: mock.calculator,
     scratchNotes: mock.scratchNotes,
     textToSpeech: accommodation?.textToSpeech ?? false,

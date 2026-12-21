@@ -73,12 +73,18 @@ export function ExamLockdown({ lang, watermark, children }: { lang: Lang; waterm
       noticeTimer.current = setTimeout(() => setNotice(null), 4000);
     };
     const block = (e: Event) => e.preventDefault();
+    // Exam screens that report warnings to the teacher (class exams) listen for this event.
+    const report = (kind: "fullscreen" | "blocked") => window.dispatchEvent(new CustomEvent("exam-violation", { detail: kind }));
     const blockClipboard = (e: Event) => {
       e.preventDefault();
       bump(t.blocked);
+      report("blocked");
     };
     const onFullscreen = () => {
-      if (!document.fullscreenElement && startedRef.current) bump(t.exitedFs);
+      if (!document.fullscreenElement && startedRef.current) {
+        bump(t.exitedFs);
+        report("fullscreen");
+      }
     };
     const onVisibility = () => {
       if (document.visibilityState === "hidden" && startedRef.current) bump(t.tabLeft);
@@ -92,7 +98,10 @@ export function ExamLockdown({ lang, watermark, children }: { lang: Lang; waterm
       if (e.key === "F12" || e.key === "PrintScreen" || devtools || clipboardOrPrint || pasteShortcut) {
         e.preventDefault();
         e.stopPropagation();
-        if (!e.repeat) bump(t.blocked);
+        if (!e.repeat) {
+          bump(t.blocked);
+          report("blocked");
+        }
       }
     };
     const onBeforeUnload = (e: BeforeUnloadEvent) => {

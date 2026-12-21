@@ -11,9 +11,11 @@ import {
   apStartNextSectionAction,
   apSubmitAction,
   apTabAction,
+  apHeartbeatAction,
+  apViolationAction,
 } from "@/app/actions/ap";
 import { type Highlight, plainText, spokenText, AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, choiceLetters, formatClock, wordCount } from "@/lib/ap";
-import type { AnswerInput, RunnerState } from "@/server/services/ap.service";
+import type { AnswerInput, ClassExamInfo, RunnerState } from "@/server/services/ap.service";
 import { ApImage } from "@/components/ap/ApMedia";
 import { Highlightable } from "@/components/ap/Highlightable";
 import { CalculatorWindow } from "@/components/ap/CalculatorWindow";
@@ -110,6 +112,9 @@ export type RunnerApi = {
   refresh: (attemptId: string) => Promise<RunnerResult>;
   tab: (attemptId: string) => Promise<void>;
   log: (attemptId: string, kind: "unscheduled-break" | "resume" | "exit") => Promise<void>;
+  /** Class exams only (the browser-only preview leaves these out). */
+  heartbeat?: (attemptId: string, currentQuestion: number) => Promise<{ status: string; sectionEndsAt: string | null; classExam: ClassExamInfo | null }>;
+  violation?: (attemptId: string, kind: "fullscreen" | "blocked") => Promise<void>;
 };
 
 const SERVER_API: RunnerApi = {
@@ -120,6 +125,8 @@ const SERVER_API: RunnerApi = {
   refresh: apRunnerStateAction,
   tab: apTabAction,
   log: apLogAction,
+  heartbeat: apHeartbeatAction,
+  violation: apViolationAction,
 };
 
 /** `api` and `doneHref` are replaced by the test preview, which runs entirely in the browser. */
@@ -161,9 +168,12 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
   const pending = useRef<Pending>(store.get<Pending>(pendingKey, {}));
   const warned = useRef(new Set<number>());
   const closing = useRef(false);
+  const [classExam, setClassExam] = useState<ClassExamInfo | null>(initial.classExam ?? null);
+  const [seenNotice, setSeenNotice] = useState<string | null>(null);
 
   const apply = useCallback((next: RunnerState) => {
     setState(next);
+    setClassExam(next.classExam ?? null);
     setOffset(new Date(next.serverNow).getTime() - Date.now());
     // Unsent local changes win over what the server had (they are newer).
     const merged: Record<string, Answer> = { ...next.answers };
@@ -247,6 +257,36 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
     document.addEventListener("visibilitychange", hidden);
     return () => document.removeEventListener("visibilitychange", hidden);
   }, [api, flush, state.attemptId]);
+
+  // Class exams: check in every few seconds (online, question on screen) and pick up the teacher's
+  // changes: added time, the end of the exam, a message for everyone.
+  const currentRef = useRef(0);
+  const sectionEndsRef = useRef(state.sectionEndsAt);
+  useEffect(() => {
+    currentRef.current = current;
+    sectionEndsRef.current = state.sectionEndsAt;
+  }, [current, state.sectionEndsAt]);
+  useEffect(() => {
+    if (!initial.classExam || !api.heartbeat) return;
+    const beat = async () => {
+      const r = await api.heartbeat!(state.attemptId, currentRef.current + 1).catch(() => null);
+      if (!r) return;
+      setClassExam(r.classExam);
+      if (r.status !== "IN_PROGRESS" || r.sectionEndsAt !== sectionEndsRef.current) {
+        const next = await api.refresh(state.attemptId).catch(() => null);
+        if (next?.ok) apply(next.state);
+      }
+    };
+    void beat();
+    const t = setInterval(() => void beat(), 10_000);
+    return () => clearInterval(t);
+  }, [api, apply, initial.classExam, state.attemptId]);
+  useEffect(() => {
+    if (!initial.classExam || !api.violation) return;
+    const onViolation = (e: Event) => void api.violation!(state.attemptId, (e as CustomEvent<"fullscreen" | "blocked">).detail).catch(() => undefined);
+    window.addEventListener("exam-violation", onViolation);
+    return () => window.removeEventListener("exam-violation", onViolation);
+  }, [api, initial.classExam, state.attemptId]);
 
   const endsAt = state.sectionEndsAt ? new Date(state.sectionEndsAt).getTime() : null;
   const left = endsAt ? endsAt - (now + offset) : null;
@@ -416,11 +456,22 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
       {/* Status strip: calculator rule · preview label · saving */}
       <div className={`grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 py-1 text-[11px] font-bold uppercase tracking-wide sm:px-5 ${contrast ? "" : "bg-slate-100"}`}>
         <span className="flex items-center gap-1.5">{inSection && !state.calculator ? <><CalculatorOff /> {L("Hesap makinesi yok", "No calculator allowed")}</> : null}</span>
-        <span className="text-center">{banner}</span>
+        <span className="text-center">
+          {banner}
+          {classExam?.mode === "SELF_PACED" && classExam.stopAt ? (
+            <span className="block text-[11px] font-bold">{L("Son teslim", "Due")}: {new Date(classExam.stopAt).toLocaleString(locale === "tr" ? "tr-TR" : "en-GB", { dateStyle: "medium", timeStyle: "short" })}</span>
+          ) : null}
+        </span>
         <span aria-live="polite" className="flex items-center justify-end gap-1 normal-case tracking-normal opacity-80">
           {saveState === "offline" ? <><WifiOff size={13} aria-hidden="true" /> {L("Çevrimdışı: bağlantı gelince kaydedilecek", "Offline: will save when reconnected")}</> : saveState === "saving" ? L("Kaydediliyor…", "Saving…") : saveState === "error" ? L("Kaydedilmedi", "Not saved") : L("Kaydedildi", "Saved")}
         </span>
       </div>
+      {classExam?.announcement && classExam.announcedAt !== seenNotice ? (
+        <div role="alert" className="flex items-start justify-between gap-3 bg-amber-300 px-4 py-2 text-sm font-bold text-[#1f2937]">
+          <span>{L("Öğretmeninizden mesaj", "Message from your teacher")}: {classExam.announcement}</span>
+          <button type="button" onClick={() => setSeenNotice(classExam.announcedAt)} className="shrink-0 rounded-full bg-[#1f2937] px-3 py-0.5 text-xs text-white">{L("Tamam", "OK")}</button>
+        </div>
+      ) : null}
 
       {notice ? <p role="alert" className="bg-amber-300 px-4 py-2 text-center text-sm font-black text-black">{notice}</p> : null}
       {error ? <p role="alert" className="bg-red-600 px-4 py-2 text-center text-sm font-bold text-white">{error}</p> : null}

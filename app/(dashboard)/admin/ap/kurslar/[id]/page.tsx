@@ -6,6 +6,10 @@ import { apViewer, requireApStaff } from "@/server/auth/context";
 import { ApCourseError, courseDetail, studentsToAdd } from "@/server/services/ap-courses.service";
 import { addPickedStudentsAction, deleteCourseAction, removeStudentAction, renameCourseAction } from "@/app/actions/ap-courses";
 import { CourseAddByEmail } from "@/components/ap/CourseAddByEmail";
+import { AssignExamForm } from "@/components/ap/AssignExamForm";
+import { assignableMocks, assignmentsForCourse } from "@/server/services/ap-class-exams.service";
+import { createAssignmentAction, setCourseMeetingAction } from "@/app/actions/ap-class-exams";
+import { db } from "@/server/db";
 import { FlashMessage } from "@/components/ap/ApNotice";
 import { mockStatusLabel } from "@/lib/ap";
 import { t } from "@/lib/i18n";
@@ -26,7 +30,14 @@ export default async function ApCoursePage({ params, searchParams }: { params: P
     if (e instanceof ApCourseError) notFound();
     throw e;
   });
-  const pickable = await studentsToAdd(user, id);
+  const [pickable, exams, mocks, meeting] = await Promise.all([
+    studentsToAdd(user, id),
+    assignmentsForCourse(user, id),
+    assignableMocks(user, id),
+    db.apCourse.findUnique({ where: { id }, select: { meetingUrl: true } }),
+  ]);
+  const when = (d: Date) => d.toLocaleString(locale === "tr" ? "tr-TR" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" });
+  const stateLabel = { scheduled: L("Henüz açılmadı", "Not open yet"), waiting: L("Bekleme odası açık", "Lobby open"), open: L("Açık", "Open"), closed: L("Bitti", "Over") } as const;
   const date = (d: Date) => d.toLocaleDateString(locale === "tr" ? "tr-TR" : "en-GB", { timeZone: "Europe/Istanbul" });
   const waiting = course.students.reduce((n, s) => n + s.waiting, 0);
   return (
@@ -98,6 +109,38 @@ export default async function ApCoursePage({ params, searchParams }: { params: P
           {L("Sınıfınızın hesapları yok mu? ", "Your class has no accounts yet? ")}
           <Link href={`/admin/ap/ogrenciler?kurs=${course.id}`} className="font-bold underline">{L("Hesapları toplu oluşturun ve bu kursa ekleyin", "Create them in bulk and put them in this course")}</Link>
         </p>
+      </section>
+
+      <section id="class-exams" className="dashboard-panel space-y-5" aria-labelledby="class-exams-title">
+        <div>
+          <h2 id="class-exams-title" className="text-lg font-black">{L("Sınıf sınavları", "Class exams")}</h2>
+          <p className="text-sm text-[color:var(--muted)]">{L("Bir denemeyi bu sınıfa sınav olarak verin: canlı (birlikte, sizin başlattığınız ve izlediğiniz) ya da son teslim tarihli. İkisinde de tam ekran, kopyala-yapıştır ve yazdırma engeli, filigran ve uyarılar açıktır.", "Give this class one of your mocks as an exam: live (together, started and watched by you) or with a deadline. Both use full screen, blocked copy/paste and printing, the watermark and warnings.")}</p>
+        </div>
+        {exams.length ? (
+          <ul className="divide-y divide-[color:var(--border)] rounded-xl border">
+            {exams.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                <div>
+                  <p className="font-bold">{e.title} <span className="ml-1 rounded-full bg-[color:var(--canvas)] px-2 py-0.5 text-[11px] font-bold">{e.mode === "LIVE" ? L("Canlı", "Live") : L("Son teslimli", "Deadline")}</span></p>
+                  <p className="text-xs text-[color:var(--muted)]">{stateLabel[e.state]}{e.dueAt ? ` · ${L("Son teslim", "Due")}: ${when(e.dueAt)}` : e.opensAt ? ` · ${L("Planlanan", "Planned")}: ${when(e.opensAt)}` : ""} · {L(`${e.started} başladı, ${e.submitted} gönderdi`, `${e.started} started, ${e.submitted} submitted`)}</p>
+                </div>
+                <Link href={`/admin/ap/kurslar/${course.id}/sinav/${e.id}`} className={e.mode === "LIVE" && e.state !== "closed" ? "primary-button" : "secondary-button"}>{e.mode === "LIVE" && e.state !== "closed" ? L("Canlı izleme", "Live monitor") : L("İzle / sonuçlar", "Monitor / results")}</Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <details className="rounded-xl border p-3" open={!exams.length}>
+          <summary className="cursor-pointer font-black">{L("+ Bu sınıfa sınav ver", "+ Give this class an exam")}</summary>
+          <div className="mt-3"><AssignExamForm action={createAssignmentAction.bind(null, course.id)} mocks={mocks} hasClassLink={Boolean(meeting?.meetingUrl)} /></div>
+        </details>
+        <form action={setCourseMeetingAction.bind(null, course.id)} className="flex flex-wrap items-end gap-2 rounded-xl bg-[color:var(--canvas)] p-3">
+          <label className="block min-w-[260px] flex-1 text-sm font-bold">
+            {L("Sınıfın görüntülü görüşme bağlantısı (Zoom, Jitsi Meet…)", "Class video call link (Zoom, Jitsi Meet…)")}
+            <input name="meetingUrl" type="url" defaultValue={meeting?.meetingUrl ?? ""} placeholder="https://zoom.us/j/… · https://meet.jit.si/…" className="mt-1 w-full rounded-lg border px-3 py-2 font-normal" />
+            <span className="mt-1 block text-xs font-normal text-[color:var(--muted)]">{L("Canlı sınavlarda kullanılır. Öğrenciler bağlantıyı görmez; yalnızca “Sınav odasına katıl” düğmesi görürler.", "Used for live exams. Students never see the link, only a “Join exam room” button.")}</span>
+          </label>
+          <button type="submit" className="secondary-button">{L("Kaydet", "Save")}</button>
+        </form>
       </section>
 
       <section className="dashboard-panel" aria-labelledby="mocks-title">

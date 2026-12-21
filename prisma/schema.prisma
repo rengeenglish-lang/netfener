@@ -3179,14 +3179,52 @@ model ApCourse {
   teacherId String
   subjectId String
   name      String
+  /// The class's video call (Zoom, Jitsi Meet, ...). Never shown to students: they get a "Join exam
+  /// room" button that forwards them after checking they are in the class.
+  meetingUrl String?
   createdAt DateTime @default(now())
 
   teacher  User              @relation("ApCourseTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
   subject  ApSubject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  students ApCourseStudent[]
+  students    ApCourseStudent[]
+  assignments ApAssignment[]
 
   @@index([teacherId])
   @@map("ap_courses")
+}
+
+enum ApAssignmentMode {
+  /// Taken together in class at the same time; the teacher starts it, watches it and ends it.
+  LIVE
+  /// Taken at any time between opensAt and dueAt.
+  SELF_PACED
+}
+
+/// A mock given to one class as an exam, live or with a deadline.
+model ApAssignment {
+  id            String           @id @default(cuid())
+  courseId      String
+  mockId        String
+  mode          ApAssignmentMode
+  /// SELF_PACED: the window; LIVE: opensAt is the planned start (shown to students).
+  opensAt       DateTime?
+  dueAt         DateTime?
+  /// LIVE: video call link shown in the lobby (join on a second device).
+  meetingUrl    String?
+  liveStartedAt DateTime?
+  liveEndedAt   DateTime?
+  /// LIVE: a message from the teacher shown on every student's exam screen.
+  announcement  String?
+  announcedAt   DateTime?
+  createdById   String
+  createdAt     DateTime         @default(now())
+
+  course   ApCourse    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  mock     ApMock      @relation(fields: [mockId], references: [id], onDelete: Cascade)
+  attempts ApAttempt[]
+
+  @@index([courseId])
+  @@map("ap_assignments")
 }
 
 model ApCourseStudent {
@@ -3239,6 +3277,8 @@ model ApMock {
   referenceImageId String?
   /// The break between sections (0 = no time limit on the break).
   breakMinutes     Int          @default(10)
+  /// Class only: not in the students' mock list; opened only through a class exam (assignment).
+  classOnly        Boolean      @default(false)
   approvedById     String?
   publishedAt      DateTime?
   createdAt        DateTime     @default(now())
@@ -3249,6 +3289,7 @@ model ApMock {
   questions    ApMockQuestion[]
   attempts     ApAttempt[]
   images       ApImage[]
+  assignments  ApAssignment[]
 
   @@index([subjectId, status])
   @@index([ownerTeacherId])
@@ -3307,9 +3348,22 @@ model ApAttempt {
   maxScore      Float           @default(0)
   autosavedAt   DateTime?
   tabSwitches   Int             @default(0)
+  /// Class exam this attempt belongs to (null for a mock a student opened on their own).
+  assignmentId  String?
+  /// Hard stop: the deadline of a self-paced class exam, or the moment the teacher ended a live one.
+  stopAt        DateTime?
+  /// Live monitoring: last sign of life from the exam screen and the question on screen (1-based).
+  lastSeenAt    DateTime?
+  currentQuestion Int?
+  /// Safety warnings reported by the exam screen.
+  fullscreenExits Int           @default(0)
+  blockedActions  Int           @default(0)
 
-  mock    ApMock            @relation(fields: [mockId], references: [id], onDelete: Cascade)
-  user    User              @relation("ApAttempts", fields: [userId], references: [id], onDelete: Cascade)
+  mock       ApMock            @relation(fields: [mockId], references: [id], onDelete: Cascade)
+  user       User              @relation("ApAttempts", fields: [userId], references: [id], onDelete: Cascade)
+  assignment ApAssignment?     @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+
+  @@index([assignmentId])
   answers ApAttemptAnswer[]
   marks   ApMark[]
   events  ApAttemptEvent[]

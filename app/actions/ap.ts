@@ -19,6 +19,8 @@ import {
   importQuestionsCsv,
   logRunnerEvent,
   logTabSwitch,
+  examHeartbeat,
+  reportViolation,
   markMultipleChoice,
   markQuestion,
   removeApExam,
@@ -143,6 +145,24 @@ export async function apLogAction(attemptId: string, kind: "unscheduled-break" |
 export async function apTabAction(attemptId: string) {
   const user = await getAuthContext();
   if (user) await logTabSwitch(user, attemptId).catch(() => undefined);
+}
+
+/** Class exams: the exam screen's check-in (online, question on screen); returns the teacher's changes. */
+export async function apHeartbeatAction(attemptId: string, currentQuestion: number) {
+  const user = await getAuthContext();
+  if (!user) return { status: "SIGNED_OUT", sectionEndsAt: null, classExam: null };
+  try {
+    const r = await examHeartbeat(user, attemptId, Number(currentQuestion));
+    const state = r.status === "IN_PROGRESS" ? await runnerState(user, attemptId) : null;
+    return { status: r.status, sectionEndsAt: state?.sectionEndsAt ?? null, classExam: r.classExam };
+  } catch {
+    return { status: "ERROR", sectionEndsAt: null, classExam: null };
+  }
+}
+
+export async function apViolationAction(attemptId: string, kind: "fullscreen" | "blocked") {
+  const user = await getAuthContext();
+  if (user && (kind === "fullscreen" || kind === "blocked")) await reportViolation(user, attemptId, kind).catch(() => undefined);
 }
 
 // ---------------------------------------------------------------- teachers and admins
