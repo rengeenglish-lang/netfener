@@ -17,7 +17,10 @@ import {
   startClassExam,
   startLive,
   stopStudent,
+  alertStudent,
+  watchStudent,
   type MonitorView,
+  type WatchView,
 } from "@/server/services/ap-class-exams.service";
 
 const COURSES = "/admin/ap/kurslar";
@@ -124,6 +127,24 @@ export async function stopStudentAction(assignmentId: string, studentId: string)
   return live(assignmentId, async (u) => {
     await stopStudent(u, assignmentId, studentId);
     return "That student's exam was submitted.";
+  });
+}
+
+/** The close-up of one student; the panel calls this every second while open. */
+export async function watchStudentAction(assignmentId: string, studentId: string): Promise<{ ok: true; view: WatchView } | { ok: false; message: string }> {
+  const user = await getAuthContext();
+  if (!user) return { ok: false, message: await localizeMessage("Your session has ended; please sign in again.") };
+  try {
+    return { ok: true, view: await watchStudent(user, assignmentId, studentId) };
+  } catch (e) {
+    return { ok: false, message: await message(e) };
+  }
+}
+
+export async function alertStudentAction(assignmentId: string, studentId: string, text: string) {
+  return live(assignmentId, async (u) => {
+    await alertStudent(u, assignmentId, studentId, String(text ?? ""));
+    return "Warning shown on the student's screen.";
   });
 }
 

@@ -13,9 +13,10 @@ import {
   apTabAction,
   apHeartbeatAction,
   apViolationAction,
+  apPointerAction,
 } from "@/app/actions/ap";
 import { type Highlight, plainText, spokenText, AP_AUTOSAVE_MS, AP_HOME, AP_PRACTICE_LABEL, AP_WARNINGS_MIN, choiceLetters, formatClock, wordCount } from "@/lib/ap";
-import type { AnswerInput, ClassExamInfo, RunnerState } from "@/server/services/ap.service";
+import type { AnswerInput, ClassExamInfo, PointerInput, RunnerState } from "@/server/services/ap.service";
 import { ApImage } from "@/components/ap/ApMedia";
 import { Highlightable } from "@/components/ap/Highlightable";
 import { CalculatorWindow } from "@/components/ap/CalculatorWindow";
@@ -114,7 +115,8 @@ export type RunnerApi = {
   log: (attemptId: string, kind: "unscheduled-break" | "resume" | "exit") => Promise<void>;
   /** Class exams only (the browser-only preview leaves these out). */
   heartbeat?: (attemptId: string, currentQuestion: number) => Promise<{ status: string; sectionEndsAt: string | null; classExam: ClassExamInfo | null }>;
-  violation?: (attemptId: string, kind: "fullscreen" | "blocked") => Promise<void>;
+  violation?: (attemptId: string, kind: "fullscreen" | "blocked" | "focus") => Promise<void>;
+  pointer?: (attemptId: string, input: PointerInput) => Promise<{ watched: boolean }>;
 };
 
 const SERVER_API: RunnerApi = {
@@ -127,6 +129,7 @@ const SERVER_API: RunnerApi = {
   log: apLogAction,
   heartbeat: apHeartbeatAction,
   violation: apViolationAction,
+  pointer: apPointerAction,
 };
 
 /** `api` and `doneHref` are replaced by the test preview, which runs entirely in the browser. */
@@ -170,6 +173,15 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
   const closing = useRef(false);
   const [classExam, setClassExam] = useState<ClassExamInfo | null>(initial.classExam ?? null);
   const [seenNotice, setSeenNotice] = useState<string | null>(null);
+  // Class exams: the warning box (a safety warning, or a private warning from the teacher).
+  const [alertBox, setAlertBox] = useState<{ kind: "fullscreen" | "blocked" | "focus" | "teacher"; text?: string } | null>(null);
+  const [warnCount, setWarnCount] = useState(0);
+  const [seenAlert, setSeenAlert] = useState<string | null>(initial.classExam?.alertAt ?? null);
+  // A new private warning from the teacher opens the box, once per warning.
+  if (classExam?.alert && classExam.alertAt && classExam.alertAt !== seenAlert) {
+    setSeenAlert(classExam.alertAt);
+    setAlertBox({ kind: "teacher", text: classExam.alert });
+  }
 
   const apply = useCallback((next: RunnerState) => {
     setState(next);
@@ -252,6 +264,11 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
       if (document.visibilityState === "hidden") {
         void flush();
         void api.tab(state.attemptId);
+        // Class exams: the warning box is waiting when the student comes back.
+        if (initial.classExam) {
+          setWarnCount((n) => n + 1);
+          setAlertBox((cur) => (cur?.kind === "teacher" ? cur : { kind: "focus" }));
+        }
       }
     };
     document.addEventListener("visibilitychange", hidden);
@@ -278,15 +295,54 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
       }
     };
     void beat();
-    const t = setInterval(() => void beat(), 10_000);
+    const t = setInterval(() => void beat(), 5_000);
     return () => clearInterval(t);
   }, [api, apply, initial.classExam, state.attemptId]);
+  // Class exams: every safety warning is reported to the teacher and shown to the student in a box
+  // they must close, which also brings the exam back to full screen.
   useEffect(() => {
     if (!initial.classExam || !api.violation) return;
-    const onViolation = (e: Event) => void api.violation!(state.attemptId, (e as CustomEvent<"fullscreen" | "blocked">).detail).catch(() => undefined);
+    const onViolation = (e: Event) => {
+      const kind = (e as CustomEvent<"fullscreen" | "blocked" | "focus">).detail;
+      void api.violation!(state.attemptId, kind).catch(() => undefined);
+      setWarnCount((n) => n + 1);
+      setAlertBox((cur) => (cur?.kind === "teacher" ? cur : { kind }));
+    };
     window.addEventListener("exam-violation", onViolation);
     return () => window.removeEventListener("exam-violation", onViolation);
   }, [api, initial.classExam, state.attemptId]);
+
+  // While the teacher is watching this student, send the pointer (as a share of the window) and
+  // the part of the exam under it once a second. Nothing is sent when nobody is watching.
+  const watched = Boolean(classExam?.watched);
+  useEffect(() => {
+    if (!watched || !api.pointer) return;
+    let points: { x: number; y: number; t: number }[] = [];
+    let last = 0;
+    let lastXY = { x: 0, y: 0 };
+    const started = Date.now();
+    const onMove = (e: PointerEvent) => {
+      const now = Date.now();
+      if (now - last < 80) return;
+      last = now;
+      lastXY = { x: e.clientX, y: e.clientY };
+      points.push({ x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight, t: now - started });
+      if (points.length > 40) points = points.slice(-40);
+    };
+    const zoneAt = () => (document.elementFromPoint(lastXY.x, lastXY.y)?.closest<HTMLElement>("[data-zone]")?.dataset.zone ?? null);
+    const send = async () => {
+      const batch = points;
+      points = [];
+      const r = await api.pointer!(state.attemptId, { vw: window.innerWidth, vh: window.innerHeight, q: currentRef.current + 1, over: zoneAt(), points: batch.length ? batch : [{ x: lastXY.x / window.innerWidth, y: lastXY.y / window.innerHeight, t: Date.now() - started }] }).catch(() => null);
+      if (r && !r.watched) setClassExam((c) => (c ? { ...c, watched: false } : c));
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    const t = setInterval(() => void send(), 1000);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      clearInterval(t);
+    };
+  }, [api, state.attemptId, watched]);
 
   const endsAt = state.sectionEndsAt ? new Date(state.sectionEndsAt).getTime() : null;
   const left = endsAt ? endsAt - (now + offset) : null;
@@ -392,7 +448,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
   return (
     <div lang="en" className={`fixed inset-0 z-[70] flex flex-col overflow-hidden ${frame}`} style={contrast ? undefined : EXAM_THEME} data-contrast={contrast || undefined}>
       {/* Top bar: section and directions · timer · tools */}
-      <header className={`relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b-2 border-dashed px-3 py-2 sm:px-5 ${bar}`}>
+      <header data-zone="tools" className={`relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b-2 border-dashed px-3 py-2 sm:px-5 ${bar}`}>
         <div className="min-w-0">
           <p className="truncate text-base font-black sm:text-lg">{section ? L(`Bölüm ${state.sectionIndex + 1}: ${section.title}`, `Section ${state.sectionIndex + 1}: ${section.title}`) : state.mockTitle}</p>
           {section?.directions ? (
@@ -466,6 +522,35 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
           {saveState === "offline" ? <><WifiOff size={13} aria-hidden="true" /> {L("Çevrimdışı: bağlantı gelince kaydedilecek", "Offline: will save when reconnected")}</> : saveState === "saving" ? L("Kaydediliyor…", "Saving…") : saveState === "error" ? L("Kaydedilmedi", "Not saved") : L("Kaydedildi", "Saved")}
         </span>
       </div>
+      {alertBox ? (
+        <div role="alertdialog" aria-modal="true" aria-labelledby="exam-alert-title" className="fixed inset-0 z-[95] flex items-center justify-center bg-black/70 p-6">
+          <div className="w-full max-w-md rounded-2xl border-4 border-red-600 bg-white p-6 text-center text-[#111827] shadow-2xl">
+            <TriangleAlert size={40} className="mx-auto text-red-600" aria-hidden="true" />
+            <h2 id="exam-alert-title" className="mt-2 text-xl font-black">{alertBox.kind === "teacher" ? L("Öğretmeninizden uyarı", "Warning from your teacher") : L("Uyarı", "Warning")}</h2>
+            <p className="mt-2 text-sm font-semibold">
+              {alertBox.kind === "teacher"
+                ? alertBox.text
+                : alertBox.kind === "focus"
+                  ? L("Sınav penceresinden ayrıldınız (başka bir pencere ya da uygulama, ya da pencereyi küçültme).", "You left the exam window (another window or app, or minimising).")
+                  : alertBox.kind === "fullscreen"
+                    ? L("Tam ekrandan çıktınız.", "You left full screen.")
+                    : L("Bu işlem sınav sırasında yasaktır (kopyala, yapıştır, yazdır ya da geliştirici araçları).", "That is not allowed during the exam (copy, paste, print or developer tools).")}
+            </p>
+            {alertBox.kind !== "teacher" ? <p className="mt-2 text-xs font-bold text-red-700">{L(`Bu, öğretmeninize bildirildi. Bu sınavdaki uyarılarınız: ${warnCount}`, `This has been reported to your teacher. Your warnings in this exam: ${warnCount}`)}</p> : null}
+            <button
+              type="button"
+              autoFocus
+              onClick={() => {
+                setAlertBox(null);
+                if (!document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => undefined);
+              }}
+              className="mt-5 rounded-full bg-[#1d4ed8] px-6 py-2.5 font-black text-white"
+            >
+              {L("Anladım, sınava dön", "I understand, return to the exam")}
+            </button>
+          </div>
+        </div>
+      ) : null}
       {classExam?.announcement && classExam.announcedAt !== seenNotice ? (
         <div role="alert" className="flex items-start justify-between gap-3 bg-amber-300 px-4 py-2 text-sm font-bold text-[#1f2937]">
           <span>{L("Öğretmeninizden mesaj", "Message from your teacher")}: {classExam.announcement}</span>
@@ -511,12 +596,12 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
             <div className={hasStimulus ? "mx-auto grid max-w-[1400px] gap-6 lg:grid-cols-2" : ""}>
               {hasStimulus ? (
                 // Split screen: the passage or source on the left, the question on the right.
-                <section aria-label={L("Metin", "Passage")} className="lg:max-h-[calc(100dvh-210px)] lg:overflow-auto lg:border-r-2 lg:border-dashed lg:pr-6">
+                <section data-zone="passage" aria-label={L("Metin", "Passage")} className="lg:max-h-[calc(100dvh-210px)] lg:overflow-auto lg:border-r-2 lg:border-dashed lg:pr-6">
                   {q.stimulus ? <Highlightable label={L("Metin", "Passage text")} text={q.stimulus} highlights={highlights[`${q.id}:stimulus`] ?? []} onChange={(list) => setHighlights({ ...highlights, [`${q.id}:stimulus`]: list })} /> : null}
                   {q.stimulusImage ? <ApImage image={q.stimulusImage} className={q.stimulus ? "mt-4" : ""} /> : null}
                 </section>
               ) : null}
-              <article aria-labelledby={`q-${q.id}`} className={hasStimulus ? "" : "mx-auto max-w-3xl"}>
+              <article data-zone="question" aria-labelledby={`q-${q.id}`} className={hasStimulus ? "" : "mx-auto max-w-3xl"}>
                 {/* Question header: number · Mark for Review · read aloud · answer eliminator */}
                 <div className={`flex items-center gap-2 border-b-2 border-dashed ${contrast ? "border-yellow-200" : "border-slate-800 bg-slate-100"}`}>
                   <h1 id={`q-${q.id}`} className={`grid min-w-9 place-items-center self-stretch px-2 text-base font-black ${contrast ? "bg-yellow-200 text-black" : "bg-slate-900 text-white"}`}>
@@ -543,7 +628,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                       const out = (crossed[q.id] ?? []).includes(letter);
                       return (
                         <div key={letter} className="flex items-center gap-3">
-                          <label className={`flex flex-1 cursor-pointer items-center gap-3 rounded-xl border-2 p-3 ${on ? (contrast ? "border-yellow-200 bg-yellow-200/20" : "border-[color:var(--brand)] bg-[color:var(--brand-soft)]") : contrast ? "border-yellow-200/60" : "border-slate-400"} ${out ? "opacity-50" : ""}`}>
+                          <label data-zone={`choice-${letter}`} className={`flex flex-1 cursor-pointer items-center gap-3 rounded-xl border-2 p-3 ${on ? (contrast ? "border-yellow-200 bg-yellow-200/20" : "border-[color:var(--brand)] bg-[color:var(--brand-soft)]") : contrast ? "border-yellow-200/60" : "border-slate-400"} ${out ? "opacity-50" : ""}`}>
                             <input
                               type="radio"
                               name={`q-${q.id}`}
@@ -583,7 +668,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
                     {answers[q.id]?.response ? <button type="button" onClick={() => change(q.id, { response: null })} className="text-xs font-bold underline">{L("Seçimi temizle", "Clear selection")}</button> : null}
                   </fieldset>
                 ) : (
-                  <div className="mt-5">
+                  <div className="mt-5" data-zone="answer-box">
                     <label htmlFor={`frq-${q.id}`} className="sr-only">{L("Cevabınız", "Your answer")}</label>
                     <textarea
                       id={`frq-${q.id}`}
@@ -608,7 +693,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
         </main>
 
         {panel ? (
-          <aside aria-label={locale === "tr" ? PANEL_NAME_TR[panel] : PANEL_NAME[panel]} className={`w-full max-w-[420px] shrink-0 overflow-auto border-l p-4 max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-20 max-md:max-w-[92vw] max-md:shadow-2xl ${card}`}>
+          <aside data-zone={`panel-${panel}`} aria-label={locale === "tr" ? PANEL_NAME_TR[panel] : PANEL_NAME[panel]} className={`w-full max-w-[420px] shrink-0 overflow-auto border-l p-4 max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-20 max-md:max-w-[92vw] max-md:shadow-2xl ${card}`}>
             <div className="mb-3 flex items-center justify-between">
               <p className="text-base font-black">{locale === "tr" ? PANEL_NAME_TR[panel] : PANEL_NAME[panel]}</p>
               <button type="button" onClick={() => setPanel(null)} aria-label={L("Kapat", "Close")} className="rounded p-1 focus-ring"><X size={18} aria-hidden="true" /></button>
@@ -701,7 +786,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
       </div>
 
       {/* Bottom bar: name · question navigator · Back/Next */}
-      <footer className={`relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-t-2 border-dashed px-3 py-2.5 sm:px-5 ${bar}`}>
+      <footer data-zone="navigation" className={`relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-t-2 border-dashed px-3 py-2.5 sm:px-5 ${bar}`}>
         <span className="truncate text-sm font-bold sm:text-base">{state.studentName}</span>
         <div className="flex justify-center">
           {inSection ? (
@@ -739,7 +824,7 @@ export function ExamRunner({ initial, api = SERVER_API, doneHref, banner }: { in
       </footer>
 
       {lineReader ? <LineReader contrast={contrast} /> : null}
-      {calcOpen ? <CalculatorWindow contrast={contrast} onClose={() => setCalcOpen(false)} /> : null}
+      {calcOpen ? <div data-zone="calculator"><CalculatorWindow contrast={contrast} onClose={() => setCalcOpen(false)} /></div> : null}
 
       {onBreak ? (
         <div role="dialog" aria-modal="true" aria-labelledby="ub-title" className="fixed inset-0 z-[85] flex items-center justify-center bg-[#1e3a8a] p-6 text-white">

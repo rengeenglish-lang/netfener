@@ -273,7 +273,17 @@ export type RunnerState = {
   classExam?: ClassExamInfo | null;
 };
 
-export type ClassExamInfo = { mode: "LIVE" | "SELF_PACED"; stopAt: string | null; announcement: string | null; announcedAt: string | null };
+export type ClassExamInfo = {
+  mode: "LIVE" | "SELF_PACED";
+  stopAt: string | null;
+  announcement: string | null;
+  announcedAt: string | null;
+  /** The teacher is watching this student's pointer right now: the screen sends it while true. */
+  watched?: boolean;
+  /** A private warning from the teacher to this student. */
+  alert?: string | null;
+  alertAt?: string | null;
+};
 
 const capAt = (at: Date | null, stop: Date | null) => (at && stop && stop < at ? stop : at);
 
@@ -291,15 +301,45 @@ export async function examHeartbeat(user: ApViewer, attemptId: string, currentQu
   if (attempt.status !== "IN_PROGRESS") return { status: attempt.status, classExam: null };
   const q = currentQuestion && Number.isInteger(currentQuestion) && currentQuestion > 0 && currentQuestion < 1000 ? currentQuestion : null;
   await db.apAttempt.update({ where: { id: attemptId }, data: { lastSeenAt: new Date(), ...(q ? { currentQuestion: q } : {}) } });
-  return { status: attempt.status, classExam: attempt.assignmentId ? await classExamInfo(attempt.assignmentId, attempt.stopAt) : null };
+  const info = attempt.assignmentId ? await classExamInfo(attempt.assignmentId, attempt.stopAt) : null;
+  return {
+    status: attempt.status,
+    classExam: info ? { ...info, watched: Boolean(attempt.watchUntil && attempt.watchUntil.getTime() > Date.now()), alert: attempt.studentAlert, alertAt: attempt.studentAlertAt?.toISOString() ?? null } : null,
+  };
 }
 
-/** Safety warnings from the exam screen: leaving full screen, or a blocked copy/paste/print/devtools key. */
-export async function reportViolation(user: ApViewer, attemptId: string, kind: "fullscreen" | "blocked") {
+export type PointerInput = { vw: number; vh: number; q: number | null; over: string | null; points: { x: number; y: number; t: number }[] };
+
+/** The pointer trail, kept only while the teacher is watching this student (otherwise ignored). */
+export async function reportPointer(user: ApViewer, attemptId: string, input: PointerInput) {
+  const attempt = await db.apAttempt.findFirst({ where: { id: attemptId, userId: user.id, status: "IN_PROGRESS" }, select: { watchUntil: true } });
+  if (!attempt?.watchUntil || attempt.watchUntil.getTime() < Date.now()) return { watched: false };
+  const clamp = (n: unknown) => Math.min(1, Math.max(0, Number(n) || 0));
+  const points = (Array.isArray(input.points) ? input.points : []).slice(-40).map((p) => ({ x: clamp(p.x), y: clamp(p.y), t: Math.max(0, Math.round(Number(p.t) || 0)) }));
+  const pointer = {
+    vw: Math.round(Math.min(10000, Math.max(1, Number(input.vw) || 1))),
+    vh: Math.round(Math.min(10000, Math.max(1, Number(input.vh) || 1))),
+    q: input.q && Number.isInteger(input.q) ? input.q : null,
+    over: typeof input.over === "string" ? input.over.slice(0, 40) : null,
+    points,
+    at: Date.now(),
+  };
+  await db.apAttempt.update({ where: { id: attemptId }, data: { pointer, lastSeenAt: new Date(), ...(pointer.q ? { currentQuestion: pointer.q } : {}) } });
+  return { watched: true };
+}
+
+export type ViolationKind = "fullscreen" | "blocked" | "focus";
+
+/**
+ * Safety warnings from the exam screen: leaving full screen, a blocked copy/paste/print/devtools
+ * key, or switching to another window or app while the exam stayed on screen.
+ */
+export async function reportViolation(user: ApViewer, attemptId: string, kind: ViolationKind) {
   const attempt = await ownAttempt(user, attemptId);
   if (attempt.status !== "IN_PROGRESS") return;
-  await db.apAttempt.update({ where: { id: attemptId }, data: kind === "fullscreen" ? { fullscreenExits: { increment: 1 } } : { blockedActions: { increment: 1 } } });
-  await logEvent(attemptId, kind === "fullscreen" ? "fullscreen-exit" : "blocked");
+  const field = { fullscreen: "fullscreenExits", blocked: "blockedActions", focus: "focusLosses" } as const;
+  await db.apAttempt.update({ where: { id: attemptId }, data: { [field[kind]]: { increment: 1 } } });
+  await logEvent(attemptId, kind === "fullscreen" ? "fullscreen-exit" : kind === "focus" ? "other-window" : "blocked");
 }
 
 export async function runnerState(user: ApViewer, attemptId: string): Promise<RunnerState> {

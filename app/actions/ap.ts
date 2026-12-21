@@ -21,6 +21,8 @@ import {
   logTabSwitch,
   examHeartbeat,
   reportViolation,
+  reportPointer,
+  type PointerInput,
   markMultipleChoice,
   markQuestion,
   removeApExam,
@@ -160,9 +162,16 @@ export async function apHeartbeatAction(attemptId: string, currentQuestion: numb
   }
 }
 
-export async function apViolationAction(attemptId: string, kind: "fullscreen" | "blocked") {
+export async function apViolationAction(attemptId: string, kind: "fullscreen" | "blocked" | "focus") {
   const user = await getAuthContext();
-  if (user && (kind === "fullscreen" || kind === "blocked")) await reportViolation(user, attemptId, kind).catch(() => undefined);
+  if (user && (kind === "fullscreen" || kind === "blocked" || kind === "focus")) await reportViolation(user, attemptId, kind).catch(() => undefined);
+}
+
+/** The pointer trail while the teacher watches this student (ignored otherwise). */
+export async function apPointerAction(attemptId: string, input: PointerInput) {
+  const user = await getAuthContext();
+  if (!user) return { watched: false };
+  return reportPointer(user, attemptId, input).catch(() => ({ watched: false }));
 }
 
 // ---------------------------------------------------------------- teachers and admins

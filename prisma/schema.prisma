@@ -3358,6 +3358,15 @@ model ApAttempt {
   /// Safety warnings reported by the exam screen.
   fullscreenExits Int           @default(0)
   blockedActions  Int           @default(0)
+  /// Left the exam for another window or app while it stayed on screen.
+  focusLosses     Int           @default(0)
+  /// The teacher is watching this student's pointer until then (pointer is only sent meanwhile).
+  watchUntil      DateTime?
+  /// The latest pointer trail: { vw, vh, q, over, points: [{ x, y, t }] } (x, y as 0–1 of the window).
+  pointer         Json?
+  /// A private warning from the teacher, shown on this student's screen.
+  studentAlert    String?
+  studentAlertAt  DateTime?
 
   mock       ApMock            @relation(fields: [mockId], references: [id], onDelete: Cascade)
   user       User              @relation("ApAttempts", fields: [userId], references: [id], onDelete: Cascade)

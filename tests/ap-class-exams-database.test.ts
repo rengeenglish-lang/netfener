@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db } from "../server/db";
 import { addStudentsByEmail, createCourse } from "../server/services/ap-courses.service";
-import { examHeartbeat, listMocksForStudent, reportViolation, runnerState } from "../server/services/ap.service";
+import { examHeartbeat, listMocksForStudent, reportPointer, reportViolation, runnerState } from "../server/services/ap.service";
 import {
   addTime,
+  alertStudent,
   announce,
   classExamsForStudent,
   createAssignment,
@@ -17,6 +18,7 @@ import {
   startClassExam,
   startLive,
   stopStudent,
+  watchStudent,
 } from "../server/services/ap-class-exams.service";
 
 const target = new URL(process.env.DATABASE_URL!);
@@ -132,4 +134,46 @@ test("only the class's teacher runs its exams; one student can be stopped", asyn
   await startClassExam(ada, exam.id);
   await stopStudent(teacher, exam.id, ada.id);
   assert.equal((await monitor(teacher, exam.id)).students.find((s) => s.id === ada.id)!.status, "submitted");
+});
+
+test("watching one student: their pointer streams only while watched, the teacher sees the question and answer, warnings reach the screen", async () => {
+  const { teacher, course, ada, mock } = await classroom();
+  const exam = await createAssignment(teacher, course.id, { mockId: mock.id, mode: "LIVE" });
+  await startLive(teacher, exam.id);
+  const attemptId = await startClassExam(ada, exam.id);
+  const trail = { vw: 1280, vh: 800, q: 2, over: "choice-B", points: [{ x: 0.5, y: 0.4, t: 0 }, { x: 7, y: -1, t: 80 }] };
+
+  // Nobody is watching: the trail is dropped and the student's screen is not marked as watched.
+  assert.deepEqual(await reportPointer(ada, attemptId, trail), { watched: false });
+  assert.equal((await db.apAttempt.findUniqueOrThrow({ where: { id: attemptId } })).pointer, null);
+  assert.equal((await examHeartbeat(ada, attemptId, 1)).classExam?.watched, false);
+
+  // The teacher opens the student: the screen learns it is watched and starts streaming.
+  let view = await watchStudent(teacher, exam.id, ada.id);
+  assert.equal(view.status, "writing");
+  assert.equal(view.pointer, null);
+  assert.equal((await examHeartbeat(ada, attemptId, 1)).classExam?.watched, true);
+  const q2 = await db.apMockQuestion.findFirstOrThrow({ where: { mockId: mock.id, order: 2 } });
+  await db.apAttemptAnswer.create({ data: { attemptId, questionId: q2.id, response: "B" } });
+  assert.deepEqual(await reportPointer(ada, attemptId, trail), { watched: true });
+
+  view = await watchStudent(teacher, exam.id, ada.id);
+  assert.equal(view.pointer?.over, "choice-B");
+  assert.deepEqual(view.pointer?.points[1], { x: 1, y: 0, t: 80 }, "points are clamped to the window");
+  assert.deepEqual({ n: view.question?.number, prompt: view.question?.prompt, answer: view.question?.answer }, { n: 2, prompt: "Q2", answer: "B" });
+
+  // Leaving the window is counted apart from tab switches and shows on the monitor.
+  await reportViolation(ada, attemptId, "focus");
+  view = await watchStudent(teacher, exam.id, ada.id);
+  assert.equal(view.warnings?.focus, 1);
+  assert.equal(view.events[0].kind, "other-window");
+  assert.equal((await monitor(teacher, exam.id)).students.find((s) => s.id === ada.id)!.focusLosses, 1);
+
+  // A private warning appears on that student's screen only.
+  await assert.rejects(alertStudent(teacher, exam.id, ada.id, "   "), /Write the warning/);
+  await alertStudent(teacher, exam.id, ada.id, "Eyes on your own screen, please.");
+  assert.equal((await examHeartbeat(ada, attemptId, 2)).classExam?.alert, "Eyes on your own screen, please.");
+  const stranger = await account("TEACHER");
+  await assert.rejects(watchStudent(stranger, exam.id, ada.id), /not found/);
+  await assert.rejects(alertStudent(stranger, exam.id, ada.id, "hi"), /not found/);
 });
