@@ -405,6 +405,10 @@ model User {
   speakingClubVisits SpeakingClubVisit[]
   ebookPlanClaims    EbookPlanClaim[]
   apExams            UserApExam[]
+  /// AP courses this user teaches.
+  apCoursesTaught    ApCourse[]       @relation("ApCourseTeacher")
+  /// AP courses this student is enrolled in.
+  apCourseSeats      ApCourseStudent[]
   apMaterials        ApMaterial[]        @relation("ApMaterialOwner")
   apMocks            ApMock[]            @relation("ApMockOwner")
   apAttempts         ApAttempt[]         @relation("ApAttempts")
@@ -3151,6 +3155,7 @@ model ApSubject {
   students  UserApExam[]
   mocks     ApMock[]
   materials ApMaterial[]
+  courses   ApCourse[]
 
   @@map("ap_subjects")
 }
@@ -3165,6 +3170,36 @@ model UserApExam {
 
   @@id([userId, subjectId])
   @@map("user_ap_exams")
+}
+
+/// A teacher's AP class: one AP (or Pre-AP) subject and the students taking it. A teacher may run
+/// several, including more than one for the same subject (e.g. two groups).
+model ApCourse {
+  id        String   @id @default(cuid())
+  teacherId String
+  subjectId String
+  name      String
+  createdAt DateTime @default(now())
+
+  teacher  User              @relation("ApCourseTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  subject  ApSubject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  students ApCourseStudent[]
+
+  @@index([teacherId])
+  @@map("ap_courses")
+}
+
+model ApCourseStudent {
+  courseId  String
+  studentId String
+  addedAt   DateTime @default(now())
+
+  course  ApCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, studentId])
+  @@index([studentId])
+  @@map("ap_course_students")
 }
 
 model ApMaterial {

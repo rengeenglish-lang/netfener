@@ -15,7 +15,7 @@ const STATUS: Record<string, { label: string; className: string }> = {
 const STATUS_TR: Record<string, string> = { created: "Oluşturuldu", exists: "Zaten hesabı var: değiştirilmedi", "bad-domain": "Bu e-posta alan adı posta alamıyor: adresi kontrol edin" };
 
 /** Paste or drop the class list; the accounts are made and each student gets a verification email. */
-export function RosterForm({ subjects }: { subjects: { id: string; name: string; mine: boolean }[] }) {
+export function RosterForm({ subjects, courses = [], courseId }: { subjects: { id: string; name: string; mine: boolean }[]; courses?: { id: string; name: string; subjectName: string }[]; courseId?: string }) {
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, action, pending] = useActionState(createStudentAccountsAction, { done: false, results: [], errors: [] } as RosterState);
@@ -72,6 +72,16 @@ export function RosterForm({ subjects }: { subjects: { id: string; name: string;
             </fieldset>
           ) : null}
         </div>
+        {courses.length ? (
+          <fieldset className="text-sm">
+            <legend className="font-bold">{L("Şu kurslara ekle (o kursun dersi de eklenir; hesabı olanlar da kursa girer)", "Put them in these courses (adds the course subject too; students who already have an account join as well)")}</legend>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+              {courses.map((c) => (
+                <label key={c.id} className="flex items-center gap-1.5"><input type="checkbox" name="courseId" value={c.id} defaultChecked={state.courseIds ? state.courseIds.includes(c.id) : c.id === courseId} /> {c.name}{c.name !== c.subjectName ? <span className="text-[color:var(--muted)]"> · {c.subjectName}</span> : null}</label>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
         <p className="rounded-xl bg-[color:var(--canvas)] p-3 text-sm text-[color:var(--muted)]">
           {locale === "tr" ? (
             <>Her öğrencinin <b>gerçek e-posta adresini</b> kullanın. Her öğrenciye doğrulama bağlantısı içeren bir e-posta gider ve öğrenci <b>doğrulayana kadar AP denemelerini veya panelini açamaz</b>: yeni denemeler ve sonuçlar bu adrese bildirilir. Şifreleri öğrencilere kendiniz verin; şifreler asla e-postayla gönderilmez. Zaten Netfener hesabı olan adresler değiştirilmez.</>

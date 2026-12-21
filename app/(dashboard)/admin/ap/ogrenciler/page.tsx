@@ -4,6 +4,7 @@ import { CheckCircle2, Clock3 } from "lucide-react";
 import { apViewer, requireApStaff } from "@/server/auth/context";
 import { listSubjects, myApSubjectIds } from "@/server/services/ap.service";
 import { myCreatedStudents } from "@/server/services/ap-roster.service";
+import { listCourses } from "@/server/services/ap-courses.service";
 import { RosterForm } from "@/components/ap/RosterForm";
 import { ResendStudentButton } from "@/components/ap/ResendStudentButton";
 import { t } from "@/lib/i18n";
@@ -15,12 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Teachers create their students' accounts in bulk and follow who has verified their email. */
-export default async function ApStudentsPage() {
+export default async function ApStudentsPage({ searchParams }: { searchParams: Promise<{ kurs?: string }> }) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await apViewer(await requireApStaff());
   const admin = user.role !== "TEACHER";
-  const [all, mine, students] = await Promise.all([listSubjects(), myApSubjectIds(user.id), myCreatedStudents(user)]);
+  const [all, mine, students, courses, { kurs }] = await Promise.all([listSubjects(), myApSubjectIds(user.id), myCreatedStudents(user), listCourses(user), searchParams]);
   const subjects = [...all.filter((s) => mine.includes(s.id)), ...all.filter((s) => !mine.includes(s.id))].map((s) => ({ id: s.id, name: s.name, mine: mine.includes(s.id) }));
   const waiting = students.filter((s) => !s.verified).length;
   return (
@@ -31,7 +32,7 @@ export default async function ApStudentsPage() {
           <h1 className="page-title">{L("Öğrenci ekle", "Add students")}</h1>
           <p className="page-copy mt-1">{L("Tüm sınıfınızın hesaplarını bir kerede oluşturun. Şifreleri siz belirlersiniz; her öğrenci başlamadan önce kendi e-postasını doğrular.", "Create accounts for your whole class at once. You set the passwords; each student verifies their own email before they can start.")}</p>
         </div>
-        <RosterForm subjects={subjects} />
+        <RosterForm subjects={subjects} courses={courses.map((c) => ({ id: c.id, name: c.name, subjectName: c.subjectName }))} courseId={kurs} />
       </section>
 
       <section className="dashboard-panel overflow-x-auto">

@@ -48,6 +48,7 @@ export default async function AdminApMocksPage() {
               <Link href="/admin/ap/degerlendirme" className="ghost-button">{L("Değerlendirme sırası", "Marking queue")}</Link>
               <Link href="/admin/ap/sonuclar" className="ghost-button">{L("Sonuçlar", "Results")}</Link>
             </span>
+            <Link href="/admin/ap/kurslar" className="ghost-button">{L("Kurslarım", "My courses")}</Link>
             <Link href="/admin/ap/ogrenciler" data-tour="t-students" className="ghost-button">{L("Öğrenci ekle", "Add students")}</Link>
             {admin ? <Link href="/admin/ap/ogretmenler" className="ghost-button">{L("AP öğretmenleri", "AP teachers")}</Link> : null}
             {admin ? <Link href="/admin/ap/duyuru" className="ghost-button">{L("Duyuru gönder", "Send a notice")}</Link> : null}
