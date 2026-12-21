@@ -15,6 +15,7 @@ import { getLocale } from "@/lib/i18n-server";
 import { t } from "@/lib/i18n";
 import { tourAutoStart } from "@/server/services/ap-tour.service";
 import { coursesForStudent } from "@/server/services/ap-courses.service";
+import { classExamsForStudent } from "@/server/services/ap-class-exams.service";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -32,7 +33,8 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
   const user = await getAuthContext();
   if (!user) return null;
   const [subjects, mine, mocks, attempts, standing, report, autoTour] = await Promise.all([listSubjects(), myApSubjectIds(user.id), listMocksForStudent(user), myAttempts(user), apStanding(user), studentReport(user), tourAutoStart(user.id).catch(() => false)]);
-  const courses = await coursesForStudent(user.id).catch(() => []);
+  const [courses, classExams] = await Promise.all([coursesForStudent(user.id).catch(() => []), classExamsForStudent(user).catch(() => [])]);
+  const examWhen = (d: Date) => d.toLocaleString(locale === "tr" ? "tr-TR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
   const added = subjects.filter((s) => mine.includes(s.id));
   const date = dateIn(locale);
   return (
@@ -66,6 +68,27 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
           </p>
         ) : null}
       </section>
+
+      {classExams.length ? (
+        <section className="dashboard-panel border-2 border-[color:var(--brand)]" aria-labelledby="class-exams">
+          <h2 id="class-exams" className="text-lg font-black">{L("Sınıf sınavlarım", "My class exams")}</h2>
+          <ul className="mt-3 divide-y divide-[color:var(--border)]">
+            {classExams.map((e) => {
+              const done = e.attempt && e.attempt.status !== "IN_PROGRESS";
+              const label = done ? L("Gönderildi", "Submitted") : e.attempt ? L("Sınava dön", "Return to the exam") : e.state === "open" ? L("Başla", "Start") : e.state === "waiting" ? L("Bekleme odası", "Lobby") : e.state === "scheduled" ? L("Henüz açılmadı", "Not open yet") : L("Kapandı", "Closed");
+              return (
+                <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div>
+                    <p className="font-bold">{e.title} <span className="ml-1 rounded-full bg-[color:var(--canvas)] px-2 py-0.5 text-[11px] font-bold">{e.mode === "LIVE" ? L("Canlı", "Live") : L("Son teslimli", "Deadline")}</span></p>
+                    <p className="text-xs text-[color:var(--muted)]">{e.courseName} · {e.teacherName}{e.dueAt ? ` · ${L("Son teslim", "Due")}: ${examWhen(e.dueAt)}` : ""}</p>
+                  </div>
+                  <Link href={done && e.attempt ? `${AP_HOME}/sonuc/${e.attempt.id}` : `${AP_HOME}/sinif/${e.id}`} className={!done && (e.state === "open" || e.state === "waiting") ? "primary-button" : "secondary-button"}>{label}</Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       <section data-tour="ap-subjects" className="dashboard-panel" aria-labelledby="ap-subjects">
         <div className="flex flex-wrap items-center justify-between gap-3">
