@@ -14,6 +14,7 @@ import { studentTour } from "@/lib/ap-tour";
 import { getLocale } from "@/lib/i18n-server";
 import { t } from "@/lib/i18n";
 import { tourAutoStart } from "@/server/services/ap-tour.service";
+import { coursesForStudent } from "@/server/services/ap-courses.service";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -31,6 +32,7 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
   const user = await getAuthContext();
   if (!user) return null;
   const [subjects, mine, mocks, attempts, standing, report, autoTour] = await Promise.all([listSubjects(), myApSubjectIds(user.id), listMocksForStudent(user), myAttempts(user), apStanding(user), studentReport(user), tourAutoStart(user.id).catch(() => false)]);
+  const courses = await coursesForStudent(user.id).catch(() => []);
   const added = subjects.filter((s) => mine.includes(s.id));
   const date = dateIn(locale);
   return (
@@ -81,7 +83,16 @@ export default async function ApHomePage({ searchParams }: { searchParams: Promi
               </li>
             ))}
           </ul>
-        ) : (
+        ) : null}
+        {courses.length ? (
+          <div className="mt-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-[color:var(--muted)]">{L("Kurslarım", "My courses")}</p>
+            <ul className="mt-1 space-y-0.5 text-sm">
+              {courses.map((c) => <li key={c.id}><b>{c.name}</b>{c.name !== c.subjectName ? ` · ${c.subjectName}` : ""} <span className="text-[color:var(--muted)]">· {L("Öğretmen", "Teacher")}: {c.teacherName}</span></li>)}
+            </ul>
+          </div>
+        ) : null}
+        {added.length ? null : (
           <p className="mt-3 text-sm text-[color:var(--muted)]">{L("Henüz bir AP sınavı eklemediniz.", "You have not added an AP exam yet.")} <Link href={AP_CATALOG} className="font-bold underline">{L("College Board AP sınavlarına göz atın", "Browse College Board AP Exams")}</Link>.</p>
         )}
       </section>
