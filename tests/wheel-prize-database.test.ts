@@ -2,7 +2,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db } from "../server/db";
-import { confirmWheelPrize, enterWheel, PRIZE_RULES, wheelClaim } from "../server/services/wheel.service";
+import { backfillHubspot, confirmWheelPrize, enterWheel, hubspotBackfillStatus, PRIZE_RULES, wheelClaim } from "../server/services/wheel.service";
 import { redeemFreePass, validateCouponForOrder } from "../server/services/coupons.service";
 import { addMarketingContact } from "../server/services/hubspot.service";
 import { renderWheelPrizeEmail } from "../lib/email/templates";
@@ -135,4 +135,33 @@ test("re-spins: members spin again, but not on an unused code or a wheel plan wi
   const other = await db.user.create({ data: { name: "Payer", email: `payer-${tag}@example.test` } });
   await db.planSubscription.create({ data: { userId: other.id, tier: "UZMAN", startsAt: new Date(), expiresAt: new Date(Date.now() + 90 * 86_400_000) } });
   assert.deepEqual(await wheelEligibility(other.id), { ok: true });
+});
+
+test("HubSpot backfill: sends each unsent entrant once, marks them, and does nothing without a token", async () => {
+  const tag = randomUUID().slice(0, 8);
+  const emails = [`bf1-${tag}@example.test`, `bf2-${tag}@example.test`];
+  await db.wheelEntry.updateMany({ where: { hubspotSyncedAt: null }, data: { hubspotSyncedAt: new Date() } }); // isolate from other tests
+  await db.wheelEntry.createMany({ data: [
+    { email: emails[0], prize: "discount-15", consentAt: new Date() },
+    { email: emails[0].toUpperCase(), prize: "discount-15", consentAt: new Date() }, // same person, two spins
+    { email: emails[1], prize: "discount-15", consentAt: new Date() },
+  ] });
+  delete process.env.HUBSPOT_ACCESS_TOKEN;
+  assert.deepEqual(await backfillHubspot(), { configured: false, sent: 0, failed: 0, remaining: 2 });
+  assert.equal((await hubspotBackfillStatus()).pending, 2);
+
+  process.env.HUBSPOT_ACCESS_TOKEN = "test-token";
+  const sentTo: string[] = [];
+  const fake = (async (_url: string, init: RequestInit) => {
+    const email = JSON.parse(String(init.body)).properties.email as string;
+    sentTo.push(email);
+    return new Response("{}", { status: email === emails[1] && sentTo.length === 2 ? 500 : 201 });
+  }) as unknown as typeof fetch;
+  assert.deepEqual(await backfillHubspot(150, fake), { configured: true, sent: 1, failed: 1, remaining: 1 });
+  assert.equal(await db.wheelEntry.count({ where: { email: { equals: emails[0], mode: "insensitive" }, hubspotSyncedAt: null } }), 0, "both spins of the same person are marked");
+  assert.deepEqual(await backfillHubspot(150, fake), { configured: true, sent: 1, failed: 0, remaining: 0 }, "the failed one is retried");
+  assert.deepEqual(sentTo, [emails[0], emails[1], emails[1]], "nobody is sent twice once HubSpot has them");
+  assert.deepEqual(await backfillHubspot(150, fake), { configured: true, sent: 0, failed: 0, remaining: 0 });
+  delete process.env.HUBSPOT_ACCESS_TOKEN;
+  await db.wheelEntry.deleteMany({ where: { email: { in: [...emails, emails[0].toUpperCase()] } } });
 });
