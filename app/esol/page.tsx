@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Clock, Sparkles } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 import { EsolAddButton } from "@/components/esol/EsolAddButton";
 import { getAuthContext } from "@/server/auth/context";
-import { esolLevelsOf } from "@/server/services/esol.service";
+import { addedEsolLevelsOf } from "@/server/services/esol.service";
 import { LEVELS } from "@/content/cambridge-tests/registry";
 import { releasedCount } from "@/components/cambridge/LevelTests";
 import { t } from "@/lib/i18n";
@@ -24,7 +25,7 @@ export default async function EsolPage() {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
-  const added = new Set(user ? await esolLevelsOf(user.id) : []);
+  const added = new Set(user ? await addedEsolLevelsOf(user.id) : []);
   return (
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
       <PageHero>
@@ -47,8 +48,11 @@ export default async function EsolPage() {
             <h2 className="mt-4 text-xl font-black text-[color:var(--foreground)]" lang="en">{lv.name}</h2>
             <p className="lv-ink mt-1 text-sm font-bold">{lv.cefr} · {locale === "en" ? LEVEL_EN[lv.id].age : lv.age} · {releasedCount(lv.id)} {L("test", "tests")}</p>
             <p className="mt-3 flex-1 text-sm leading-6 text-[color:var(--muted)]">{locale === "en" ? LEVEL_EN[lv.id].blurb : lv.blurb}</p>
-            <div className="mt-5">
-              <EsolAddButton level={lv.id} name={lv.name} colour={lv.colour} added={added.has(lv.id)} />
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <EsolAddButton level={lv.id} name={lv.name} colour={lv.colour} added={added.has(lv.id)} compact />
+              <Link href={`/esol/${lv.id}`} aria-label={L(`${lv.name}: tüm denemeleri görüntüle`, `${lv.name}: view all practice tests`)} className="lv-ink inline-flex min-h-11 items-center justify-center rounded-full border-2 border-current px-2 py-2 text-sm font-black transition hover:bg-[color:var(--background)]">
+                {L("Görüntüle", "View")}
+              </Link>
             </div>
           </article>
         ))}

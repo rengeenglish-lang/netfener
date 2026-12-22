@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-8.png",
+  "cells": {
+    "0": {
+      "words": [
+        "a meteor"
+      ],
+      "meaning": "A bright rocky meteor streaking through the upper atmosphere above the curved edge of Earth, a short glowing trail, not a satellite or comet."
+    },
+    "1": {
+      "words": [
+        "a jug"
+      ],
+      "meaning": "One open-topped pouring jug with a large handle and distinct spout, no lid, not a teapot or kettle."
+    },
+    "2": {
+      "words": [
+        "a beetle"
+      ],
+      "meaning": "One recognisable beetle with six legs, two antennae and two hard wing cases meeting down the middle of its back."
+    },
+    "3": {
+      "words": [
+        "show"
+      ],
+      "meaning": "A school talent show on a small stage, a child doing a magic trick while a seated audience applauds, no banners or text."
+    },
+    "4": {
+      "words": [
+        "disappear"
+      ],
+      "meaning": "A magician making a small red ball disappear under a lifted cloth, the ball fading into a few sparkles, no readable words or symbols."
+    },
+    "5": {
+      "words": [
+        "television"
+      ],
+      "meaning": "One flat-screen television on a low stand showing a small nature scene, a remote beside it, no logos or writing."
+    },
+    "6": {
+      "words": [
+        "a crown"
+      ],
+      "meaning": "One ornate gold royal crown with small coloured gemstones, clearly worn on a head, isolated without a person."
+    },
+    "7": {
+      "words": [
+        "an email"
+      ],
+      "meaning": "A laptop showing an email message window represented by an envelope drawing and short abstract message lines, no readable text."
+    },
+    "8": {
+      "words": [
+        "a microphone"
+      ],
+      "meaning": "One handheld microphone with a wire-mesh head and a short plain handle, no person or music notes needed."
+    },
+    "9": {
+      "words": [
+        "a coast"
+      ],
+      "meaning": "An aerial view of a long curved coastline where green land meets blue sea, with rocky cliffs and a small sandy stretch, the boundary is clear."
+    },
+    "10": {
+      "words": [
+        "an album"
+      ],
+      "meaning": "One open photograph album with several family photo prints held in corner mounts, no writing, not a single loose photograph."
+    },
+    "11": {
+      "words": [
+        "an eagle"
+      ],
+      "meaning": "One large eagle perched on a rock, hooked beak, powerful talons and brown wings, not an owl."
+    },
+    "12": {
+      "words": [
+        "speak"
+      ],
+      "meaning": "Two children face each other, one speaking with an open mouth and a small blank speech bubble while the other listens, no text."
+    },
+    "13": {
+      "words": [
+        "lonely"
+      ],
+      "meaning": "One child sitting alone on a playground bench while a distant group of children play together, quietly sad and isolated."
+    },
+    "14": {
+      "words": [
+        "cats"
+      ],
+      "meaning": "TWO adult cats sitting side by side, one ginger and one black-and-white, clearly plural and not kittens."
+    },
+    "15": {
+      "words": [
+        "a reporter"
+      ],
+      "meaning": "A television news reporter PERSON holding a microphone and speaking to a video camera held by a camera operator, no logos or text."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: A bright rocky meteor streaking through the upper atmosphere above the curved edge of Earth, a short glowing trail, not a satellite or comet. Row 1 column 2: One open-topped pouring jug with a large handle and distinct spout, no lid, not a teapot or kettle. Row 1 column 3: One recognisable beetle with six legs, two antennae and two hard wing cases meeting down the middle of its back. Row 1 column 4: A school talent show on a small stage, a child doing a magic trick while a seated audience applauds, no banners or text. Row 2 column 1: A magician making a small red ball disappear under a lifted cloth, the ball fading into a few sparkles, no readable words or symbols. Row 2 column 2: One flat-screen television on a low stand showing a small nature scene, a remote beside it, no logos or writing. Row 2 column 3: One ornate gold royal crown with small coloured gemstones, clearly worn on a head, isolated without a person. Row 2 column 4: A laptop showing an email message window represented by an envelope drawing and short abstract message lines, no readable text. Row 3 column 1: One handheld microphone with a wire-mesh head and a short plain handle, no person or music notes needed. Row 3 column 2: An aerial view of a long curved coastline where green land meets blue sea, with rocky cliffs and a small sandy stretch, the boundary is clear. Row 3 column 3: One open photograph album with several family photo prints held in corner mounts, no writing, not a single loose photograph. Row 3 column 4: One large eagle perched on a rock, hooked beak, powerful talons and brown wings, not an owl. Row 4 column 1: Two children face each other, one speaking with an open mouth and a small blank speech bubble while the other listens, no text. Row 4 column 2: One child sitting alone on a playground bench while a distant group of children play together, quietly sad and isolated. Row 4 column 3: TWO adult cats sitting side by side, one ginger and one black-and-white, clearly plural and not kittens. Row 4 column 4: A television news reporter PERSON holding a microphone and speaking to a video camera held by a camera operator, no logos or text.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-16079c5d-5191-4c6d-b0d5-dcb6423c222e.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-8.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order; clear exam illustration, no readable labels; all concepts identifiable within cells.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "42944d5c9da0656409a03897954dbeb8cd91bd2040aa28206641547dbd655d29",
+  "sourceSha256": "e4dff813997eaf01f059703d246d8b9143e4fc11c0087efd38e1bccebc892fce"
+}

@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-16.png",
+  "cells": {
+    "0": {
+      "words": [
+        "a webcam"
+      ],
+      "meaning": "One small webcam clipped to the top of a laptop screen during a video call, lens clearly visible, no writing."
+    },
+    "1": {
+      "words": [
+        "a goalkeeper"
+      ],
+      "meaning": "A football GOALKEEPER PERSON in gloves diving safely to stop a ball in front of a goal net, not gloves alone."
+    },
+    "2": {
+      "words": [
+        "a biography"
+      ],
+      "meaning": "One open biography book with portraits of the same woman as a child and an older adult on its facing pages, with abstract prose lines."
+    },
+    "3": {
+      "words": [
+        "an eclipse"
+      ],
+      "meaning": "A solar eclipse: the dark circular moon directly in front of the sun with the sun's bright corona visible around it, no people looking at it."
+    },
+    "4": {
+      "words": [
+        "a toaster"
+      ],
+      "meaning": "One kitchen toaster with two slots and two slices of toast rising from them, no bread loaf alone."
+    },
+    "5": {
+      "words": [
+        "a koala"
+      ],
+      "meaning": "One grey koala with round fluffy ears and a large dark nose clinging to a eucalyptus tree branch."
+    },
+    "6": {
+      "words": [
+        "journey"
+      ],
+      "meaning": "A family travelling together by train across a broad landscape, carrying suitcases and looking out at distant hills, no written station names."
+    },
+    "7": {
+      "words": [
+        "manager"
+      ],
+      "meaning": "A friendly railway STATION MANAGER PERSON in a neat uniform helping a traveller at a station information desk with a train visible behind, no text."
+    },
+    "8": {
+      "words": [
+        "cruise"
+      ],
+      "meaning": "A large passenger cruise ship sailing calmly at sea, decks and cabin windows clear, no logos or writing."
+    },
+    "9": {
+      "words": [
+        "rivers"
+      ],
+      "meaning": "TWO separate winding rivers visible crossing a broad green landscape before joining far away, clearly plural, not one stream."
+    },
+    "10": {
+      "words": [
+        "bag"
+      ],
+      "meaning": "One ordinary soft handbag with two handles and a shoulder strap, clearly distinct from a backpack or suitcase."
+    },
+    "11": {
+      "words": [
+        "an architect"
+      ],
+      "meaning": "An ARCHITECT PERSON drawing building plans on a drafting table beside a small house model, no readable writing."
+    },
+    "12": {
+      "words": [
+        "a chameleon"
+      ],
+      "meaning": "One chameleon gripping a branch, curled tail, turret eyes and skin changing gradually from green to yellow along its body."
+    },
+    "13": {
+      "words": [
+        "lift"
+      ],
+      "meaning": "An ELEVATOR with its doors open at an apartment landing, a cabin visible inside and a blank button panel, not a lifting action."
+    },
+    "14": {
+      "words": [
+        "disappointed"
+      ],
+      "meaning": "A child with drooping shoulders and a disappointed frown looking at an empty display where a hoped-for toy is gone, no readable sign."
+    },
+    "15": {
+      "words": [
+        "cars"
+      ],
+      "meaning": "THREE separate ordinary passenger cars parked side by side, different colours, clearly plural, no logos."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: One small webcam clipped to the top of a laptop screen during a video call, lens clearly visible, no writing. Row 1 column 2: A football GOALKEEPER PERSON in gloves diving safely to stop a ball in front of a goal net, not gloves alone. Row 1 column 3: One open biography book with portraits of the same woman as a child and an older adult on its facing pages, with abstract prose lines. Row 1 column 4: A solar eclipse: the dark circular moon directly in front of the sun with the sun's bright corona visible around it, no people looking at it. Row 2 column 1: One kitchen toaster with two slots and two slices of toast rising from them, no bread loaf alone. Row 2 column 2: One grey koala with round fluffy ears and a large dark nose clinging to a eucalyptus tree branch. Row 2 column 3: A family travelling together by train across a broad landscape, carrying suitcases and looking out at distant hills, no written station names. Row 2 column 4: A friendly railway STATION MANAGER PERSON in a neat uniform helping a traveller at a station information desk with a train visible behind, no text. Row 3 column 1: A large passenger cruise ship sailing calmly at sea, decks and cabin windows clear, no logos or writing. Row 3 column 2: TWO separate winding rivers visible crossing a broad green landscape before joining far away, clearly plural, not one stream. Row 3 column 3: One ordinary soft handbag with two handles and a shoulder strap, clearly distinct from a backpack or suitcase. Row 3 column 4: An ARCHITECT PERSON drawing building plans on a drafting table beside a small house model, no readable writing. Row 4 column 1: One chameleon gripping a branch, curled tail, turret eyes and skin changing gradually from green to yellow along its body. Row 4 column 2: An ELEVATOR with its doors open at an apartment landing, a cabin visible inside and a blank button panel, not a lifting action. Row 4 column 3: A child with drooping shoulders and a disappointed frown looking at an empty display where a hoped-for toy is gone, no readable sign. Row 4 column 4: THREE separate ordinary passenger cars parked side by side, different colours, clearly plural, no logos.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-4a0bcbe2-fe3d-44eb-8c70-9cdf415a64b1.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-16.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order, including biography, goalkeeper, two rivers, station manager, elevator and three cars; no readable labels.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "d56bae2eaa6e4a489d6a2b216ff9b8612978d5a8bae37bac34f16331841319a7",
+  "sourceSha256": "e7f6b7174360cfa0a7b0a00611b2379f7f7d6f902dde90c8bfcdf44edb58e22d"
+}

@@ -1,4 +1,5 @@
-import type { CambridgeLevel, CambridgeTest, Task } from "./types";
+import { withYLEArtwork } from "./yle-artwork";
+import type { CambridgeTest } from "./types";
 import { STARTERS_1 } from "./starters-1";
 import { MOVERS_1 } from "./movers-1";
 import { FLYERS_1 } from "./flyers-1";
@@ -275,83 +276,12 @@ import { PRELIMINARY_98 } from "./preliminary-98";
 import { PRELIMINARY_99 } from "./preliminary-99";
 import { PRELIMINARY_100 } from "./preliminary-100";
 
-export const CAMBRIDGE_TESTS: CambridgeTest[] = [STARTERS_1, MOVERS_1, FLYERS_1, KEY_1, PRELIMINARY_1, STARTERS_2, MOVERS_2, FLYERS_2, KEY_2, PRELIMINARY_2, STARTERS_3, MOVERS_3, FLYERS_3, KEY_3, PRELIMINARY_3, STARTERS_4, MOVERS_4, FLYERS_4, KEY_4, PRELIMINARY_4, STARTERS_5, MOVERS_5, FLYERS_5, KEY_5, PRELIMINARY_5, STARTERS_6, STARTERS_7, STARTERS_8, STARTERS_9, STARTERS_10, STARTERS_11, STARTERS_12, STARTERS_13, STARTERS_14, STARTERS_15, STARTERS_16, STARTERS_17, STARTERS_18, STARTERS_19, STARTERS_20, STARTERS_21, STARTERS_22, STARTERS_23, STARTERS_24, STARTERS_25, MOVERS_6, MOVERS_7, MOVERS_8, MOVERS_9, MOVERS_10, MOVERS_11, MOVERS_12, MOVERS_13, MOVERS_14, MOVERS_15, MOVERS_16, MOVERS_17, MOVERS_18, MOVERS_19, MOVERS_20, MOVERS_21, MOVERS_22, MOVERS_23, MOVERS_24, MOVERS_25, FLYERS_6, FLYERS_7, FLYERS_8, FLYERS_9, FLYERS_10, FLYERS_11, FLYERS_12, FLYERS_13, FLYERS_14, FLYERS_15, FLYERS_16, FLYERS_17, FLYERS_18, FLYERS_19, FLYERS_20, FLYERS_21, FLYERS_22, FLYERS_23, FLYERS_24, FLYERS_25, KEY_6, KEY_7, KEY_8, KEY_9, KEY_10, KEY_11, KEY_12, KEY_13, KEY_14, KEY_15, KEY_16, KEY_17, KEY_18, KEY_19, KEY_20, KEY_21, KEY_22, KEY_23, KEY_24, KEY_25, KEY_26, KEY_27, KEY_28, KEY_29, KEY_30, KEY_31, KEY_32, KEY_33, KEY_34, KEY_35, KEY_36, KEY_37, KEY_38, KEY_39, KEY_40, KEY_41, KEY_42, KEY_43, KEY_44, KEY_45, KEY_46, KEY_47, KEY_48, KEY_49, KEY_50, KEY_51, KEY_52, KEY_53, KEY_54, KEY_55, KEY_56, KEY_57, KEY_58, KEY_59, KEY_60, KEY_61, KEY_62, KEY_63, KEY_64, KEY_65, KEY_66, KEY_67, KEY_68, KEY_69, KEY_70, KEY_71, KEY_72, KEY_73, KEY_74, KEY_75, KEY_76, KEY_77, KEY_78, KEY_79, KEY_80, KEY_81, KEY_82, KEY_83, KEY_84, KEY_85, KEY_86, KEY_87, KEY_88, KEY_89, KEY_90, KEY_91, KEY_92, KEY_93, KEY_94, KEY_95, KEY_96, KEY_97, KEY_98, KEY_99, KEY_100, PRELIMINARY_6, PRELIMINARY_7, PRELIMINARY_8, PRELIMINARY_9, PRELIMINARY_10, PRELIMINARY_11, PRELIMINARY_12, PRELIMINARY_13, PRELIMINARY_14, PRELIMINARY_15, PRELIMINARY_16, PRELIMINARY_17, PRELIMINARY_18, PRELIMINARY_19, PRELIMINARY_20, PRELIMINARY_21, PRELIMINARY_22, PRELIMINARY_23, PRELIMINARY_24, PRELIMINARY_25, PRELIMINARY_26, PRELIMINARY_27, PRELIMINARY_28, PRELIMINARY_29, PRELIMINARY_30, PRELIMINARY_31, PRELIMINARY_32, PRELIMINARY_33, PRELIMINARY_34, PRELIMINARY_35, PRELIMINARY_36, PRELIMINARY_37, PRELIMINARY_38, PRELIMINARY_39, PRELIMINARY_40, PRELIMINARY_41, PRELIMINARY_42, PRELIMINARY_43, PRELIMINARY_44, PRELIMINARY_45, PRELIMINARY_46, PRELIMINARY_47, PRELIMINARY_48, PRELIMINARY_49, PRELIMINARY_50, PRELIMINARY_51, PRELIMINARY_52, PRELIMINARY_53, PRELIMINARY_54, PRELIMINARY_55, PRELIMINARY_56, PRELIMINARY_57, PRELIMINARY_58, PRELIMINARY_59, PRELIMINARY_60, PRELIMINARY_61, PRELIMINARY_62, PRELIMINARY_63, PRELIMINARY_64, PRELIMINARY_65, PRELIMINARY_66, PRELIMINARY_67, PRELIMINARY_68, PRELIMINARY_69, PRELIMINARY_70, PRELIMINARY_71, PRELIMINARY_72, PRELIMINARY_73, PRELIMINARY_74, PRELIMINARY_75, PRELIMINARY_76, PRELIMINARY_77, PRELIMINARY_78, PRELIMINARY_79, PRELIMINARY_80, PRELIMINARY_81, PRELIMINARY_82, PRELIMINARY_83, PRELIMINARY_84, PRELIMINARY_85, PRELIMINARY_86, PRELIMINARY_87, PRELIMINARY_88, PRELIMINARY_89, PRELIMINARY_90, PRELIMINARY_91, PRELIMINARY_92, PRELIMINARY_93, PRELIMINARY_94, PRELIMINARY_95, PRELIMINARY_96, PRELIMINARY_97, PRELIMINARY_98, PRELIMINARY_99, PRELIMINARY_100];
+export const CAMBRIDGE_TESTS: CambridgeTest[] = [STARTERS_1, MOVERS_1, FLYERS_1, KEY_1, PRELIMINARY_1, STARTERS_2, MOVERS_2, FLYERS_2, KEY_2, PRELIMINARY_2, STARTERS_3, MOVERS_3, FLYERS_3, KEY_3, PRELIMINARY_3, STARTERS_4, MOVERS_4, FLYERS_4, KEY_4, PRELIMINARY_4, STARTERS_5, MOVERS_5, FLYERS_5, KEY_5, PRELIMINARY_5, STARTERS_6, STARTERS_7, STARTERS_8, STARTERS_9, STARTERS_10, STARTERS_11, STARTERS_12, STARTERS_13, STARTERS_14, STARTERS_15, STARTERS_16, STARTERS_17, STARTERS_18, STARTERS_19, STARTERS_20, STARTERS_21, STARTERS_22, STARTERS_23, STARTERS_24, STARTERS_25, MOVERS_6, MOVERS_7, MOVERS_8, MOVERS_9, MOVERS_10, MOVERS_11, MOVERS_12, MOVERS_13, MOVERS_14, MOVERS_15, MOVERS_16, MOVERS_17, MOVERS_18, MOVERS_19, MOVERS_20, MOVERS_21, MOVERS_22, MOVERS_23, MOVERS_24, MOVERS_25, FLYERS_6, FLYERS_7, FLYERS_8, FLYERS_9, FLYERS_10, FLYERS_11, FLYERS_12, FLYERS_13, FLYERS_14, FLYERS_15, FLYERS_16, FLYERS_17, FLYERS_18, FLYERS_19, FLYERS_20, FLYERS_21, FLYERS_22, FLYERS_23, FLYERS_24, FLYERS_25, KEY_6, KEY_7, KEY_8, KEY_9, KEY_10, KEY_11, KEY_12, KEY_13, KEY_14, KEY_15, KEY_16, KEY_17, KEY_18, KEY_19, KEY_20, KEY_21, KEY_22, KEY_23, KEY_24, KEY_25, KEY_26, KEY_27, KEY_28, KEY_29, KEY_30, KEY_31, KEY_32, KEY_33, KEY_34, KEY_35, KEY_36, KEY_37, KEY_38, KEY_39, KEY_40, KEY_41, KEY_42, KEY_43, KEY_44, KEY_45, KEY_46, KEY_47, KEY_48, KEY_49, KEY_50, KEY_51, KEY_52, KEY_53, KEY_54, KEY_55, KEY_56, KEY_57, KEY_58, KEY_59, KEY_60, KEY_61, KEY_62, KEY_63, KEY_64, KEY_65, KEY_66, KEY_67, KEY_68, KEY_69, KEY_70, KEY_71, KEY_72, KEY_73, KEY_74, KEY_75, KEY_76, KEY_77, KEY_78, KEY_79, KEY_80, KEY_81, KEY_82, KEY_83, KEY_84, KEY_85, KEY_86, KEY_87, KEY_88, KEY_89, KEY_90, KEY_91, KEY_92, KEY_93, KEY_94, KEY_95, KEY_96, KEY_97, KEY_98, KEY_99, KEY_100, PRELIMINARY_6, PRELIMINARY_7, PRELIMINARY_8, PRELIMINARY_9, PRELIMINARY_10, PRELIMINARY_11, PRELIMINARY_12, PRELIMINARY_13, PRELIMINARY_14, PRELIMINARY_15, PRELIMINARY_16, PRELIMINARY_17, PRELIMINARY_18, PRELIMINARY_19, PRELIMINARY_20, PRELIMINARY_21, PRELIMINARY_22, PRELIMINARY_23, PRELIMINARY_24, PRELIMINARY_25, PRELIMINARY_26, PRELIMINARY_27, PRELIMINARY_28, PRELIMINARY_29, PRELIMINARY_30, PRELIMINARY_31, PRELIMINARY_32, PRELIMINARY_33, PRELIMINARY_34, PRELIMINARY_35, PRELIMINARY_36, PRELIMINARY_37, PRELIMINARY_38, PRELIMINARY_39, PRELIMINARY_40, PRELIMINARY_41, PRELIMINARY_42, PRELIMINARY_43, PRELIMINARY_44, PRELIMINARY_45, PRELIMINARY_46, PRELIMINARY_47, PRELIMINARY_48, PRELIMINARY_49, PRELIMINARY_50, PRELIMINARY_51, PRELIMINARY_52, PRELIMINARY_53, PRELIMINARY_54, PRELIMINARY_55, PRELIMINARY_56, PRELIMINARY_57, PRELIMINARY_58, PRELIMINARY_59, PRELIMINARY_60, PRELIMINARY_61, PRELIMINARY_62, PRELIMINARY_63, PRELIMINARY_64, PRELIMINARY_65, PRELIMINARY_66, PRELIMINARY_67, PRELIMINARY_68, PRELIMINARY_69, PRELIMINARY_70, PRELIMINARY_71, PRELIMINARY_72, PRELIMINARY_73, PRELIMINARY_74, PRELIMINARY_75, PRELIMINARY_76, PRELIMINARY_77, PRELIMINARY_78, PRELIMINARY_79, PRELIMINARY_80, PRELIMINARY_81, PRELIMINARY_82, PRELIMINARY_83, PRELIMINARY_84, PRELIMINARY_85, PRELIMINARY_86, PRELIMINARY_87, PRELIMINARY_88, PRELIMINARY_89, PRELIMINARY_90, PRELIMINARY_91, PRELIMINARY_92, PRELIMINARY_93, PRELIMINARY_94, PRELIMINARY_95, PRELIMINARY_96, PRELIMINARY_97, PRELIMINARY_98, PRELIMINARY_99, PRELIMINARY_100].map(withYLEArtwork);
 
-/** Planned tests per level; slots not yet released are shown as coming soon. */
-export const CAMBRIDGE_SLOTS: Record<CambridgeLevel, number> = { starters: 25, movers: 25, flyers: 25, key: 100, preliminary: 100 };
-
-/** Young learners' tests can ship Reading & Writing first while their Listening is still being recorded. */
-export const listeningPending = (t: CambridgeTest) => ["starters", "movers", "flyers"].includes(t.level) && !t.papers.some((p) => p.id === "listening");
-
-export const LEVELS: { id: CambridgeLevel; name: string; cefr: string; age: string; colour: string; e: string; blurb: string }[] = [
-  { id: "starters", name: "Pre A1 Starters", cefr: "Pre A1", age: "7–8 yaş", colour: "#f59e0b", e: "🐣", blurb: "İlk sınav: resimlerle evet–hayır, harf harf kelime yazma ve kısa cevaplar." },
-  { id: "movers", name: "A1 Movers", cefr: "A1", age: "8–11 yaş", colour: "#10b981", e: "🚲", blurb: "Tanımdan kelime bulma, diyalog, hikâye boşlukları ve resim hakkında cümle yazma." },
-  { id: "flyers", name: "A2 Flyers", cefr: "A2", age: "9–12 yaş", colour: "#3b82f6", e: "🪁", blurb: "Daha uzun hikâyeler, bilgi metinleri ve üç resimden kısa bir hikâye yazma." },
-  { id: "key", name: "A2 Key (KET)", cefr: "A2", age: "11 yaş ve üzeri", colour: "#8b5cf6", e: "🔑", blurb: "Kısa notlar, eşleştirme, uzun metin, iki çeşit boşluk doldurma, e-posta ve resimli hikâye." },
-  { id: "preliminary", name: "B1 Preliminary (PET)", cefr: "B1", age: "12 yaş ve üzeri", colour: "#ef4444", e: "🎓", blurb: "Altı bölümlük Reading ve iki görevli Writing: e-posta ile makale ya da hikâye." },
-];
-
-/** English age range and description for each level, for the site in English. */
-export const LEVEL_EN: Record<CambridgeLevel, { age: string; blurb: string }> = {
-  starters: { age: "ages 7–8", blurb: "The first exam: yes–no with pictures, spelling words letter by letter and short answers." },
-  movers: { age: "ages 8–11", blurb: "Finding words from definitions, dialogues, story gaps and writing sentences about a picture." },
-  flyers: { age: "ages 9–12", blurb: "Longer stories, information texts and writing a short story from three pictures." },
-  key: { age: "ages 11 and up", blurb: "Short notices, matching, a long text, two kinds of gap fill, an email and a picture story." },
-  preliminary: { age: "ages 12 and up", blurb: "Six-part Reading and two-task Writing: an email plus an article or a story." },
-};
-
-export const levelMeta = (id: CambridgeLevel) => LEVELS.find((l) => l.id === id)!;
+/** Data-free catalog exports remain available here for existing server consumers. */
+export { CAMBRIDGE_SLOTS, listeningPending, LEVELS, LEVEL_EN, levelMeta, cambridgeTestHref } from "./metadata";
+export { gapNumbers, taskItems, normalise, shields, scaleEstimate } from "./helpers";
 
 export function findCambridgeTest(id: string) {
   return CAMBRIDGE_TESTS.find((t) => t.id === id) ?? null;
-}
-
-export const cambridgeTestHref = (id: string, paper?: string) => (paper ? `/cambridge/testler/${id}?paper=${paper}` : `/cambridge/testler/${id}`);
-
-/** Gaps in a text, written {1}, {2} … */
-export function gapNumbers(paragraphs: string[]) {
-  return [...paragraphs.join("\n").matchAll(/\{(\d+)\}/g)].map((m) => Number(m[1]));
-}
-
-/** Scored items in one task (writing is self-checked, so it scores nothing). */
-export function taskItems(task: Task): number {
-  switch (task.kind) {
-    case "word-bank":
-      return task.answers.length + (task.titleQuestion ? 1 : 0);
-    case "cloze-mc":
-      return task.gaps.length;
-    case "open-cloze":
-      return task.answers.length;
-    case "gapped-text":
-      return task.answers.length;
-    case "writing":
-      return 0;
-    case "listen-colour":
-      return task.items.length + (task.writes?.length ?? 0);
-    default:
-      return task.items.length;
-  }
-}
-
-export const normalise = (s: string) => s.toLowerCase().replace(/[’']/g, "'").replace(/[.!?,]/g, "").replace(/\s+/g, " ").trim();
-
-/** Young learners' results are given in shields (1–5) per paper. */
-export function shields(share: number) {
-  if (share >= 0.9) return 5;
-  if (share >= 0.75) return 4;
-  if (share >= 0.6) return 3;
-  if (share >= 0.4) return 2;
-  return 1;
-}
-
-/** A rough practice estimate on the Cambridge English Scale for Key and Preliminary. */
-export function scaleEstimate(level: "key" | "preliminary", share: number) {
-  if (level === "key") {
-    const score = Math.round(100 + share * 50);
-    const grade = score >= 140 ? "Grade A (B1)" : score >= 133 ? "Grade B (A2)" : score >= 120 ? "Grade C (A2)" : "A1 level";
-    return { score, grade };
-  }
-  const score = Math.round(120 + share * 50);
-  const grade = score >= 160 ? "Grade A (B2)" : score >= 153 ? "Grade B (B1)" : score >= 140 ? "Grade C (B1)" : "A2 level";
-  return { score, grade };
 }

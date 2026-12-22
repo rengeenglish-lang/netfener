@@ -1,0 +1,13 @@
+{
+  "file": "test24-writing.png",
+  "sample": "The farmer is on the farm. There is a cow, a pig and a dog on the farm. The dog is next to the farmer. The tree is big and it is next to the cow. It is a hot and sunny day.",
+  "prompts": "[\n              \"Where is the farmer?\",\n              \"What animals are on the farm?\",\n              \"What is next to the farmer?\",\n              \"Write one sentence about the tree.\",\n              \"Write one sentence about the weather.\",\n            ]",
+  "description": "The farmer is on the farm. One cow, one pig and one dog are present. The dog is immediately next to the farmer. The big green tree is next to the cow. A clear sun shows a hot sunny day.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: The farmer is on the farm. One cow, one pig and one dog are present. The dog is immediately next to the farmer. The big green tree is next to the cow. A clear sun shows a hot sunny day.\nRequired facts, all visibly true: The farmer is on the farm. There is a cow, a pig and a dog on the farm. The dog is next to the farmer. The tree is big and it is next to the cow. It is a hot and sunny day.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. Exactly one cow, one pig and one dog. Dog directly beside farmer. Big green tree beside cow. Visible sun and sunny weather.\nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-92ad2aef-684c-4555-be25-eb34aa1eb2fc.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: one cow, pig and dog on farm, dog beside farmer, big green tree next to cow, hot sunny sky. Correct animal count and positions."
+}

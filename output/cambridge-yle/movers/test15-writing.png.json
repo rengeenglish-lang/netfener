@@ -1,0 +1,13 @@
+{
+  "file": "test15-writing.png",
+  "sample": "The boy is on the beach. There is a dog next to the boy. The man in the sea is surfing. There is a watermelon on the sand. It is hot and sunny.",
+  "prompts": "[\n              \"Where is the boy?\",\n              \"What animal is next to the boy?\",\n              \"What is the man in the sea doing?\",\n              \"Write one sentence about the fruit.\",\n              \"Write one sentence about the weather.\",\n            ]",
+  "description": "A boy stands on the sandy beach with a dog beside him. An adult man surfs on a surfboard in the sea. A watermelon is on the sand. The weather is hot and sunny. One crab and one palm tree match the supplied scene items.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: A boy stands on the sandy beach with a dog beside him. An adult man surfs on a surfboard in the sea. A watermelon is on the sand. The weather is hot and sunny. One crab and one palm tree match the supplied scene items.\nRequired facts, all visibly true: The boy is on the beach. There is a dog next to the boy. The man in the sea is surfing. There is a watermelon on the sand. It is hot and sunny.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. \nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-dee6ced1-cf2d-4d02-bfc5-78b3900b2ee2.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: boy on beach with dog beside him, adult surfing, watermelon on sand, crab, palm and sunny sky. Required facts preserved."
+}

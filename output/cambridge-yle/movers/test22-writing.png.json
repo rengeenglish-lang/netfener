@@ -1,0 +1,13 @@
+{
+  "file": "test22-writing.png",
+  "sample": "The children are in the classroom. The girl is painting a picture. There is a clock on the wall. The teacher is standing next to the board. The plant is green and it is in the corner.",
+  "prompts": "[\n              \"Where are the children?\",\n              \"What is the girl doing?\",\n              \"What is on the wall?\",\n              \"Write one sentence about the teacher.\",\n              \"Write one sentence about the plant.\",\n            ]",
+  "description": "Two children are in a classroom. The girl is visibly painting a picture with a brush. A clock is mounted on the wall. The teacher stands next to the board. The green potted plant is in the corner.",
+  "oldWidth": 1536,
+  "oldHeight": 1024,
+  "prompt": "Use case: illustration-story\nAsset type: original YLE Movers English exam writing scene, landscape 3:2.\nPrimary request: Draw this clear, uncluttered educational scene: Two children are in a classroom. The girl is visibly painting a picture with a brush. A clock is mounted on the wall. The teacher stands next to the board. The green potted plant is in the corner.\nRequired facts, all visibly true: The children are in the classroom. The girl is painting a picture. There is a clock on the wall. The teacher is standing next to the board. The plant is green and it is in the corner.\nComposition: complete scene and all required subjects clearly separated inside 6% safe margins; no cropped required subjects. One boy, one girl, one teacher. Girl visibly painting a picture with brush. Teacher stands beside blank board. Clock on wall. Green plant in room corner.\nStyle: Traditional YLE children's language-exam illustration, crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, light clean background, naturally proportioned people with small simple eyes and heads at normal scale, realistic hands, complete accurate objects, believable perspective. No anime, chibi, oversized eyes/heads, 3D, photos, painterly texture, glossy rendering, text, letters, numbers, logos or watermarks.\nNo question text or captions.",
+  "generatedSource": "/Users/range/.codex/generated_images/01a272e4-1c90-7542-ac8b-53bacbe68cbc/exec-2af3d521-5202-408a-a4e2-1be5a36de206.png",
+  "width": 1536,
+  "height": 1024,
+  "review": "Reviewed old and replacement: girl visibly painting with brush, boy, teacher beside board, wall clock and green plant in corner. All prompts and sample facts preserved."
+}

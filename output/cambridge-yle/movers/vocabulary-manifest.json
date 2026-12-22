@@ -1,0 +1,141 @@
+{
+  "generator": "built-in image_gen",
+  "records": [
+    {
+      "file": "vocabulary-atlas-1.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-30a0f459-fbf8-4994-9670-00d06a216689.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "78e5e78905acab0d93bd16e73876315857d0627c44fb95d0e4150a75df69200f",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-2.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-0dc7899b-218b-415e-9d4a-ff96c9cb0ed7.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "ac7f11cf1d456c2b1a4284c8e84fc9270d02aa249b4d9d4ce04bff3cb5862622",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-3.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-9689b15e-f5c2-4098-829f-d9e195eb905e.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "3deb4c4ee50c7772ea99f96a055b2d1d3e2ad4777d05d0397d3c285d6413be48",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-4.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-44f1b1b4-60b0-47ed-96a9-d70d56d5b29c.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "0d077e1940866660c3f23c8f16822bb9e0fcde3d630247e4f234d154b185a802",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-5.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-e50d91e8-2ea6-4207-a8f4-11da27b7f470.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "a00da1b59c122e6e94c65f2c875e44cdacbe9fa078473c213f0be774299a9314",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-6.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-9a5c2a37-ce4e-439f-97b8-3df03416c39c.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "ee1d586f24df36de57c6b0495dc90b8b59c32b1fe791a1d65af454d76bfd1f08",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-7.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-bca65b71-15a1-4ed5-9223-db8898e2e9d9.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "b5cf3e579313e6824eb3cac0cb4b9e9651592c1f04d29d252375b72dcdd44de3",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-8.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-c896c069-a9e1-4dcc-a2d6-4668e6cd2320.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "de885bfaa2676c9bdc13da4d0589d064cc2f811c7dd8082a6e5a4810fc632ef4",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-9.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-f9280e7c-523e-49f0-88dd-038d5f5969fe.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "daeb3b129a1e9e471d777d11eafc186ce10371281b36a9f53114bd9d595f6b96",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-10.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-f4ecd873-8f7a-4805-a952-afd2d8a52bff.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "bd359edd5010b235c8abd75aa068455f338b721ea1daaa892a915d800ba2686f",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-11.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-102a573e-bb0b-4a65-a738-2ae9e9d3e34c.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c2a3e81ffd5fcc1fccc4f3b31b38c5b7c4653702478a2b0cf2ef66f32f502f65",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-12.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-6ca59a6a-ef36-48e8-89a0-465ba886fd93.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "92e7c1f7319116fdf2aedb1fcd28a652afbdc698694216cf95cfe7ac9d69e066",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-13.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-b53ba4d2-4d72-4ede-bddf-54cc809ed006.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "1097114026c88dde2304f3354931fc6fa8d28905c1e0af34f69c60038ed0657e",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-14.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-e07494d0-4152-4c1d-a800-10a455f1ac9b.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "49211842508687d274b466c125c5f97eb93830605271a1175d2291886957a9b3",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-15.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-9d27befa-0154-4bce-8132-6acb25184e6c.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "3b8aa0722065be4adbc3f6d893bc693514ee45f5b72839974f04c429fb778cc9",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-16.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-4ad05252-8e5e-41ff-9ee8-a5c2a205f4e2.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "00e24dd1a7907eb3800f39bc82e0170d04ba7021fbfb4446e8e22deec5c79d26",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    },
+    {
+      "file": "vocabulary-atlas-17.png",
+      "source": "/Users/range/.codex/generated_images/01a272e1-be5b-7f62-8bb9-ab1947eb9342/exec-56f48bd8-8ca0-491a-b1c1-8dbe363db426.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "ab772f8d277b13964ac9ced20248eb97e213ffeb483f453c408502fbf057edc4",
+      "review": "Visually reviewed all used cells against exact source meanings; grid order and singular/plural distinctions preserved in YLE exam line-art style."
+    }
+  ]
+}

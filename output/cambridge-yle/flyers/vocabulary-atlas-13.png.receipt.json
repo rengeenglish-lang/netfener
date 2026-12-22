@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-13.png",
+  "cells": {
+    "0": {
+      "words": [
+        "camp"
+      ],
+      "meaning": "A children's outdoor camp with several tents in a clearing and children carrying backpacks, not just one tent."
+    },
+    "1": {
+      "words": [
+        "campfire"
+      ],
+      "meaning": "A small contained campfire surrounded by a circle of stones, children seated safely at a distance singing, no building fire."
+    },
+    "2": {
+      "words": [
+        "shopping"
+      ],
+      "meaning": "A person shopping for groceries, putting fruit into a shopping basket beside market stalls, no prices."
+    },
+    "3": {
+      "words": [
+        "an inventor"
+      ],
+      "meaning": "An inventor PERSON at a workbench assembling a new small useful machine from gears and parts, a sketched invention on paper, no readable words."
+    },
+    "4": {
+      "words": [
+        "a collar"
+      ],
+      "meaning": "Close-up of a shirt COLLAR around a person's neck, two folded collar points clearly visible, no tie or dog collar."
+    },
+    "5": {
+      "words": [
+        "a pier"
+      ],
+      "meaning": "A long wooden PIER on posts extending from a beach out over the sea, railings along it and a small boat beside its end."
+    },
+    "6": {
+      "words": [
+        "a notice"
+      ],
+      "meaning": "One paper information notice pinned to a wall noticeboard, a clear simple announcement-picture and abstract lines, no readable words."
+    },
+    "7": {
+      "words": [
+        "a speaker"
+      ],
+      "meaning": "One computer loudspeaker with a rectangular housing and circular sound cone, not a person giving a speech."
+    },
+    "8": {
+      "words": [
+        "a referee"
+      ],
+      "meaning": "A football REFEREE PERSON in a striped sports shirt with a whistle on a pitch between players, not a legal judge."
+    },
+    "9": {
+      "words": [
+        "a canyon"
+      ],
+      "meaning": "A deep canyon with very high steep red-rock walls and a narrow river far below, not a sandy desert alone."
+    },
+    "10": {
+      "words": [
+        "a mattress"
+      ],
+      "meaning": "One thick soft bed mattress with quilted top and visible side depth, shown slightly lifted above a bed frame, no pillows as main subject."
+    },
+    "11": {
+      "words": [
+        "a textbook"
+      ],
+      "meaning": "One school textbook open on a classroom desk, pages show simple science diagrams and abstract study lines beside a pencil and ruler, no readable words."
+    },
+    "12": {
+      "words": [
+        "a constellation"
+      ],
+      "meaning": "A small constellation of several bright stars joined by very faint imagined lines in a dark sky, no letters or numbers."
+    },
+    "13": {
+      "words": [
+        "a crab"
+      ],
+      "meaning": "One crab on sand with a broad shell, two front claws and four pairs of walking legs, natural crab anatomy."
+    },
+    "14": {
+      "words": [
+        "camera"
+      ],
+      "meaning": "One recognisable camera with a lens, shutter button and strap, no printed photograph as the main object."
+    },
+    "15": {
+      "words": [
+        "special"
+      ],
+      "meaning": "A child treasuring one beautiful black-and-white family photograph in an ornate frame, treating it as something special and precious, no writing."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: A children's outdoor camp with several tents in a clearing and children carrying backpacks, not just one tent. Row 1 column 2: A small contained campfire surrounded by a circle of stones, children seated safely at a distance singing, no building fire. Row 1 column 3: A person shopping for groceries, putting fruit into a shopping basket beside market stalls, no prices. Row 1 column 4: An inventor PERSON at a workbench assembling a new small useful machine from gears and parts, a sketched invention on paper, no readable words. Row 2 column 1: Close-up of a shirt COLLAR around a person's neck, two folded collar points clearly visible, no tie or dog collar. Row 2 column 2: A long wooden PIER on posts extending from a beach out over the sea, railings along it and a small boat beside its end. Row 2 column 3: One paper information notice pinned to a wall noticeboard, a clear simple announcement-picture and abstract lines, no readable words. Row 2 column 4: One computer loudspeaker with a rectangular housing and circular sound cone, not a person giving a speech. Row 3 column 1: A football REFEREE PERSON in a striped sports shirt with a whistle on a pitch between players, not a legal judge. Row 3 column 2: A deep canyon with very high steep red-rock walls and a narrow river far below, not a sandy desert alone. Row 3 column 3: One thick soft bed mattress with quilted top and visible side depth, shown slightly lifted above a bed frame, no pillows as main subject. Row 3 column 4: One school textbook open on a classroom desk, pages show simple science diagrams and abstract study lines beside a pencil and ruler, no readable words. Row 4 column 1: A small constellation of several bright stars joined by very faint imagined lines in a dark sky, no letters or numbers. Row 4 column 2: One crab on sand with a broad shell, two front claws and four pairs of walking legs, natural crab anatomy. Row 4 column 3: One recognisable camera with a lens, shutter button and strap, no printed photograph as the main object. Row 4 column 4: A child treasuring one beautiful black-and-white family photograph in an ornate frame, treating it as something special and precious, no writing.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-e87dc4d3-b7b4-4d6a-b279-527ddced5803.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-13.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order; clear exam illustration, no readable labels; all concepts identifiable within cells. Crab inspected separately: two claws and four pairs of walking legs.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "f966eb268ce0126d84c3fc46c42cc87688a69f13aa1903c724aa707a2816384d",
+  "sourceSha256": "49c4bccdd2f6ebb76ffc510db327ba74c8c90d078360191572caef11f23d1642"
+}

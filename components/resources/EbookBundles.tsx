@@ -30,7 +30,7 @@ export async function EbookBundles({ offers, signedIn }: {
         {sellable.map((bundle) => {
           const offer = offers[bundle.slug];
           const books = bundleBooks(bundle);
-          // Five covers is the most that fits the shelf once they are spaced apart.
+          // Show up to five covers; their flex items shrink together on narrow shelves.
           const shown = books.slice(0, 5);
           const hidden = books.length - shown.length;
           const coverWidth = shown.length <= 3 ? 112 : shown.length === 4 ? 100 : 88;
@@ -80,22 +80,22 @@ export async function EbookBundles({ offers, signedIn }: {
                   className="absolute inset-x-0 h-0.5"
                   style={{ bottom: FLOOR, background: "linear-gradient(90deg,transparent,rgba(255,206,130,.35),transparent)" }}
                 />
-                <div className="absolute inset-x-0 flex items-end justify-center px-4" style={{ bottom: FLOOR }}>
+                <div className="absolute inset-x-0 flex items-end justify-center px-4" style={{ bottom: FLOOR, columnGap: gap }}>
                   {shown.map((book, index) => (
                     <div
                       key={book.slug}
-                      className="relative"
-                      style={{ zIndex: index + 1, marginLeft: index ? gap : 0 }}
+                      className="relative min-w-0 shrink"
+                      style={{ zIndex: index + 1, flexBasis: coverWidth, maxWidth: coverWidth }}
                     >
-                      <Book3D src={book.cover} alt={book.title} width={coverWidth} />
+                      <Book3D src={book.cover} alt={book.title} width={coverWidth} responsive />
                     </div>
                   ))}
-                  {hidden > 0 ? (
-                    <span className="ml-4 self-center rounded-full border border-[color:var(--gold)]/40 bg-white/10 px-3 py-2 text-xs font-extrabold text-[color:var(--gold)]">
-                      +{hidden} {L("kitap", "books")}
-                    </span>
-                  ) : null}
                 </div>
+                {hidden > 0 ? (
+                  <span className="absolute bottom-4 right-4 rounded-full border border-[color:var(--gold)]/40 bg-white/10 px-3 py-2 text-xs font-extrabold text-[color:var(--gold)]">
+                    +{hidden} {L("kitap", "books")}
+                  </span>
+                ) : null}
               </div>
 
               <div className="flex flex-1 flex-col px-1 pt-6">

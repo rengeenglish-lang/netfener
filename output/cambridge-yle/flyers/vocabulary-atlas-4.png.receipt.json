@@ -1,0 +1,112 @@
+{
+  "kind": "vocabulary",
+  "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/flyers/vocabulary-atlas-4.png",
+  "cells": {
+    "0": {
+      "words": [
+        "between"
+      ],
+      "meaning": "One red ball positioned clearly BETWEEN two separate blue boxes, all three objects fully visible with equal gaps."
+    },
+    "1": {
+      "words": [
+        "shouted"
+      ],
+      "meaning": "A child calling loudly across a playground with both hands cupped around an open mouth and hand-drawn sound rays, no letters."
+    },
+    "2": {
+      "words": [
+        "a diary"
+      ],
+      "meaning": "One personal diary notebook open on a bedside desk with a pen and faint abstract handwritten lines, no readable dates or words."
+    },
+    "3": {
+      "words": [
+        "path"
+      ],
+      "meaning": "A narrow winding walking path passing through a green forest, not railway tracks."
+    },
+    "4": {
+      "words": [
+        "ranger"
+      ],
+      "meaning": "A female park ranger in an outdoor ranger uniform gently helping a small deer at a forest clearing, not a farmer."
+    },
+    "5": {
+      "words": [
+        "fine"
+      ],
+      "meaning": "A healthy recovered young deer standing firmly on all four legs in a grassy clearing, bright alert eyes and relaxed posture, not a penalty notice or money."
+    },
+    "6": {
+      "words": [
+        "a bracelet"
+      ],
+      "meaning": "One clear jewellery bracelet shaped in a loop to fit a wrist, with small decorative beads, not a necklace."
+    },
+    "7": {
+      "words": [
+        "a theatre"
+      ],
+      "meaning": "A theatre interior with rows of audience seats facing a stage with red curtains and two actors performing, no lettering."
+    },
+    "8": {
+      "words": [
+        "a postcard"
+      ],
+      "meaning": "ONE rectangular holiday postcard lying flat, reverse side facing the viewer: a small stamp in its upper-right corner, a vertical divider, blank address lines on the right and a tiny beach illustration on the left; no second card and no readable text."
+    },
+    "9": {
+      "words": [
+        "a timetable"
+      ],
+      "meaning": "A schedule chart pinned beside a small clock, a neat grid with tiny train and schoolbook pictures in some cells but no letters or numbers."
+    },
+    "10": {
+      "words": [
+        "a stadium"
+      ],
+      "meaning": "A large football stadium viewed from above at an angle, green pitch, spectator stands and two goals, no signs or labels."
+    },
+    "11": {
+      "words": [
+        "a saucepan"
+      ],
+      "meaning": "One deep metal saucepan with one long handle and a fitted lid slightly tipped aside, not a shallow frying pan."
+    },
+    "12": {
+      "words": [
+        "wood"
+      ],
+      "meaning": "A small stack of three natural wooden planks and a short log showing wood grain and cut rings."
+    },
+    "13": {
+      "words": [
+        "terrible"
+      ],
+      "meaning": "Terrible outdoor weather with heavy rain, dark clouds and strong wind bending a tree and turning an umbrella inside out, no lightning injury."
+    },
+    "14": {
+      "words": [
+        "finished"
+      ],
+      "meaning": "Two children in a small homemade boat crossing the end of a race beside a chequered finish flag, happy and relieved, no words or numbers."
+    },
+    "15": {
+      "words": [
+        "prize"
+      ],
+      "meaning": "One shiny gold trophy cup with handles and a plain base, a ribbon alongside it, no writing, stars or ranking numbers."
+    }
+  },
+  "status": "accepted",
+  "prompt": "Use case: scientific-educational. Asset type: original Cambridge YLE vocabulary exam artwork. Style: traditional children's English examination illustration: crisp fine dark outlines, flat muted cheerful colours, minimal shading, clean white/light backgrounds; realistic anatomy, ordinary small natural eyes and correct head/body proportions, believable object scale. No anime, chibi, oversized eyes, 3D, photo, watercolor/painterly grain, emoji, watermark or logos. Square sheet with an EXACT regular 4 by 4 grid, 16 equal square cells in row-major order. Narrow plain white gutters at exactly 25%, 50%,75% in both directions. Keep each complete object/scene centered inside its own cell with safe white margins; nothing crosses a cell boundary. No letters, labels, readable words, digits, captions or grid numbering. Each cell illustrates ONLY this meaning: Row 1 column 1: One red ball positioned clearly BETWEEN two separate blue boxes, all three objects fully visible with equal gaps. Row 1 column 2: A child calling loudly across a playground with both hands cupped around an open mouth and hand-drawn sound rays, no letters. Row 1 column 3: One personal diary notebook open on a bedside desk with a pen and faint abstract handwritten lines, no readable dates or words. Row 1 column 4: A narrow winding walking path passing through a green forest, not railway tracks. Row 2 column 1: A female park ranger in an outdoor ranger uniform gently helping a small deer at a forest clearing, not a farmer. Row 2 column 2: A healthy recovered young deer standing firmly on all four legs in a grassy clearing, bright alert eyes and relaxed posture, not a penalty notice or money. Row 2 column 3: One clear jewellery bracelet shaped in a loop to fit a wrist, with small decorative beads, not a necklace. Row 2 column 4: A theatre interior with rows of audience seats facing a stage with red curtains and two actors performing, no lettering. Row 3 column 1: ONE rectangular holiday postcard lying flat, reverse side facing the viewer: a small stamp in its upper-right corner, a vertical divider, blank address lines on the right and a tiny beach illustration on the left; no second card and no readable text. Row 3 column 2: A schedule chart pinned beside a small clock, a neat grid with tiny train and schoolbook pictures in some cells but no letters or numbers. Row 3 column 3: A large football stadium viewed from above at an angle, green pitch, spectator stands and two goals, no signs or labels. Row 3 column 4: One deep metal saucepan with one long handle and a fitted lid slightly tipped aside, not a shallow frying pan. Row 4 column 1: A small stack of three natural wooden planks and a short log showing wood grain and cut rings. Row 4 column 2: Terrible outdoor weather with heavy rain, dark clouds and strong wind bending a tree and turning an umbrella inside out, no lightning injury. Row 4 column 3: Two children in a small homemade boat crossing the end of a race beside a chequered finish flag, happy and relieved, no words or numbers. Row 4 column 4: One shiny gold trophy cup with handles and a plain base, a ribbon alongside it, no writing, stars or ranking numbers.",
+  "sourceReview": "Source inspected visually and semantic constraints extracted from original artwork map and test sample.",
+  "generated": "/Users/range/.codex/generated_images/01a272e4-2d9d-78f3-bd98-4c1066f0f6ad/exec-94aeb117-5a04-4a6d-8c61-4163633e1d06.png",
+  "destination": "public/images/cambridge/flyers/vocabulary-atlas-4.png",
+  "review": "Accepted after cell-by-cell review: all16 specified meanings present in exact4x4 row-major order; clear exam illustration, no readable labels; all concepts identifiable within cells.",
+  "width": 1254,
+  "height": 1254,
+  "sha256": "40bb2ac1c1632c70c91a17f9ae81c9fd2d0fb5003a0cd0f9bdb399cd1b0c3df7",
+  "sourceSha256": "a5c51377179daccb4729550cad14b126f6825bce4cb109b1d5d90f565249d2a3"
+}

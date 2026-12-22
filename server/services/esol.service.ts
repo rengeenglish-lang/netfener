@@ -1,7 +1,7 @@
 import "server-only";
 import { isAdmin } from "@/lib/roles";
 import { db } from "@/server/db";
-import { decideEsolAdd, esolLevelOfRef, esolLevelRef, esolLevelsIn, nextEsolLevel, type EsolAddDecision } from "@/lib/esol";
+import { addedEsolLevelsIn, decideEsolAdd, esolLevelOfRef, esolLevelRef, esolLevelsIn, nextEsolLevel, type EsolAddDecision } from "@/lib/esol";
 import { getFamilyPlan } from "@/server/services/plans.service";
 import { examCardName } from "@/lib/exam-picks";
 import type { CambridgeLevel } from "@/content/cambridge-tests/types";
@@ -23,6 +23,14 @@ export async function esolLevelsOf(userId: string) {
   return esolLevelsIn(await savedRefs(userId));
 }
 
+export async function addedEsolLevelsOf(userId: string) {
+  return addedEsolLevelsIn(await savedRefs(userId));
+}
+
+export async function hasAddedEsolLevel(userId: string, level: CambridgeLevel) {
+  return (await addedEsolLevelsOf(userId)).includes(level);
+}
+
 /** "Ekle" on an ESOL card: adds the whole level when the account may hold it; otherwise says why not. */
 export async function addEsolLevel(user: Student, level: CambridgeLevel): Promise<EsolAddDecision> {
   const family = await canHoldSeveralEsolLevels(user);
@@ -30,7 +38,7 @@ export async function addEsolLevel(user: Student, level: CambridgeLevel): Promis
   const other = family ? null : await db.userExamInterest.findFirst({ where: { userId: user.id }, orderBy: { position: "asc" }, select: { examCode: true } });
   if (other) return { kind: "other-exam", current: examCardName(other.examCode) };
   const decision = decideEsolAdd(await esolLevelsOf(user.id), level, family);
-  if (decision.kind === "add") {
+  if (decision.kind === "add" || decision.kind === "already") {
     const ref = esolLevelRef(level);
     await db.savedTest.upsert({ where: { userId_ref: { userId: user.id, ref } }, update: {}, create: { userId: user.id, ref } });
   }

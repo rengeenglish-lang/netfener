@@ -1,0 +1,36 @@
+
+Create isolated local database
+WARNING: password file "/dev/null" is not a plain file
+
+Initialize empty test schema
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "netfener_yle_access_c76e427279e54b2f_test", schema "public" at "localhost:5432"
+
+🚀  Your database is now in sync with your Prisma schema. Done in 603ms
+
+
+Run ESOL, Cambridge result and Kids database tests
+✔ finished papers are marked on the server and listed oldest first; writing-only papers are not stored (254.647458ms)
+✔ unadded levels and legacy single-test bookmarks cannot submit Cambridge results (24.773584ms)
+✔ without an Aile planı: one level, then a move to the next level replaces it (267.88725ms)
+✔ with an Aile planı several levels sit side by side, and the exam plan is untouched (29.948458ms)
+✔ a student with an ESOL level lands in Çocuk Alanı after signing in (36.868458ms)
+✔ Add upgrades a legacy bookmark to the whole level before access opens (16.778459ms)
+✔ an added level set brings all its tests to Çocuk Alanı, with progress and the next test to play (252.159917ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2696.977584
+
+Drop only this run's temporary database
+WARNING: password file "/dev/null" is not a plain file
+
+Verify temporary database was removed
+WARNING: password file "/dev/null" is not a plain file
+0

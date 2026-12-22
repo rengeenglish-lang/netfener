@@ -1,0 +1,746 @@
+{
+  "scope": "Existing Starters assets only",
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "asset": "park-matching.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/park-matching.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-33ff77e9-7bf9-4f93-9460-24cfa69bb348.png",
+      "destination": "public/images/cambridge/starters/park-matching.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer.\nAsset type: a children's English young learners exam name-matching illustration, wide landscape 1536×1024.\nEdit target: supplied park image. Redraw the entire image in traditional YLE exam artwork: crisp fine dark outlines, flat muted cheerful colours, very minimal soft shading, plain clean surfaces, normal believable anatomy with natural-size heads and eyes. Clear readable small details, believable human/object scale. No painterly texture, no glossy rendering, no photographic treatment, no anime, no chibi, no oversized heads/eyes, no 3D.\nPreserve composition and exact semantic content: exactly seven people and one dog, in the same places and scale as reference. Girl in red at left flying the colourful kite; boy in blue near left-centre eating an ice cream; adult woman at centre sitting on bench reading an open book; older man to her right walking the dog on a lead; adult man in green standing at far right; girl in yellow riding her bicycle in lower left; boy in orange playing football in lower right. Their head/torso centres remain around x/y percentages: 11/35,28/34,47/34,67/30,91/28,28/67,70/68 respectively.\nKeep seven distinct people and the same actions. Sparse park background with path, lawn, trees, flowers; simplify vegetation into flat clean exam illustration shapes so subjects are unambiguous. No letters, labels, names, numbers, logos, official branding, captions, borders or watermark. Full composition inside image with no cropped people or objects.",
+      "review": "Passed: seven people, one dog and all required actions retained, composition matches hotspots, clean outlined exam illustration.",
+      "binaryChangedFromSource": true,
+      "hotspots": [
+        {
+          "tag": "A",
+          "x": 11,
+          "y": 35,
+          "description": "Girl in red flying a kite"
+        },
+        {
+          "tag": "B",
+          "x": 28,
+          "y": 34,
+          "description": "Boy in blue holding an ice cream"
+        },
+        {
+          "tag": "C",
+          "x": 47,
+          "y": 34,
+          "description": "Woman reading on the bench"
+        },
+        {
+          "tag": "D",
+          "x": 67,
+          "y": 30,
+          "description": "Older man walking a dog"
+        },
+        {
+          "tag": "E",
+          "x": 70,
+          "y": 68,
+          "description": "Boy in orange playing football"
+        },
+        {
+          "tag": "F",
+          "x": 91,
+          "y": 28,
+          "description": "Man in green standing"
+        },
+        {
+          "tag": "G",
+          "x": 28,
+          "y": 67,
+          "description": "Girl in yellow riding a bicycle"
+        }
+      ],
+      "hotspotReview": {
+        "coordinateSystem": "percent of full image width/height",
+        "sourceCoordinatesRemainValid": true,
+        "changesRequired": false,
+        "note": "Source points visually land inside corresponding people or objects. Composition retained."
+      }
+    },
+    {
+      "asset": "beach-matching.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/beach-matching.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-8140db54-1170-4324-8f19-e0c1c9bef002.png",
+      "destination": "public/images/cambridge/starters/beach-matching.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nExactly seven people: boy left holding football; girl left-centre eating watermelon; adult man centre holding a fish; older woman lower-left seated in a beach chair; child swimming in sea upper-middle; woman right taking a photograph with camera; older man lower-right sitting on sand. Same clothing colours and same positions as target; no extra people. Keep swimmer distinct in sea, fish held in man's hands and camera at woman's eye.",
+      "review": "Passed visual review: exact people/actions/counts and layout retained in clean exam style.",
+      "binaryChangedFromSource": true,
+      "hotspots": [
+        {
+          "tag": "A",
+          "x": 11,
+          "y": 42,
+          "description": "Boy holding a football"
+        },
+        {
+          "tag": "B",
+          "x": 34,
+          "y": 44,
+          "description": "Girl eating watermelon"
+        },
+        {
+          "tag": "C",
+          "x": 55,
+          "y": 46,
+          "description": "Man holding a fish"
+        },
+        {
+          "tag": "D",
+          "x": 24,
+          "y": 70,
+          "description": "Older woman in a beach chair"
+        },
+        {
+          "tag": "E",
+          "x": 45,
+          "y": 24,
+          "description": "Child swimming in the sea"
+        },
+        {
+          "tag": "F",
+          "x": 77,
+          "y": 43,
+          "description": "Woman taking a photo"
+        },
+        {
+          "tag": "G",
+          "x": 88,
+          "y": 71,
+          "description": "Older man sitting on sand"
+        }
+      ],
+      "hotspotReview": {
+        "coordinateSystem": "percent of full image width/height",
+        "sourceCoordinatesRemainValid": true,
+        "changesRequired": false,
+        "note": "Source points visually land inside corresponding people or objects. Composition retained."
+      }
+    },
+    {
+      "asset": "street-matching.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/street-matching.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-a39cf398-1d17-4ac7-98d4-8a689d1b2870.png",
+      "destination": "public/images/cambridge/starters/street-matching.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nExactly seven people and one dog in same positions. Top-left adult woman walking dog with lead; top-middle-left boy holding bicycle; top-middle girl holding red balloon; top-right older man eating ice cream while holding cane; lower-left man beside parked car; lower-middle curly-haired adult woman standing; lower-right boy talking on mobile phone held to ear. Retain all actions and clothing, same buildings but simplified and clean.",
+      "review": "Passed visual review: exact people/actions/counts and layout retained in clean exam style.",
+      "binaryChangedFromSource": true,
+      "hotspots": [
+        {
+          "tag": "A",
+          "x": 11,
+          "y": 25,
+          "description": "Woman walking a dog"
+        },
+        {
+          "tag": "B",
+          "x": 39,
+          "y": 25,
+          "description": "Boy with a bicycle"
+        },
+        {
+          "tag": "C",
+          "x": 60,
+          "y": 27,
+          "description": "Girl holding a balloon"
+        },
+        {
+          "tag": "D",
+          "x": 26,
+          "y": 61,
+          "description": "Man beside a parked car"
+        },
+        {
+          "tag": "E",
+          "x": 85,
+          "y": 24,
+          "description": "Older man eating ice cream"
+        },
+        {
+          "tag": "F",
+          "x": 80,
+          "y": 62,
+          "description": "Boy talking on the phone"
+        },
+        {
+          "tag": "G",
+          "x": 54,
+          "y": 62,
+          "description": "Curly-haired woman"
+        }
+      ],
+      "hotspotReview": {
+        "coordinateSystem": "percent of full image width/height",
+        "sourceCoordinatesRemainValid": true,
+        "changesRequired": false,
+        "note": "Source points visually land inside corresponding people or objects. Composition retained."
+      }
+    },
+    {
+      "asset": "classroom-matching.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/classroom-matching.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-6adc324d-2a64-473b-9001-faaeb3652023.png",
+      "destination": "public/images/cambridge/starters/classroom-matching.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nExactly seven people: teacher at far left beside whiteboard; boy in green holding pile of books at upper-left-middle; girl at upper-middle eating apple; adult man standing in doorway upper-right-middle; boy at upper-right holding blue schoolbag; boy lower-left sitting at desk writing with pencil in open book; girl lower-right sitting at easel painting a tiger. Keep all seven distinct, same positions and actions. Painter's tiger exists as a picture on easel, not real animal. Simple clean classroom shelving.",
+      "review": "Passed visual review: exact people/actions/counts and layout retained in clean exam style.",
+      "binaryChangedFromSource": true,
+      "hotspots": [
+        {
+          "tag": "A",
+          "x": 12,
+          "y": 29,
+          "description": "Woman teacher beside the board"
+        },
+        {
+          "tag": "B",
+          "x": 33,
+          "y": 39,
+          "description": "Boy holding books"
+        },
+        {
+          "tag": "C",
+          "x": 56,
+          "y": 40,
+          "description": "Girl eating an apple"
+        },
+        {
+          "tag": "D",
+          "x": 24,
+          "y": 65,
+          "description": "Child writing at a desk"
+        },
+        {
+          "tag": "E",
+          "x": 84,
+          "y": 40,
+          "description": "Boy holding a backpack"
+        },
+        {
+          "tag": "F",
+          "x": 68,
+          "y": 70,
+          "description": "Girl painting a tiger"
+        },
+        {
+          "tag": "G",
+          "x": 68,
+          "y": 18,
+          "description": "Man standing in the doorway"
+        }
+      ],
+      "hotspotReview": {
+        "coordinateSystem": "percent of full image width/height",
+        "sourceCoordinatesRemainValid": true,
+        "changesRequired": false,
+        "note": "Source points visually land inside corresponding people or objects. Composition retained."
+      }
+    },
+    {
+      "asset": "farm-matching.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/farm-matching.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-7252cecf-bae9-4cd1-a3f0-0e0d1b70af7f.png",
+      "destination": "public/images/cambridge/starters/farm-matching.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nExactly seven people in same places, no extras: upper-left farmer beside one cow; upper-middle-left boy beside one horse; upper-right older man beside one sheep; lower-left girl feeding exactly two chickens from bowl of grain; lower-middle-left child beside one goat; lower-middle-right woman carrying basket of apples; far lower-right red-haired woman standing. Retain animals, clear physical contacts and spacing. Flat clean farm landscape with barn and fence.",
+      "review": "Passed visual review: required counts/actions preserved and clean exam illustration style.",
+      "binaryChangedFromSource": true,
+      "hotspots": [
+        {
+          "tag": "A",
+          "x": 13,
+          "y": 29,
+          "description": "Farmer beside the cow"
+        },
+        {
+          "tag": "B",
+          "x": 17,
+          "y": 69,
+          "description": "Girl feeding chickens"
+        },
+        {
+          "tag": "C",
+          "x": 42,
+          "y": 32,
+          "description": "Boy beside a horse"
+        },
+        {
+          "tag": "D",
+          "x": 68,
+          "y": 63,
+          "description": "Woman carrying apples"
+        },
+        {
+          "tag": "E",
+          "x": 40,
+          "y": 73,
+          "description": "Child beside a goat"
+        },
+        {
+          "tag": "F",
+          "x": 78,
+          "y": 29,
+          "description": "Older man beside a sheep"
+        },
+        {
+          "tag": "G",
+          "x": 91,
+          "y": 66,
+          "description": "Red-haired woman"
+        }
+      ],
+      "hotspotReview": {
+        "coordinateSystem": "percent of full image width/height",
+        "sourceCoordinatesRemainValid": true,
+        "changesRequired": false,
+        "note": "Source points visually land inside corresponding people or objects. Composition retained."
+      }
+    },
+    {
+      "asset": "park-counting.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/park-counting.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-8d9383bd-3c0d-46fd-b6cd-b79db27b49b3.png",
+      "destination": "public/images/cambridge/starters/park-counting.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nExactly TWO trees, one at left and one at right; one sun high in sky, never under tree; one girl holding a red balloon near middle-left; one dog next to her to right; exactly THREE white ducks swimming in foreground pond. No cats, no extra animals or people, no extra trees hidden in background. Same positions and composition as target. Sparse shrubs and flowers okay, but no more tree trunks.",
+      "review": "Passed visual review: required counts/actions preserved and clean exam illustration style.",
+      "binaryChangedFromSource": true
+    },
+    {
+      "asset": "birthday-kitchen.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/birthday-kitchen.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-5507ee8a-ca31-4999-bb3b-c4cfef1d7224.png",
+      "destination": "public/images/cambridge/starters/birthday-kitchen.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nOne mother at left, one boy at right, one birthday cake in middle on a table with exactly THREE upright candles, exactly TWO apples to right of cake, one cat on floor next to mother at lower-left, well away from boy. Preserve all these positions and counts. Clear cake, flames distinct. Keep mother and boy with normal anatomy and head/eye proportions, remove oversized cartoon eyes. Simple clean kitchen cupboards and window.",
+      "review": "Passed visual review: required counts/actions preserved and clean exam illustration style.",
+      "binaryChangedFromSource": true
+    },
+    {
+      "asset": "bedroom-colouring.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/bedroom-colouring.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-b2f97d2b-2d5c-4a03-9be7-3049a5227857.png",
+      "destination": "public/images/cambridge/starters/bedroom-colouring.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nColouring-task scene. Keep all target objects WHITE INSIDE with fine dark outlines, so learner can colour them: ball on bed at18/49; ball under chair72/76; teddy bear on chair74/48; car beside bed52/82; toy duck on bed46/51; book on floor10/90; schoolbag next to chair91/76. Exactly TWO balls. Same bed left and chair right, same positions and realistic toy scale. Colour furniture/background gently but no texture; do not colour white target objects. No people.",
+      "review": "Passed visual review: required counts/actions retained. Colouring targets remain white.",
+      "binaryChangedFromSource": true,
+      "hotspots": [
+        {
+          "tag": "A",
+          "x": 18,
+          "y": 49,
+          "description": "ball on the bed"
+        },
+        {
+          "tag": "B",
+          "x": 72,
+          "y": 76,
+          "description": "ball under the chair"
+        },
+        {
+          "tag": "C",
+          "x": 74,
+          "y": 48,
+          "description": "bear on the chair"
+        },
+        {
+          "tag": "D",
+          "x": 52,
+          "y": 82,
+          "description": "car next to the bed"
+        },
+        {
+          "tag": "E",
+          "x": 46,
+          "y": 51,
+          "description": "duck on the bed"
+        },
+        {
+          "tag": "F",
+          "x": 10,
+          "y": 90,
+          "description": "book on the floor"
+        },
+        {
+          "tag": "G",
+          "x": 91,
+          "y": 76,
+          "description": "bag next to the chair"
+        }
+      ],
+      "hotspotReview": {
+        "coordinateSystem": "percent of full image width/height",
+        "sourceCoordinatesRemainValid": true,
+        "changesRequired": false,
+        "note": "Source points visually land inside corresponding people or objects. Composition retained."
+      }
+    },
+    {
+      "asset": "test2-garden.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test2-garden.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-318ae695-22c3-4b96-8e2c-fd094d88d0fd.png",
+      "destination": "public/images/cambridge/starters/test2-garden.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nColouring-task scene with white unfilled target objects: bird in tree at84/19, bird on house roof20/15, dog next to house12/71, tulip33/80, butterfly45/22, bicycle54/65, cat under tree88/75. Exactly TWO birds, one dog, one cat, one bicycle, one butterfly, one foreground tulip. Keep targets same positions, no extras. Background/furniture colours muted and flat, targets white with fine outlines. House left, tree right. No people.",
+      "review": "Passed visual review: required counts/actions retained. Colouring targets remain white.",
+      "binaryChangedFromSource": true,
+      "hotspots": [
+        {
+          "tag": "A",
+          "x": 84,
+          "y": 19,
+          "description": "bird in the tree"
+        },
+        {
+          "tag": "B",
+          "x": 20,
+          "y": 15,
+          "description": "bird on the house roof"
+        },
+        {
+          "tag": "C",
+          "x": 12,
+          "y": 71,
+          "description": "dog next to the house"
+        },
+        {
+          "tag": "D",
+          "x": 33,
+          "y": 80,
+          "description": "tulip"
+        },
+        {
+          "tag": "E",
+          "x": 45,
+          "y": 22,
+          "description": "butterfly"
+        },
+        {
+          "tag": "F",
+          "x": 54,
+          "y": 65,
+          "description": "bicycle"
+        },
+        {
+          "tag": "G",
+          "x": 88,
+          "y": 75,
+          "description": "cat under the tree"
+        }
+      ],
+      "hotspotReview": {
+        "coordinateSystem": "percent of full image width/height",
+        "sourceCoordinatesRemainValid": true,
+        "changesRequired": false,
+        "note": "Source points visually land inside corresponding people or objects. Composition retained."
+      }
+    },
+    {
+      "asset": "test2-bedroom.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test2-bedroom.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-ef0c40fc-54eb-4640-8aec-7800a13a5eb3.png",
+      "destination": "public/images/cambridge/starters/test2-bedroom.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nReading scene: exactly one young girl reading an open book while sitting in centre-right, one teddy bear on bed at left, one schoolbag on floor beside girl at right, one bird sitting on windowsill upper-right. Preserve all same positions. Keep girl's head naturally proportioned and eyes modest; objects normal scale. Same simple bedroom, clean pale background with flat colours.",
+      "review": "Passed visual review: girl reading, teddy on bed, bag beside girl and bird at window retained.",
+      "binaryChangedFromSource": true
+    },
+    {
+      "asset": "test2-beach.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test2-beach.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-94910f4c-64c7-49e1-8cfe-643597c4423a.png",
+      "destination": "public/images/cambridge/starters/test2-beach.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nExactly one boy on sand sitting with a football next to him; exactly TWO fish visible swimming in sea; one boat floating on sea upper left; one beach umbrella on sand right; exactly one crab on sand lower left; one sun in sky. No other people, animals, boats or umbrellas. Preserve source arrangement but make boy proportions natural. Simple flat water pattern, no texture.",
+      "review": "Passed visual review: required counts/actions/weather preserved in clean exam illustration style.",
+      "binaryChangedFromSource": true
+    },
+    {
+      "asset": "test3-farm.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test3-farm.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-1a1c35af-0e9f-4a53-a21b-cd099ff2fd92.png",
+      "destination": "public/images/cambridge/starters/test3-farm.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nExactly one cow in middle; exactly TWO sheep at right, one farmer standing by house at left; one rooster in foreground; one prominent tree at right. CLOUDY sky: no sun visible anywhere. Keep same placements. No extra sheep/cows/people, no sunny weather. Clear countable animals with normal proportions. Clean simplified farm background.",
+      "review": "Passed visual review: required counts/actions/weather preserved in clean exam illustration style.",
+      "binaryChangedFromSource": true
+    },
+    {
+      "asset": "test3-garden.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test3-garden.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-5a0cec63-4827-4e72-9ed9-cf11c518cc99.png",
+      "destination": "public/images/cambridge/starters/test3-garden.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nOne man at left beside a potted plant, one girl at right holding string of kite flying in sky; exactly TWO rabbits beside girl at lower right; one large YELLOW sunflower prominently in foreground. Same positions. Sunflower can appear large due foreground perspective, but believable scale. No other people/rabbits. Keep kite held by girl, not man. Clean flat garden background.",
+      "review": "Passed visual review: required counts/actions/weather preserved in clean exam illustration style.",
+      "binaryChangedFromSource": true
+    },
+    {
+      "asset": "test3-street.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test3-street.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-2271266a-05c1-488c-8177-09c118345ebf.png",
+      "destination": "public/images/cambridge/starters/test3-street.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nColouring activity. All seven target objects stay WHITE unfilled inside with clean fine dark outlines: one car in front of shop left16/59, one car in front of house right84/59, one bus middle51/53, balloon above house91/8, dog foreground67/86, bicycle foreground30/86, kite in sky51/12. Exactly TWO cars, one bus, one dog, one bicycle, one balloon, one kite. Coloured simple shop left, house right, sky and street background; no people. Preserve target positions.",
+      "review": "Passed visual review: required counts/actions retained; white colouring targets and SCHOOL/TAXI identifiers preserved where applicable.",
+      "binaryChangedFromSource": true,
+      "hotspots": [
+        {
+          "tag": "A",
+          "x": 16,
+          "y": 59,
+          "description": "Car outside the shop"
+        },
+        {
+          "tag": "B",
+          "x": 84,
+          "y": 59,
+          "description": "Car outside the house"
+        },
+        {
+          "tag": "C",
+          "x": 51,
+          "y": 53,
+          "description": "Bus"
+        },
+        {
+          "tag": "D",
+          "x": 91,
+          "y": 8,
+          "description": "Balloon above the house"
+        },
+        {
+          "tag": "E",
+          "x": 67,
+          "y": 86,
+          "description": "Dog"
+        },
+        {
+          "tag": "F",
+          "x": 30,
+          "y": 86,
+          "description": "Bicycle"
+        },
+        {
+          "tag": "G",
+          "x": 51,
+          "y": 12,
+          "description": "Kite in the sky"
+        }
+      ],
+      "hotspotReview": {
+        "coordinateSystem": "percent of full image width/height",
+        "sourceCoordinatesRemainValid": true,
+        "changesRequired": false,
+        "note": "Source points visually land inside corresponding people or objects. Composition retained."
+      }
+    },
+    {
+      "asset": "test4-classroom.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test4-classroom.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-850ecc4c-25f2-4eb9-9bea-39f1720efe60.png",
+      "destination": "public/images/cambridge/starters/test4-classroom.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nReading scene: exactly ONE female teacher, exactly TWO children (one boy one girl) sitting at desks; one clock on wall at upper-right and one potted plant at far right; apple on boy's desk; schoolbag at lower-left. No cats or other animals. Keep same composition as edit target; fine exam outlines with modest natural head and eye proportions and flat pale colours.",
+      "review": "Passed visual review: required counts/actions retained; white colouring targets and SCHOOL/TAXI identifiers preserved where applicable.",
+      "binaryChangedFromSource": true
+    },
+    {
+      "asset": "test4-street.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test4-street.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-01a487d7-475b-4ee7-83a1-2fb5035d4aa8.png",
+      "destination": "public/images/cambridge/starters/test4-street.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nReading scene. Exactly TWO cars: red car lower-left and YELLOW TAXI lower-right. One SCHOOL building at left, one prominent tree middle between school and man, one adult man middle-right standing with one dog beside him. No extra people/cars/dogs. Preserve arrangement and proportions. Text exception to general no-text rule: keep SCHOOL on building and TAXI on taxi roof sign, spelled exactly. No other text. Clean simplified street and flat park setting.",
+      "review": "Passed visual review: required counts/actions retained; white colouring targets and SCHOOL/TAXI identifiers preserved where applicable.",
+      "binaryChangedFromSource": true
+    },
+    {
+      "asset": "test4-kitchen.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test4-kitchen.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-698065bc-8ba4-4098-bb61-d0147f612189.png",
+      "destination": "public/images/cambridge/starters/test4-kitchen.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nColouring scene: mother left, girl right, table. Exactly TWO white unfilled apples: left apple by mother at36/47, right apple by girl64/47. Keep WHITE outlined colouring targets: wall clock56/17, cat on floor in front of girl69/83, balloon9/12, book on floor beside cat89/90, cap lower-left10/90. Same positions as source, no additional apples/cats/books. Colour people/background muted flat, all seven targets remain white inside. No texture.",
+      "review": "Passed visual review: exact atlas subjects/order or scene target counts preserved in clean exam illustration style.",
+      "binaryChangedFromSource": true,
+      "hotspots": [
+        {
+          "tag": "A",
+          "x": 36,
+          "y": 47,
+          "description": "Apple beside the mother"
+        },
+        {
+          "tag": "B",
+          "x": 64,
+          "y": 47,
+          "description": "Apple beside the girl"
+        },
+        {
+          "tag": "C",
+          "x": 56,
+          "y": 17,
+          "description": "Wall clock"
+        },
+        {
+          "tag": "D",
+          "x": 69,
+          "y": 83,
+          "description": "Cat in front of the girl"
+        },
+        {
+          "tag": "E",
+          "x": 9,
+          "y": 12,
+          "description": "Balloon"
+        },
+        {
+          "tag": "F",
+          "x": 89,
+          "y": 90,
+          "description": "Book beside the cat"
+        },
+        {
+          "tag": "G",
+          "x": 10,
+          "y": 90,
+          "description": "Cap on the floor"
+        }
+      ],
+      "hotspotReview": {
+        "coordinateSystem": "percent of full image width/height",
+        "sourceCoordinatesRemainValid": true,
+        "changesRequired": false,
+        "note": "Source points visually land inside corresponding people or objects. Composition retained."
+      }
+    },
+    {
+      "asset": "picture-atlas.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/picture-atlas.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-b3d33c54-2d4e-41aa-9d15-1241c7fe397f.png",
+      "destination": "public/images/cambridge/starters/picture-atlas.png",
+      "width": 1254,
+      "height": 1254,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, square 1536×1536. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nRedraw edit target as an atlas on pure white background, exactly6 columns×6 rows of equal cells. Preserve all36 subjects and exact cell order; no grid lines or text. Each subject wholly inside its own cell, generous whitespace from cell edges; never cross boundaries. Equal cells and rows for CSS cropping. Row1 left to right: orange cat; banana; football; blue fish; red car; frog. Row2: pizza; giraffe; wooden chair; orange fruit; tree; monkey with long tail. Row3: egg; person's back; pair sports shoes; girl portrait; birthday cake; female teacher by blackboard. Row4: school building; black cat; hamburger; books; apple; elephant. Row5: ice cream cone; boy eating pizza; cat UNDER chair; cat UNDER bed; cat IN bath; football INSIDE schoolbag. Row6: adult man cooking; adult man reading book; adult man swimming; books INSIDE schoolbag; apples INSIDE schoolbag; open book. Distinct clearly readable small contexts, natural faces and anatomy. Whole atlas6×6; no added/missing cells. Keep white background and all objects separated. Do not render cell numbers.",
+      "review": "Passed visual review: exact atlas subjects/order or scene target counts preserved in clean exam illustration style.",
+      "atlas": {
+        "columns": 6,
+        "rows": 6,
+        "rowBounds": [
+          0,
+          210,
+          435,
+          648,
+          854,
+          1063,
+          1254
+        ],
+        "rowBoundsChangeRequired": false,
+        "note": "Source variable row boundaries remain valid; all36subjects retained."
+      },
+      "binaryChangedFromSource": true
+    },
+    {
+      "asset": "test2-extra-atlas.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test2-extra-atlas.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-5eda34b7-1885-405a-9227-1d3417d65e1f.png",
+      "destination": "public/images/cambridge/starters/test2-extra-atlas.png",
+      "width": 1536,
+      "height": 1024,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, wide landscape 1536×1024. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark.\nRedraw edit target on pure white background as exactly3 columns×2 rows equal-cell atlas, 1536×1024. Row1 left to right: grandmother PAINTING at easel, grandmother READING in armchair, one pear. Row2: teddy bear toy, birthday cupcake with star topper, grandmother PLAYING PIANO. All6 pictures distinct and wholly within cell boundaries, generous blank margin so no clipping; maintain source order. No grid lines or numbers. Modest natural eyes/head proportions for grandmother; crisp fine outlines, flat colours with minimal shading; no fuzzy/painterly textures.",
+      "review": "Passed visual review: exact atlas subjects/order or scene target counts preserved in clean exam illustration style.",
+      "binaryChangedFromSource": true,
+      "atlas": {
+        "columns": 3,
+        "rows": 2,
+        "rowBoundsChangeRequired": false,
+        "note": "1536x1024 source geometry and all six cells retained."
+      }
+    },
+    {
+      "asset": "test2-picture-atlas.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test2-picture-atlas.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-93d88dee-531d-4de7-92ed-6fa2b04f6747.png",
+      "destination": "public/images/cambridge/starters/test2-picture-atlas.png",
+      "width": 1254,
+      "height": 1254,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, atlas matching edit target dimensions. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark. Pure white background. Preserve exact atlas grid geometry, original subject positions and cell order. Each picture entirely inside its cell with blank margin; no text, numbers, grid lines or borders. All subjects crisp fine outlined flat-colour exam illustrations. No anthropomorphic faces on objects/food/animals.\nSquare atlas exactly5 columns×5 rows, preserve1254×1254. Row1: bicycle; horse; bee; bread loaf; lion. Row2: guitar; crescent moon; glass of water; pair of feet; yellow paint splash. Row3: park; blue cap; passenger train; boy portrait; older boy portrait. Row4: house; glass of milk; juice carton; toy robot; toy train. Row5: shoes NEXT TO DOOR; shoes UNDER BED; shoes NEXT TO BATH; grandmother PLAYING PIANO; grapes. Exactly25 cells with context and natural human anatomy. Do not replace contextual shoes with plain furniture. Keep scale/placement matching target.",
+      "review": "Passed visual review: original atlas cell order, subject/context and exact counts preserved.",
+      "atlas": {
+        "columns": 5,
+        "rows": 5,
+        "rowBoundsChangeRequired": false,
+        "note": "Preserved source dimensions and uniform cell grid."
+      },
+      "binaryChangedFromSource": true
+    },
+    {
+      "asset": "test3-picture-atlas.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test3-picture-atlas.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-7fb2a45b-5519-4962-b375-1366b3d3b566.png",
+      "destination": "public/images/cambridge/starters/test3-picture-atlas.png",
+      "width": 1024,
+      "height": 1536,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, atlas matching edit target dimensions. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark. Pure white background. Preserve exact atlas grid geometry, original subject positions and cell order. Each picture entirely inside its cell with blank margin; no text, numbers, grid lines or borders. All subjects crisp fine outlined flat-colour exam illustrations. No anthropomorphic faces on objects/food/animals.\nPortrait atlas exactly5 columns×6 rows, preserve1024×1536. Row1: turtle; socks; chicken; duck; carrot. Row2: wristwatch; lemon; open mouth; river landscape; dry land beside water. Row3: two teeth; mobile phone; pencil; paw print; dog. Row4: bus; sandwiches INSIDE LUNCHBOX; cake INSIDE LUNCHBOX; bananas INSIDE LUNCHBOX; book ON SOFA. Row5: book ON CHAIR; book ON BED; boy PLAYING BASKETBALL; boy PLAYING TENNIS; boy PLAYING FOOTBALL. Row6: green lizard; girl WALKING TO SCHOOL carrying backpack; monkey; fish; frog. Exactly30 pictures; maintain distinct same subjects/cell order, natural boy/girl anatomy with smaller eyes and heads. Full bus/lizard tails/bicycle? No bicycle here. All subject extremities inside cells, margin from edges.",
+      "review": "Passed visual review: original atlas cell order, subject/context and exact counts preserved.",
+      "atlas": {
+        "columns": 5,
+        "rows": 6,
+        "rowBoundsChangeRequired": false,
+        "note": "Preserved source dimensions and uniform cell grid."
+      },
+      "binaryChangedFromSource": true
+    },
+    {
+      "asset": "test4-picture-atlas.png",
+      "source": "/Users/range/Desktop/novatalky/netfener/public/images/cambridge/starters/test4-picture-atlas.png",
+      "generated": "/Users/range/.codex/generated_images/01a272e2-2494-7972-ae1d-2ac50afa2ce6/exec-c8ce6b31-75a4-4c80-b477-259fd64d0588.png",
+      "destination": "public/images/cambridge/starters/test4-picture-atlas.png",
+      "width": 1024,
+      "height": 1536,
+      "prompt": "Use case: style-transfer. Asset: children's English young learners exam illustration, atlas matching edit target dimensions. Image 1 is the edit target and composition reference; image 2 is the approved style reference. Redraw Image 1 with crisp fine dark outlines, flat muted cheerful colours, minimal soft shading, clean surfaces, normal natural-size human heads and eyes, believable anatomy and object scale, clearly readable small details. Match Image 2's traditional YLE exam illustration style. Simplify fussy background texture into clean flat shapes. NOT photo, anime/chibi, 3D, glossy, painterly or textured. Preserve exact composition, positions, people, objects, actions and counts specified below. No letters, names, numbers, captions, logos, official branding or watermark. Pure white background. Preserve exact atlas grid geometry, original subject positions and cell order. Each picture entirely inside its cell with blank margin; no text, numbers, grid lines or borders. All subjects crisp fine outlined flat-colour exam illustrations. No anthropomorphic faces on objects/food/animals.\nPortrait atlas exactly5 columns×6 rows, preserve1024×1536. Row1: bear; strawberry; airplane; octopus; T-shirt. Row2: snake; egg; tiger; PLAIN BED WITH NO HAT; watermelon. Row3: crocodile with long tail; water droplet; sun; bird; stack of books. Row4: wooden chair; grandfather portrait; cow; zebra; bowl of rice. Row5: cooked chicken leg; HAT ON BED; HAT INSIDE CAR; HAT ON CHAIR; child playing guitar. Row6: child riding bicycle; child swimming; exactly ONE duck; exactly TWO ducks; exactly THREE ducks. Preserve each count and all context. Hat INSIDE car visible through window, never on roof/hood. Bed row2 has no hat. Exactly30 cells; no duplicated/missing subjects. All animals with natural proportions, no anthropomorphic eyes; children normal anatomy/head size. Generous cell margins so full bicycle and allthree ducks fit.",
+      "review": "Passed visual review: original atlas cell order, subject/context and exact counts preserved.",
+      "atlas": {
+        "columns": 5,
+        "rows": 6,
+        "rowBoundsChangeRequired": false,
+        "note": "Preserved source dimensions and uniform cell grid."
+      },
+      "binaryChangedFromSource": true
+    }
+  ],
+  "validation": {
+    "assetCount": 22,
+    "all22Replaced": true,
+    "allOutputsVisuallyInspected": true,
+    "dimensions": "Every output preserves its original input dimensions.",
+    "hotspots": "All nine tagged scenes retain original 63 percentage point targets. No coordinate changes required.",
+    "atlasGeometry": "All five atlases retain original grids and cell order. Original 36 cell atlas keeps rowBounds [0,210,435,648,854,1063,1254]. Others retain uniform rows.",
+    "scope": "Replaced existing 22 assets only. No questions, answers, content maps or source files edited."
+  }
+}

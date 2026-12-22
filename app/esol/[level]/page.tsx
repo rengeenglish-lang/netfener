@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LEVELS } from "@/content/cambridge-tests/registry";
 import { getAuthContext } from "@/server/auth/context";
-import { esolLevelsOf } from "@/server/services/esol.service";
+import { addedEsolLevelsOf } from "@/server/services/esol.service";
 import { LevelTests } from "@/components/cambridge/LevelTests";
 import { t } from "@/lib/i18n";
 import { LEVEL_EN } from "@/content/cambridge-tests/registry";
@@ -27,7 +27,7 @@ export default async function EsolLevelPage({ params }: Props) {
   const lv = findLevel((await params).level);
   if (!lv) notFound();
   const user = await getAuthContext();
-  const added = user ? (await esolLevelsOf(user.id)).includes(lv.id) : false;
+  const added = user ? (await addedEsolLevelsOf(user.id)).includes(lv.id) : false;
   return (
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
       <Link href="/esol" className="ghost-button -ml-4">← ESOL seviyeleri</Link>
