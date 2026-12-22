@@ -15,6 +15,7 @@ function apply(choice: Choice) {
 
 /** Cycles Açık → Koyu → Cihaz ayarı. The choice is remembered on this device only. */
 export function ThemeToggle({ className = "" }: { className?: string }) {
+  const locale = useLocale();
   const [choice, setChoice] = useState<Choice | null>(null);
 
   useEffect(() => {
@@ -30,19 +31,22 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       try { current = localStorage.getItem("theme"); } catch {}
       if (current !== "light" && current !== "dark") apply("system");
     };
+    const sync = (event: Event) => setChoice((event as CustomEvent<Choice>).detail);
+    window.addEventListener("netfener-theme", sync);
     mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    return () => { window.removeEventListener("netfener-theme", sync); mq.removeEventListener("change", onChange); };
   }, []);
 
   const current = choice ?? "system";
   const Icon = current === "light" ? Sun : current === "dark" ? Moon : SunMoon;
   const next = NEXT[current];
+  const names = { light: "Light", dark: "Dark", system: "Device" };
   return (
     <button
       type="button"
       className={`ghost-button !min-h-10 !px-2.5 ${className}`}
-      aria-label={`Tema: ${LABEL[current]}. Değiştir: ${LABEL[next]}`}
-      title={`Tema: ${LABEL[current]}`}
+      aria-label={t(locale, `Tema: ${LABEL[current]}. Değiştir: ${LABEL[next]}`, `Theme: ${names[current]}. Switch to ${names[next]}`)}
+      title={t(locale, `Tema: ${LABEL[current]}`, `Theme: ${names[current]}`)}
       onClick={() => {
         setChoice(next);
         try {
@@ -90,6 +94,7 @@ export function ThemeChoices() {
               else localStorage.setItem("theme", id);
             } catch {}
             apply(id);
+            window.dispatchEvent(new CustomEvent("netfener-theme", { detail: id }));
           }}
           className={`flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)] ${choice === id ? "bg-[color:var(--surface)] text-[color:var(--foreground)] shadow-sm" : "text-[color:var(--muted)]"}`}
         >
