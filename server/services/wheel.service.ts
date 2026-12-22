@@ -7,7 +7,7 @@ import { normalizeWheelEmail } from "@/lib/wheel-email";
 import { renderWheelPrizeEmail } from "@/lib/email/templates";
 import { sendOnce } from "@/server/email/transactional";
 import { getSiteUrl } from "@/server/env";
-import { addMarketingContact } from "@/server/services/hubspot.service";
+import { addMarketingContact, hubspotConfigured } from "@/server/services/hubspot.service";
 
 /** A refusal, worded in both languages (the action picks one). */
 export class WheelError extends Error {
@@ -177,4 +177,36 @@ export async function wheelClaim(token: string) {
 
 export async function markWheelClaimed(entryId: string) {
   await db.wheelEntry.updateMany({ where: { id: entryId, claimedAt: null }, data: { claimedAt: new Date() } });
+}
+
+/** How many wheel entrants (distinct emails) HubSpot has, and how many still wait to be sent. */
+export async function hubspotBackfillStatus() {
+  const [pending, synced] = await Promise.all([
+    db.wheelEntry.findMany({ where: { hubspotSyncedAt: null }, distinct: ["email"], select: { email: true } }),
+    db.wheelEntry.findMany({ where: { hubspotSyncedAt: { not: null } }, distinct: ["email"], select: { email: true } }),
+  ]);
+  const done = new Set(synced.map((e) => e.email.toLowerCase()));
+  return { configured: hubspotConfigured(), pending: new Set(pending.map((e) => e.email.toLowerCase()).filter((e) => !done.has(e))).size, synced: done.size };
+}
+
+/**
+ * Sends earlier wheel entrants to HubSpot: everyone who spun before the token was set, or whose
+ * sending failed. Every entry has campaign consent (the wheel requires it). One request per email,
+ * at most `limit` emails per run, so a run stays well inside a request's time; run it again for the
+ * rest. Entries already sent are never sent again.
+ */
+export async function backfillHubspot(limit = 150, fetcher: typeof fetch = fetch) {
+  if (!hubspotConfigured()) return { configured: false as const, sent: 0, failed: 0, remaining: (await hubspotBackfillStatus()).pending };
+  const entries = await db.wheelEntry.findMany({ where: { hubspotSyncedAt: null }, orderBy: { createdAt: "asc" }, select: { email: true } });
+  const emails = [...new Set(entries.map((e) => e.email.toLowerCase()))];
+  let sent = 0;
+  let failed = 0;
+  for (const email of emails.slice(0, limit)) {
+    const ok = await addMarketingContact(email, fetcher).catch(() => false);
+    if (ok) {
+      sent += 1;
+      await db.wheelEntry.updateMany({ where: { email: { equals: email, mode: "insensitive" }, hubspotSyncedAt: null }, data: { hubspotSyncedAt: new Date() } });
+    } else failed += 1;
+  }
+  return { configured: true as const, sent, failed, remaining: Math.max(0, emails.length - sent) };
 }

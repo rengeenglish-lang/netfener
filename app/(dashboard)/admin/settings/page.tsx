@@ -3,6 +3,8 @@ import { requireOwner } from "@/server/auth/context";
 import { getTryToUsdRate, getWheelEnabled } from "@/server/services/settings.service";
 import { TryUsdRateForm } from "@/components/admin/TryUsdRateForm";
 import { WheelToggleForm } from "@/components/admin/WheelToggleForm";
+import { HubspotBackfillForm } from "@/components/admin/HubspotBackfillForm";
+import { hubspotBackfillStatus } from "@/server/services/wheel.service";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
@@ -16,7 +18,7 @@ export default async function AdminSettingsPage() {
   const L = (tr: string, en: string) => t(locale, tr, en);
   await requireOwner();
   const rate = await getTryToUsdRate();
-  const wheelEnabled = await getWheelEnabled();
+  const [wheelEnabled, hubspot] = await Promise.all([getWheelEnabled(), hubspotBackfillStatus()]);
 
   return (
     <div>
@@ -30,6 +32,11 @@ export default async function AdminSettingsPage() {
       <p className="page-copy">{L("Ziyaretçilere gösterilen çarkı açar veya kapatır.", "Turns the wheel shown to visitors on or off.")}</p>
       <div className="mt-6">
         <WheelToggleForm initialEnabled={wheelEnabled} />
+      </div>
+      <h2 className="page-title mt-12 !text-2xl">{L("Çark katılımcıları → HubSpot", "Wheel entrants → HubSpot")}</h2>
+      <p className="page-copy">{L("Yeni katılımcılar HubSpot pazarlama kişilerine otomatik eklenir. Anahtar eklenmeden önce katılanları buradan gönderin.", "New entrants are added to HubSpot marketing contacts automatically. Send the ones who entered before the token was set from here.")}</p>
+      <div className="mt-6">
+        <HubspotBackfillForm configured={hubspot.configured} pending={hubspot.pending} synced={hubspot.synced} />
       </div>
     </div>
   );

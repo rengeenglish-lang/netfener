@@ -22,3 +22,12 @@ export async function updateWheelEnabledAction(enabled: boolean): Promise<Update
   revalidatePath("/admin/settings");
   return { status: "success" as const, message: await localizeMessage(enabled ? "Çark açıldı." : "Çark kapatıldı.")};
 }
+
+/** Owner only: sends wheel entrants that HubSpot does not have yet (see backfillHubspot). */
+export async function backfillHubspotAction() {
+  await requireOwner();
+  const { backfillHubspot } = await import("@/server/services/wheel.service");
+  const result = await backfillHubspot();
+  revalidatePath("/admin/settings");
+  return result;
+}
