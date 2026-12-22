@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import "./interface.css";
+import { InterfaceSwitcher } from "@/components/theme/InterfaceSwitcher";
+import { interfaceDesign, interfaceDesignScript } from "@/lib/interface-design";
 import { Navbar } from "@/components/nav/Navbar";
 import { Footer } from "@/components/nav/Footer";
 import { ApFooter, ApNavbar } from "@/components/nav/ApChrome";
@@ -48,11 +51,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} className={bodyFont.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: interfaceDesignScript(interfaceDesign(process.env.NEXT_PUBLIC_INTERFACE_DEFAULT)) }} />
       </head>
       <body>
         <LocaleProvider locale={locale} chosen={chosen} apChosen={apChosen}>
         <OutsideExamScreen>
           <ChromeSwitch site={<Navbar />} ap={<ApNavbar />} />
+          <InterfaceSwitcher />
         </OutsideExamScreen>
         {children}
         <OutsideExamScreen>

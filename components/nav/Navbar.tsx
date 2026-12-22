@@ -10,7 +10,6 @@ import { Heart, LogIn, LogOut, Search, ShoppingCart, UserRound } from "lucide-re
 import { FamilyProfileBar } from "@/components/family/FamilyProfileBar";
 import { db } from "@/server/db";
 import { Logo } from "@/components/brand/Logo";
-import { PaletteSwitcher } from "@/components/theme/PaletteSwitcher";
 import { getAuthContext } from "@/server/auth/context";
 import { examCountdownBar } from "@/server/services/exam-interests.service";
 import { ExamCountdownBar } from "@/components/exam-interests/ExamCountdownBar";
@@ -43,7 +42,7 @@ export async function Navbar() {
   // Inside a family member's profile (Gold): say whose dashboard this is, with a way back.
   const familyOwner = viewer?.familyOwnerId ? await db.user.findUnique({ where: { id: viewer.familyOwnerId }, select: { id: true, name: true } }) : null;
   return (
-    <header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-white/90 backdrop-blur-xl">
+    <header className="site-navigation sticky top-0 z-50 border-b border-[color:var(--border)] bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex h-[76px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex shrink-0 items-center" aria-label={t(locale, "Netfener ana sayfa", "Netfener home")}>
           <Logo size={40} />
@@ -79,7 +78,6 @@ export async function Navbar() {
           )}
           <div className="flex items-center gap-0.5 [&_.ghost-button]:!min-h-8 [&_.ghost-button]:!py-1 [&_.ghost-button]:!px-2 [&_button.h-10]:!h-8 [&_button.h-10]:!w-8">
             <LanguageSwitch className="mr-1" />
-            <PaletteSwitcher />
             <Link href="/ara" className="ghost-button" aria-label={t(locale, "Sitede ara", "Search the site")}>
               <Search size={17} aria-hidden="true" />
             </Link>
@@ -119,7 +117,6 @@ export async function Navbar() {
           <Link href="/ara" className="ghost-button px-2" aria-label={t(locale, "Sitede ara", "Search the site")}>
             <Search size={18} aria-hidden="true" />
           </Link>
-          <PaletteSwitcher />
           <MobileNavToggle
             links={NAV_LINKS}
             isSignedIn={Boolean(session?.user)}

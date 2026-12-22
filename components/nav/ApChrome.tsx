@@ -5,7 +5,6 @@ import { signOutAction } from "@/app/actions/sign-out";
 import { Logo } from "@/components/brand/Logo";
 import { CookiePreferencesLink } from "@/components/consent/CookieBanner";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
-import { PaletteSwitcher } from "@/components/theme/PaletteSwitcher";
 import { AP_CATALOG, AP_HOME, AP_PRACTICE_LABEL } from "@/lib/ap";
 import { t, type Locale } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -29,7 +28,7 @@ export async function ApNavbar() {
   const [session, locale] = await Promise.all([auth(), getLocale()]);
   const L = (tr: string, en: string) => t(locale, tr, en);
   return (
-    <header lang={locale} className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-white/90 backdrop-blur-xl">
+    <header lang={locale} className="site-navigation sticky top-0 z-50 border-b border-[color:var(--border)] bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex min-h-[64px] w-full max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
         <Link href={AP_HOME} className="flex shrink-0 items-center" aria-label={L("Netfener AP ana sayfası", "Netfener AP home")}>
           <Logo size={36} />
@@ -43,7 +42,6 @@ export async function ApNavbar() {
         </nav>
         <div className="flex items-center gap-1.5">
           <LanguageSwitch className="mr-1" />
-          <PaletteSwitcher />
           {session?.user ? (
             <>
               <Link href={AP_HOME} className="ghost-button !min-h-8 !px-2" aria-label={L("Hesabım", "My account")} title={L("Hesabım", "My account")}>
