@@ -1,3 +1,4 @@
+import { Illustration } from "./Illustration";
 import Link from "next/link";
 import { BookOpen, Headphones, PenLine } from "lucide-react";
 import { CAMBRIDGE_SLOTS, CAMBRIDGE_TESTS, LEVELS, LEVEL_EN, cambridgeTestHref, listeningPending, taskItems } from "@/content/cambridge-tests/registry";
@@ -24,7 +25,7 @@ export async function LevelTests({ lv, added }: { lv: Level; /** This level is a
   <section id={lv.id} className="mt-10 scroll-mt-24" style={levelContrastVars(lv.id)}>
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="flex items-center gap-3">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl text-3xl" style={{ background: `${lv.colour}22` }} aria-hidden="true">{lv.e}</span>
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl text-3xl" style={{ background: `${lv.colour}22` }} aria-hidden="true"><Illustration value={lv.e} className="text-5xl" /></span>
         <div>
           <h2 className="text-2xl font-black text-[color:var(--foreground)]" lang="en">{lv.name}</h2>
           <p className="text-sm font-bold text-[color:var(--muted)]">{lv.cefr} · {locale === "en" ? LEVEL_EN[lv.id].age : lv.age}</p>

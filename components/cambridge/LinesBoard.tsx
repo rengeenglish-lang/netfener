@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Eraser } from "lucide-react";
 import type { Scene } from "@/content/cambridge-tests/types";
 import { SCENE_BG } from "./Pictures";
+import { Illustration } from "./Illustration";
 
 /** One colour per name, so every line can be told apart. */
 export const LINE_COLOURS = ["#e11d48", "#2563eb", "#16a34a", "#9333ea", "#ea580c", "#0891b2", "#ca8a04"];
@@ -72,8 +73,8 @@ export function LinesBoard({ scene, names, value, onChange, marks, correct }: Pr
         <div className="absolute inset-x-0 overflow-hidden rounded-3xl border-4 border-white shadow-md" style={{ top: `${PIC_TOP}%`, height: `${PIC_HEIGHT}%`, background: SCENE_BG[scene.bg] }} aria-hidden="true">
           {scene.items.map((it, k) =>
             it.tag ? null : (
-              <span key={k} className="absolute -translate-x-1/2 -translate-y-1/2 leading-none" style={{ left: `${it.x}%`, top: `${it.y}%`, fontSize: `${it.size ?? 2}rem` }}>
-                {it.e}
+              <span key={k} className="absolute -translate-x-1/2 -translate-y-1/2 leading-none" style={{ left: `${it.x}%`, top: `${it.y}%`, fontSize: `${it.size ?? 2}rem`, mixBlendMode: "multiply" }}>
+                <Illustration value={it.e} />
               </span>
             ),
           )}
@@ -114,9 +115,9 @@ export function LinesBoard({ scene, names, value, onChange, marks, correct }: Pr
               aria-label={`Person ${it.tag}${owner >= 0 ? `, joined to ${names[owner]}` : ""}`}
               aria-pressed={picked?.kind === "tag" && picked.tag === it.tag}
               className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full leading-none transition-transform hover:scale-110"
-              style={{ left: `${p.x}%`, top: `${p.y}%`, fontSize: `${it.size ?? 2}rem`, boxShadow: ring ? `0 0 0 0.08em white, 0 0 0 0.16em ${ring}` : undefined, background: ring ? "rgba(255,255,255,0.6)" : undefined }}
+              style={{ left: `${p.x}%`, top: `${p.y}%`, fontSize: `${it.size ?? 2}rem`, mixBlendMode: "multiply", boxShadow: ring ? `0 0 0 0.08em white, 0 0 0 0.16em ${ring}` : undefined, background: ring ? "rgba(255,255,255,0.6)" : undefined }}
             >
-              {it.e}
+              <Illustration value={it.e} />
             </button>
           );
         })}

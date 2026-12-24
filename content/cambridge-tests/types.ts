@@ -6,10 +6,10 @@
 
 export type CambridgeLevel = "starters" | "movers" | "flyers" | "key" | "preliminary";
 
-/** A picture drawn with emoji on a coloured card, so no image files are needed. */
+/** A legacy picture key resolved to local painted image assets by the picture renderer. */
 export type Pic = { e: string; label?: string };
 
-/** A scene: emoji placed on a background at x/y percentages (0–100). */
+/** A scene: illustration keys placed on a background at x/y percentages (0–100). */
 export type Scene = { bg: "park" | "room" | "beach" | "kitchen" | "classroom" | "street" | "garden" | "farm"; items: { e: string; x: number; y: number; size?: number; /** letter shown on the item, for listening tasks */ tag?: string }[] };
 
 /** Starters 1: a picture and a sentence; is the sentence right? */

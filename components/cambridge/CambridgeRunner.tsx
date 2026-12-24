@@ -8,6 +8,7 @@ import type { CambridgeLevel, Paper, Part } from "@/content/cambridge-tests/type
 import { scaleEstimate, shields, taskItems } from "@/content/cambridge-tests/registry";
 import { LinesBoard } from "./LinesBoard";
 import { COLOUR_CSS, PicCard, SceneView } from "./Pictures";
+import { Illustration } from "./Illustration";
 import { LETTERS, key, mark, order, type Answers } from "@/lib/cambridge-marking";
 import { saveCambridgeResultAction, type SaveCambridgeResult } from "@/app/actions/cambridge-results";
 import { LEVEL_CONTRAST, levelContrastVars } from "@/content/cambridge-tests/contrast";
@@ -184,7 +185,7 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
             {t.items.map((it, i) => (
               <div key={i} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
                 <span className="text-lg font-black">{i + 1}.</span>
-                {it.e ? <span className="text-3xl" aria-hidden="true">{it.e}</span> : null}
+                {it.e ? <Illustration value={it.e} className="text-4xl" /> : null}
                 <span className="min-w-24 text-lg font-bold">{it.label}</span>
                 <div className="flex flex-wrap gap-1.5" aria-label={`Picture for ${it.label}`}>
                   {t.pics.map((_, k) => (
@@ -273,7 +274,7 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
               <div className="flex flex-wrap gap-2 rounded-3xl bg-white p-4 shadow-sm">
                 {t.bank.map((b) => (
                   <span key={b.word} className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--cam-soft)] px-3 py-1.5 text-base font-bold">
-                    {b.e ? <span aria-hidden="true">{b.e}</span> : null}
+                    {b.e ? <Illustration value={b.e} className="text-3xl" /> : null}
                     {b.word}
                   </span>
                 ))}
@@ -326,7 +327,7 @@ function PartView({ part, p, answers, set, seed }: { part: Part; p: number; answ
           <div className="flex flex-wrap gap-2 rounded-3xl bg-white p-4 shadow-sm">
             {t.bank.map((b) => (
               <span key={b.word} className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--cam-soft)] px-3 py-1.5 text-base font-bold">
-                {b.e ? <span aria-hidden="true">{b.e}</span> : null}
+                {b.e ? <Illustration value={b.e} className="text-3xl" /> : null}
                 {b.word}
               </span>
             ))}
@@ -615,7 +616,7 @@ export function CambridgeRunner({ testId, testTitle, art, level, levelName, colo
             <span className={`rounded-full px-4 py-2 ${kids ? "bg-[color:var(--k-soft)]" : "bg-slate-100"}`}>{paper.minutes} minutes</span>
             {scored ? <span className={`rounded-full px-4 py-2 ${kids ? "bg-[color:var(--k-soft)]" : "bg-slate-100"}`}>{scored} questions</span> : null}
           </div>
-          {paper.id === "listening" ? <p className="font-bold text-slate-700" lang="tr">🎧 Kulaklık tak. Her bölümün başında bir kayıt var; gerçek sınavdaki gibi her kaydı iki kez dinleyebilirsin.</p> : null}
+          {paper.id === "listening" ? <p className="font-bold text-slate-700" lang="tr"><Headphones className="mr-2 inline-block" size={20} aria-hidden="true" />Kulaklık tak. Her bölümün başında bir kayıt var; gerçek sınavdaki gibi her kaydı iki kez dinleyebilirsin.</p> : null}
           <p className="text-slate-600" lang="tr">Süre bittiğinde test kapanmaz; kendi hızında devam edebilirsin. Bitirdiğinde cevapların puanlanır{young ? " ve kalkan (shield) sayın gösterilir" : ""}. Yazma görevlerini örnek cevapla karşılaştırırsın.</p>
           <button type="button" onClick={start} className={goCls} style={goStyle}>Start ▶</button>
           <p><Link href={libraryHref} className="text-sm font-bold underline" lang="tr">← Test kütüphanesi</Link></p>
