@@ -13,6 +13,8 @@ export const authConfig = {
   callbacks: {
     session({ session, token }) {
       if (session.user && token.sub) session.user.id = token.sub;
+      // Imported students with a first-time password: the proxy sends them to /hesap/ilk-sifre.
+      if (token.mustChange) (session as typeof session & { mustChange?: boolean }).mustChange = true;
       return session;
     },
   },

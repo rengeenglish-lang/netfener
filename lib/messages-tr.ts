@@ -5,6 +5,17 @@
  * that carry numbers or names.
  */
 export const MESSAGES_TR: Record<string, string> = {
+  "Write the class group, e.g. AP CSP.": "Sınıf grubunu yazın, ör. AP CSP.",
+  "The file has no students.": "Dosyada öğrenci yok.",
+  "No “Adı Soyadı” (name) column found.": "“Adı Soyadı” sütunu bulunamadı.",
+  "No “Grup” (group) column found.": "“Grup” sütunu bulunamadı.",
+  "At most 300 students at a time.": "Tek seferde en fazla 300 öğrenci.",
+  "Choose the AP subject.": "AP dersini seçin.",
+  "Your password is already set.": "Şifren zaten belirlenmiş.",
+  "Write your own email address.": "Kendi e-posta adresini yaz.",
+  "The two passwords are not the same.": "İki şifre aynı değil.",
+  "Choose a new password, not the one you were given.": "Sana verilen şifreyi değil, yeni bir şifre seç.",
+  "This email address already has a Netfener account. Use another one, or ask your teacher.": "Bu e-posta adresiyle zaten bir Netfener hesabı var. Başka bir adres yaz ya da öğretmenine sor.",
   "Something went wrong. Please try again.": "Bir sorun oluştu. Lütfen tekrar deneyin.",
   "Your session has ended; please sign in again.": "Oturumunuz sona erdi; lütfen yeniden giriş yapın.",
   "Could not start.": "Başlatılamadı.",

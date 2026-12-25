@@ -28,6 +28,7 @@ export default async function ApCoursesPage({ searchParams }: { searchParams: Pr
       <header>
         <h1 className="page-title">{admin ? L("AP kursları", "AP courses") : L("AP kurslarım", "My AP courses")}</h1>
         <p className="page-copy mt-1">{L("Verdiğiniz her sınıf için bir kurs açın. Aynı dersi birden fazla sınıfa veriyorsanız (örn. AP Psychology 1A, 1B, 1C) her sınıfı ayrı açın: her birinin kendi öğrencileri olur. Öğrencileri ekleyin, çıkarın ve ilerlemelerini izleyin.", "Open a course for each class you teach. If you teach the same subject to several classes (e.g. AP Psychology 1A, 1B, 1C), create each class separately: each has its own students. Add and remove students and follow their progress.")}</p>
+        {user.role === "SUPER_ADMIN" ? <p className="mt-2 text-sm"><Link href="/admin/ap/okul-listesi" className="font-bold underline">{L("Okul listesinden (CSV) sınıf oluştur →", "Make a class from a school list (CSV) →")}</Link></p> : null}
       </header>
       <FlashMessage ok={sp.ok} error={sp.hata} />
 
