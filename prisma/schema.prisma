@@ -369,6 +369,9 @@ model User {
   emailVerifiedAt    DateTime?
   /// Accounts a teacher created (AP bulk add): no AP or dashboard access until the email is verified.
   mustVerifyEmail    Boolean   @default(false)
+  /// Set on accounts created with a first-time password (school list import): the student must choose
+  /// a new password and give their own email address before using the site.
+  mustChangePassword Boolean @default(false)
   /// The teacher who created this account, if one did.
   createdByTeacherId String?
   createdByTeacher   User?     @relation("CreatedStudents", fields: [createdByTeacherId], references: [id], onDelete: SetNull)

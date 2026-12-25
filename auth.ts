@@ -13,6 +13,7 @@ import { recordTermsAcceptance } from "@/server/services/consent.service";
 import { applyReferral, REFERRAL_COOKIE } from "@/server/services/referrals.service";
 import { cookies } from "next/headers";
 import { checkDeviceToken, startAuthSession } from "@/server/services/auth-sessions.service";
+import { expandLogin } from "@/lib/school-roster";
 
 declare module "next-auth" {
   interface Session {
@@ -27,6 +28,8 @@ declare module "@auth/core/jwt" {
     checkedAt?: number;
     /** Set when the device was signed out elsewhere; the session then carries no user. */
     revoked?: boolean;
+    /** Signed in with a first-time password that must be changed (school list import). */
+    mustChange?: boolean;
   }
 }
 
@@ -41,6 +44,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.sub = user.id; // Netfener user id (set by the Google signIn callback below)
         token.sid = await startAuthSession(user.id).catch(() => undefined); // this sign-in is one device
         token.checkedAt = Date.now();
+        const fresh = await db.user.findUnique({ where: { id: user.id }, select: { mustChangePassword: true } }).catch(() => null);
+        token.mustChange = fresh?.mustChangePassword ? true : undefined;
         return token;
       }
       return checkDeviceToken(token);
@@ -88,10 +93,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Credentials({
       credentials: { email: { type: "email" }, password: { type: "password" } },
       async authorize(credentials) {
-        const parsed = z.object({ email: z.email(), password: z.string().min(1).max(128) }).safeParse(credentials);
+        // A school-list student may type just their login ID ("ali.catalsakal"); expandLogin adds the domain.
+        const parsed = z.object({ email: z.string().trim().min(1).max(254), password: z.string().min(1).max(128) }).safeParse(credentials);
         if (!parsed.success) return null;
         const user = await db.user.findUnique({
-          where: { email: parsed.data.email.trim().toLowerCase() },
+          where: { email: expandLogin(parsed.data.email) },
           select: { id: true, email: true, name: true, password: true, isActive: true },
         });
         if (!user?.password || !user.isActive || !(await verifyPassword(parsed.data.password, user.password))) return null;

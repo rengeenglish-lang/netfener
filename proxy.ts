@@ -31,6 +31,8 @@ export default auth(async (req) => {
   // Level 3 admins run the AP section only. Checked here because client-side navigations do not
   // re-run the admin layout; the role is read fresh, so a change applies at once.
   const userId = req.auth?.user?.id;
+  // A first-time password must be changed before anything else (school list import).
+  if (userId && (req.auth as { mustChange?: boolean } | null)?.mustChange) return NextResponse.redirect(new URL("/hesap/ilk-sifre", req.url));
   if (userId && path.startsWith("/admin") && !apAdminMayOpen(path)) {
     const user = await db.user.findUnique({ where: { id: userId }, select: { role: true } });
     if (user?.role === "AP_ADMIN") return NextResponse.redirect(new URL("/admin/ap", req.url));
