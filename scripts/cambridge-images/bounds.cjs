@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- a plain Node (CommonJS) helper script for generating images */
 const sharp = require('sharp');
 const fs = require('fs');
 // Locate the whitespace between painted rows/columns. Generated sheets use visual spacing,
