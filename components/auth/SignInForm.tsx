@@ -16,8 +16,9 @@ export function SignInForm({next}: {next?: string}) {
     <form action={formAction} className="panel space-y-4">
 <input type="hidden" name="next" value={next || ""} />
       <div>
-        <label className="label" htmlFor="email">{L("E-posta veya giriş kodu", "Email or login ID")}</label>
-        <input id="email" name="email" type="text" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required className="auth-input" />
+        <label className="label" htmlFor="email">{L("E-posta", "Email")}</label>
+        <input id="email" name="email" type="text" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required className="auth-input" aria-describedby="email-hint" />
+        <p id="email-hint" className="mt-1 text-xs text-[color:var(--muted)]">{L("Öğretmeninden giriş kodu aldıysan (ör. ali.yilmaz) onu yaz.", "Got a login ID from your teacher (e.g. ali.yilmaz)? Type it here.")}</p>
       </div>
       <div>
         <div className="flex items-baseline justify-between gap-3">

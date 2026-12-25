@@ -26,7 +26,7 @@ th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left;vertical-align:to
 <p class="sub">${esc(d.group)} · ${d.results.length} ${tr ? "öğrenci" : "students"} · ${new Date().toLocaleDateString(tr ? "tr-TR" : "en-GB")}</p>
 <div class="how"><b>${tr ? "Öğrenci nasıl girer?" : "How a student signs in"}</b>
 <p>1. ${tr ? "Şu adresi aç" : "Open"} <b>${esc(site)}/sign-in</b></p>
-<p>2. ${tr ? "“E-posta veya giriş kodu” alanına <b>giriş kodunu</b>, şifre alanına <b>ilk şifreyi</b> yaz." : "Type the <b>login ID</b> in “Email or login ID” and the <b>first password</b> in the password box."}</p>
+<p>2. ${tr ? "“E-posta” alanına <b>giriş kodunu</b>, şifre alanına <b>ilk şifreyi</b> yaz." : "Type the <b>login ID</b> in the “Email” box and the <b>first password</b> in the password box."}</p>
 <p>3. ${tr ? "Site hemen kendi şifreni ve kendi e-posta adresini belirlemeni ister. Sonra e-postana gelen doğrulama bağlantısını aç. Bundan sonra kendi e-postanla giriş yaparsın." : "The site at once asks you to choose your own password and give your own email. Then open the verification link sent to your email. From then on you sign in with your email."}</p></div>
 <table><thead><tr><th>#</th><th>${tr ? "Öğrenci" : "Student"}</th><th>${tr ? "Giriş kodu" : "Login ID"}</th><th>${tr ? "İlk şifre" : "First password"}</th><th>${tr ? "Veli e-postası" : "Parent email"}</th></tr></thead><tbody>${rows}</tbody></table>
 <p class="warn">${tr ? "Gizli tutun: ilk şifreler yalnızca bu listede yazılı ve ilk girişte değiştirilmek zorunda." : "Keep private: the first passwords appear only on this list and must be changed at first sign-in."}</p>
