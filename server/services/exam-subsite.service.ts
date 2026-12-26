@@ -3,6 +3,7 @@ import { AP_HOME } from "@/lib/ap";
 import { cache } from "react";
 import { db } from "@/server/db";
 import { KIDS_HOME } from "@/lib/kids";
+import { isKidsOnlyAccount } from "@/server/services/kids-account.service";
 import { chooseFreePlan, hasChosenPlan } from "@/server/services/plan-choice.service";
 import { EXAM_META } from "@/lib/exam-types";
 import { EXAM_LANDING_CONTENT } from "@/lib/exam-landing";
@@ -83,8 +84,8 @@ export async function studentLandingPath(userId: string) {
     if (await db.userApExam.findFirst({ where: { userId }, select: { userId: true } })) return AP_HOME;
     await chooseFreePlan(userId);
   }
-  // Students following an ESOL (Cambridge English) level go straight to Çocuk Alanı.
-  if (await db.savedTest.findFirst({ where: { userId, ref: { startsWith: "cambridge:" } }, select: { id: true } })) return KIDS_HOME;
+  // Kids accounts (only Cambridge English materials) always go to Çocuk Alanı; with anything else too, the main dashboard.
+  if (viewer && (await isKidsOnlyAccount(viewer))) return KIDS_HOME;
   const goal = await db.examGoal.findFirst({ where: { userId, isActive: true }, orderBy: { createdAt: "desc" }, select: { examType: { select: { slug: true, active: true } } } });
   return goal?.examType.active ? subsiteHref(goal.examType.slug) : "/dashboard";
 }

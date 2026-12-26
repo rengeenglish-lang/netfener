@@ -16,6 +16,8 @@ import { emailConfigured } from "@/server/email/send";
 import { countUnreadNotifications } from "@/server/services/notifications.service";
 import { hasChosenExam } from "@/server/services/exam-interests.service";
 import { requestPath } from "@/server/auth/request-path";
+import { isKidsOnlyAccount, kidsMayOpen } from "@/server/services/kids-account.service";
+import { KIDS_HOME } from "@/lib/kids";
 import { ChooseExamsBanner } from "@/components/exam-interests/ChooseExamsBanner";
 import type { StudentSidebarInfo } from "@/components/dashboard/StudentSidebar";
 import { ActiveExamBar } from "@/components/exams/subsite/ActiveExamBar";
@@ -61,6 +63,8 @@ const AP_ONLY_INFO = (name: string | null, en: boolean): StudentSidebarInfo => (
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getAuthContext();
   if (!user) redirect("/sign-in");
+  // Kids accounts (only Cambridge English) live in Çocuk Alanı, never in the main dashboard.
+  if (user.role === "STUDENT" && !kidsMayOpen(await requestPath()) && (await isKidsOnlyAccount(user))) redirect(KIDS_HOME);
   // Accounts a teacher created open nothing until the email is verified (exam and result notices go to it).
   if (needsEmailVerification(user)) {
     const creator = await db.user.findUnique({ where: { id: user.id }, select: { createdByTeacher: { select: { name: true } } } });
