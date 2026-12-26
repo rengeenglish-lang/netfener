@@ -6,6 +6,7 @@ import { KeyRound, Printer, RefreshCw, UserPlus } from "lucide-react";
 import { createCodeAccountAction, regenerateCodeAction, setCodeAccountActiveAction, type CodeCard } from "@/app/actions/code-accounts";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { t } from "@/lib/i18n";
+import { CopyPromptButton } from "@/components/admin/CopyPromptButton";
 
 type Account = { id: string; name: string; role: string; isActive: boolean; createdAt: string; courses: string[] };
 
@@ -108,7 +109,10 @@ export function CodeAccountsManager({ accounts, courses, exams = [], cambridge =
             {cards.map((c) => (
               <li key={c.id} className="rounded-xl border border-dashed border-[color:var(--border)] p-4">
                 <p className="font-bold">{c.name}</p>
-                <p className="mt-1 select-all font-mono text-2xl font-extrabold tracking-[.15em]">{c.code}</p>
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                  <p className="select-all font-mono text-2xl font-extrabold tracking-[.15em]">{c.code}</p>
+                  <CopyPromptButton text={c.code} label={L("Kodu kopyala", "Copy code")} />
+                </div>
               </li>
             ))}
           </ul>
