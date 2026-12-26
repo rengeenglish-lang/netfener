@@ -5,6 +5,11 @@
  * that carry numbers or names.
  */
 export const MESSAGES_TR: Record<string, string> = {
+  "Write the person's name.": "Kişinin adını yazın.",
+  "Choose student or teacher.": "Öğrenci ya da öğretmen seçin.",
+  "Course not found.": "Kurs bulunamadı.",
+  "Could not make a new code. Try again.": "Yeni kod oluşturulamadı. Tekrar deneyin.",
+  "Account not found.": "Hesap bulunamadı.",
   "Write the class group, e.g. AP CSP.": "Sınıf grubunu yazın, ör. AP CSP.",
   "The file has no students.": "Dosyada öğrenci yok.",
   "No “Adı Soyadı” (name) column found.": "“Adı Soyadı” sütunu bulunamadı.",

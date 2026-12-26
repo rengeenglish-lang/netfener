@@ -11,6 +11,23 @@ import { staffLandingPath, studentLandingPath } from "@/server/services/exam-sub
 
 export type SignInFormState = { status: "idle" | "error"; message?: string };
 
+/** Sign-in with a code from the Super Admin (code accounts have no email or password). */
+export async function signInWithCodeAction(_prev: SignInFormState, formData: FormData): Promise<SignInFormState> {
+  try {
+    const { accountForLoginCode } = await import("@/server/services/code-accounts.service");
+    const user = await accountForLoginCode(formData.get("code"));
+    if (!user) return { status: "error", message: await localizeMessage("Bu kod geçerli değil. Kodu kontrol edin ya da yöneticinize sorun.") };
+    const row = await db.user.findUnique({ where: { id: user.id }, select: { id: true, role: true } });
+    const isStaff = row?.role === "TEACHER" || row?.role === "AP_ADMIN" || isAdmin(row?.role);
+    const landing = row && isStaff ? await staffLandingPath(row) : await studentLandingPath(user.id);
+    await signIn("login-code", { code: formData.get("code"), redirectTo: safeNextPath(formData.get("next")) ?? landing });
+    return { status: "idle" };
+  } catch (error) {
+    if (error instanceof AuthError) return { status: "error", message: await localizeMessage("Bu kod geçerli değil. Kodu kontrol edin ya da yöneticinize sorun.") };
+    throw error;
+  }
+}
+
 export async function signInAction(_prev: SignInFormState, formData: FormData): Promise<SignInFormState> {
   const email = expandLogin(String(formData.get("email") ?? ""));
   try {

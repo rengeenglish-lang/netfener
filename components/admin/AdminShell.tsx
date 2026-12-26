@@ -52,7 +52,7 @@ import {
   Languages,
   Wallet,
   GraduationCap,
-ExternalLink } from "lucide-react";
+ExternalLink, KeyRound } from "lucide-react";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
 import { LogoMark } from "@/components/brand/Logo";
 import { StudentSidebar, type StudentSidebarInfo } from "@/components/dashboard/StudentSidebar";
@@ -82,7 +82,7 @@ const STAFF_EN: Record<string, string> = {
   "/admin/ap/accommodations": "AP accommodations",
   "/admin/ap/ogretmenler": "AP teachers",
   "/admin/ap/duyuru": "AP notices",
-  "/admin/yoneticiler": "Admins",
+  "/admin/yoneticiler": "Admins", "/admin/kod-hesaplari": "Code accounts",
   "/admin/oneriler": "Suggestion box", "GELEN KUTUSU": "INBOX", "DEĞERLENDİRME": "MARKING",
   GENEL: "GENERAL", "ÖĞRENCİLER": "STUDENTS", "KOÇLUK VE CANLI DERS": "COACHING AND LIVE LESSONS", "İÇERİK": "CONTENT", "SATIŞ": "SALES", PAZARLAMA: "MARKETING", AYARLAR: "SETTINGS",
   "/admin": "Overview", "/admin/analitik": "Analytics", [NOTIFICATIONS_HREF]: "Notifications", "/admin/students": "Students", "/admin/ogretmen-basvurulari": "Teacher applications",
@@ -187,6 +187,7 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
       { href: "/admin/settings", label: "Ödeme ayarları", icon: Settings, ownerOnly: true },
       { href: "/admin/legal", label: "Hukuki belgeler", icon: Scale, ownerOnly: true },
       { href: "/admin/yoneticiler", label: "Yöneticiler", icon: Users, ownerOnly: true },
+      { href: "/admin/kod-hesaplari", label: "Kodlu hesaplar", icon: KeyRound, ownerOnly: true },
     ],
   },
 ];

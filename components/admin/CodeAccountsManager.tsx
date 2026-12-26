@@ -1,0 +1,125 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { KeyRound, Printer, RefreshCw, UserPlus } from "lucide-react";
+import { createCodeAccountAction, regenerateCodeAction, setCodeAccountActiveAction, type CodeCard } from "@/app/actions/code-accounts";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { t } from "@/lib/i18n";
+
+type Account = { id: string; name: string; role: string; isActive: boolean; createdAt: string; courses: string[] };
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/** Cut-out sign-in cards for the codes shown on this page; the print dialog saves them as a PDF. */
+function printCards(cards: CodeCard[], locale: string) {
+  const tr = locale === "tr";
+  const site = window.location.origin.replace(/^https?:\/\//, "");
+  const html = `<!doctype html><html lang="${tr ? "tr" : "en"}"><head><meta charset="utf-8"><title>${tr ? "Giriş kodları" : "Sign-in codes"}</title>
+<style>@page{size:A4;margin:12mm}body{font-family:Inter,Arial,sans-serif;color:#111}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+.card{border:1.5px dashed #94a3b8;border-radius:10px;padding:10px 14px;break-inside:avoid}.n{font-size:13pt;font-weight:800}.c{font:700 20pt Menlo,Consolas,monospace;letter-spacing:.12em;margin:6px 0}
+.s{font-size:9pt;color:#475569}</style></head><body><div class="grid">${cards.map((c) => `<div class="card"><div class="n">${esc(c.name)}</div><div class="c">${esc(c.code)}</div>
+<div class="s">${tr ? `${esc(site)}/sign-in → “Giriş kodun var mı?” kutusuna bu kodu yaz. Kodu kimseyle paylaşma; kaybedersen yöneticine söyle.` : `${esc(site)}/sign-in → type this code in “Have a sign-in code?”. Do not share it; if you lose it, tell your admin.`}</div></div>`).join("")}</div>
+<script>window.onload=function(){setTimeout(function(){window.print()},200)}</script></body></html>`;
+  const w = window.open("", "_blank");
+  if (!w) return;
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+}
+
+export function CodeAccountsManager({ accounts, courses }: { accounts: Account[]; courses: { id: string; name: string }[] }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [cards, setCards] = useState<CodeCard[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [role, setRole] = useState<"STUDENT" | "TEACHER">("STUDENT");
+  const [courseId, setCourseId] = useState("");
+  const byId = new Map(accounts.map((a) => [a.id, a]));
+
+  const show = (card: CodeCard) => setCards((cs) => [card, ...cs.filter((c) => c.id !== card.id)]);
+  const handle = (r: { ok: true; card?: CodeCard } | { ok: false; message: string }) => {
+    if (!r.ok) setError(r.message);
+    else { setError(null); if (r.card) show({ ...r.card, name: r.card.name || byId.get(r.card.id)?.name || "" }); router.refresh(); }
+    return r.ok;
+  };
+
+  return (
+    <div className="space-y-8">
+      <form
+        className="panel max-w-2xl space-y-4"
+        onSubmit={(e) => { e.preventDefault(); start(async () => { if (handle(await createCodeAccountAction({ name, role, courseId: role === "STUDENT" && courseId ? courseId : null }))) setName(""); }); }}
+      >
+        <h2 className="flex items-center gap-2 text-lg font-bold"><UserPlus size={18} aria-hidden="true" /> {L("Yeni kodlu hesap", "New code account")}</h2>
+        <div className="grid gap-4 sm:grid-cols-[1.4fr_1fr]">
+          <label className="block text-sm font-semibold">{L("Ad soyad", "Full name")}
+            <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={120} className="auth-input mt-1" />
+          </label>
+          <label className="block text-sm font-semibold">{L("Hesap türü", "Account type")}
+            <select value={role} onChange={(e) => setRole(e.target.value as "STUDENT" | "TEACHER")} className="auth-input mt-1">
+              <option value="STUDENT">{L("Öğrenci", "Student")}</option>
+              <option value="TEACHER">{L("Öğretmen", "Teacher")}</option>
+            </select>
+          </label>
+        </div>
+        {role === "STUDENT" && courses.length ? (
+          <label className="block text-sm font-semibold">{L("AP kursuna ekle (isteğe bağlı)", "Add to an AP course (optional)")}
+            <select value={courseId} onChange={(e) => setCourseId(e.target.value)} className="auth-input mt-1">
+              <option value="">{L("Kurs yok", "No course")}</option>
+              {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+        ) : null}
+        {error ? <p role="alert" className="text-sm font-semibold text-red-700">{error}</p> : null}
+        <button type="submit" disabled={pending} className="primary-button">{pending ? L("Oluşturuluyor…", "Creating…") : L("Hesabı ve kodu oluştur", "Create account and code")}</button>
+      </form>
+
+      {cards.length ? (
+        <section className="panel" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-lg font-bold"><KeyRound size={18} aria-hidden="true" /> {L("Yeni kodlar", "New codes")}</h2>
+            <button type="button" className="primary-button inline-flex items-center gap-2" onClick={() => printCards(cards, locale)}><Printer size={16} aria-hidden="true" /> {L("Kartları yazdır / PDF", "Print cards / PDF")}</button>
+          </div>
+          <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">{L("Kodlar yalnızca şimdi görünür. Sayfadan ayrılmadan not alın ya da yazdırın.", "The codes are shown only now. Note or print them before leaving this page.")}</p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {cards.map((c) => (
+              <li key={c.id} className="rounded-xl border border-dashed border-[color:var(--border)] p-4">
+                <p className="font-bold">{c.name}</p>
+                <p className="mt-1 select-all font-mono text-2xl font-extrabold tracking-[.15em]">{c.code}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="panel">
+        <h2 className="text-lg font-bold">{L("Kodlu hesaplar", "Code accounts")} ({accounts.length})</h2>
+        {accounts.length === 0 ? <p className="mt-3 text-sm text-[color:var(--muted)]">{L("Henüz kodlu hesap yok.", "No code accounts yet.")}</p> : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead className="text-xs uppercase text-[color:var(--muted)]"><tr><th className="py-2">{L("Ad", "Name")}</th><th>{L("Tür", "Type")}</th><th>{L("Kurs", "Course")}</th><th>{L("Durum", "Status")}</th><th>{L("Oluşturuldu", "Created")}</th><th /></tr></thead>
+              <tbody>
+                {accounts.map((a) => (
+                  <tr key={a.id} className="border-t border-[color:var(--border)]">
+                    <td className="py-2 font-semibold">{a.name}</td>
+                    <td>{a.role === "TEACHER" ? L("Öğretmen", "Teacher") : L("Öğrenci", "Student")}</td>
+                    <td className="text-xs">{a.courses.join(", ") || "—"}</td>
+                    <td>{a.isActive ? <span className="font-semibold text-emerald-700">{L("Açık", "Active")}</span> : <span className="font-semibold text-slate-500">{L("Kapalı", "Off")}</span>}</td>
+                    <td className="text-xs text-[color:var(--muted)]">{new Date(a.createdAt).toLocaleDateString(locale === "tr" ? "tr-TR" : "en-GB")}</td>
+                    <td className="whitespace-nowrap py-2 text-right">
+                      <button type="button" disabled={pending} className="secondary-button !min-h-8 !px-3 !py-1 text-xs" onClick={() => { if (confirm(L(`${a.name} için yeni kod verilsin mi? Eski kod hemen çalışmaz olur.`, `Give ${a.name} a new code? The old code stops working at once.`))) start(async () => { handle(await regenerateCodeAction(a.id)); }); }}><RefreshCw size={13} aria-hidden="true" /> {L("Yeni kod", "New code")}</button>{" "}
+                      <button type="button" disabled={pending} className="secondary-button !min-h-8 !px-3 !py-1 text-xs" onClick={() => start(async () => { handle(await setCodeAccountActiveAction(a.id, !a.isActive)); })}>{a.isActive ? L("Kapat", "Turn off") : L("Aç", "Turn on")}</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

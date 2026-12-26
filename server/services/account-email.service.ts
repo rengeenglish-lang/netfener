@@ -115,8 +115,9 @@ export async function sendGoogleWelcome(userId: string) {
  */
 export async function requestPasswordReset(rawEmail: string) {
   const email = rawEmail.trim().toLowerCase();
-  const user = await db.user.findUnique({ where: { email }, select: { id: true, email: true, name: true, isActive: true, locale: true } });
-  if (!user?.isActive) return;
+  const user = await db.user.findUnique({ where: { email }, select: { id: true, email: true, name: true, isActive: true, locale: true, adminManaged: true } });
+  // Code accounts have no password; only an admin can change how they sign in.
+  if (!user?.isActive || user.adminManaged) return;
   const recent = await db.authToken.count({ where: { userId: user.id, kind: "PASSWORD_RESET", createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } } });
   if (recent >= RESET_HOURLY_LIMIT) return;
   const token = await issueToken(user.id, "PASSWORD_RESET", RESET_TTL_MS);
