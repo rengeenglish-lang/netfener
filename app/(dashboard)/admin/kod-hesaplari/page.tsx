@@ -3,6 +3,8 @@ import { requireOwner } from "@/server/auth/context";
 import { db } from "@/server/db";
 import { listCodeAccounts } from "@/server/services/code-accounts.service";
 import { CodeAccountsManager } from "@/components/admin/CodeAccountsManager";
+import { INTEREST_EXAMS } from "@/lib/exam-interests";
+import { LEVELS as CAMBRIDGE_LEVELS } from "@/content/cambridge-tests/registry";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
@@ -25,7 +27,7 @@ export default async function CodeAccountsPage() {
       <p className="eyebrow">{L("Yönetim", "Admin")}</p>
       <h1 className="page-title">{L("Kodlu hesaplar", "Code accounts")}</h1>
       <p className="page-copy">{L("E-posta ya da şifre olmadan, yalnızca bir giriş koduyla giriş yapan hesaplar oluşturun (BookR Class gibi). Kişi giriş sayfasında “Giriş kodun var mı?” kutusuna kodunu yazar. Bu hesaplar şifrelerini, kodlarını veya e-postalarını kendileri değiştiremez; yeni kodu yalnızca siz verebilirsiniz. Kodlar güvenlik için saklanmaz: yalnızca oluşturulduğunda bir kez gösterilir. Kaybolursa “Yeni kod” verin.", "Create accounts that sign in with a code only, without an email or password (like BookR Class). The person types the code in the “Have a sign-in code?” box on the sign-in page. These accounts cannot change their password, code or email themselves; only you can give a new code. Codes are not stored, for security: each is shown once, when it is made. If one is lost, give a “New code”.")}</p>
-      <div className="mt-8"><CodeAccountsManager accounts={accounts} courses={courses} /></div>
+      <div className="mt-8"><CodeAccountsManager accounts={accounts} courses={courses} exams={INTEREST_EXAMS.map((e) => ({ id: e.code, name: e.label }))} cambridge={CAMBRIDGE_LEVELS.map((l) => ({ id: l.id, name: `${l.name} (${l.cefr})` }))} /></div>
     </div>
   );
 }
