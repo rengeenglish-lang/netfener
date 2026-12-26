@@ -14,6 +14,7 @@ import { getAuthContext } from "@/server/auth/context";
 import { examCountdownBar } from "@/server/services/exam-interests.service";
 import { ExamCountdownBar } from "@/components/exam-interests/ExamCountdownBar";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
+import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { getLocale } from "@/lib/i18n-server";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -77,6 +78,7 @@ export async function Navbar() {
             </div>
           )}
           <div className="flex items-center gap-0.5 [&_.ghost-button]:!min-h-8 [&_.ghost-button]:!py-1 [&_.ghost-button]:!px-2 [&_button.h-10]:!h-8 [&_button.h-10]:!w-8">
+            <InstallAppButton className="ghost-button gap-1.5 whitespace-nowrap text-sm font-semibold" />
             <LanguageSwitch className="mr-1" />
             <Link href="/ara" className="ghost-button" aria-label={t(locale, "Sitede ara", "Search the site")}>
               <Search size={17} aria-hidden="true" />
@@ -114,6 +116,7 @@ export async function Navbar() {
           </div>
         </div>
         <div className="flex items-center gap-1 xl:hidden">
+          <InstallAppButton compact className="ghost-button gap-1 px-2 text-xs font-semibold" />
           <Link href="/ara" className="ghost-button px-2" aria-label={t(locale, "Sitede ara", "Search the site")}>
             <Search size={18} aria-hidden="true" />
           </Link>

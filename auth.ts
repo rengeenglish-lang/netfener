@@ -5,7 +5,7 @@ import { z } from "zod";
 import { db } from "@/server/db";
 import { verifyPassword } from "@/server/auth/password";
 import { validateCanonicalUrl } from "@/server/env";
-import { authConfig } from "@/auth.config";
+import { applyIdleLimit, authConfig } from "@/auth.config";
 import { isGoogleConfigured, resolveGoogleUser } from "@/server/auth/google";
 import { consumeBookSigninToken, sendGoogleWelcome } from "@/server/services/account-email.service";
 import { consumeProfileSwitch } from "@/server/services/family.service";
@@ -31,6 +31,8 @@ declare module "@auth/core/jwt" {
     revoked?: boolean;
     /** Signed in with a first-time password that must be changed (school list import). */
     mustChange?: boolean;
+    /** A code account: never signed out for being idle (see KEEP_SIGNED_IN_SECONDS). */
+    keep?: boolean;
   }
 }
 
@@ -45,11 +47,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.sub = user.id; // Netfener user id (set by the Google signIn callback below)
         token.sid = await startAuthSession(user.id).catch(() => undefined); // this sign-in is one device
         token.checkedAt = Date.now();
-        const fresh = await db.user.findUnique({ where: { id: user.id }, select: { mustChangePassword: true } }).catch(() => null);
+        const fresh = await db.user.findUnique({ where: { id: user.id }, select: { mustChangePassword: true, adminManaged: true } }).catch(() => null);
         token.mustChange = fresh?.mustChangePassword ? true : undefined;
+        token.keep = fresh?.adminManaged ? true : undefined;
         return token;
       }
-      return checkDeviceToken(token);
+      const active = applyIdleLimit(token);
+      return active ? checkDeviceToken(active) : null;
     },
     session({ session, token }) {
       if (token.revoked) return { expires: session.expires } as typeof session; // device signed out elsewhere
