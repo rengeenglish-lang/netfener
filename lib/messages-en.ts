@@ -4,6 +4,8 @@
  * anything not listed (or dynamic) as it is.
  */
 export const MESSAGES_EN: Record<string, string> = {
+  "Bu kod geçerli değil. Kodu kontrol edin ya da yöneticinize sorun.": "This code is not valid. Check the code or ask your admin.",
+  "Bu hesabın giriş bilgilerini yalnızca yönetici değiştirebilir.": "Only an admin can change how this account signs in.",
   "Ekran görüntüsü en fazla 4 MB olabilir.": "A screenshot can be at most 4 MB.",
   "Bu dosya okunabilen bir görsel değil (PNG, JPG veya WebP kullan).": "That file is not an image we can read (use PNG, JPG or WebP).",
   "En fazla 3 ekran görüntüsü ekleyebilirsin.": "You can add at most 3 screenshots.",

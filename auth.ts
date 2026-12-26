@@ -14,6 +14,7 @@ import { applyReferral, REFERRAL_COOKIE } from "@/server/services/referrals.serv
 import { cookies } from "next/headers";
 import { checkDeviceToken, startAuthSession } from "@/server/services/auth-sessions.service";
 import { expandLogin } from "@/lib/school-roster";
+import { accountForLoginCode } from "@/server/services/code-accounts.service";
 
 declare module "next-auth" {
   interface Session {
@@ -81,6 +82,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       id: "book-email",
       credentials: { token: { type: "text" } },
       async authorize(credentials) { return consumeBookSigninToken(credentials.token); },
+    }),
+    Credentials({
+      // Accounts the Super Admin made sign in with a code only (BookR Class style).
+      id: "login-code",
+      credentials: { code: { type: "text" } },
+      async authorize(credentials) { return accountForLoginCode(credentials.code); },
     }),
     Credentials({
       // Aile planı: hop between the owner's and the members' profiles. The token is issued by a server
