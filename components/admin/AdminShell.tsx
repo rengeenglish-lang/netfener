@@ -52,8 +52,10 @@ import {
   Languages,
   Wallet,
   GraduationCap,
-ExternalLink, KeyRound, Upload } from "lucide-react";
+ExternalLink, KeyRound, Upload, LayoutGrid } from "lucide-react";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
+import { useAdminView } from "@/components/admin/admin-view";
+import { AdminViewSwitch } from "@/components/admin/AdminViewSwitch";
 import { LogoMark } from "@/components/brand/Logo";
 import { StudentSidebar, type StudentSidebarInfo } from "@/components/dashboard/StudentSidebar";
 import { t } from "@/lib/i18n";
@@ -68,10 +70,10 @@ const defaultStudentInfo = (en: boolean): StudentSidebarInfo => ({
 
 type Role = "STUDENT" | "TEACHER" | "ADMIN" | "SUPER_ADMIN" | "AP_ADMIN";
 
-const NOTIFICATIONS_HREF = "/dashboard/notifications";
+export const NOTIFICATIONS_HREF = "/dashboard/notifications";
 /** Admin pages grouped by job; `adminOnly` pages are hidden from teachers. */
 /** English labels for the staff menu, keyed by group label and by link. */
-const STAFF_EN: Record<string, string> = {
+export const STAFF_EN: Record<string, string> = {
   "AP DENEMELERİ": "AP MOCKS",
   "/admin/ap": "AP mocks", "/admin/ap/kurslar": "My AP courses", "/admin/ap/okul-listesi": "Class from a school list",
   "/ap": "Add AP exams",
@@ -93,7 +95,7 @@ const STAFF_EN: Record<string, string> = {
   "/admin/testimonials": "Testimonials (published quotes)", "/admin/settings": "Payment settings", "/admin/legal": "Legal documents",
 };
 
-const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon: LucideIcon; adminOnly?: boolean; ownerOnly?: boolean; external?: boolean }[] }[] = [
+export const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon: LucideIcon; adminOnly?: boolean; ownerOnly?: boolean; external?: boolean }[] }[] = [
   {
     label: "GENEL",
     items: [
@@ -335,11 +337,15 @@ export function DashboardShell({
   const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN" || role === "AP_ADMIN";
   const menuLabel = isAdmin ? L("Yönetim menüsü", "Admin menu") : L("Öğrenci menüsü", "Student menu");
   const pathname = usePathname();
+  // The Super Admin can swap the admin sidebar for the cards view (remembered per browser).
+  const view = useAdminView();
+  const owner = role === "SUPER_ADMIN" && (pathname === "/admin" || pathname.startsWith("/admin/"));
+  const cards = owner && view === "cards";
   // Exam screens are full screen: the runner renders on its own, without the sidebar or menu.
   if (isExamScreenPath(pathname)) return <>{children}</>;
   return (
-    <div className="dashboard-frame lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className={"dashboard-sidebar hidden p-4 lg:flex " + (isAdmin ? "" : "dashboard-sidebar--glass")}>
+    <div className={"dashboard-frame " + (cards ? "" : "lg:grid-cols-[260px_minmax(0,1fr)]")}>
+      <aside className={"dashboard-sidebar hidden p-4 " + (cards ? "" : "lg:flex ") + (isAdmin ? "" : "dashboard-sidebar--glass")}>
         <SidebarContent role={role} examFamily={examFamily} unreadCount={unreadCount} studentInfo={studentInfo} />
       </aside>
       <dialog
@@ -381,7 +387,15 @@ export function DashboardShell({
           <span className="text-sm font-bold">{isAdmin ? L("Yönetim Paneli", "Admin Panel") : L("Çalışma alanım", "My study space")}</span>
           <SuggestionButton compact className="ml-auto flex items-center gap-1.5 rounded-full bg-amber-300 px-3 py-1.5 text-xs font-black text-[#1f2937] focus-ring" />
         </div>
-        <main className="dashboard-main">{children}</main>
+        <main className="dashboard-main">
+          {owner ? (
+            <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
+              {cards && pathname !== "/admin" ? <Link href="/admin" className="inline-flex items-center gap-1.5 text-sm font-bold text-[color:var(--brand)] hover:underline"><LayoutGrid size={15} aria-hidden="true" /> {L("← Kartlar", "← Cards")}</Link> : <span />}
+              <AdminViewSwitch />
+            </div>
+          ) : null}
+          {children}
+        </main>
       </div>
     </div>
   );

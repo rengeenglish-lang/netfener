@@ -5,6 +5,8 @@ import { countPendingDiagnosticResponses } from "@/server/services/admin-diagnos
 import Link from "next/link";
 import { KeyRound, Upload } from "lucide-react";
 import { getAuthContext } from "@/server/auth/context";
+import { countUnreadNotifications } from "@/server/services/notifications.service";
+import { AdminCards } from "@/components/admin/AdminCards";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
@@ -16,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminOverviewPage() {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const owner = (await getAuthContext())?.role === "SUPER_ADMIN";
+  const viewer = await getAuthContext();
+  const owner = viewer?.role === "SUPER_ADMIN";
   const [orderCount, newLeadCount, productCount, pendingSubmissionCount, pendingDiagnosticCount] = await Promise.all([
     db.order.count(),
     db.callbackRequest.count({ where: { status: "NEW" } }),
@@ -24,6 +27,23 @@ export default async function AdminOverviewPage() {
     countPendingSubmissions(),
     countPendingDiagnosticResponses(),
   ]);
+
+  // Waiting items on the cards view's link cards (Super Admin only).
+  const counts: Record<string, number> = {};
+  if (owner && viewer) {
+    const [notifications, applications, reviews, suggestions, apMarking] = await Promise.all([
+      countUnreadNotifications(viewer.id).catch(() => 0),
+      db.teacherApplication.count({ where: { status: "PENDING" } }),
+      db.siteReview.count({ where: { status: "PENDING" } }),
+      db.suggestion.count({ where: { readAt: null } }),
+      db.apAttempt.count({ where: { status: "SUBMITTED" } }),
+    ]);
+    Object.assign(counts, {
+      "/dashboard/notifications": notifications, "/admin/ogretmen-basvurulari": applications, "/admin/yorumlar": reviews,
+      "/admin/oneriler": suggestions, "/admin/leads": newLeadCount, "/admin/submissions": pendingSubmissionCount,
+      "/admin/diagnostik/degerlendirmeler": pendingDiagnosticCount, "/admin/ap/degerlendirme": apMarking,
+    });
+  }
 
   const metrics = [
     { label: L("Toplam Sipariş", "Total orders"), value: orderCount },
@@ -44,6 +64,7 @@ export default async function AdminOverviewPage() {
           </div>
         ))}
       </div>
+      {owner ? <AdminCards counts={counts} /> : null}
       {owner ? (
         <section className="mt-10">
           <h2 className="text-lg font-extrabold">{L("Süper yönetici araçları", "Super Admin tools")}</h2>
