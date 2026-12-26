@@ -52,7 +52,7 @@ import {
   Languages,
   Wallet,
   GraduationCap,
-ExternalLink, KeyRound } from "lucide-react";
+ExternalLink, KeyRound, Upload } from "lucide-react";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
 import { LogoMark } from "@/components/brand/Logo";
 import { StudentSidebar, type StudentSidebarInfo } from "@/components/dashboard/StudentSidebar";
@@ -73,7 +73,7 @@ const NOTIFICATIONS_HREF = "/dashboard/notifications";
 /** English labels for the staff menu, keyed by group label and by link. */
 const STAFF_EN: Record<string, string> = {
   "AP DENEMELERİ": "AP MOCKS",
-  "/admin/ap": "AP mocks", "/admin/ap/kurslar": "My AP courses",
+  "/admin/ap": "AP mocks", "/admin/ap/kurslar": "My AP courses", "/admin/ap/okul-listesi": "Class from a school list",
   "/ap": "Add AP exams",
   "/admin/ap/ogrenciler": "AP students",
   "/admin/ap/degerlendirme": "AP marking queue",
@@ -134,6 +134,7 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
     items: [
       { href: "/admin/ap", label: "AP denemeleri", icon: ClipboardCheck },
       { href: "/admin/ap/kurslar", label: "AP kurslarım", icon: GraduationCap },
+      { href: "/admin/ap/okul-listesi", label: "Okul listesinden sınıf", icon: Upload, ownerOnly: true },
       { href: "/ap", label: "AP sınavı ekle", icon: Plus },
       { href: "/admin/ap/ogrenciler", label: "AP öğrencileri", icon: Users },
       { href: "/admin/ap/degerlendirme", label: "AP değerlendirme sırası", icon: FileCheck2 },
