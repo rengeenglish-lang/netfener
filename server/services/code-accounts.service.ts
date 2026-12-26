@@ -2,6 +2,10 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { db } from "@/server/db";
 import { hashLoginCode, newLoginCode } from "@/server/auth/login-code";
+import { INTEREST_EXAMS, isInterestCode, type InterestCode } from "@/lib/exam-interests";
+import { ESOL_LEVELS, esolLevelRef } from "@/lib/esol";
+import type { CambridgeLevel } from "@/content/cambridge-tests/types";
+import { LEVELS as CAMBRIDGE_LEVELS } from "@/content/cambridge-tests/registry";
 
 /** Code accounts carry a placeholder address under the reserved .invalid TLD: never mailed. */
 export const CODE_ACCOUNT_DOMAIN = "kod.netfener.invalid";
@@ -20,23 +24,38 @@ async function freshCode() {
   throw new Error("Could not make a new code. Try again.");
 }
 
+/** What a code account studies: AP courses (the owner's), Netfener exams and Cambridge English levels. */
+export type CodeAccountStudies = { courseIds?: string[]; exams?: string[]; esolLevels?: string[] };
+
 /**
  * The Super Admin makes an account that signs in with a code instead of an email and password
- * (BookR Class style). The code is returned once; only its keyed hash is stored. Optionally the
- * student joins one of the owner's AP courses.
+ * (BookR Class style). The code is returned once; only its keyed hash is stored. A student can be
+ * put straight into the owner's AP courses, Netfener exams (IELTS, YDS, ...) and Cambridge levels.
  */
-export async function createCodeAccount(owner: { id: string }, input: { name: string; role: CodeAccountRole; courseId?: string | null }) {
+export async function createCodeAccount(owner: { id: string }, input: { name: string; role: CodeAccountRole; courseId?: string | null } & CodeAccountStudies) {
   const name = input.name.trim().replace(/\s+/g, " ");
   need(name.length >= 2 && name.length <= 120, "Write the person's name.");
   need(input.role === "STUDENT" || input.role === "TEACHER", "Choose student or teacher.");
-  const course = input.courseId ? await db.apCourse.findFirst({ where: { id: input.courseId, teacherId: owner.id }, select: { id: true, subjectId: true } }) : null;
-  if (input.courseId) need(course, "Course not found.");
+  const student = input.role === "STUDENT";
+  const courseIds = [...new Set([...(input.courseIds ?? []), ...(input.courseId ? [input.courseId] : [])])];
+  const courses = student && courseIds.length ? await db.apCourse.findMany({ where: { id: { in: courseIds }, teacherId: owner.id }, select: { id: true, subjectId: true } }) : [];
+  if (student) need(courses.length === courseIds.length, "Course not found.");
+  const exams = student ? [...new Set(input.exams ?? [])] : [];
+  need(exams.every(isInterestCode), "Unknown exam.");
+  const levels = student ? [...new Set(input.esolLevels ?? [])] : [];
+  need(levels.every((l) => (ESOL_LEVELS as string[]).includes(l)), "Unknown Cambridge level.");
+  const order = INTEREST_EXAMS.map((e) => e.code as string);
   const { code, hash } = await freshCode();
   const user = await db.user.create({
     data: {
       name, role: input.role, email: `kod-${randomUUID()}@${CODE_ACCOUNT_DOMAIN}`, password: null,
       loginCodeHash: hash, adminManaged: true, mustVerifyEmail: false, createdByTeacherId: owner.id, locale: "tr",
-      ...(course && input.role === "STUDENT" ? { apExams: { create: [{ subjectId: course.subjectId }] }, apCourseSeats: { create: [{ courseId: course.id }] } } : {}),
+      ...(courses.length ? {
+        apExams: { create: [...new Set(courses.map((c) => c.subjectId))].map((subjectId) => ({ subjectId })) },
+        apCourseSeats: { create: courses.map((c) => ({ courseId: c.id })) },
+      } : {}),
+      ...(exams.length ? { examInterests: { create: (exams as InterestCode[]).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((examCode, position) => ({ examCode, position })) } } : {}),
+      ...(levels.length ? { savedTests: { create: (levels as CambridgeLevel[]).map((l) => ({ ref: esolLevelRef(l) })) } } : {}),
     },
     select: { id: true, name: true, role: true },
   });
@@ -68,9 +87,18 @@ export async function listCodeAccounts() {
     where: { adminManaged: true },
     orderBy: { createdAt: "desc" },
     take: 500,
-    select: { id: true, name: true, role: true, isActive: true, createdAt: true, apCourseSeats: { select: { course: { select: { name: true } } } } },
+    select: {
+      id: true, name: true, role: true, isActive: true, createdAt: true,
+      apCourseSeats: { select: { course: { select: { name: true } } } },
+      examInterests: { orderBy: { position: "asc" }, select: { examCode: true } },
+      savedTests: { where: { ref: { startsWith: "cambridge:" } }, select: { ref: true } },
+    },
   });
-  return rows.map((r) => ({ id: r.id, name: r.name, role: r.role, isActive: r.isActive, createdAt: r.createdAt.toISOString(), courses: r.apCourseSeats.map((c) => c.course.name) }));
+  const examLabel = (code: string) => INTEREST_EXAMS.find((e) => e.code === code)?.label ?? code;
+  return rows.map((r) => ({
+    id: r.id, name: r.name, role: r.role, isActive: r.isActive, createdAt: r.createdAt.toISOString(),
+    courses: [...r.apCourseSeats.map((c) => c.course.name), ...r.examInterests.map((e) => examLabel(e.examCode)), ...r.savedTests.map((t) => { const id = t.ref.slice("cambridge:".length); return `Cambridge ${CAMBRIDGE_LEVELS.find((l) => l.id === id)?.name ?? id}`; })],
+  }));
 }
 
 /** Signs in with a code: the active account whose code hash matches, or null. */

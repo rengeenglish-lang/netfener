@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db } from "../server/db";
 import { hashLoginCode, newLoginCode, normalizeLoginCode } from "../server/auth/login-code";
-import { accountForLoginCode, createCodeAccount, regenerateLoginCode, setCodeAccountActive, CODE_ACCOUNT_DOMAIN } from "../server/services/code-accounts.service";
+import { accountForLoginCode, createCodeAccount, listCodeAccounts, regenerateLoginCode, setCodeAccountActive, CODE_ACCOUNT_DOMAIN } from "../server/services/code-accounts.service";
 import { requestPasswordReset } from "../server/services/account-email.service";
 
 const target = new URL(process.env.DATABASE_URL!);
@@ -58,4 +58,32 @@ test("a code account signs in with its code only; a new code or switching it off
   const teacher = await createCodeAccount(owner, { name: "Öğretmen Kod", role: "TEACHER" });
   assert.equal((await db.user.findUniqueOrThrow({ where: { id: teacher.id } })).role, "TEACHER");
   await assert.rejects(regenerateLoginCode(owner.id), /not found/, "only code accounts");
+});
+
+test("a code student can be put into several AP courses, Netfener exams and Cambridge levels at once", async () => {
+  const tag = randomUUID().slice(0, 6);
+  const owner = await db.user.create({ data: { name: "Owner", email: `own2-${tag}@example.test`, role: "SUPER_ADMIN" } });
+  made.push(owner.id);
+  const [s1, s2] = await db.apSubject.findMany({ where: { isActive: true }, take: 2 });
+  const c1 = await db.apCourse.create({ data: { teacherId: owner.id, subjectId: s1.id, name: `C1 ${tag}` } });
+  const c2 = await db.apCourse.create({ data: { teacherId: owner.id, subjectId: s2.id, name: `C2 ${tag}` } });
+
+  await assert.rejects(createCodeAccount(owner, { name: "X Y", role: "STUDENT", exams: ["NOPE"] }), /Unknown exam/);
+  await assert.rejects(createCodeAccount(owner, { name: "X Y", role: "STUDENT", esolLevels: ["moon"] }), /Cambridge/);
+  const other = await db.user.create({ data: { name: "Other", email: `oth-${tag}@example.test`, role: "TEACHER" } });
+  made.push(other.id);
+  const foreign = await db.apCourse.create({ data: { teacherId: other.id, subjectId: s1.id, name: `F ${tag}` } });
+  await assert.rejects(createCodeAccount(owner, { name: "X Y", role: "STUDENT", courseIds: [foreign.id] }), /Course not found/, "only the owner's courses");
+
+  const a = await createCodeAccount(owner, { name: "Ela Çok", role: "STUDENT", courseIds: [c1.id, c2.id], exams: ["TOEFL", "IELTS"], esolLevels: ["flyers"] });
+  const row = await db.user.findUniqueOrThrow({ where: { id: a.id }, include: { apCourseSeats: true, apExams: true, examInterests: { orderBy: { position: "asc" } }, savedTests: true } });
+  assert.equal(row.apCourseSeats.length, 2);
+  assert.equal(row.apExams.length, 2);
+  assert.deepEqual(row.examInterests.map((e) => e.examCode), ["IELTS", "TOEFL"], "site order");
+  assert.deepEqual(row.savedTests.map((t) => t.ref), ["cambridge:flyers"]);
+  const listed = (await listCodeAccounts()).find((x) => x.id === a.id)!;
+  assert.deepEqual(listed.courses, [`C1 ${tag}`, `C2 ${tag}`, "IELTS", "TOEFL", "Cambridge A2 Flyers"]);
+
+  const t = await createCodeAccount(owner, { name: "Öğretmen İki", role: "TEACHER", exams: ["IELTS"], courseIds: [c1.id] });
+  assert.equal(await db.userExamInterest.count({ where: { userId: t.id } }), 0, "teachers get no exams");
 });

@@ -28,7 +28,9 @@ function printCards(cards: CodeCard[], locale: string) {
   w.document.close();
 }
 
-export function CodeAccountsManager({ accounts, courses }: { accounts: Account[]; courses: { id: string; name: string }[] }) {
+type Option = { id: string; name: string };
+
+export function CodeAccountsManager({ accounts, courses, exams = [], cambridge = [] }: { accounts: Account[]; courses: Option[]; exams?: Option[]; cambridge?: Option[] }) {
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const router = useRouter();
@@ -37,7 +39,9 @@ export function CodeAccountsManager({ accounts, courses }: { accounts: Account[]
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [role, setRole] = useState<"STUDENT" | "TEACHER">("STUDENT");
-  const [courseId, setCourseId] = useState("");
+  // What the new student studies: any of the owner's AP courses, Netfener exams and Cambridge levels.
+  const [picked, setPicked] = useState<Record<"courseIds" | "exams" | "esolLevels", string[]>>({ courseIds: [], exams: [], esolLevels: [] });
+  const toggle = (group: keyof typeof picked, id: string) => setPicked((p) => ({ ...p, [group]: p[group].includes(id) ? p[group].filter((x) => x !== id) : [...p[group], id] }));
   const byId = new Map(accounts.map((a) => [a.id, a]));
 
   const show = (card: CodeCard) => setCards((cs) => [card, ...cs.filter((c) => c.id !== card.id)]);
@@ -51,7 +55,7 @@ export function CodeAccountsManager({ accounts, courses }: { accounts: Account[]
     <div className="space-y-8">
       <form
         className="panel max-w-2xl space-y-4"
-        onSubmit={(e) => { e.preventDefault(); start(async () => { if (handle(await createCodeAccountAction({ name, role, courseId: role === "STUDENT" && courseId ? courseId : null }))) setName(""); }); }}
+        onSubmit={(e) => { e.preventDefault(); start(async () => { if (handle(await createCodeAccountAction({ name, role, ...(role === "STUDENT" ? picked : {}) }))) { setName(""); setPicked({ courseIds: [], exams: [], esolLevels: [] }); } }); }}
       >
         <h2 className="flex items-center gap-2 text-lg font-bold"><UserPlus size={18} aria-hidden="true" /> {L("Yeni kodlu hesap", "New code account")}</h2>
         <div className="grid gap-4 sm:grid-cols-[1.4fr_1fr]">
@@ -65,13 +69,29 @@ export function CodeAccountsManager({ accounts, courses }: { accounts: Account[]
             </select>
           </label>
         </div>
-        {role === "STUDENT" && courses.length ? (
-          <label className="block text-sm font-semibold">{L("AP kursuna ekle (isteğe bağlı)", "Add to an AP course (optional)")}
-            <select value={courseId} onChange={(e) => setCourseId(e.target.value)} className="auth-input mt-1">
-              <option value="">{L("Kurs yok", "No course")}</option>
-              {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </label>
+        {role === "STUDENT" ? (
+          <fieldset className="space-y-3 rounded-xl border border-[color:var(--border)] p-3">
+            <legend className="px-1 text-sm font-semibold">{L("Kurslar ve sınavlar (isteğe bağlı, birden fazla seçilebilir)", "Courses and exams (optional, choose any)")}</legend>
+            {([
+              ["courseIds", L("AP kursları", "AP courses"), courses],
+              ["exams", L("Sınavlar", "Exams"), exams],
+              ["esolLevels", L("Cambridge English (Çocuk Alanı)", "Cambridge English (Kids Area)"), cambridge],
+            ] as const).map(([group, title, options]) => options.length ? (
+              <div key={group}>
+                <p className="text-xs font-bold uppercase tracking-wide text-[color:var(--muted)]">{title}</p>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {options.map((o) => {
+                    const on = picked[group].includes(o.id);
+                    return (
+                      <label key={o.id} className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${on ? "border-[color:var(--brand)] bg-[color:var(--brand-soft)] font-semibold" : "border-[color:var(--border)]"}`}>
+                        <input type="checkbox" checked={on} onChange={() => toggle(group, o.id)} className="accent-[color:var(--brand)]" /> {o.name}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null)}
+          </fieldset>
         ) : null}
         {error ? <p role="alert" className="text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="submit" disabled={pending} className="primary-button">{pending ? L("Oluşturuluyor…", "Creating…") : L("Hesabı ve kodu oluştur", "Create account and code")}</button>
@@ -100,7 +120,7 @@ export function CodeAccountsManager({ accounts, courses }: { accounts: Account[]
         {accounts.length === 0 ? <p className="mt-3 text-sm text-[color:var(--muted)]">{L("Henüz kodlu hesap yok.", "No code accounts yet.")}</p> : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="text-xs uppercase text-[color:var(--muted)]"><tr><th className="py-2">{L("Ad", "Name")}</th><th>{L("Tür", "Type")}</th><th>{L("Kurs", "Course")}</th><th>{L("Durum", "Status")}</th><th>{L("Oluşturuldu", "Created")}</th><th /></tr></thead>
+              <thead className="text-xs uppercase text-[color:var(--muted)]"><tr><th className="py-2">{L("Ad", "Name")}</th><th>{L("Tür", "Type")}</th><th>{L("Kurslar ve sınavlar", "Courses and exams")}</th><th>{L("Durum", "Status")}</th><th>{L("Oluşturuldu", "Created")}</th><th /></tr></thead>
               <tbody>
                 {accounts.map((a) => (
                   <tr key={a.id} className="border-t border-[color:var(--border)]">

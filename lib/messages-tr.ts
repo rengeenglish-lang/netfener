@@ -5,6 +5,8 @@
  * that carry numbers or names.
  */
 export const MESSAGES_TR: Record<string, string> = {
+  "Unknown exam.": "Bilinmeyen sınav.",
+  "Unknown Cambridge level.": "Bilinmeyen Cambridge seviyesi.",
   "Write the person's name.": "Kişinin adını yazın.",
   "Choose student or teacher.": "Öğrenci ya da öğretmen seçin.",
   "Course not found.": "Kurs bulunamadı.",
