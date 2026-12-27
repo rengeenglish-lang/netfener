@@ -1,6 +1,14 @@
 import "server-only";
 import { createHmac, randomInt } from "node:crypto";
 import { getAuthSecret } from "@/server/env";
+import { open, seal } from "@/lib/crypto/secret-box";
+
+const VIEW_PURPOSE = "login-code-view";
+const secret = () => { const s = getAuthSecret(); if (!s) throw new Error("AUTH_SECRET is not set"); return s; };
+
+/** The code, encrypted, so the Super Admin can read it again later on the Code accounts page. */
+export const sealLoginCode = (code: string) => seal(code, secret(), VIEW_PURPOSE);
+export const openLoginCode = (sealed: string | null | undefined) => (sealed ? open(sealed, secret(), VIEW_PURPOSE) : null);
 
 /** No 0/O, 1/I/L, 5/S, 8/B: easy to read aloud and to copy from a card. */
 const ALPHABET = "2346789ACDEFGHJKMNPQRTUVWXYZ";

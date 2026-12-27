@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { db } from "@/server/db";
-import { hashLoginCode, newLoginCode } from "@/server/auth/login-code";
+import { hashLoginCode, newLoginCode, openLoginCode, sealLoginCode } from "@/server/auth/login-code";
 import { INTEREST_EXAMS, isInterestCode, type InterestCode } from "@/lib/exam-interests";
 import { ESOL_LEVELS, esolLevelRef } from "@/lib/esol";
 import type { CambridgeLevel } from "@/content/cambridge-tests/types";
@@ -29,7 +29,7 @@ export type CodeAccountStudies = { courseIds?: string[]; exams?: string[]; esolL
 
 /**
  * The Super Admin makes an account that signs in with a code instead of an email and password
- * (BookR Class style). The code is returned once; only its keyed hash is stored. A student can be
+ * (BookR Class style). Sign-in checks a keyed hash; an encrypted copy lets the Super Admin view it later. A student can be
  * put straight into the owner's AP courses, Netfener exams (IELTS, YDS, ...) and Cambridge levels.
  */
 export async function createCodeAccount(owner: { id: string }, input: { name: string; role: CodeAccountRole; courseId?: string | null } & CodeAccountStudies) {
@@ -49,7 +49,7 @@ export async function createCodeAccount(owner: { id: string }, input: { name: st
   const user = await db.user.create({
     data: {
       name, role: input.role, email: `kod-${randomUUID()}@${CODE_ACCOUNT_DOMAIN}`, password: null,
-      loginCodeHash: hash, adminManaged: true, mustVerifyEmail: false, createdByTeacherId: owner.id, locale: "tr",
+      loginCodeHash: hash, loginCodeSealed: sealLoginCode(code), adminManaged: true, mustVerifyEmail: false, createdByTeacherId: owner.id, locale: "tr",
       ...(courses.length ? {
         apExams: { create: [...new Set(courses.map((c) => c.subjectId))].map((subjectId) => ({ subjectId })) },
         apCourseSeats: { create: courses.map((c) => ({ courseId: c.id })) },
@@ -68,7 +68,7 @@ export async function regenerateLoginCode(accountId: string) {
   need(user, "Account not found.");
   const { code, hash } = await freshCode();
   await db.$transaction([
-    db.user.update({ where: { id: user.id }, data: { loginCodeHash: hash } }),
+    db.user.update({ where: { id: user.id }, data: { loginCodeHash: hash, loginCodeSealed: sealLoginCode(code) } }),
     db.authSession.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } }),
   ]);
   return { ...user, code };
@@ -88,7 +88,7 @@ export async function listCodeAccounts() {
     orderBy: { createdAt: "desc" },
     take: 500,
     select: {
-      id: true, name: true, role: true, isActive: true, createdAt: true,
+      id: true, name: true, role: true, isActive: true, createdAt: true, loginCodeSealed: true,
       apCourseSeats: { select: { course: { select: { name: true } } } },
       examInterests: { orderBy: { position: "asc" }, select: { examCode: true } },
       savedTests: { where: { ref: { startsWith: "cambridge:" } }, select: { ref: true } },
@@ -97,6 +97,8 @@ export async function listCodeAccounts() {
   const examLabel = (code: string) => INTEREST_EXAMS.find((e) => e.code === code)?.label ?? code;
   return rows.map((r) => ({
     id: r.id, name: r.name, role: r.role, isActive: r.isActive, createdAt: r.createdAt.toISOString(),
+    // Codes made before codes were kept show as null: a "New code" makes one viewable.
+    code: openLoginCode(r.loginCodeSealed),
     courses: [...r.apCourseSeats.map((c) => c.course.name), ...r.examInterests.map((e) => examLabel(e.examCode)), ...r.savedTests.map((t) => { const id = t.ref.slice("cambridge:".length); return `Cambridge ${CAMBRIDGE_LEVELS.find((l) => l.id === id)?.name ?? id}`; })],
   }));
 }

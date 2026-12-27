@@ -8,7 +8,7 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
 import { t } from "@/lib/i18n";
 import { CopyPromptButton } from "@/components/admin/CopyPromptButton";
 
-type Account = { id: string; name: string; role: string; isActive: boolean; createdAt: string; courses: string[] };
+type Account = { id: string; name: string; role: string; isActive: boolean; createdAt: string; courses: string[]; code: string | null };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -104,7 +104,7 @@ export function CodeAccountsManager({ accounts, courses, exams = [], cambridge =
             <h2 className="flex items-center gap-2 text-lg font-bold"><KeyRound size={18} aria-hidden="true" /> {L("Yeni kodlar", "New codes")}</h2>
             <button type="button" className="primary-button inline-flex items-center gap-2" onClick={() => printCards(cards, locale)}><Printer size={16} aria-hidden="true" /> {L("Kartları yazdır / PDF", "Print cards / PDF")}</button>
           </div>
-          <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">{L("Kodlar yalnızca şimdi görünür. Sayfadan ayrılmadan not alın ya da yazdırın.", "The codes are shown only now. Note or print them before leaving this page.")}</p>
+          <p className="mt-2 text-sm text-[color:var(--muted)]">{L("Bu kodları aşağıdaki listede her zaman görebilirsiniz.", "You can always see these codes again in the list below.")}</p>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {cards.map((c) => (
               <li key={c.id} className="rounded-xl border border-dashed border-[color:var(--border)] p-4">
@@ -120,16 +120,16 @@ export function CodeAccountsManager({ accounts, courses, exams = [], cambridge =
       ) : null}
 
       <section className="panel">
-        <h2 className="text-lg font-bold">{L("Kodlu hesaplar", "Code accounts")} ({accounts.length})</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">{L("Kodlu hesaplar", "Code accounts")} ({accounts.length})</h2>{accounts.some((a) => a.code) ? <button type="button" className="secondary-button inline-flex items-center gap-2" onClick={() => printCards(accounts.filter((a) => a.code && a.isActive).map((a) => ({ id: a.id, name: a.name, role: a.role, code: a.code! })), locale)}><Printer size={16} aria-hidden="true" /> {L("Tüm kartları yazdır", "Print all cards")}</button> : null}</div>
         {accounts.length === 0 ? <p className="mt-3 text-sm text-[color:var(--muted)]">{L("Henüz kodlu hesap yok.", "No code accounts yet.")}</p> : (
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="text-xs uppercase text-[color:var(--muted)]"><tr><th className="py-2">{L("Ad", "Name")}</th><th>{L("Tür", "Type")}</th><th>{L("Kurslar ve sınavlar", "Courses and exams")}</th><th>{L("Durum", "Status")}</th><th>{L("Oluşturuldu", "Created")}</th><th /></tr></thead>
+            <table className="w-full min-w-[820px] text-left text-sm">
+              <thead className="text-xs uppercase text-[color:var(--muted)]"><tr><th className="py-2">{L("Ad", "Name")}</th><th>{L("Giriş kodu", "Sign-in code")}</th><th>{L("Tür", "Type")}</th><th>{L("Kurslar ve sınavlar", "Courses and exams")}</th><th>{L("Durum", "Status")}</th><th>{L("Oluşturuldu", "Created")}</th><th /></tr></thead>
               <tbody>
                 {accounts.map((a) => (
                   <tr key={a.id} className="border-t border-[color:var(--border)]">
                     <td className="py-2 font-semibold">{a.name}</td>
-                    <td>{a.role === "TEACHER" ? L("Öğretmen", "Teacher") : L("Öğrenci", "Student")}</td>
+                    <td className="whitespace-nowrap pr-3">{a.code ? <span className="inline-flex items-center gap-2"><span className="select-all font-mono text-base font-extrabold tracking-[.12em]">{a.code}</span><CopyPromptButton text={a.code} label={L("Kopyala", "Copy")} /></span> : <span className="text-xs text-[color:var(--muted)]">{L("Görmek için “Yeni kod” verin", "Give a “New code” to see it")}</span>}</td><td>{a.role === "TEACHER" ? L("Öğretmen", "Teacher") : L("Öğrenci", "Student")}</td>
                     <td className="text-xs">{a.courses.join(", ") || "—"}</td>
                     <td>{a.isActive ? <span className="font-semibold text-emerald-700">{L("Açık", "Active")}</span> : <span className="font-semibold text-slate-500">{L("Kapalı", "Off")}</span>}</td>
                     <td className="text-xs text-[color:var(--muted)]">{new Date(a.createdAt).toLocaleDateString(locale === "tr" ? "tr-TR" : "en-GB")}</td>
