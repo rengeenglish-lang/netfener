@@ -7,17 +7,20 @@ import { Download, X } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { t } from "@/lib/i18n";
 import { INSTALL_PAGE, promptInstall, useInstallState } from "@/components/pwa/install-store";
-import { INSTALL_BANNER_SNOOZE_DAYS, mayShowInstallBanner } from "@/lib/install-banner";
 
-const SNOOZE_KEY = "nf:install-banner-snooze";
-const SEEN_KEY = "nf:install-banner-seen";
+// Once per page load: closing it (or letting it slide away) hides it until the page is refreshed or
+// opened again, in case it was closed by mistake. Moving between pages inside the site keeps it closed.
+let shownThisLoad = false;
 const SHOW_AFTER_MS = 20_000;
 const RETRY_MS = 10_000;
+/** Closed on the last page load (maybe by mistake): after a refresh it drops down again quickly. */
+const CLOSED_KEY = "nf:install-banner-closed";
+const AGAIN_AFTER_MS = 3_000;
 const STAY_MS = 15_000;
 
 /**
- * "Netfener'i yükle" banner: drops down from the top 20 seconds into a visit (after any other pop-up), now and then.
- * At most once per visit; "Şimdi değil" keeps it away for a few days. Never shown in the installed
+ * "Netfener'i yükle" banner: drops down from the top 20 seconds after a page is opened (after any other
+ * pop-up), once per page load; closed, it comes back on the next refresh. Never shown in the installed
  * app, on the install page itself, or during an exam (it sits inside OutsideExamScreen).
  */
 export function InstallBanner() {
@@ -31,13 +34,7 @@ export function InstallBanner() {
   const eligible = state !== "hidden" && pathname !== INSTALL_PAGE;
   useEffect(() => {
     if (!eligible) return;
-    let allowed = false;
-    try {
-      allowed = mayShowInstallBanner(localStorage.getItem(SNOOZE_KEY), sessionStorage.getItem(SEEN_KEY));
-    } catch {
-      allowed = false;
-    }
-    if (!allowed) return;
+    if (shownThisLoad) return;
     let hide = 0;
     let show = 0;
     const tryShow = () => {
@@ -46,24 +43,26 @@ export function InstallBanner() {
         show = window.setTimeout(tryShow, RETRY_MS);
         return;
       }
-      try {
-        sessionStorage.setItem(SEEN_KEY, "1");
-      } catch {
-        /* private mode */
-      }
+      shownThisLoad = true;
       setOpen(true);
       hide = window.setTimeout(() => setOpen(false), STAY_MS);
     };
-    show = window.setTimeout(tryShow, SHOW_AFTER_MS);
+    let closedBefore = false;
+    try {
+      closedBefore = sessionStorage.getItem(CLOSED_KEY) === "1";
+    } catch {
+      /* private mode */
+    }
+    show = window.setTimeout(tryShow, closedBefore ? AGAIN_AFTER_MS : SHOW_AFTER_MS);
     return () => {
       window.clearTimeout(show);
       window.clearTimeout(hide);
     };
   }, [eligible]);
 
-  function snooze() {
+  function close() {
     try {
-      localStorage.setItem(SNOOZE_KEY, String(Date.now() + INSTALL_BANNER_SNOOZE_DAYS * 24 * 60 * 60 * 1000));
+      sessionStorage.setItem(CLOSED_KEY, "1");
     } catch {
       /* private mode */
     }
@@ -92,7 +91,7 @@ export function InstallBanner() {
           <p className="text-[color:var(--muted)]">{L("Tek dokunuşla aç, bildirimleri kaçırma.", "Open it in one tap and never miss a notification.")}</p>
         </div>
         <button type="button" onClick={install} className="primary-button !min-h-9 shrink-0 gap-1.5 !px-3 !py-1.5 text-sm"><Download size={16} aria-hidden="true" /> {L("Yükle", "Install")}</button>
-        <button type="button" onClick={snooze} className="ghost-button !min-h-9 shrink-0 !px-2" aria-label={L("Şimdi değil", "Not now")} title={L("Şimdi değil", "Not now")}><X size={18} aria-hidden="true" /></button>
+        <button type="button" onClick={close} className="ghost-button !min-h-9 shrink-0 !px-2" aria-label={L("Kapat", "Close")} title={L("Kapat", "Close")}><X size={18} aria-hidden="true" /></button>
       </div>
     </div>
   );
