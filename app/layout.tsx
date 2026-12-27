@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { InstallBanner } from "@/components/pwa/InstallBanner";
+import { AppNotifyPrompt } from "@/components/pwa/AppNotifyPrompt";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import "./interface.css";
@@ -65,6 +67,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <LiveChatWidget />
           <WhatsAppButton />
           <SpinWheelPopup />
+          <InstallBanner />
+          <AppNotifyPrompt />
         </OutsideExamScreen>
         <CookieBanner />
         </LocaleProvider>
