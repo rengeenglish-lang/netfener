@@ -468,6 +468,8 @@ model User {
   coachingProfile          CoachingProfile?
   studyPlanWeeks           StudyPlanWeek[]
   studyTasks               StudyTask[]
+  prescriptionsReceived    TeacherPrescription[]   @relation("PrescriptionStudent")
+  prescriptionsGiven       TeacherPrescription[]   @relation("PrescriptionTeacher")
   planProposals            PlanProposal[]
   vocabCards               VocabCard[]
   mistakeEntries           MistakeEntry[]
@@ -720,6 +722,7 @@ model LiveSession {
   cohortId              String?
   cohort                ProgrammeCohort?        @relation(fields: [cohortId], references: [id], onDelete: Restrict)
   activityCompletions   ActivityCompletion[]
+  prescriptions         TeacherPrescription[]
   course                Course                  @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@index([cohortId], map: "live_sessions_cohort_id_idx")
@@ -1779,13 +1782,57 @@ model StudyTask {
   startedAt       DateTime?
   postponedCount  Int             @default(0)
   editedByStudent Boolean         @default(false)
+  /// Set when the task comes from a teacher's plan (TeacherPrescription) instead of the auto planner.
+  prescriptionId  String?
   createdAt       DateTime        @default(now())
 
-  week StudyPlanWeek @relation(fields: [weekId], references: [id], onDelete: Cascade)
-  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  week         StudyPlanWeek        @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prescription TeacherPrescription? @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
 
   @@index([userId, date])
+  @@index([prescriptionId])
   @@map("study_tasks")
+}
+
+enum PrescriptionStatus {
+  /// Waiting: the student is still working on an earlier plan.
+  QUEUED
+  /// The student's current plan; its items are tasks in Koçluk.
+  ACTIVE
+  /// Every task ticked, or the student pressed "Planı tamamladım".
+  COMPLETED
+  CANCELLED
+}
+
+/**
+ * A study plan a teacher gives one student after a live or group lesson: Netfener content picked
+ * for the student's chosen exam. A student has at most one ACTIVE plan; a newer one waits (QUEUED)
+ * until the student completes the current one. Students who have had a teacher plan no longer get
+ * the automatic weekly Koçluk plan.
+ */
+model TeacherPrescription {
+  id            String             @id @default(cuid())
+  studentId     String
+  teacherId     String
+  liveSessionId String?
+  note          String?
+  /// [{ kind, title, detail?, href?, refType?, refId?, minutes }] in order.
+  items         Json
+  status        PrescriptionStatus @default(QUEUED)
+  activatedAt   DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime           @default(now())
+
+  student     User         @relation("PrescriptionStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  teacher     User         @relation("PrescriptionTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  liveSession LiveSession? @relation(fields: [liveSessionId], references: [id], onDelete: SetNull)
+  tasks       StudyTask[]
+
+  @@index([studentId, status])
+  @@index([teacherId, createdAt])
+  @@index([liveSessionId])
+  @@map("teacher_prescriptions")
 }
 
 /**

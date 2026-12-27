@@ -77,6 +77,7 @@ export function studentSections(examFamily: ExamFamily | null, locale: "tr" | "e
         { href: "/dashboard/live-sessions", label: "Canlı Derslerim", desc: "Canlı ders programın ve katılım bağlantıların.", icon: CalendarDays },
         { href: "/dashboard/kelime-motoru", label: "Kelime Motoru", desc: "Kelimeleri tekrar ederek kalıcı hale getir.", icon: Layers },
         { href: "/dashboard/kocluk", label: "Ücretsiz Koçluk", desc: "Sana özel çalışma planı ve haftalık takip.", icon: Compass },
+        { href: "/dashboard/ogretmen-plani", label: "Öğretmen planım", desc: "Öğretmeninin derslerden sonra verdiği çalışma planı.", icon: ClipboardList },
       ],
     },
     {
@@ -171,6 +172,7 @@ const ITEM_EN: Record<string, [string, string]> = {
   "/dashboard/live-sessions": ["My Live Lessons", "Your live lesson schedule and join links."],
   "/dashboard/kelime-motoru": ["Word Engine", "Make words stick by reviewing them."],
   "/dashboard/kocluk": ["Free Coaching", "A study plan made for you, with weekly check-ins."],
+  "/dashboard/ogretmen-plani": ["My teacher's plan", "The study plan your teacher gives you after lessons."],
   "/dashboard/testlerim": ["My Tests", "The mocks and tests you added."],
   "/dashboard/practice": ["Practice Bank", "Short question sets by topic."],
   "/dashboard/mock-exam": ["Mock Exam", "A full mock with the real exam time."],
