@@ -78,7 +78,8 @@ export function InstallBanner() {
   if (!eligible) return null;
   return (
     <div
-      role="dialog"
+      // A banner, not a dialog: it never blocks the page, and pop-ups that wait for open dialogs (the inactivity help) still show.
+      role="region"
       aria-label={L("Netfener'i yükle", "Install Netfener")}
       aria-hidden={!open}
       inert={!open}
