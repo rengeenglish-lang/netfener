@@ -375,6 +375,8 @@ model User {
   /// Accounts the Super Admin made that sign in with a code (BookR Class style). Only a keyed hash
   /// of the code is kept: an admin can give a new code, never read the old one.
   loginCodeHash      String?   @unique
+  /// The sign-in code, encrypted (AES-GCM, key from AUTH_SECRET) so the Super Admin can view it any time.
+  loginCodeSealed    String?
   /// Set on code accounts: the user cannot change their password, code or email; only an admin can.
   adminManaged       Boolean   @default(false)
   /// The teacher who created this account, if one did.

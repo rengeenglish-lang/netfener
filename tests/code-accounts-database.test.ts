@@ -36,7 +36,9 @@ test("a code account signs in with its code only; a new code or switching it off
   assert.equal(a.name, "Deniz Kod");
   const row = await db.user.findUniqueOrThrow({ where: { id: a.id }, include: { apCourseSeats: true } });
   assert.deepEqual([row.adminManaged, row.password, row.email.endsWith(`@${CODE_ACCOUNT_DOMAIN}`), row.apCourseSeats.length], [true, null, true, 1]);
-  assert.ok(row.loginCodeHash && !row.loginCodeHash.includes(normalizeLoginCode(a.code)), "the code itself is not stored");
+  assert.ok(row.loginCodeHash && !row.loginCodeHash.includes(normalizeLoginCode(a.code)), "the sign-in hash does not hold the code");
+  assert.ok(row.loginCodeSealed && !row.loginCodeSealed.includes(normalizeLoginCode(a.code)), "the viewable copy is encrypted");
+  assert.equal((await listCodeAccounts()).find((x) => x.id === a.id)?.code, a.code, "the Super Admin can view the code any time");
 
   assert.equal((await accountForLoginCode(a.code.toLowerCase().replace("-", " ")))?.id, a.id, "loose typing works");
   assert.equal(await accountForLoginCode("ZZZZ-ZZZZ"), null);
@@ -45,6 +47,7 @@ test("a code account signs in with its code only; a new code or switching it off
   assert.notEqual(b.code, a.code);
   assert.equal(await accountForLoginCode(a.code), null, "old code stops working");
   assert.equal((await accountForLoginCode(b.code))?.id, a.id);
+  assert.equal((await listCodeAccounts()).find((x) => x.id === a.id)?.code, b.code, "the list shows the new code");
 
   await setCodeAccountActive(a.id, false);
   assert.equal(await accountForLoginCode(b.code), null, "switched off");

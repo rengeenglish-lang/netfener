@@ -19,7 +19,7 @@ async function run(fn: () => Promise<CodeCard | void>): Promise<Result> {
   }
 }
 
-/** Super Admin only: a new account that signs in with a code; the code is returned once. */
+/** Super Admin only: a new account that signs in with a code. */
 export async function createCodeAccountAction(input: { name: string; role: CodeAccountRole } & CodeAccountStudies) {
   return run(async () => {
     const owner = await requireOwner();
