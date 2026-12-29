@@ -629,3 +629,28 @@
 .reviewSets a:hover { border-color: var(--border-strong); }
 .flipWordLong { font-size: clamp(1.2rem, 2.4vw, 1.5rem); line-height: 1.25; }
 .flipDefinition { margin-top: 4px; font-size: .875rem; line-height: 1.4; opacity: .85; }
+
+/* Reading texts: click a word to highlight it or add a note */
+.annotateHint { display:flex; align-items:center; gap:6px; margin-bottom:8px; font-size:.8125rem; color:var(--muted); }
+.annotWord { cursor:pointer; border-radius:4px; padding:0 1px; transition:background-color .15s ease, box-shadow .15s ease; }
+.annotWord:hover { background:color-mix(in srgb, var(--accent) 12%, transparent); }
+.annotWord:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.annotActive { box-shadow:0 0 0 2px var(--accent); }
+.annotNoted { text-decoration:underline dotted color-mix(in srgb, var(--accent) 80%, var(--foreground)); text-decoration-thickness:2px; text-underline-offset:3px; }
+.annotNoted::after { content:"✎"; font-size:.65em; vertical-align:super; margin-left:1px; color:var(--accent-strong); }
+.mark_yellow { background:color-mix(in srgb, #facc15 45%, transparent); }
+.mark_green { background:color-mix(in srgb, #4ade80 40%, transparent); }
+.mark_blue { background:color-mix(in srgb, #60a5fa 40%, transparent); }
+.mark_pink { background:color-mix(in srgb, #f472b6 38%, transparent); }
+.annotWord.mark_yellow:hover, .annotWord.mark_green:hover, .annotWord.mark_blue:hover, .annotWord.mark_pink:hover { filter:brightness(.95); }
+.annotPopover { position:absolute; z-index:30; width:min(300px, calc(100% - 16px)); padding:12px; border:1px solid var(--border); border-radius:14px; background:var(--surface); color:var(--foreground); box-shadow:0 12px 32px rgb(var(--shadow-rgb, 15 23 42) / .18); font-size:.9375rem; line-height:1.4; }
+.annotIcon { display:grid; place-items:center; width:28px; height:28px; border-radius:99px; color:var(--muted); }
+.annotIcon:hover { background:var(--accent-soft); }
+.annotSwatch { width:26px; height:26px; border-radius:99px; border:2px solid var(--border); }
+.annotSwatchOn { border-color:var(--foreground); box-shadow:0 0 0 2px var(--surface) inset; }
+.annotTextarea { width:100%; margin-top:4px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--foreground); font-size:.875rem; resize:vertical; }
+.annotTextarea:focus { outline:none; border-color:var(--accent); }
+.annotList { margin-top:16px; padding:12px 14px; border:1px solid var(--border); border-radius:14px; background:color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+.annotList summary { cursor:pointer; font-weight:700; font-size:.9375rem; }
+.annotList ul { margin-top:8px; display:grid; gap:6px; list-style:none; padding:0; }
+.annotChip { display:inline-block; padding:1px 8px; border-radius:99px; font-weight:700; font-size:.875rem; border:1px solid var(--border); }

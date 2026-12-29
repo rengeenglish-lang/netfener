@@ -8,10 +8,11 @@ import type { SelectedDailyLesson } from "@/lib/daily-practice/learning-types";
 import PracticeGuide from "./PracticeGuide";
 import { usePracticeLibrary } from "./PracticeLibraryProvider";
 import styles from "./daily-practice.module.css";
+import AnnotatedText from "./AnnotatedText";
 import { ListenButton, VoiceRateToggle } from "./speech";
 
-export default function StoryReader({ lesson, level, locale, complete, onComplete, nextHref }: {
-  lesson: SelectedDailyLesson; level: PracticeLevel; locale: string; complete: boolean; onComplete: () => void; nextHref: string;
+export default function StoryReader({ lesson, level, locale, userId, complete, onComplete, nextHref }: {
+  lesson: SelectedDailyLesson; level: PracticeLevel; locale: string; userId: string; complete: boolean; onComplete: () => void; nextHref: string;
 }) {
   const tr = locale === "tr";
   const [cover, setCover] = useState(false);
@@ -24,7 +25,7 @@ export default function StoryReader({ lesson, level, locale, complete, onComplet
         <h2 id="story-title" lang="en" className={styles.storyTitle}>{lesson.title}</h2>
         <div className="mb-4 flex flex-wrap items-center gap-2"><ListenButton text={[lesson.title, ...content.paragraphs]} locale={locale} label={tr ? "Hikâyeyi dinle" : "Listen to the story"} /><VoiceRateToggle locale={locale} /></div>
         <div className={styles.tip}><strong>{tr ? "Okuma stratejin" : "Your reading strategy"}</strong><p lang="en">{guides.reading.steps[0]}</p></div>
-        <div className={styles.storyText}>{content.paragraphs.map(paragraph => <p lang="en" key={paragraph}>{paragraph}</p>)}</div>
+        <AnnotatedText className={styles.storyText} paragraphs={content.paragraphs} locale={locale} storageKey={`netfener:practice:v1:${userId}:notes:story:${level}:${lesson.id}`} />
         <div className={styles.readingFooter}><button className={complete ? styles.completedButton : styles.secondary} onClick={onComplete} disabled={complete}><Check size={17} />{complete ? (tr ? "Hikâye tamamlandı" : "Story completed") : (tr ? "Okumayı tamamladım" : "I've finished reading")}</button><Link className={styles.primary} href={nextHref}>{tr ? "Teste geç" : "Take the story quiz"}</Link></div>
       </section>
       <aside className={styles.vocabulary} aria-labelledby="vocabulary-title">
