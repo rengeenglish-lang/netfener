@@ -26,6 +26,14 @@
     {
       "path": "/api/cron/transactional-email",
       "schedule": "40 * * * *"
+    },
+    {
+      "path": "/api/cron/cleanup",
+      "schedule": "50 * * * *"
+    },
+    {
+      "path": "/api/cron/encouragement",
+      "schedule": "10 16 * * *"
     }
   ]
 }

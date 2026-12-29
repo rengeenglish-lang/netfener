@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/roles";
 import { getAuthContext } from "@/server/auth/context";
 import { listPrintOrders } from "@/server/services/orders.service";
 import { isShippedProduct, parseShippingAddress } from "@/lib/shipping";
@@ -16,7 +17,7 @@ const cell = (value: string) => `"${value.replace(/"/g, '""')}"`;
 /** The print partner's work list: paid orders with something to print, as a spreadsheet. */
 export async function GET() {
   const user = await getAuthContext();
-  if (!user || (user.role !== "TEACHER" && user.role !== "ADMIN")) {
+  if (!user || (user.role !== "TEACHER" && !isAdmin(user.role))) {
     return Response.json({ error: "Yetkiniz yok." }, { status: 403 });
   }
 

@@ -1,20 +1,22 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { isApPath } from "@/lib/ap";
 import { setLocaleAction } from "@/app/actions/locale";
 import { LOCALES, type Locale } from "@/lib/i18n";
 import { useLocale } from "./LocaleProvider";
 
-/** TR | EN: switches the whole site's language and reloads the current page in it. */
+/** TR | EN: switches the language of this area (the AP track, or the rest of the site) and reloads the page in it. */
 export function LanguageSwitch({ className = "" }: { className?: string }) {
   const locale = useLocale();
   const router = useRouter();
+  const area = isApPath(usePathname() ?? "") ? "ap" : "site";
   const [pending, start] = useTransition();
   const choose = (next: Locale) => {
     if (next === locale || pending) return;
     start(async () => {
-      await setLocaleAction(next);
+      await setLocaleAction(next, area);
       router.refresh();
     });
   };

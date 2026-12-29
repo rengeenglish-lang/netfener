@@ -1,4 +1,5 @@
 import "server-only";
+import { isAdmin } from "@/lib/roles";
 import { quota, quotaProblem } from "@/server/services/plan-quotas.service";
 import { randomBytes } from "node:crypto";
 import { db } from "@/server/db";
@@ -187,7 +188,7 @@ export function recordingsOf(value: unknown): SpeakingRecording[] {
 export async function speakingRecordingUrl(id: string, index: number, viewer: { id: string; role: string }) {
   const submission = await db.ieltsSpeakingSubmission.findUnique({ where: { id }, select: { userId: true, recordings: true } });
   if (!submission) return null;
-  const staff = viewer.role === "TEACHER" || viewer.role === "ADMIN" || viewer.role === "SUPER_ADMIN";
+  const staff = viewer.role === "TEACHER" || isAdmin(viewer.role);
   if (!staff && submission.userId !== viewer.id) return null;
   const rec = recordingsOf(submission.recordings)[index];
   return rec ? presignDownload(BUCKET, rec.key, 60 * 30) : null;

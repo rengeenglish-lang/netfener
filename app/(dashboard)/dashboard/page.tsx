@@ -5,6 +5,7 @@ import { apStanding } from "@/server/services/ap.service";
 import { AP_HOME } from "@/lib/ap";
 import { db } from "@/server/db";
 import { listEnrollmentsForUser } from "@/server/services/learning.service";
+import { hasChosenExam } from "@/server/services/exam-interests.service";
 import { summarizeLearning } from "@/lib/learning-overview";
 import { LearningDashboard } from "@/components/dashboard/LearningDashboard";
 import { getSpeakingClubRooms, speakingLevel } from "@/server/services/speaking-club.service";
@@ -56,6 +57,8 @@ export default async function StudentDashboardPage() {
   const upcomingCount = courseSessions.length + groupBookings.length;
   const nextLesson = [...courseSessions, ...groupSessions].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())[0] ?? null;
 
+  // Same rule as the layout's banner: an exam counts as chosen once picked, set as a goal, or AP added.
+  const needsExam = user.role === "STUDENT" && !(await hasChosenExam(user));
   const resumeCourse = courses.find((c) => c.completed > 0 && c.nextLesson) ?? courses.find((c) => c.nextLesson) ?? null;
 
   return (
@@ -71,6 +74,7 @@ export default async function StudentDashboardPage() {
       nextLesson={nextLesson ? { title: nextLesson.title, startsAt: nextLesson.startsAt.toISOString() } : null}
       userId={user.id}
       speakingClub={speakingClub}
+      needsExam={needsExam}
     /></>
   );
 }

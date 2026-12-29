@@ -1,4 +1,5 @@
 "use server";
+import { isOwner } from "@/lib/roles";
 import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
@@ -14,7 +15,7 @@ export type SeoActionState = {
 };
 async function actorId() {
   const actor = await getAuthContext();
-  if (actor?.role !== "ADMIN")
+  if (!isOwner(actor?.role))
     throw new Error("SEO yönetimi için yönetici olarak giriş yapın.");
   return actor.id;
 }

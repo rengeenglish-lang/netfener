@@ -6,6 +6,7 @@ import { ensureWeekPlan, refreshProposals, syncTaskCompletion, todayKeyFor } fro
 import { syncMistakes } from "@/server/services/coaching/notebook.service";
 import { ensureReports } from "@/server/services/coaching/reports.service";
 import { runFollowUps } from "@/server/services/coaching/followups.service";
+import { settlePrescriptions } from "@/server/services/coaching/prescriptions.service";
 
 type User = { id: string; role: string };
 
@@ -29,6 +30,7 @@ export async function refreshCoaching(user: User, now = new Date()): Promise<Coa
   await db.coachingProfile.update({ where: { id: profile.id }, data: { lastSyncedAt: now } });
   await ensureWeekPlan(profile, user, weekStartOf(todayKey), todayKey);
   await syncTaskCompletion(profile, todayKey);
+  await settlePrescriptions(user.id, now);
   await ensureReports(profile, todayKey);
   await refreshProposals(profile, todayKey);
   return profile;

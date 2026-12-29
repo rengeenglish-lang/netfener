@@ -1,5 +1,7 @@
 "use client";
 import { useActionState } from "react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { t } from "@/lib/i18n";
 import { type AutomationActionState, automationAction } from "@/app/actions/admin-seo-automation";
 const initial: AutomationActionState = { ok: false, message: "" };
 
@@ -8,19 +10,23 @@ function Msg({ s }: { s: AutomationActionState }) {
 }
 /** Header control. Always visible so an emergency stop is one click from any SEO page. */
 export function EmergencyStopButton({ stopped, revision }: { stopped: boolean; revision: number }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, action, pending] = useActionState(automationAction, initial);
   return (
     <form action={action} className="space-y-2">
       <input type="hidden" name="mode" value={stopped ? "resume" : "stop"} />
       <input type="hidden" name="revision" value={revision} />
       <button disabled={pending} className={stopped ? "primary-button" : "ghost-button border border-[color:var(--danger)] text-[color:var(--danger)]"}>
-        {pending ? "İşleniyor…" : stopped ? "Otomasyonu devam ettir" : "Acil durdur"}
+        {pending ? L("İşleniyor…", "Working…") : stopped ? L("Otomasyonu devam ettir", "Resume automation") : L("Acil durdur", "Emergency stop")}
       </button>
       <Msg s={state} />
     </form>
   );
 }
 export function AutoSyncToggle({ enabled, revision, disabled }: { enabled: boolean; revision: number; disabled: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, action, pending] = useActionState(automationAction, initial);
   return (
     <form action={action} className="space-y-2">
@@ -28,7 +34,7 @@ export function AutoSyncToggle({ enabled, revision, disabled }: { enabled: boole
       <input type="hidden" name="revision" value={revision} />
       <input type="hidden" name="enabled" value={String(!enabled)} />
       <button disabled={pending || disabled} className="ghost-button border border-[color:var(--border)]">
-        {pending ? "İşleniyor…" : enabled ? "Otomatik veri eşitlemeyi kapat" : "Otomatik veri eşitlemeyi aç"}
+        {pending ? L("İşleniyor…", "Working…") : enabled ? L("Otomatik veri eşitlemeyi kapat", "Turn off automatic data sync") : L("Otomatik veri eşitlemeyi aç", "Turn on automatic data sync")}
       </button>
       <Msg s={state} />
     </form>
@@ -48,6 +54,7 @@ export function JobButton({ jobId, mode, label }: { jobId: string; mode: "retry"
 }
 
 function Toggle({ mode, enabled, revision, disabled, on, off }: { mode: string; enabled: boolean; revision: number; disabled: boolean; on: string; off: string }) {
+  const locale = useLocale();
   const [state, action, pending] = useActionState(automationAction, initial);
   return (
     <form action={action} className="space-y-2">
@@ -55,32 +62,38 @@ function Toggle({ mode, enabled, revision, disabled, on, off }: { mode: string; 
       <input type="hidden" name="revision" value={revision} />
       <input type="hidden" name="enabled" value={String(!enabled)} />
       <button disabled={pending || disabled} className="ghost-button border border-[color:var(--border)]">
-        {pending ? "İşleniyor…" : enabled ? off : on}
+        {pending ? t(locale, "İşleniyor…", "Working…") : enabled ? off : on}
       </button>
       <Msg s={state} />
     </form>
   );
 }
-export const AutoGenerateToggle = (p: { enabled: boolean; revision: number; disabled: boolean }) => (
-  <Toggle {...p} mode="autogenerate" on="Otomatik makale üretimini aç" off="Otomatik makale üretimini kapat" />
-);
-export const AutoPublishToggle = (p: { enabled: boolean; revision: number; disabled: boolean }) => (
-  <Toggle {...p} mode="autopublish" on="Puanı geçen yazıları otomatik yayınla" off="Otomatik yayını kapat" />
-);
+export function AutoGenerateToggle(p: { enabled: boolean; revision: number; disabled: boolean }) {
+  const locale = useLocale();
+  return <Toggle {...p} mode="autogenerate" on={t(locale, "Otomatik makale üretimini aç", "Turn on automatic article writing")} off={t(locale, "Otomatik makale üretimini kapat", "Turn off automatic article writing")} />;
+}
+export function AutoPublishToggle(p: { enabled: boolean; revision: number; disabled: boolean }) {
+  const locale = useLocale();
+  return <Toggle {...p} mode="autopublish" on={t(locale, "Puanı geçen yazıları otomatik yayınla", "Auto-publish posts that pass the score")} off={t(locale, "Otomatik yayını kapat", "Turn off auto-publishing")} />;
+}
 export function RunNowButton({ disabled }: { disabled: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, action, pending] = useActionState(automationAction, initial);
   return (
     <form action={action} className="space-y-2">
       <input type="hidden" name="mode" value="runnow" />
       <input type="hidden" name="revision" value="0" />
       <button disabled={pending || disabled} className="primary-button">
-        {pending ? "Çalışıyor… (yaklaşık 1 dakika sürebilir)" : "Şimdi bir iş çalıştır"}
+        {pending ? L("Çalışıyor… (yaklaşık 1 dakika sürebilir)", "Running… (may take about a minute)") : L("Şimdi bir iş çalıştır", "Run a job now")}
       </button>
       <Msg s={state} />
     </form>
   );
 }
 export function QueueGenerationButton({ keywordId }: { keywordId: string }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, action, pending] = useActionState(automationAction, initial);
   return (
     <form action={action} className="space-y-1">
@@ -88,7 +101,7 @@ export function QueueGenerationButton({ keywordId }: { keywordId: string }) {
       <input type="hidden" name="keywordId" value={keywordId} />
       <input type="hidden" name="revision" value="0" />
       <button disabled={pending} className="ghost-button border border-[color:var(--border)]">
-        {pending ? "Sıraya alınıyor…" : "Claude ile yazdır (sıraya al)"}
+        {pending ? L("Sıraya alınıyor…", "Queuing…") : L("Claude ile yazdır (sıraya al)", "Write with Claude (queue)")}
       </button>
       <Msg s={state} />
     </form>

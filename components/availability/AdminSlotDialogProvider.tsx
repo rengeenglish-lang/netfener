@@ -1,9 +1,11 @@
 "use client";
 import { createContext, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { STATUS_LABELS, localDate, type AvailabilityStatus } from "@/lib/availability";
+import { STATUS_LABELS, STATUS_LABELS_EN, localDate, type AvailabilityStatus } from "@/lib/availability";
 import { AdminSlotForm, type SlotFormValues } from "./AdminSlotForm";
 import { AdminSlotActions } from "./AdminSlotActions";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export type SlotDetailData = {
   formValues: SlotFormValues;
@@ -34,6 +36,8 @@ export function AdminSlotDialogProvider({
   teachers: { id: string; name: string }[];
   children: React.ReactNode;
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [openSlotId, setOpenSlotId] = useState<string | null>(null);
 
@@ -52,7 +56,7 @@ export function AdminSlotDialogProvider({
       {children}
       <dialog
         ref={dialogRef}
-        aria-label="Ders yönetimi"
+        aria-label={L("Ders yönetimi", "Manage lesson")}
         onClose={() => setOpenSlotId(null)}
         onClick={(e) => {
           if (e.target === e.currentTarget) dialogRef.current?.close();
@@ -62,11 +66,11 @@ export function AdminSlotDialogProvider({
         {detail && openSlotId ? (
           <div className="p-5 sm:p-7">
             <div className="mb-5 flex items-start justify-between gap-4">
-              <h2 className="page-title !text-xl">Ders yönetimi</h2>
+              <h2 className="page-title !text-xl">{L("Ders yönetimi", "Manage lesson")}</h2>
               <button
                 type="button"
                 onClick={() => dialogRef.current?.close()}
-                aria-label="Kapat"
+                aria-label={L("Kapat", "Close")}
                 className="grid size-10 shrink-0 place-items-center rounded-xl text-slate-500 hover:bg-slate-100"
               >
                 <X size={20} />
@@ -74,26 +78,24 @@ export function AdminSlotDialogProvider({
             </div>
             <div className="mb-6 rounded-xl bg-blue-50 p-5">
               <p className="font-bold">
-                {STATUS_LABELS[detail.status]} · {detail.actual} gerçek öğrenci
+                {locale === "en" ? STATUS_LABELS_EN[detail.status] : STATUS_LABELS[detail.status]} · {L(`${detail.actual} gerçek öğrenci`, `${detail.actual} real students`)}
               </p>
               <p className="mt-2">
-                Kayıt {detail.enrollmentOpen ? "açık" : "kapalı"}
-                {detail.cancelled ? " · DERS İPTAL EDİLDİ" : ""}
+                {detail.enrollmentOpen ? L("Kayıt açık", "Enrolment open") : L("Kayıt kapalı", "Enrolment closed")}
+                {detail.cancelled ? L(" · DERS İPTAL EDİLDİ", " · LESSON CANCELLED") : ""}
               </p>
               {detail.seriesInfo && (
                 <p className="mt-2 text-sm">
-                  Haftalık seri: {detail.seriesInfo.sessionCount} ders · Son tarih{" "}
-                  {localDate(new Date(detail.seriesInfo.repeatUntil))}. Tek ders veya bu dersten sonrasını
-                  düzenleyebilirsiniz.
+                  {L(`Haftalık seri: ${detail.seriesInfo.sessionCount} ders · Son tarih ${localDate(new Date(detail.seriesInfo.repeatUntil))}. Tek ders veya bu dersten sonrasını düzenleyebilirsiniz.`, `Weekly series: ${detail.seriesInfo.sessionCount} lessons · Last date ${localDate(new Date(detail.seriesInfo.repeatUntil))}. You can edit one lesson or this one and those after it.`)}
                 </p>
               )}
             </div>
             <AdminSlotForm key={detail.updatedAt} actual={detail.actual} courses={courses} teachers={teachers} slot={detail.formValues} />
             <AdminSlotActions id={openSlotId} />
             <section className="mt-8">
-              <h3 className="text-xl font-bold">Gerçek öğrenci kayıtları</h3>
+              <h3 className="text-xl font-bold">{L("Gerçek öğrenci kayıtları", "Real student enrolments")}</h3>
               {!detail.bookings.length ? (
-                <p className="mt-3">Henüz gerçek öğrenci kaydı yok. Demo doluluğu bu listede görünmez.</p>
+                <p className="mt-3">{L("Henüz gerçek öğrenci kaydı yok. Demo doluluğu bu listede görünmez.", "No real student enrolments yet. Demo fill-up doesn’t show in this list.")}</p>
               ) : (
                 <ul className="mt-4 divide-y rounded-xl border bg-white">
                   {detail.bookings.map((b) => (
@@ -101,7 +103,7 @@ export function AdminSlotDialogProvider({
                       <strong>{b.studentName}</strong>
                       <p className="break-all text-sm text-slate-600">{b.studentEmail}</p>
                       <p className="text-sm">
-                        {b.status === "ACTIVE" ? "Aktif" : "İptal"} · {localDate(new Date(b.enrolledAt))}
+                        {b.status === "ACTIVE" ? L("Aktif", "Active") : L("İptal", "Cancelled")} · {localDate(new Date(b.enrolledAt))}
                       </p>
                     </li>
                   ))}

@@ -4,7 +4,9 @@ import {
   saveSlotAction,
   type AvailabilityFormState,
 } from "@/app/actions/group-availability";
-import { DEFAULT_CAPACITY, occupancyStatus, STATUS_LABELS } from "@/lib/availability";
+import { DEFAULT_CAPACITY, occupancyStatus, STATUS_LABELS, STATUS_LABELS_EN } from "@/lib/availability";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 export type SlotFormValues = {
   id?: string;
   title: string;
@@ -30,6 +32,8 @@ export function AdminSlotForm({
   teachers: { id: string; name: string }[];
   actual?: number;
 }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [state, action, pending] = useActionState(
     saveSlotAction.bind(null, slot.id),
     {} as AvailabilityFormState,
@@ -43,7 +47,7 @@ export function AdminSlotForm({
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="label">
-          Ders başlığı
+          {L("Ders başlığı", "Lesson title")}
           <input
             name="title"
             required
@@ -53,7 +57,7 @@ export function AdminSlotForm({
           />
         </label>
         <label className="label">
-          Ders paketi
+          {L("Ders paketi", "Lesson package")}
           <select
             name="courseId"
             defaultValue={slot.courseId}
@@ -70,7 +74,7 @@ export function AdminSlotForm({
           </select>
         </label>
         <label className="label">
-          Tarih
+          {L("Tarih", "Date")}
           <input
             name="date"
             type="date"
@@ -80,7 +84,7 @@ export function AdminSlotForm({
           />
         </label>
         <label className="label">
-          Başlangıç saati (Türkiye)
+          {L("Başlangıç saati (Türkiye)", "Start time (Turkey)")}
           <input
             name="time"
             type="time"
@@ -90,7 +94,7 @@ export function AdminSlotForm({
           />
         </label>
         <label className="label">
-          Süre (dakika)
+          {L("Süre (dakika)", "Length (minutes)")}
           <input
             name="duration"
             type="number"
@@ -102,7 +106,7 @@ export function AdminSlotForm({
           />
         </label>
         <label className="label">
-          Maksimum öğrenci
+          {L("Maksimum öğrenci", "Maximum students")}
           <input
             name="capacity"
             type="number"
@@ -115,13 +119,13 @@ export function AdminSlotForm({
           />
         </label>
         <label className="label">
-          Eğitmen
+          {L("Eğitmen", "Teacher")}
           <select
             name="instructorId"
             defaultValue={slot.instructorId || ""}
             className="auth-input"
           >
-            <option value="">Henüz atanmadı</option>
+            <option value="">{L("Henüz atanmadı", "Not assigned yet")}</option>
             {teachers.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
@@ -136,12 +140,12 @@ export function AdminSlotForm({
           type="checkbox"
           defaultChecked={slot.enrollmentOpen}
         />{" "}
-        Kayıt açık (doluluk otomatik hesaplanır)
+        {L("Kayıt açık (doluluk otomatik hesaplanır)", "Enrolment open (fill-up is worked out automatically)")}
       </label>
       <p className="text-sm text-slate-600">
-        Doluluk her zaman gerçek kayıtlardan hesaplanır:{" "}
+        {L("Doluluk her zaman gerçek kayıtlardan hesaplanır:", "Fill-up is always worked out from real enrolments:")}{" "}
         <strong>
-          {STATUS_LABELS[occupancyStatus(actual, Math.max(1, capacity))]} · {actual} / {capacity}
+          {(locale === "en" ? STATUS_LABELS_EN : STATUS_LABELS)[occupancyStatus(actual, Math.max(1, capacity))]} · {actual} / {capacity}
         </strong>
       </p>
       {!slot.id && (
@@ -152,11 +156,11 @@ export function AdminSlotForm({
               checked={repeat}
               onChange={(e) => setRepeat(e.target.checked)}
             />{" "}
-            Her hafta aynı gün ve saatte tekrarla
+            {L("Her hafta aynı gün ve saatte tekrarla", "Repeat every week on the same day and time")}
           </label>
           {repeat ? (
             <label className="label">
-              Toplam hafta (ilk ders dahil)
+              {L("Toplam hafta (ilk ders dahil)", "Total weeks (first lesson included)")}
               <input
                 name="repeatWeeks"
                 className="auth-input"
@@ -171,22 +175,21 @@ export function AdminSlotForm({
             <input type="hidden" name="repeatWeeks" value={1} />
           )}
           <p className="text-sm text-slate-500">
-            Seçilen haftaların dersleri otomatik oluşturulur. Her ders ayrı
-            düzenlenebilir.
+            {L("Seçilen haftaların dersleri otomatik oluşturulur. Her ders ayrı düzenlenebilir.", "Lessons for the chosen weeks are created automatically. Each one can be edited on its own.")}
           </p>
         </fieldset>
       )}
       {slot.recurringSeriesId && (
         <label className="label">
-          Değişiklik kapsamı
+          {L("Değişiklik kapsamı", "Apply changes to")}
           <select name="scope" className="auth-input">
-            <option value="single">Yalnızca bu ders</option>
-            <option value="future">Bu ders ve serideki sonraki dersler</option>
+            <option value="single">{L("Yalnızca bu ders", "This lesson only")}</option>
+            <option value="future">{L("Bu ders ve serideki sonraki dersler", "This lesson and the later ones in the series")}</option>
           </select>
         </label>
       )}
       <label className="label">
-        Canlı ders bağlantısı (boş bırakırsanız her derse otomatik ayrı bir Jitsi odası açılır; Zoom/Meet bağlantısı da yapıştırabilirsiniz)
+        {L("Canlı ders bağlantısı (boş bırakırsanız her derse otomatik ayrı bir Jitsi odası açılır; Zoom/Meet bağlantısı da yapıştırabilirsiniz)", "Live lesson link (leave empty and each lesson gets its own Jitsi room automatically; you can also paste a Zoom/Meet link)")}
         <input
           name="meetingUrl"
           type="url"
@@ -196,7 +199,7 @@ export function AdminSlotForm({
         />
       </label>
       <label className="label">
-        Yönetici notları
+        {L("Yönetici notları", "Admin notes")}
         <textarea
           name="adminNotes"
           maxLength={4000}
@@ -217,10 +220,10 @@ export function AdminSlotForm({
       )}
       <button disabled={pending} className="primary-button">
         {pending
-          ? "Kaydediliyor…"
+          ? L("Kaydediliyor…", "Saving…")
           : slot.id
-            ? "Değişiklikleri kaydet"
-            : "Ders oluştur"}
+            ? L("Değişiklikleri kaydet", "Save changes")
+            : L("Ders oluştur", "Create lesson")}
       </button>
     </form>
   );

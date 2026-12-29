@@ -3,7 +3,8 @@ import { AP_HOME } from "@/lib/ap";
 import { cache } from "react";
 import { db } from "@/server/db";
 import { KIDS_HOME } from "@/lib/kids";
-import { CHOOSE_PLAN_HREF, hasChosenPlan } from "@/server/services/plan-choice.service";
+import { isKidsOnlyAccount } from "@/server/services/kids-account.service";
+import { chooseFreePlan, hasChosenPlan } from "@/server/services/plan-choice.service";
 import { EXAM_META } from "@/lib/exam-types";
 import { EXAM_LANDING_CONTENT } from "@/lib/exam-landing";
 import { examFamilyForCode } from "@/lib/diagnostics/exam-family";
@@ -67,21 +68,24 @@ export async function countExamPractice(exam: SubsiteExam) {
 /** Where a student lands after signing in: their active exam's subsite, or the dashboard to pick one. */
 /** Staff land in the admin panel; teachers who teach AP exams go straight to their AP area. */
 export async function staffLandingPath(user: { id: string; role: string }) {
+  // Level 3 admins run the AP section only: their home is the AP admin dashboard.
+  if (user.role === "AP_ADMIN") return "/admin/ap";
   if (user.role === "TEACHER" && (await db.userApExam.findFirst({ where: { userId: user.id }, select: { userId: true } }))) return "/admin/ap";
   return "/admin";
 }
 
 export async function studentLandingPath(userId: string) {
-  // A new member picks a plan first (the Ücretsiz plan, or a paid one).
+  // Everyone is on the free plan; only AP-track students start outside Netfener.
   const viewer = await db.user.findUnique({ where: { id: userId }, select: { id: true, role: true, familyOwnerId: true, planChosenAt: true } });
   // A teacher applicant waiting for approval sees the application's status first.
   if (await db.teacherApplication.findFirst({ where: { userId, status: "PENDING" }, select: { userId: true } })) return "/dashboard/ogretmen-basvurusu";
   if (viewer && !(await hasChosenPlan(viewer))) {
     // The AP track needs no Netfener plan: AP-only students go straight to their AP mocks.
-    return (await db.userApExam.findFirst({ where: { userId }, select: { userId: true } })) ? AP_HOME : CHOOSE_PLAN_HREF;
+    if (await db.userApExam.findFirst({ where: { userId }, select: { userId: true } })) return AP_HOME;
+    await chooseFreePlan(userId);
   }
-  // Students following an ESOL (Cambridge English) level go straight to Çocuk Alanı.
-  if (await db.savedTest.findFirst({ where: { userId, ref: { startsWith: "cambridge:" } }, select: { id: true } })) return KIDS_HOME;
+  // Kids accounts (only Cambridge English materials) always go to Çocuk Alanı; with anything else too, the main dashboard.
+  if (viewer && (await isKidsOnlyAccount(viewer))) return KIDS_HOME;
   const goal = await db.examGoal.findFirst({ where: { userId, isActive: true }, orderBy: { createdAt: "desc" }, select: { examType: { select: { slug: true, active: true } } } });
   return goal?.examType.active ? subsiteHref(goal.examType.slug) : "/dashboard";
 }

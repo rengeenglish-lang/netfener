@@ -49,10 +49,12 @@ export type StudentSection = {
 
 export const NOTIFICATIONS_HREF = "/dashboard/notifications";
 
-export const STUDENT_HOME = { href: "/dashboard", label: "Ana sayfa", desc: "Planın ve günün özeti", icon: Home };
+export const STUDENT_HOME = { href: "/dashboard", label: "Ana sayfa", desc: "Günün özeti ve sıradaki adım", icon: Home };
 export const STUDENT_HELP = { href: "/yardim", label: "Yardım al", icon: HelpCircle };
 /** İngilizce pratik has its own place in the main menu, right under the learning sections. */
 export const STUDENT_PRACTICE = { href: "/ingilizce-pratik", label: "İngilizce pratik", desc: "Hikâye, dil bilgisi, kelime, konuşma", icon: Mic };
+/** Kelime Motoru sits in the main menu right under İngilizce pratik. */
+export const STUDENT_WORD_ENGINE = { href: "/dashboard/kelime-motoru", label: "Kelime Motoru", desc: "Kelimeleri tekrar ederek kalıcı hale getir", icon: Layers };
 
 /**
  * The student menu: four plain-language sections (home, learn, practise, progress) plus tools and
@@ -75,6 +77,7 @@ export function studentSections(examFamily: ExamFamily | null, locale: "tr" | "e
         { href: "/dashboard/live-sessions", label: "Canlı Derslerim", desc: "Canlı ders programın ve katılım bağlantıların.", icon: CalendarDays },
         { href: "/dashboard/kelime-motoru", label: "Kelime Motoru", desc: "Kelimeleri tekrar ederek kalıcı hale getir.", icon: Layers },
         { href: "/dashboard/kocluk", label: "Ücretsiz Koçluk", desc: "Sana özel çalışma planı ve haftalık takip.", icon: Compass },
+        { href: "/dashboard/ogretmen-plani", label: "Öğretmen planım", desc: "Öğretmeninin derslerden sonra verdiği çalışma planı.", icon: ClipboardList },
       ],
     },
     {
@@ -169,6 +172,7 @@ const ITEM_EN: Record<string, [string, string]> = {
   "/dashboard/live-sessions": ["My Live Lessons", "Your live lesson schedule and join links."],
   "/dashboard/kelime-motoru": ["Word Engine", "Make words stick by reviewing them."],
   "/dashboard/kocluk": ["Free Coaching", "A study plan made for you, with weekly check-ins."],
+  "/dashboard/ogretmen-plani": ["My teacher's plan", "The study plan your teacher gives you after lessons."],
   "/dashboard/testlerim": ["My Tests", "The mocks and tests you added."],
   "/dashboard/practice": ["Practice Bank", "Short question sets by topic."],
   "/dashboard/mock-exam": ["Mock Exam", "A full mock with the real exam time."],
@@ -215,10 +219,13 @@ function sectionEn(s: StudentSection): StudentSection {
 }
 
 export function studentHome(locale: "tr" | "en") {
-  return locale === "en" ? { ...STUDENT_HOME, label: "Home", desc: "Your plan and today at a glance" } : STUDENT_HOME;
+  return locale === "en" ? { ...STUDENT_HOME, label: "Home", desc: "Today at a glance and your next step" } : STUDENT_HOME;
 }
 export function studentPractice(locale: "tr" | "en") {
   return locale === "en" ? { ...STUDENT_PRACTICE, label: "English practice", desc: "Stories, grammar, vocabulary, speaking" } : STUDENT_PRACTICE;
+}
+export function studentWordEngine(locale: "tr" | "en") {
+  return locale === "en" ? { ...STUDENT_WORD_ENGINE, label: "Word Engine", desc: "Make words stick by reviewing them" } : STUDENT_WORD_ENGINE;
 }
 export function studentHelp(locale: "tr" | "en") {
   return locale === "en" ? { ...STUDENT_HELP, label: "Get help" } : STUDENT_HELP;

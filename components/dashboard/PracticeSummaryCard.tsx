@@ -29,7 +29,7 @@ export async function PracticeSummaryCard({ userId }: { userId: string }) {
           )}
         </div>
       </div>
-      <Link className="primary-button" href="/ingilizce-pratik">{started ? L("Pratiğe devam et", "Continue practising") : L("Pratiğe başla", "Start practising")}</Link>
+      <Link className="secondary-button" href="/ingilizce-pratik">{started ? L("Pratiğe devam et", "Continue practising") : L("Pratiğe başla", "Start practising")}</Link>
     </section>
   );
 }

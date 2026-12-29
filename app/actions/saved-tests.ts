@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { KIDS_HOME, isCambridgeRef } from "@/lib/kids";
 import { getAuthContext } from "@/server/auth/context";
-import { CHOOSE_PLAN_HREF, hasChosenPlan } from "@/server/services/plan-choice.service";
+import { joinFreePlan } from "@/server/services/plan-choice.service";
 import { removeSavedTest, saveTest } from "@/server/services/saved-tests.service";
 import { redeemFreePass } from "@/server/services/coupons.service";
 import { isSavedTestRef } from "@/lib/saved-tests";
@@ -20,7 +20,7 @@ export async function setSavedTestAction(ref: string, saved: boolean): Promise<S
   const user = await getAuthContext();
   if (!user) return { ok: false, signIn: true, message: await localizeMessage("Test eklemek için giriş yap.")};
   if (!isSavedTestRef(ref)) return { ok: false, message: await localizeMessage("Test bulunamadı.")};
-  if (saved && !(await hasChosenPlan(user))) return { ok: false, choosePlan: CHOOSE_PLAN_HREF, message: await localizeMessage("Test eklemek için önce bir plan seç.")};
+  if (saved) await joinFreePlan(user);
   const level = esolLevelOfRef(ref);
   if (saved && level) {
     // Without an Gold an account follows one ESOL level (the ESOL page offers the next level instead).

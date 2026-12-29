@@ -103,3 +103,51 @@ test("a CSV alone gives the mock its sections", async () => {
   assert.deepEqual(questionsFromCsv(CSV_TEMPLATE, 2).errors, []);
   assert.equal(titleFromFileName("unit-3_practice.csv"), "unit 3 practice");
 });
+
+test("results summary and filters", async () => {
+  const { resultStats, apResultsQuery, apDayBound } = await import("@/lib/ap");
+  assert.deepEqual(resultStats([80, 60, null, 70]), { count: 3, average: 70, high: 80, low: 60 });
+  assert.deepEqual(resultStats([]), { count: 0, average: null, high: null, low: null });
+  assert.equal(apDayBound("2026-12-01")?.toISOString(), "2026-11-30T21:00:00.000Z");
+  assert.equal(apDayBound("not-a-date"), undefined);
+  assert.deepEqual(apResultsQuery({ mock: "", subject: "s1" }), { mockId: undefined, subjectId: "s1", from: undefined, to: undefined });
+});
+
+test("LaTeX formulas are kept whole: typeset, highlighted as one piece and read aloud in words", async () => {
+  const { parseRich, plainText, richRuns, spokenText } = await import("@/lib/ap");
+  const src = String.raw`If $f(x) = \frac{x-4}{\sqrt{x}-2}$, then $\lim_{x \to 4} f(x)$ is? It costs $5 and $10. $$x^2$$ \(a\) \[b\] \`$y$\``;
+  const segs = parseRich(src);
+  assert.deepEqual(segs.filter((s) => s.math), [
+    { text: String.raw`f(x) = \frac{x-4}{\sqrt{x}-2}`, math: true },
+    { text: String.raw`\lim_{x \to 4} f(x)`, math: true },
+    { text: "x^2", math: true, display: true },
+    { text: "a", math: true },
+    { text: "b", math: true, display: true },
+  ]);
+  // Prices stay plain text; a subscript inside a formula is not turned into <sub>.
+  assert.ok(plainText(src).includes("It costs $5 and $10."));
+  assert.ok(!segs.some((s) => s.sub));
+  // A highlight touching a formula covers the whole formula, never half of it.
+  const runs = richRuns(parseRich("ab $xyz$ cd"), [{ start: 4, end: 7 }]);
+  assert.deepEqual(runs.map((r) => [r.text, r.highlight]), [["ab ", null], ["xyz", 0], [" ", 0], ["cd", null]]);
+  assert.equal(spokenText(String.raw`Find $\lim_{x \to 4} \frac{x^2-16}{x-4}$.`), "Find the limit as x approaches 4 of (x squared -16) over (x-4) .");
+});
+
+test("tables: | rows | become a table (header from a |---| line), counted whole for highlights", async () => {
+  const { parseRich, plainText, spokenText } = await import("@/lib/ap");
+  const src = "The table gives values of f.\n| $x$ | $f(x)$ |\n|---|---|\n| 0.9 | 6.80 |\n| 1.1 | 7.20 |\nWhich is true?";
+  const segs = parseRich(src);
+  const table = segs.find((s) => s.table)!;
+  assert.deepEqual(table.table, { head: ["$x$", "$f(x)$"], rows: [["0.9", "6.80"], ["1.1", "7.20"]] });
+  assert.equal(segs[0].text, "The table gives values of f.\n");
+  assert.equal(segs.at(-1)!.text, "Which is true?");
+  assert.ok(plainText(src).includes("0.9, 6.80"));
+  assert.ok(spokenText(src).includes("x, f(x). 0.9, 6.80. 1.1, 7.20"));
+  // A single |x| line or an absolute value is not a table.
+  assert.ok(!parseRich("Find $|x-2|$ when\n|x| < 3").some((s) => s.table));
+});
+
+test("tables typed in the editor (Windows line ends) still become tables", async () => {
+  const { parseRich } = await import("@/lib/ap");
+  assert.ok(parseRich("Values:\r\n| x | f(x) |\r\n|---|---|\r\n| 1 | 2 |").some((s) => s.table));
+});

@@ -11,7 +11,6 @@ import {
   ShoppingBag,
   Calculator,
   HelpCircle,
-  LogOut,
   Menu,
   X,
   Settings,
@@ -53,13 +52,15 @@ import {
   Languages,
   Wallet,
   GraduationCap,
-} from "lucide-react";
-import { signOutAction } from "@/app/actions/sign-out";
+ExternalLink, KeyRound, Upload, LayoutGrid } from "lucide-react";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
-import { Logo } from "@/components/brand/Logo";
+import { useAdminView } from "@/components/admin/admin-view";
+import { AdminViewSwitch } from "@/components/admin/AdminViewSwitch";
+import { LogoMark } from "@/components/brand/Logo";
 import { StudentSidebar, type StudentSidebarInfo } from "@/components/dashboard/StudentSidebar";
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { SuggestionButton } from "@/components/SuggestionButton";
 
 const defaultStudentInfo = (en: boolean): StudentSidebarInfo => ({
   firstName: null,
@@ -67,22 +68,34 @@ const defaultStudentInfo = (en: boolean): StudentSidebarInfo => ({
   steps: [],
 });
 
-type Role = "STUDENT" | "TEACHER" | "ADMIN" | "SUPER_ADMIN";
+type Role = "STUDENT" | "TEACHER" | "ADMIN" | "SUPER_ADMIN" | "AP_ADMIN";
 
-const NOTIFICATIONS_HREF = "/dashboard/notifications";
+export const NOTIFICATIONS_HREF = "/dashboard/notifications";
 /** Admin pages grouped by job; `adminOnly` pages are hidden from teachers. */
 /** English labels for the staff menu, keyed by group label and by link. */
-const STAFF_EN: Record<string, string> = {
+export const STAFF_EN: Record<string, string> = {
+  "AP DENEMELERİ": "AP MOCKS",
+  "/admin/ap": "AP mocks", "/admin/ap/kurslar": "My AP courses", "/admin/ap/okul-listesi": "Class from a school list",
+  "/ap": "Add AP exams",
+  "/admin/ap/ogrenciler": "AP students",
+  "/admin/ap/degerlendirme": "AP marking queue",
+  "/admin/ap/sonuclar": "AP results",
+  "/admin/ap/materyaller": "AP materials",
+  "/admin/ap/accommodations": "AP accommodations",
+  "/admin/ap/ogretmenler": "AP teachers",
+  "/admin/ap/duyuru": "AP notices",
+  "/admin/yoneticiler": "Admins", "/admin/kod-hesaplari": "Code accounts",
+  "/admin/oneriler": "Suggestion box", "GELEN KUTUSU": "INBOX", "DEĞERLENDİRME": "MARKING",
   GENEL: "GENERAL", "ÖĞRENCİLER": "STUDENTS", "KOÇLUK VE CANLI DERS": "COACHING AND LIVE LESSONS", "İÇERİK": "CONTENT", "SATIŞ": "SALES", PAZARLAMA: "MARKETING", AYARLAR: "SETTINGS",
-  "/admin": "Overview", "/admin/analitik": "Analytics", [NOTIFICATIONS_HREF]: "Notifications", "/admin/students": "Students", "/admin/ogretmen-basvurulari": "Teacher applications",
-  "/admin/mesajlar": "Student messages", "/admin/leads": "Incoming requests", "/admin/yorumlar": "Student reviews", "/admin/submissions": "Mock marking", "/admin/ielts-speaking": "IELTS Speaking marking",
-  "/admin/kocluk/oneriler": "Coaching suggestions", "/admin/group-availability": "Group availability", "/admin/konu-anlatim": "Topic lessons", "/admin/diagnostik/konular": "Placement: topics",
-  "/admin/diagnostik/sorular": "Placement: questions", "/admin/diagnostik/degerlendirmeler": "Placement: results", "/admin/kaynaklar": "Resources", "/admin/curricula": "250-hour programmes",
+  "/admin": "Overview", "/admin/analitik": "Analytics", [NOTIFICATIONS_HREF]: "Notifications", "/admin/students": "Students", "/admin/ogretmen-planlari": "Student plans", "/admin/ogretmen-basvurulari": "Teacher applications",
+  "/admin/mesajlar": "Student messages", "/admin/leads": "Contact form requests", "/admin/yorumlar": "Site reviews (to approve)", "/admin/submissions": "Mock writing/speaking marking", "/admin/ielts-speaking": "IELTS Speaking marking",
+  "/admin/kocluk/oneriler": "Coaching feedback", "/admin/group-availability": "Group availability", "/admin/konu-anlatim": "Topic lessons", "/admin/diagnostik/konular": "Placement: topics",
+  "/admin/diagnostik/sorular": "Placement: questions", "/admin/diagnostik/degerlendirmeler": "Placement results", "/admin/kaynaklar": "Resources", "/admin/curricula": "250-hour programmes",
   "/admin/orders": "Orders", "/admin/commerce": "Membership sales", "/admin/products": "Products", "/admin/coupons": "Coupons", "/admin/faturalar": "Invoices",
-  "/admin/testimonials": "Testimonials", "/admin/settings": "Payment settings", "/admin/legal": "Legal documents",
+  "/admin/testimonials": "Testimonials (published quotes)", "/admin/settings": "Payment settings", "/admin/legal": "Legal documents",
 };
 
-const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon: LucideIcon; adminOnly?: boolean }[] }[] = [
+export const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon: LucideIcon; adminOnly?: boolean; ownerOnly?: boolean; external?: boolean }[] }[] = [
   {
     label: "GENEL",
     items: [
@@ -95,28 +108,49 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
     label: "ÖĞRENCİLER",
     items: [
       { href: "/admin/students", label: "Öğrenciler", icon: Users },
+      { href: "/admin/ogretmen-planlari", label: "Öğrenci planları", icon: ClipboardList },
       { href: "/admin/ogretmen-basvurulari", label: "Öğretmen başvuruları", icon: UserRound, adminOnly: true },
+    ],
+  },
+  // Everything that arrives from people, in one place, each named by where it comes from.
+  {
+    label: "GELEN KUTUSU",
+    items: [
       { href: "/admin/mesajlar", label: "Öğrenci mesajları", icon: MessageCircle },
-      { href: "/admin/leads", label: "Gelen talepler", icon: Inbox },
-      { href: "/admin/yorumlar", label: "Öğrenci yorumları", icon: Star, adminOnly: true },
-      { href: "/admin/submissions", label: "Deneme değerlendirmeleri", icon: FileCheck2 },
-      { href: "/admin/ielts-speaking", label: "IELTS Speaking değerlendirmeleri", icon: Mic2 },
+      { href: "/admin/leads", label: "İletişim formu talepleri", icon: Inbox },
+      { href: "/admin/yorumlar", label: "Site yorumları (onay)", icon: Star, adminOnly: true },
+      { href: "/admin/kocluk/oneriler", label: "Koçluk geri bildirimleri", icon: Sparkles, adminOnly: true },
+      { href: "/admin/oneriler", label: "Öneri kutusu", icon: MessageCircle, ownerOnly: true },
+    ],
+  },
+  // Every queue of answers waiting for a teacher's mark (AP's own queue stays in the AP group).
+  {
+    label: "DEĞERLENDİRME",
+    items: [
+      { href: "/admin/submissions", label: "Deneme yazılı/konuşma değerlendirme", icon: FileCheck2 },
+      { href: "/admin/ielts-speaking", label: "IELTS Speaking değerlendirme", icon: Mic2 },
+      { href: "/admin/diagnostik/degerlendirmeler", label: "Seviye tespit sonuçları", icon: ClipboardList },
     ],
   },
   {
-    label: "AP MOCKS",
+    label: "AP DENEMELERİ",
     items: [
-      { href: "/admin/ap", label: "My AP exams & mocks", icon: ClipboardCheck },
-      { href: "/ap", label: "Add AP exams", icon: Plus },
-      { href: "/admin/ap/degerlendirme", label: "AP marking queue", icon: FileCheck2 },
-      { href: "/admin/ap/materyaller", label: "AP materials", icon: BookOpen },
-      { href: "/admin/ap/accommodations", label: "AP accommodations", icon: Users, adminOnly: true },
+      { href: "/admin/ap", label: "AP denemeleri", icon: ClipboardCheck },
+      { href: "/admin/ap/kurslar", label: "AP kurslarım", icon: GraduationCap },
+      { href: "/admin/ap/okul-listesi", label: "Okul listesinden sınıf", icon: Upload, ownerOnly: true },
+      { href: "/ap", label: "AP sınavı ekle", icon: Plus },
+      { href: "/admin/ap/ogrenciler", label: "AP öğrencileri", icon: Users },
+      { href: "/admin/ap/degerlendirme", label: "AP değerlendirme sırası", icon: FileCheck2 },
+      { href: "/admin/ap/sonuclar", label: "AP sonuçları", icon: BarChart3 },
+      { href: "/admin/ap/materyaller", label: "AP materyalleri", icon: BookOpen },
+      { href: "/admin/ap/accommodations", label: "AP düzenlemeleri", icon: Users, adminOnly: true },
+      { href: "/admin/ap/ogretmenler", label: "AP öğretmenleri", icon: UserRound, adminOnly: true },
+      { href: "/admin/ap/duyuru", label: "AP duyuruları", icon: Bell, adminOnly: true },
     ],
   },
   {
     label: "KOÇLUK VE CANLI DERS",
     items: [
-      { href: "/admin/kocluk/oneriler", label: "Gelen koçluk önerileri", icon: Sparkles, adminOnly: true },
       { href: "/admin/speaking-club", label: "Speaking Club", icon: Mic2, adminOnly: true },
       { href: "/admin/group-availability", label: "Grup uygunluğu", icon: CalendarDays, adminOnly: true },
     ],
@@ -127,7 +161,6 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
       { href: "/admin/konu-anlatim", label: "Konu anlatımı", icon: Library },
       { href: "/admin/diagnostik/konular", label: "Seviye tespit: konular", icon: ClipboardCheck },
       { href: "/admin/diagnostik/sorular", label: "Seviye tespit: sorular", icon: ListChecks },
-      { href: "/admin/diagnostik/degerlendirmeler", label: "Seviye tespit: sonuçlar", icon: ClipboardList },
       { href: "/admin/kaynaklar", label: "Kaynaklar", icon: BookOpen },
       { href: "/admin/curricula", label: "250 saatlik programlar", icon: GraduationCap, adminOnly: true },
     ],
@@ -137,24 +170,28 @@ const STAFF_GROUPS: { label: string; items: { href: string; label: string; icon:
     items: [
       { href: "/admin/orders", label: "Siparişler", icon: ShoppingBag, adminOnly: true },
       { href: "/admin/commerce", label: "Üyelik satışları", icon: Wallet, adminOnly: true },
-      { href: "/admin/products", label: "Ürünler", icon: Package },
-      { href: "/admin/coupons", label: "Kuponlar", icon: TicketPercent },
+      { href: "/admin/products", label: "Ürünler", icon: Package, adminOnly: true },
+      { href: "/admin/coupons", label: "Kuponlar", icon: TicketPercent, adminOnly: true },
       { href: "/admin/faturalar", label: "Faturalar", icon: FileText, adminOnly: true },
     ],
   },
   {
     label: "PAZARLAMA",
     items: [
-      { href: "/admin/blog", label: "Blog", icon: Newspaper },
-      { href: "/admin/seo", label: "SEO Autopilot", icon: Search, adminOnly: true },
-      { href: "/admin/testimonials", label: "Katılımcı görüşleri", icon: Quote },
+      { href: "/admin/blog", label: "Blog", icon: Newspaper, adminOnly: true },
+      { href: "/admin/seo", label: "SEO Autopilot", icon: Search, ownerOnly: true },
+      { href: "/admin/testimonials", label: "Referanslar (katılımcı görüşleri)", icon: Quote, adminOnly: true },
+      // HubSpot refuses to load inside another site's frame, so it opens in a new tab.
+      { href: "https://app.hubspot.com/", label: "HubSpot", icon: ExternalLink, adminOnly: true, external: true },
     ],
   },
   {
     label: "AYARLAR",
     items: [
-      { href: "/admin/settings", label: "Ödeme ayarları", icon: Settings },
-      { href: "/admin/legal", label: "Hukuki belgeler", icon: Scale, adminOnly: true },
+      { href: "/admin/settings", label: "Ödeme ayarları", icon: Settings, ownerOnly: true },
+      { href: "/admin/legal", label: "Hukuki belgeler", icon: Scale, ownerOnly: true },
+      { href: "/admin/yoneticiler", label: "Yöneticiler", icon: Users, ownerOnly: true },
+      { href: "/admin/kod-hesaplari", label: "Kodlu hesaplar", icon: KeyRound, ownerOnly: true },
     ],
   },
 ];
@@ -185,7 +222,7 @@ function SidebarContent({
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const pathname = usePathname();
-  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
+  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN" || role === "AP_ADMIN";
   // AP-only students, and students on AP pages, see the AP track in English.
   const apOnly = Boolean(studentInfo.apOnly) || (role === "STUDENT" && (pathname === "/dashboard/ap" || pathname.startsWith("/dashboard/ap/")));
   // Staff groups start open; a group holding the current page cannot be collapsed.
@@ -206,17 +243,30 @@ function SidebarContent({
   return (
     <>
       <Link
-        href={isAdmin ? "/admin" : apOnly ? "/dashboard/ap" : "/dashboard"}
+        href={role === "AP_ADMIN" ? "/admin/ap" : isAdmin || role === "TEACHER" ? "/admin" : apOnly ? "/dashboard/ap" : "/dashboard"}
         onClick={onNavigate}
         className="mb-7 flex items-center gap-3 px-3 py-2 text-white"
       >
-        <span lang={apOnly ? "en" : undefined}><Logo size={40} tone="dark" subtitle={isAdmin ? L("Yönetim paneli", "Admin panel") : apOnly ? "AP practice" : L("Öğrenme alanınız", "Your study space")} /></span>
+        {/* The site header already carries the Netfener logo; the sidebar names the panel you are in. */}
+        <span className="flex items-center gap-2 text-sm font-black uppercase tracking-[.14em] text-white"><LogoMark size={26} tone="dark" />{role === "SUPER_ADMIN" ? L("Süper yönetici paneli", "Super admin panel") : role === "AP_ADMIN" ? L("AP yönetim paneli", "AP admin panel") : isAdmin ? L("Yönetim paneli", "Admin panel") : role === "TEACHER" ? L("Öğretmen paneli", "Teacher panel") : apOnly ? L("AP çalışması", "AP practice") : L("Öğrenme alanınız", "Your study space")}</span>
       </Link>
-      {isAdmin ? null : <StudentSidebar examFamily={examFamily} unreadCount={unreadCount} info={studentInfo} onNavigate={onNavigate} />}
+      {/* Up top and in bright yellow so everyone sees it, not tucked away above Sign out. */}
+      <SuggestionButton className="mb-6 flex w-full items-center gap-2.5 rounded-xl bg-amber-300 px-3 py-2.5 text-left text-sm font-black text-[#1f2937] shadow-[0_8px_20px_rgba(0,0,0,.18)] transition hover:-translate-y-0.5 hover:bg-amber-200 focus-ring" />
+      {isAdmin ? null : role === "TEACHER" ? (
+        // A teacher's own study area is folded away so the teaching tools come first.
+        <details className="mb-2 rounded-xl border border-white/15 px-2 py-1.5" open={pathname.startsWith("/dashboard") && pathname !== "/dashboard/notifications"}>
+          <summary className="cursor-pointer px-1 py-1 text-[11px] font-bold uppercase tracking-widest text-white/75">{L("Kendi çalışmam", "My own study")}</summary>
+          <div className="mt-2"><StudentSidebar examFamily={examFamily} unreadCount={unreadCount} info={studentInfo} onNavigate={onNavigate} /></div>
+        </details>
+      ) : <StudentSidebar examFamily={examFamily} unreadCount={unreadCount} info={studentInfo} onNavigate={onNavigate} />}
       <nav aria-label={L("Yönetim menüsü", "Admin menu")} className={isAdmin ? "space-y-4" : "mt-4 space-y-3"}>
         {role !== "STUDENT"
           ? STAFF_GROUPS.map((group) => {
-              const items = group.items.filter((item) => role === "ADMIN" || role === "SUPER_ADMIN" || !item.adminOnly);
+              // Level 3 admins see the AP section only; owner tools are for the Super Admin.
+              if (role === "AP_ADMIN" && group.label !== "AP DENEMELERİ") return null;
+              const items = group.items.filter((item) =>
+                item.ownerOnly ? role === "SUPER_ADMIN" : role === "ADMIN" || role === "SUPER_ADMIN" || role === "AP_ADMIN" || !item.adminOnly,
+              );
               if (!items.length) return null;
               const hasActive = items.some((item) => active(item.href));
               const open = hasActive || !closedGroups.has(group.label);
@@ -233,7 +283,14 @@ function SidebarContent({
                   </button>
                   {open ? (
                     <div className="space-y-0.5">
-                      {items.map(({ href, label, icon: Icon }) => (
+                      {items.map(({ href, label, icon: Icon, external }) =>
+                        external ? (
+                          <a key={href} href={href} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className="dashboard-nav-item">
+                            <Icon size={17} aria-hidden="true" />
+                            {label}
+                            <span className="sr-only">{L(" (yeni sekmede açılır)", " (opens in a new tab)")}</span>
+                          </a>
+                        ) : (
                         <Link
                           key={href}
                           href={href}
@@ -245,7 +302,8 @@ function SidebarContent({
                           {locale === "en" ? STAFF_EN[href] ?? label : label}
                           <UnreadBadge href={href} count={unreadCount} />
                         </Link>
-                      ))}
+                        ),
+                      )}
                     </div>
                   ) : null}
                 </div>
@@ -253,15 +311,8 @@ function SidebarContent({
             })
           : null}
       </nav>
-      <form
-        action={signOutAction}
-        className="mt-auto border-t border-white/15 pt-5 mt-8"
-      >
-        <button type="submit" className="dashboard-nav-item w-full">
-          <LogOut size={18} aria-hidden="true" />
-          {apOnly ? "Sign out" : L("Çıkış yap", "Sign out")}
-        </button>
-      </form>
+      {/* Signing out is in the site header (and its phone menu), so the sidebar has no second button. */}
+      <div className="mt-auto" />
     </>
   );
 }
@@ -284,14 +335,18 @@ export function DashboardShell({
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const close = () => dialog.current?.close();
-  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
+  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN" || role === "AP_ADMIN";
   const menuLabel = isAdmin ? L("Yönetim menüsü", "Admin menu") : L("Öğrenci menüsü", "Student menu");
   const pathname = usePathname();
+  // The Super Admin can swap the admin sidebar for the cards view (remembered per browser).
+  const view = useAdminView();
+  const owner = role === "SUPER_ADMIN" && (pathname === "/admin" || pathname.startsWith("/admin/"));
+  const cards = owner && view === "cards";
   // Exam screens are full screen: the runner renders on its own, without the sidebar or menu.
   if (isExamScreenPath(pathname)) return <>{children}</>;
   return (
-    <div className="dashboard-frame lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className={"dashboard-sidebar hidden p-4 lg:flex " + (isAdmin ? "" : "dashboard-sidebar--glass")}>
+    <div className={"dashboard-frame " + (cards ? "" : "lg:grid-cols-[260px_minmax(0,1fr)]")}>
+      <aside className={"dashboard-sidebar hidden p-4 " + (cards ? "" : "lg:flex ") + (isAdmin ? "" : "dashboard-sidebar--glass")}>
         <SidebarContent role={role} examFamily={examFamily} unreadCount={unreadCount} studentInfo={studentInfo} />
       </aside>
       <dialog
@@ -331,8 +386,17 @@ export function DashboardShell({
             <Menu size={21} />
           </button>
           <span className="text-sm font-bold">{isAdmin ? L("Yönetim Paneli", "Admin Panel") : L("Çalışma alanım", "My study space")}</span>
+          <SuggestionButton compact className="ml-auto flex items-center gap-1.5 rounded-full bg-amber-300 px-3 py-1.5 text-xs font-black text-[#1f2937] focus-ring" />
         </div>
-        <main className="dashboard-main">{children}</main>
+        <main className="dashboard-main">
+          {owner ? (
+            <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
+              {cards && pathname !== "/admin" ? <Link href="/admin" className="inline-flex items-center gap-1.5 text-sm font-bold text-[color:var(--brand)] hover:underline"><LayoutGrid size={15} aria-hidden="true" /> {L("← Kartlar", "← Cards")}</Link> : <span />}
+              <AdminViewSwitch />
+            </div>
+          ) : null}
+          {children}
+        </main>
       </div>
     </div>
   );

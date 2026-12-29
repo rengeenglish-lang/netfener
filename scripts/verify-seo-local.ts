@@ -12,7 +12,7 @@ if (
 )
   throw new Error("Local test database and server required");
 const users: string[] = [];
-async function signIn(role: "ADMIN" | "TEACHER" | "STUDENT") {
+async function signIn(role: "SUPER_ADMIN" | "ADMIN" | "TEACHER" | "STUDENT") {
   const email = `seo-http-${randomUUID()}@example.test`;
   const password = randomUUID();
   const user = await db.user.create({
@@ -62,7 +62,8 @@ async function main() {
     });
     assert.equal(guest.status, 307);
     assert.match(guest.headers.get("location") ?? "", /sign-in/);
-    const admin = await signIn("ADMIN");
+    // SEO Autopilot is an owner tool: the Super Admin opens it, a Level 2 admin does not.
+    const admin = await signIn("SUPER_ADMIN");
     for (const [section, marker] of [
       ["overview", "Sıradaki işler"],
       ["inventory", "Mevcut içerik envanteri"],
@@ -78,7 +79,7 @@ async function main() {
       assert.match(html, /name="robots" content="noindex, nofollow"/);
       assert.ok(!html.includes("SEO verileri yüklenemedi"));
     }
-    for (const role of ["TEACHER", "STUDENT"] as const) {
+    for (const role of ["ADMIN", "TEACHER", "STUDENT"] as const) {
       const session = await signIn(role);
       const response = await fetch(`${base}/admin/seo/settings`, {
         headers: { Cookie: session.cookie },

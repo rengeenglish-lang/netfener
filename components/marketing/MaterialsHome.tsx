@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, FileText, Users } from "lucide-react";
-import { PLATFORM_EXAMS } from "@/lib/platform";
+import { ArrowRight, BookOpen, FileText, UserPlus } from "lucide-react";
+import { HOME_EXAMS } from "@/lib/platform";
 import { ExamMockShowcase } from "./ExamMockShowcase";
 import { mockCounts } from "@/lib/mock-counts";
 import { HomeFaq } from "@/components/marketing/HomeFaq";
@@ -33,18 +33,18 @@ export function MaterialsHome({ reviews = [], isSignedIn = false, stats, freeLis
       <div className={styles.trustInner}>
         <span className={styles.trustItem}><BookOpen size={18} aria-hidden="true" />{L("Her sınavda ilk konu ücretsiz", "First lesson free in every exam")}</span>
         <Link href="/kaynaklar/e-kitaplar" className={styles.trustItem}><FileText size={18} aria-hidden="true" />{L("Kitapları satın almadan inceleyin", "Preview books before you buy")}</Link>
-        <Link href="/kocluk" className={styles.trustItem}><Users size={18} aria-hidden="true" />{L("Ücretsiz öğrenci koçluğu", "Free student coaching")}</Link>
+        <Link href={isSignedIn ? "/dashboard" : "/register"} className={styles.trustItem}><UserPlus size={18} aria-hidden="true" />{L("Ücretsiz üyelik, tüm sınavlar için", "Free membership for every exam")}</Link>
       </div>
     </div>
 
     {stats ? <HomeStats stats={stats} locale={locale} /> : null}
 
     <section id="sinavini-sec" className={`${styles.section} scroll-mt-24`} aria-labelledby="exam-choice-title">
-      <p className={styles.eyebrow}>{L("Beş sınav · tek platform", "Five exams · one platform")}</p>
+      <p className={styles.eyebrow}>{L(`${HOME_EXAMS.length} sınav · tek platform`, `${HOME_EXAMS.length} exams · one platform`)}</p>
       <h2 id="exam-choice-title" className={styles.heading}>{en ? <>Choose your path <span className={styles.accent}>by your exam</span>.</> : <>Hazırlık yolunu <span className={styles.accent}>sınavına göre</span> seç.</>}</h2>
       <p className={styles.copy}>{L("Konu anlatımları, sınav pratiği ve kaynaklar. İhtiyacın olan her şeye kendi sınav alanından ulaş.", "Lessons, exam practice and resources. Reach everything you need from your exam’s own area.")}</p>
       <div className={styles.examGrid}>
-        {PLATFORM_EXAMS.map(({ slug, name, description, descriptionEn, icon: Icon }) => <Link key={slug} href={`/exams/${slug}`} className={styles.examCard}>
+        {HOME_EXAMS.map(({ slug, name, description, descriptionEn, icon: Icon, href }) => <Link key={slug} href={href} className={styles.examCard}>
           <span className={styles.examIcon}><Icon size={22} aria-hidden="true" /></span>
           <h3>{name}</h3><p>{L(description, descriptionEn)}</p>
           <span className={styles.examLink}>{L("Sınavı keşfet", "Explore the exam")} <ArrowRight size={15} aria-hidden="true" /></span>
@@ -58,11 +58,6 @@ export function MaterialsHome({ reviews = [], isSignedIn = false, stats, freeLis
           <p className={styles.eyebrow}>{L("Önce deneyimle", "Try it first")}</p>
           <h2 id="practice-title" className={styles.heading}>{en ? <>See the exam screen.<br />Study with <span className={styles.accent}>real mocks</span>.</> : <>Sınav ekranını gör.<br />Gerçek <span className={styles.accent}>denemeyle</span> çalış.</>}</h2>
           <p className={styles.copy}>{L("Her sınavın deneme ekranı, gerçek sınavın düzenini izler: süre, soru gezintisi ve cevap kâğıdı. Her sınav için kaç tam deneme olduğunu da buradan gör.", "Each exam’s mock screen follows the real exam’s layout: timer, question navigation and answer sheet. See here how many full mocks each exam has.")}</p>
-          <ol className={styles.steps}>
-            <li className={styles.step}><span>1</span><div><h3>{L("Konuyu öğren", "Learn the topic")}</h3><p>{L("Her sınavın ilk konu anlatımı ücretsiz.", "The first lesson of every exam is free.")}</p></div></li>
-            <li className={styles.step}><span>2</span><div><h3>{L("Pratikle pekiştir", "Practise to reinforce")}</h3><p>{L("Sorulara ve Speaking simülasyonlarına ücretsiz üyelikle eriş.", "Reach questions and Speaking simulations with free membership.")}</p></div></li>
-            <li className={styles.step}><span>3</span><div><h3>{L("Çalışmanı planla", "Plan your study")}</h3><p>{L("Koçluk, grup dersleri ve kaynaklarla hazırlığını destekle.", "Support your preparation with coaching, group lessons and resources.")}</p></div></li>
-          </ol>
           <div className={styles.actions}>
             <Link href="/konu-anlatim" className="primary-button">{L("İlk konuyu incele", "See the first lesson")} <ArrowRight size={16} aria-hidden="true" /></Link>
             <Link href={memberHref("/dashboard/speaking-practice", isSignedIn)} className="secondary-button">{L("Speaking pratiği", "Speaking practice")}</Link>
@@ -98,8 +93,8 @@ export function MaterialsHome({ reviews = [], isSignedIn = false, stats, freeLis
 
     <section className={styles.section} aria-labelledby="next-step-title">
       <div className={styles.closing}>
-        <div><p className={styles.eyebrow}>{L("Sıradaki adım senin", "Your next step")}</p><h2 id="next-step-title" className={styles.heading}>{en ? <>Find out <span className={styles.accent}>where to start</span> your preparation.</> : <>Hazırlığa <span className={styles.accent}>nereden başlayacağını</span> öğren.</>}</h2><p className={styles.copy}>{L("Seviyeni gör, hedeflerine uygun çalışma yolunu seç.", "See your level and choose the study path that fits your goals.")}</p></div>
-        <div className={styles.actions}><Link href={levelTestHref} className="primary-button">{L("Ücretsiz seviye tespiti", "Free level test")} <ArrowRight size={16} aria-hidden="true" /></Link><Link href="/planlar" className="secondary-button">{L("Planları incele", "See the plans")}</Link></div>
+        <div><p className={styles.eyebrow}>{L("Sıradaki adım senin", "Your next step")}</p><h2 id="next-step-title" className={styles.heading}>{en ? <>Find out <span className={styles.accent}>where to start</span> your preparation.</> : <>Hazırlığa <span className={styles.accent}>nereden başlayacağını</span> öğren.</>}</h2><p className={styles.copy}>{isSignedIn ? L("Seviyeni gör, hedeflerine uygun çalışma yolunu seç.", "See your level and choose the study path that fits your goals.") : L("Üyelik ücretsiz: konu anlatımları, pratik ve seviye tespitiyle hemen başla; istediğin zaman yükselt.", "Membership is free: start right away with lessons, practice and the level test; upgrade whenever you like.")}</p></div>
+        <div className={styles.actions}>{isSignedIn ? <Link href={levelTestHref} className="primary-button">{L("Seviye tespitine başla", "Start the level test")} <ArrowRight size={16} aria-hidden="true" /></Link> : <Link href="/register" className="primary-button">{L("Ücretsiz üye ol", "Sign up free")} <ArrowRight size={16} aria-hidden="true" /></Link>}<Link href="/planlar" className="secondary-button">{L("Planları incele", "See the plans")}</Link></div>
       </div>
     </section>
   </main>;

@@ -30,7 +30,7 @@
 .trustInner { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; width: 100%; max-width: 1320px; margin-inline: auto; padding: 1.5rem 2rem; }
 .trustItem { display: flex; align-items: center; justify-content: center; gap: .75rem; font-size: .825rem; color: var(--muted); }
 .trustItem svg { color: var(--accent-strong); flex-shrink: 0; }
-.examGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.examGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem; margin-top: 2rem; }
 .examCard { padding: 1.5rem 1.25rem; border: 2px solid rgb(var(--accent-rgb) / .16); border-radius: 1.25rem; background: color-mix(in srgb, var(--surface) 82%, transparent); box-shadow: 0 1px 3px rgb(var(--shadow-rgb) / .08), 0 12px 28px -16px rgb(var(--accent-rgb) / .28); transition: border-color .25s, box-shadow .25s, transform .25s; }
 .examCard:hover { border-color: rgb(var(--accent-rgb) / .4); box-shadow: 0 2px 6px rgb(var(--shadow-rgb) / .08), 0 18px 36px -14px rgb(var(--accent-rgb) / .38); transform: translateY(-3px); }
 .examCard h3 { margin-top: 1rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }

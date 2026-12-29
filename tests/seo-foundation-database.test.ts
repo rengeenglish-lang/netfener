@@ -27,7 +27,7 @@ test("SEO authorization, settings conflicts, inventory lifecycle, non-destructiv
     data: {
       name: "SEO test admin",
       email: `seo-${stamp}@example.test`,
-      role: "ADMIN",
+      role: "SUPER_ADMIN",
     },
   });
   const teacher = await db.user.create({

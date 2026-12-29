@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GripHorizontal, Minus, Plus, RotateCcw, X } from "lucide-react";
 import { calculate } from "@/lib/ap";
+import { t } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const COLOURS = ["#2563eb", "#dc2626", "#16a34a"];
 
@@ -11,6 +13,8 @@ const COLOURS = ["#2563eb", "#dc2626", "#16a34a"];
  * title bar), with a scientific and a graphing mode.
  */
 export function CalculatorWindow({ contrast, onClose }: { contrast: boolean; onClose: () => void }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [tab, setTab] = useState<"sci" | "graph">("sci");
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const drag = useRef<{ dx: number; dy: number } | null>(null);
@@ -32,13 +36,13 @@ export function CalculatorWindow({ contrast, onClose }: { contrast: boolean; onC
     <div
       ref={win}
       role="dialog"
-      aria-label="Calculator"
+      aria-label={L("Hesap makinesi", "Calculator")}
       style={{ left: pos.x, top: pos.y }}
       className={`fixed z-[75] w-[380px] max-w-[calc(100vw-16px)] rounded-2xl border shadow-2xl ${contrast ? "border-yellow-200 bg-black text-yellow-100" : "bg-white text-slate-900"}`}
     >
       <div
         tabIndex={0}
-        aria-label="Move calculator: drag, or use the arrow keys"
+        aria-label={L("Hesap makinesini taşıyın: sürükleyin ya da ok tuşlarını kullanın", "Move calculator: drag, or use the arrow keys")}
         onPointerDown={(e) => {
           drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y };
           (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -56,15 +60,15 @@ export function CalculatorWindow({ contrast, onClose }: { contrast: boolean; onC
         className="flex cursor-move touch-none select-none items-center gap-2 rounded-t-2xl border-b px-3 py-2 focus-ring"
       >
         <GripHorizontal size={16} aria-hidden="true" className="opacity-60" />
-        <span className="text-sm font-black">Calculator</span>
-        <div role="tablist" aria-label="Calculator mode" className="ml-auto flex gap-1" onPointerDown={(e) => e.stopPropagation()}>
+        <span className="text-sm font-black">{L("Hesap makinesi", "Calculator")}</span>
+        <div role="tablist" aria-label={L("Hesap makinesi modu", "Calculator mode")} className="ml-auto flex gap-1" onPointerDown={(e) => e.stopPropagation()}>
           {(["sci", "graph"] as const).map((t) => (
             <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded-md px-2 py-0.5 text-xs font-bold ${tab === t ? "bg-[color:var(--brand)] text-white" : "border"}`}>
-              {t === "sci" ? "Scientific" : "Graphing"}
+              {t === "sci" ? L("Bilimsel", "Scientific") : L("Grafik", "Graphing")}
             </button>
           ))}
         </div>
-        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={onClose} aria-label="Close calculator" className="rounded p-1 focus-ring"><X size={16} aria-hidden="true" /></button>
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={onClose} aria-label={L("Hesap makinesini kapat", "Close calculator")} className="rounded p-1 focus-ring"><X size={16} aria-hidden="true" /></button>
       </div>
       <div className="p-3">{tab === "sci" ? <Scientific contrast={contrast} /> : <Graphing contrast={contrast} />}</div>
     </div>
@@ -72,6 +76,8 @@ export function CalculatorWindow({ contrast, onClose }: { contrast: boolean; onC
 }
 
 function Scientific({ contrast }: { contrast: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [expr, setExpr] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const result = useMemo(() => (expr ? calculate(expr) : null), [expr]);
@@ -83,7 +89,7 @@ function Scientific({ contrast }: { contrast: boolean }) {
   };
   return (
     <div>
-      <label htmlFor="ap-calc" className="sr-only">Expression</label>
+      <label htmlFor="ap-calc" className="sr-only">{L("İfade", "Expression")}</label>
       <input id="ap-calc" value={expr} onChange={(e) => setExpr(e.target.value)} onKeyDown={(e) => e.key === "Enter" && commit()} className={`w-full rounded-lg border px-2 py-2 font-mono ${contrast ? "border-yellow-200 bg-black" : "bg-white text-slate-900"}`} autoComplete="off" />
       <p aria-live="polite" className="mt-1 h-5 text-right font-mono text-sm">{expr ? (result === null ? "—" : `= ${result}`) : ""}</p>
       <div className="mt-2 grid grid-cols-4 gap-1">
@@ -92,7 +98,7 @@ function Scientific({ contrast }: { contrast: boolean }) {
         <button type="button" onClick={() => setExpr((e) => e.slice(0, -1))} className="rounded-md border py-1.5 text-sm font-bold" aria-label="Delete">⌫</button>
         <button type="button" onClick={commit} className="col-span-2 rounded-md bg-[color:var(--brand)] py-1.5 text-sm font-black text-white">=</button>
       </div>
-      <p className="mt-2 text-[11px] opacity-70">You can also type sin, cos, tan (radians), log, ln, abs and sqrt.</p>
+      <p className="mt-2 text-[11px] opacity-70">{L("sin, cos, tan (radyan), log, ln, abs ve sqrt da yazabilirsiniz.", "You can also type sin, cos, tan (radians), log, ln, abs and sqrt.")}</p>
       {history.length ? <ul className="mt-2 space-y-0.5 font-mono text-xs opacity-80">{history.map((h, i) => <li key={i}>{h}</li>)}</ul> : null}
     </div>
   );
@@ -100,6 +106,8 @@ function Scientific({ contrast }: { contrast: boolean }) {
 
 /** Up to three functions of x on a zoomable, draggable grid, with a value table at a chosen x. */
 function Graphing({ contrast }: { contrast: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const [fns, setFns] = useState(["x^2", "", ""]);
   const [view, setView] = useState({ cx: 0, cy: 0, scale: 10 }); // scale = half-width in units
   const [probe, setProbe] = useState("1");
@@ -172,14 +180,14 @@ function Graphing({ contrast }: { contrast: boolean }) {
         {fns.map((f, i) => (
           <label key={i} className="flex items-center gap-2 font-mono text-sm">
             <span className="w-10 shrink-0 font-bold" style={{ color: COLOURS[i] }}>y{i + 1} =</span>
-            <input value={f} onChange={(e) => setFns(fns.map((g, j) => (j === i ? e.target.value : g)))} aria-label={`Function y${i + 1} of x`} className={`w-full rounded-md border px-2 py-1 ${f.trim() && calculate(f, { x: 0.5 }) === null && calculate(f, { x: 2 }) === null ? "border-red-500" : ""} ${contrast ? "bg-black" : "bg-white text-slate-900"}`} autoComplete="off" />
+            <input value={f} onChange={(e) => setFns(fns.map((g, j) => (j === i ? e.target.value : g)))} aria-label={L(`x’e bağlı y${i + 1} fonksiyonu`, `Function y${i + 1} of x`)} className={`w-full rounded-md border px-2 py-1 ${f.trim() && calculate(f, { x: 0.5 }) === null && calculate(f, { x: 2 }) === null ? "border-red-500" : ""} ${contrast ? "bg-black" : "bg-white text-slate-900"}`} autoComplete="off" />
           </label>
         ))}
       </div>
       <canvas
         ref={canvas}
         role="img"
-        aria-label={`Graph of ${fns.filter((f) => f.trim()).map((f, i) => `y${i + 1} = ${f}`).join(", ") || "no functions"}`}
+        aria-label={L(`Grafik: ${fns.filter((f) => f.trim()).map((f, i) => `y${i + 1} = ${f}`).join(", ") || "fonksiyon yok"}`, `Graph of ${fns.filter((f) => f.trim()).map((f, i) => `y${i + 1} = ${f}`).join(", ") || "no functions"}`)}
         style={{ width: W, height: H }}
         className="mt-2 max-w-full cursor-grab touch-none rounded-lg border"
         onPointerDown={(e) => {
@@ -196,12 +204,12 @@ function Graphing({ contrast }: { contrast: boolean }) {
         onWheel={(e) => zoom(e.deltaY > 0 ? 1.2 : 1 / 1.2)}
       />
       <div className="mt-2 flex items-center gap-1">
-        <button type="button" onClick={() => zoom(1 / 1.5)} aria-label="Zoom in" className="rounded-md border p-1.5"><Plus size={14} aria-hidden="true" /></button>
-        <button type="button" onClick={() => zoom(1.5)} aria-label="Zoom out" className="rounded-md border p-1.5"><Minus size={14} aria-hidden="true" /></button>
-        <button type="button" onClick={() => setView({ cx: 0, cy: 0, scale: 10 })} aria-label="Reset view" className="rounded-md border p-1.5"><RotateCcw size={14} aria-hidden="true" /></button>
+        <button type="button" onClick={() => zoom(1 / 1.5)} aria-label={L("Yakınlaştır", "Zoom in")} className="rounded-md border p-1.5"><Plus size={14} aria-hidden="true" /></button>
+        <button type="button" onClick={() => zoom(1.5)} aria-label={L("Uzaklaştır", "Zoom out")} className="rounded-md border p-1.5"><Minus size={14} aria-hidden="true" /></button>
+        <button type="button" onClick={() => setView({ cx: 0, cy: 0, scale: 10 })} aria-label={L("Görünümü sıfırla", "Reset view")} className="rounded-md border p-1.5"><RotateCcw size={14} aria-hidden="true" /></button>
         <label className="ml-auto flex items-center gap-1 font-mono text-xs">
           x =
-          <input value={probe} onChange={(e) => setProbe(e.target.value)} aria-label="Value of x for the table" className={`w-16 rounded-md border px-1.5 py-1 ${contrast ? "bg-black" : "bg-white text-slate-900"}`} />
+          <input value={probe} onChange={(e) => setProbe(e.target.value)} aria-label={L("Tablo için x değeri", "Value of x for the table")} className={`w-16 rounded-md border px-1.5 py-1 ${contrast ? "bg-black" : "bg-white text-slate-900"}`} />
         </label>
       </div>
       <ul aria-live="polite" className="mt-1 space-y-0.5 font-mono text-xs">

@@ -17,6 +17,7 @@
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
     "aws4fetch": "^1.0.20",
+    "katex": "^0.16.22",
     "lucide-react": "^1.29.0",
     "mupdf": "^1.28.1",
     "next": "16.3.0",

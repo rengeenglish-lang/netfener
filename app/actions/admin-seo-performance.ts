@@ -1,4 +1,5 @@
 "use server";
+import { isOwner } from "@/lib/roles";
 import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
@@ -15,7 +16,7 @@ export async function performanceAction(
 ): Promise<PerformanceState> {
   try {
     const a = await getAuthContext();
-    if (a?.role !== "ADMIN") throw new Error("Unauthorized");
+    if (!isOwner(a?.role)) throw new Error("Unauthorized");
     const mode = String(form.get("mode"));
     const period = { start: String(form.get("start") || ""), end: String(form.get("end") || "") };
     const kind = String(form.get("kind") || "");

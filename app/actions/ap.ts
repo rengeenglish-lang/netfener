@@ -19,6 +19,10 @@ import {
   importQuestionsCsv,
   logRunnerEvent,
   logTabSwitch,
+  examHeartbeat,
+  reportViolation,
+  reportPointer,
+  type PointerInput,
   markMultipleChoice,
   markQuestion,
   removeApExam,
@@ -145,6 +149,31 @@ export async function apTabAction(attemptId: string) {
   if (user) await logTabSwitch(user, attemptId).catch(() => undefined);
 }
 
+/** Class exams: the exam screen's check-in (online, question on screen); returns the teacher's changes. */
+export async function apHeartbeatAction(attemptId: string, currentQuestion: number) {
+  const user = await getAuthContext();
+  if (!user) return { status: "SIGNED_OUT", sectionEndsAt: null, classExam: null };
+  try {
+    const r = await examHeartbeat(user, attemptId, Number(currentQuestion));
+    const state = r.status === "IN_PROGRESS" ? await runnerState(user, attemptId) : null;
+    return { status: r.status, sectionEndsAt: state?.sectionEndsAt ?? null, classExam: r.classExam };
+  } catch {
+    return { status: "ERROR", sectionEndsAt: null, classExam: null };
+  }
+}
+
+export async function apViolationAction(attemptId: string, kind: "fullscreen" | "blocked" | "focus") {
+  const user = await getAuthContext();
+  if (user && (kind === "fullscreen" || kind === "blocked" || kind === "focus")) await reportViolation(user, attemptId, kind).catch(() => undefined);
+}
+
+/** The pointer trail while the teacher watches this student (ignored otherwise). */
+export async function apPointerAction(attemptId: string, input: PointerInput) {
+  const user = await getAuthContext();
+  if (!user) return { watched: false };
+  return reportPointer(user, attemptId, input).catch(() => ({ watched: false }));
+}
+
 // ---------------------------------------------------------------- teachers and admins
 
 const MOCKS = "/admin/ap";
@@ -220,9 +249,33 @@ export async function updateMockAction(mockId: string, formData: FormData) {
   await onMock(mockId, "Saved.", (user) => updateMock(user, mockId, mockInput(formData)));
 }
 
+/** An admin sends a mock awaiting approval back to its teacher, with a reason they will see. */
+export async function rejectMockAction(mockId: string, formData: FormData) {
+  await onMock(mockId, "Sent back to the teacher.", (user) => setMockStatus(user, mockId, "DRAFT", str(formData, "reason")));
+}
+
 export async function setMockStatusAction(mockId: string, status: ApMockStatus) {
   const text: Record<ApMockStatus, string> = { DRAFT: "Moved back to draft.", REVIEW: "Sent for approval.", PUBLISHED: "Published.", ARCHIVED: "Archived." };
   await onMock(mockId, text[status], (user) => setMockStatus(user, mockId, status));
+}
+
+/** A picture sent with the question form (uploaded, pasted or dropped on the question): stored first. */
+async function uploadedImage(user: Parameters<typeof uploadImage>[0], mockId: string, f: FormData, field: string) {
+  const file = f.get(field);
+  if (!(file instanceof File) || !file.size) return null;
+  const image = await uploadImage(user, mockId, { bytes: new Uint8Array(await file.arrayBuffer()), alt: file.name.replace(/\.\w+$/, "").replace(/[-_]+/g, " ") });
+  return image.id;
+}
+
+/** The question fields plus any pictures sent with them (a new upload replaces the chosen image). */
+async function questionWithImages(user: Parameters<typeof uploadImage>[0], mockId: string, f: FormData): Promise<QuestionInput> {
+  const input = questionInput(f);
+  input.imageId = (await uploadedImage(user, mockId, f, "imageFile")) || input.imageId;
+  input.stimulusImageId = (await uploadedImage(user, mockId, f, "stimulusImageFile")) || input.stimulusImageId;
+  const choiceImageIds: (string | null)[] = [];
+  for (let i = 0; i < (input.choices?.length ?? 0); i++) choiceImageIds.push((await uploadedImage(user, mockId, f, `choiceImageFile${i}`)) || str(f, `choiceImageId${i}`) || null);
+  input.choiceImageIds = choiceImageIds;
+  return input;
 }
 
 function questionInput(f: FormData): QuestionInput {
@@ -242,11 +295,11 @@ function questionInput(f: FormData): QuestionInput {
 }
 
 export async function addQuestionAction(mockId: string, formData: FormData) {
-  await onMock(mockId, "Question added.", (user) => addQuestion(user, mockId, questionInput(formData)));
+  await onMock(mockId, "Question added.", async (user) => addQuestion(user, mockId, await questionWithImages(user, mockId, formData)));
 }
 
 export async function updateQuestionAction(mockId: string, questionId: string, formData: FormData) {
-  await onMock(mockId, "Question saved.", (user) => updateQuestion(user, questionId, questionInput(formData)));
+  await onMock(mockId, "Question saved.", async (user) => updateQuestion(user, questionId, await questionWithImages(user, mockId, formData)));
 }
 
 export async function deleteQuestionAction(mockId: string, questionId: string) {
@@ -263,10 +316,14 @@ export async function importCsvAction(mockId: string, formData: FormData) {
   });
 }
 
+/** Several images at once; each is named after its file unless a description is given. */
 export async function uploadImageAction(mockId: string, formData: FormData) {
-  const file = formData.get("image");
-  const bytes = file instanceof File ? new Uint8Array(await file.arrayBuffer()) : new Uint8Array();
-  await onMock(mockId, "Image uploaded.", (user) => uploadImage(user, mockId, { bytes, alt: str(formData, "alt") }));
+  const files = formData.getAll("image").filter((f): f is File => f instanceof File && f.size > 0);
+  await onMock(mockId, "", async (user) => {
+    if (!files.length) await uploadImage(user, mockId, { bytes: new Uint8Array(), alt: "" });
+    for (const file of files) await uploadImage(user, mockId, { bytes: new Uint8Array(await file.arrayBuffer()), alt: (files.length === 1 && str(formData, "alt")) || file.name.replace(/\.\w+$/, "").replace(/[-_]+/g, " ") });
+    return files.length === 1 ? "Image uploaded." : `${files.length} images uploaded.`;
+  });
 }
 
 export async function deleteImageAction(mockId: string, imageId: string) {

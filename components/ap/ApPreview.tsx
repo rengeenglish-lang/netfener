@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { t } from "@/lib/i18n";
 
 import { useState } from "react";
 import { ExamRunner, type RunnerApi } from "@/components/ap/ExamRunner";
@@ -60,10 +62,12 @@ const SAMPLE: PreviewExam = {
 };
 
 /** The sample preview for students, or (with `exam`) a teacher trying their own mock. */
-export function ApPreview({ exam = SAMPLE, doneHref = `${AP_HOME}?preview=done`, label = "Test preview: try the tools. Nothing here is saved or marked." }: { exam?: PreviewExam; doneHref?: string; label?: string }) {
+export function ApPreview({ exam = SAMPLE, doneHref = `${AP_HOME}?preview=done`, label }: { exam?: PreviewExam; doneHref?: string; label?: string }) {
+  const locale = useLocale();
+  const shown = label ?? t(locale, "Test önizlemesi: araçları deneyin. Burada hiçbir şey kaydedilmez veya değerlendirilmez.", "Test preview: try the tools. Nothing here is saved or marked.");
   // Created once, when the preview opens (the clock starts then).
   const [{ initial, api }] = useState(() => createPreview(exam));
-  return <ExamRunner initial={initial} api={api} doneHref={doneHref} banner={<p className="bg-sky-100 px-4 py-1.5 text-center text-xs font-bold text-sky-900">{label}</p>} />;
+  return <ExamRunner initial={initial} api={api} doneHref={doneHref} banner={<p className="bg-sky-100 px-4 py-1.5 text-center text-xs font-bold text-sky-900">{shown}</p>} />;
 }
 
 /** A small in-browser exam: the same state machine as the server, without saving anything. */

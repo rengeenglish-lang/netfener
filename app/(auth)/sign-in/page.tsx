@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { isGoogleConfigured } from "@/server/auth/google";
 import { SignInForm } from "@/components/auth/SignInForm";
+import { CodeSignInForm } from "@/components/auth/CodeSignInForm";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
@@ -33,6 +34,7 @@ const next = safeNextPath(params.next);
       <div className="mt-6 space-y-4">
         {isGoogleConfigured() ? <GoogleButton next={next} label={L("Google ile giriş yap", "Sign in with Google")} /> : null}
         <SignInForm next={next} />
+        <CodeSignInForm next={next} />
       </div>
       <div className="mt-6 rounded-2xl border border-[color:var(--border)] bg-[color:var(--brand-soft)] p-4 text-center">
         <p className="text-sm font-bold text-[color:var(--foreground)]">{L("Henüz hesabın yok mu?", "Don’t have an account yet?")}</p>

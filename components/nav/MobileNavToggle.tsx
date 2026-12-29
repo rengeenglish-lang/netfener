@@ -55,9 +55,14 @@ export function MobileNavToggle({ links, isSignedIn, cartCount = 0, favoriteCoun
                 </form>
               </>
             ) : (
-              <Link href="/sign-in" onClick={close} className="primary-button mx-3 mt-2 justify-center">
-                {t(locale, "Giriş Yap", "Sign in")}
-              </Link>
+              <>
+                <Link href="/register" onClick={close} className="primary-button mx-3 mt-2 justify-center">
+                  {t(locale, "Ücretsiz üye ol", "Sign up free")}
+                </Link>
+                <Link href="/sign-in" onClick={close} className="secondary-button mx-3 mt-2 justify-center">
+                  {t(locale, "Giriş Yap", "Sign in")}
+                </Link>
+              </>
             )}
           </nav>
         </>

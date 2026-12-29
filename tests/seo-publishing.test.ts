@@ -124,7 +124,7 @@ test("publishing gate, schedule window, Istanbul windows and JSON-LD are determi
 
 async function fixture() {
   const stamp = randomUUID();
-  const admin = await db.user.create({ data: { name: "Pub admin", email: `pub-${stamp}@example.test`, role: "ADMIN" } });
+  const admin = await db.user.create({ data: { name: "Pub admin", email: `pub-${stamp}@example.test`, role: "SUPER_ADMIN" } });
   const teacher = await db.user.create({ data: { name: "Pub teacher", email: `pub-t-${stamp}@example.test`, role: "TEACHER" } });
   const keyword = await db.seoKeyword.create({
     data: { keyword: "YDS reading " + stamp, normalized: stamp, languageCode: "en", market: "TR", intent: "INFORMATIONAL", sourceNote: "test" },

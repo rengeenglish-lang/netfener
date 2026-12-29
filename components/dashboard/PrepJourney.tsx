@@ -7,7 +7,7 @@ import { intlLocale, t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
 const STEPS = (L: (tr: string, en: string) => string) => [
-  { title: L("Hedefini Belirle", "Set your goal"), description: L("Hazırlandığın sınavı, mevcut seviyeni ve hedef puanını belirle.", "Choose your exam, your current level and your target score."), icon: Target },
+  { title: L("Hedef Puanını Belirle", "Set your target score"), description: L("Sınavın için mevcut seviyeni, hedef puanını ve sınav tarihini belirle.", "For your exam, set your current level, target score and exam date."), icon: Target },
   { title: L("Seviye Tespiti", "Placement test"), description: L("Kısa bir sınavla eksiklerini tespit edelim.", "Let's find your gaps with a short test."), icon: ClipboardCheck },
   { title: L("Eksiklerini Gör", "See your gaps"), description: L("Hangi konuda ne kadar geliştiğini net biçimde gör.", "See clearly how far you have come in each topic."), icon: Search },
   { title: L("Kişisel Planını Oluştur", "Build your plan"), description: L("Sana özel, öncelik sırasına göre bir çalışma planı oluşturulur.", "A study plan made for you, in order of priority."), icon: ListChecks },

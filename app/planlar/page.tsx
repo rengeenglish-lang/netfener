@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
+import { WheelButton } from "@/components/promo/WheelButton";
 import { PlanCards } from "@/components/plans/PlanCards";
 import { getAuthContext } from "@/server/auth/context";
 import { getActivePlan, getFamilyPlan, listPlanProducts } from "@/server/services/plans.service";
@@ -17,11 +18,11 @@ export async function generateMetadata(): Promise<Metadata> {
 };
 }
 
-export default async function PlansPage({ searchParams }: { searchParams: Promise<{ sec?: string }> }) {
+export default async function PlansPage({ searchParams }: { searchParams: Promise<{ sec?: string; cark?: string }> }) {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
-  const { sec } = await searchParams;
+  const { sec, cark } = await searchParams;
   const [products, plan, family, favoriteIds] = await Promise.all([listPlanProducts(), user ? getActivePlan(user.id) : null, user ? getFamilyPlan(user.id) : null, favoriteProductIds(user?.id)]);
   const chosen = user ? await hasChosenPlan(user) : false;
   const free = !user ? "guest" : !chosen ? "choose" : !plan && !family ? "current" : "hidden";
@@ -38,6 +39,8 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
         <p className="page-copy">
           {L("Deneme sınavları, konu anlatımları, pratik sorular ve canlı dersler — ihtiyacın kadarını seç, istediğin zaman yükselt.", "Mock exams, lessons, practice questions and live lessons — choose as much as you need and upgrade whenever you like.")}
         </p>
+        {cark === "1" ? <p role="status" className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">{L("Çark indirimin sepetine eklendi; bir plan seç, indirim ödeme adımında düşülür.", "Your wheel discount is in your cart; pick a plan and it comes off at checkout.")}</p> : null}
+        <div className="mt-4"><WheelButton /></div>
       </PageHero>
       <nav aria-label={L("Planlar", "Plans")} className="mt-8 flex flex-wrap gap-2 text-sm font-bold">
         {[["#ucretsiz", L("Ücretsiz", "Free")], ["#pro", "Pro"], ["#premium", "Premium"], ["#aile", L("Gold · aile ve arkadaşlar", "Gold · family and friends")]].map(([href, label]) => (

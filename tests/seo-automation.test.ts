@@ -53,7 +53,7 @@ test("budget math never treats zero as unlimited and warns at 50/75/90/100%", ()
 
 test("emergency stop: permissions, revision checks, cancels queued work and halts the runner", async () => {
   const stamp = randomUUID();
-  const admin = await db.user.create({ data: { name: "Auto admin", email: `auto-${stamp}@example.test`, role: "ADMIN" } });
+  const admin = await db.user.create({ data: { name: "Auto admin", email: `auto-${stamp}@example.test`, role: "SUPER_ADMIN" } });
   const teacher = await db.user.create({ data: { name: "Auto teacher", email: `auto-t-${stamp}@example.test`, role: "TEACHER" } });
   try {
     await assert.rejects(() => setAutomation(teacher.id, { revision: 0, emergencyStop: true }));
@@ -93,7 +93,7 @@ test("emergency stop: permissions, revision checks, cancels queued work and halt
 
 test("jobs are idempotent, retried with backoff, never double-run, and recover from stale locks", async () => {
   const stamp = randomUUID();
-  const admin = await db.user.create({ data: { name: "Job admin", email: `job-${stamp}@example.test`, role: "ADMIN" } });
+  const admin = await db.user.create({ data: { name: "Job admin", email: `job-${stamp}@example.test`, role: "SUPER_ADMIN" } });
   try {
     await db.seoJob.deleteMany({});
     assert.equal(await enqueueJob("INVENTORY_REFRESH", {}, `inv-${stamp}`), true);
@@ -145,7 +145,7 @@ test("jobs are idempotent, retried with backoff, never double-run, and recover f
 
 test("recurring planning needs autoSync, plans Search Console only when connected, and is idempotent", async () => {
   const stamp = randomUUID();
-  const admin = await db.user.create({ data: { name: "Plan admin", email: `plan-${stamp}@example.test`, role: "ADMIN" } });
+  const admin = await db.user.create({ data: { name: "Plan admin", email: `plan-${stamp}@example.test`, role: "SUPER_ADMIN" } });
   try {
     await db.seoJob.deleteMany({});
     assert.equal((await planRecurringJobs()).planned, 0); // off by default
@@ -167,7 +167,7 @@ test("recurring planning needs autoSync, plans Search Console only when connecte
 
 test("AI budget ledger: reservations serialize, cap zero blocks, releases free budget, settlements use actuals", async () => {
   const stamp = randomUUID();
-  const admin = await db.user.create({ data: { name: "Budget admin", email: `bud-${stamp}@example.test`, role: "ADMIN" } });
+  const admin = await db.user.create({ data: { name: "Budget admin", email: `bud-${stamp}@example.test`, role: "SUPER_ADMIN" } });
   const setCap = (cap: number) => {
     const value = JSON.stringify({ revision: 1, settings: { ...DEFAULT_SEO_SETTINGS, monthlyBudgetUsd: cap } });
     return db.appSetting.upsert({ where: { key: SEO_SETTINGS_KEY }, create: { key: SEO_SETTINGS_KEY, value }, update: { value } });

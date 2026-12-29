@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/roles";
 import { getAuthContext } from "@/server/auth/context";
 import { getStudentForAdmin } from "@/server/services/admin-students.service";
 import { activityAreaLabel, getStudentActivityReport, parseReportPeriod, reportPeriodLabel } from "@/server/services/student-activity-report.service";
@@ -16,7 +17,7 @@ const stamp = (date: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Euro
 /** One student's activity report as a spreadsheet: the summary first, then every event in the period. Administrators only. */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const viewer = await getAuthContext();
-  if (!viewer || (viewer.role !== "ADMIN" && viewer.role !== "SUPER_ADMIN")) return Response.json({ error: "Yetkiniz yok." }, { status: 403 });
+  if (!viewer || (!isAdmin(viewer.role))) return Response.json({ error: "Yetkiniz yok." }, { status: 403 });
 
   const { id } = await params;
   const student = await getStudentForAdmin(id);

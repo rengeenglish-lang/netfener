@@ -222,3 +222,11 @@ export const STAGE_LABELS: Record<string, string> = {
   APPROVED: "Yayın için onaylandı · yayınlanmadı",
   SCHEDULED: "Zamanlandı · henüz yayınlanmadı",
 };
+export const STAGE_LABELS_EN: Record<string, string> = {
+  PUBLISHED: "Published · read-only",
+  BRIEF: "Writing the brief",
+  DRAFT: "Draft / waiting for review",
+  REVIEWED: "Reviewed by an editor · not published",
+  APPROVED: "Approved for publishing · not published",
+  SCHEDULED: "Scheduled · not published yet",
+};

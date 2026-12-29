@@ -1,4 +1,5 @@
 import "server-only";
+import { isAdmin } from "@/lib/roles";
 import { db } from "@/server/db";
 import { setSetting } from "@/server/services/settings.service";
 import { archivePdf } from "@/server/google/drive";
@@ -139,7 +140,7 @@ export function toInvoiceView(row: InvoiceRow): InvoiceView {
 export async function invoicePdfFor(invoiceId: string, viewer: { id: string; role: string } | null) {
   const row = await db.invoice.findUnique({ where: { id: invoiceId } });
   if (!row) return null;
-  const isStaff = viewer?.role === "ADMIN" || viewer?.role === "TEACHER";
+  const isStaff = isAdmin(viewer?.role) || viewer?.role === "TEACHER";
   const isOwner = row.userId ? viewer?.id === row.userId : false;
   if (!isStaff && !isOwner) return null;
   const view = toInvoiceView(row);

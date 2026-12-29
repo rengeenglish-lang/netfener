@@ -22,9 +22,14 @@ export async function registerAction(_prev: RegisterFormState, formData: FormDat
     name: formData.get("name"),
     email: formData.get("email"),
     phone: formData.get("phone") || undefined,
+    city: formData.get("city") ?? "",
+    country: formData.get("country") ?? "",
     password: formData.get("password"),
   });
-  if (!parsed.success) return { status: "error", message: await localizeMessage("Lütfen bilgilerini kontrol et.")};
+  if (!parsed.success) {
+    const where = parsed.error.issues.some((i) => i.path[0] === "city" || i.path[0] === "country");
+    return { status: "error", message: await localizeMessage(where ? "Lütfen ülkeni ve şehrini yaz." : "Lütfen bilgilerini kontrol et.")};
+  }
   if (formData.get("terms") !== "on") return { status: "error", message: await localizeMessage("Devam etmek için Üyelik Sözleşmesi'ni kabul etmelisin.")};
   // Teachers sign up like everyone else and also file an application; an admin approves it.
   const asTeacher = formData.get("accountType") === "teacher";
@@ -37,15 +42,16 @@ export async function registerAction(_prev: RegisterFormState, formData: FormDat
   if (existing) return { status: "error", message: await localizeMessage("Bu e-posta adresi zaten kayıtlı.")};
 
   const password = await hashPassword(parsed.data.password);
+  // Everyone starts on the free plan, except a sign-up from an AP page, who gets the AP-only dashboard.
+  const fromAp = /^\/(ap|dashboard\/ap)(\/|\?|#|$)/.test(String(formData.get("next") ?? ""));
   const user = await db.user.create({
-    data: { name: parsed.data.name, email, phone: parsed.data.phone, password, role: "STUDENT", locale: await getLocale() },
+    data: { name: parsed.data.name, email, phone: parsed.data.phone, city: parsed.data.city, country: parsed.data.country, password, role: "STUDENT", locale: await getLocale(), planChosenAt: fromAp ? null : new Date() },
   });
   if (teacher) await applyAsTeacher(user.id, teacher);
   const next = teacher ? TEACHER_APPLICATION_HREF : safeNextPath(formData.get("next"));
   const book = ebookFromNextPath(next);
   if (book) await rememberEbook(user.id, book.slug);
 
-  // Exams are added after picking a plan (Planlar → Sınavlar), not on the sign-up form.
   // First-touch attribution to the article whose register link was used. Never blocks signup.
   await recordRegistrationAttribution(user.id, formData.get("src")).catch(() => undefined);
   // Proof of the sign-up boxes: the required agreement and each optional marketing channel.

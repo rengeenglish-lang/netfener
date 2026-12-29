@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/roles";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/server/db";
@@ -28,7 +29,7 @@ export default async function OrderReceiptPage({ params }: Props) {
 
   // Receipts are kept for the admin team (sent on request); customers see their purchase history instead.
   const viewer = await getAuthContext();
-  const isStaff = viewer?.role === "SUPER_ADMIN" || viewer?.role === "ADMIN";
+  const isStaff = isAdmin(viewer?.role);
   if (!isStaff) redirect(viewer ? "/dashboard/orders" : "/sign-in");
 
   const kdvTotal = kdvIncludedIn(String(order.total));

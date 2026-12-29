@@ -3,7 +3,7 @@ import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireStaff } from "@/server/auth/context";
+import { requireAdministrator } from "@/server/auth/context";
 import {
   createProduct, updateProduct, togglePublish,
   addModule, deleteModule, addLesson, deleteLesson, addLiveSession, deleteLiveSession,
@@ -28,7 +28,7 @@ function field(formData: FormData, key: string) {
 }
 
 export async function createProductAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
-  await requireStaff();
+  await requireAdministrator();
   let productId: string;
   try {
     const product = await createProduct(formDataToObject(formData));
@@ -41,7 +41,7 @@ export async function createProductAction(_prev: AdminFormState, formData: FormD
 }
 
 export async function updateProductAction(id: string, _prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
-  await requireStaff();
+  await requireAdministrator();
   try {
     await updateProduct(id, formDataToObject(formData));
   } catch (error) {
@@ -53,25 +53,25 @@ export async function updateProductAction(id: string, _prev: AdminFormState, for
 }
 
 export async function togglePublishAction(id: string) {
-  await requireStaff();
+  await requireAdministrator();
   await togglePublish(id);
   revalidatePath("/admin/products");
 }
 
 export async function addModuleAction(productId: string, courseId: string, formData: FormData) {
-  await requireStaff();
+  await requireAdministrator();
   await addModule(courseId, { title: formData.get("title") });
   revalidatePath(`/admin/products/${productId}`);
 }
 
 export async function deleteModuleAction(productId: string, moduleId: string) {
-  await requireStaff();
+  await requireAdministrator();
   await deleteModule(moduleId);
   revalidatePath(`/admin/products/${productId}`);
 }
 
 export async function addLessonAction(productId: string, moduleId: string, formData: FormData) {
-  await requireStaff();
+  await requireAdministrator();
   await addLesson(moduleId, {
     title: field(formData, "title"),
     durationMinutes: field(formData, "durationMinutes"),
@@ -83,13 +83,13 @@ export async function addLessonAction(productId: string, moduleId: string, formD
 }
 
 export async function deleteLessonAction(productId: string, lessonId: string) {
-  await requireStaff();
+  await requireAdministrator();
   await deleteLesson(lessonId);
   revalidatePath(`/admin/products/${productId}`);
 }
 
 export async function addLiveSessionAction(productId: string, courseId: string, formData: FormData) {
-  await requireStaff();
+  await requireAdministrator();
   await addLiveSession(courseId, {
     title: field(formData, "title"),
     cohortLabel: field(formData, "cohortLabel"),
@@ -102,7 +102,7 @@ export async function addLiveSessionAction(productId: string, courseId: string, 
 }
 
 export async function deleteLiveSessionAction(productId: string, sessionId: string) {
-  await requireStaff();
+  await requireAdministrator();
   await deleteLiveSession(sessionId);
   revalidatePath(`/admin/products/${productId}`);
 }

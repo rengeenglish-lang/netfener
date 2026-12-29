@@ -6,15 +6,20 @@ import {
   localDate,
   lessonTime,
   STATUS_LABELS,
+  STATUS_LABELS_EN,
   DEFAULT_CAPACITY,
 } from "@/lib/availability";
 import { AdminSlotForm } from "@/components/availability/AdminSlotForm";
 import { AdminSlotActions } from "@/components/availability/AdminSlotActions";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 export default async function EditGroupSlotPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { id } = await params;
   const slot = await getGroupSlot(id, true);
   if (!slot) notFound();
@@ -39,23 +44,20 @@ export default async function EditGroupSlotPage({
   return (
     <>
       <Link href="/admin/group-availability" className="text-blue-700">
-        ← Grup uygunluğu
+        ← {L("Grup uygunluğu", "Group availability")}
       </Link>
-      <h1 className="page-title my-6">Ders yönetimi</h1>
+      <h1 className="page-title my-6">{L("Ders yönetimi", "Manage lesson")}</h1>
       <div className="mb-6 rounded-xl bg-blue-50 p-5">
         <p className="font-bold">
-          {STATUS_LABELS[slot.availability.status]} · {slot.availability.actual}{" "}
-          gerçek öğrenci · {slot.availability.remaining} gerçek yer
+          {locale === "en" ? STATUS_LABELS_EN[slot.availability.status] : STATUS_LABELS[slot.availability.status]} · {L(`${slot.availability.actual} gerçek öğrenci · ${slot.availability.remaining} gerçek yer`, `${slot.availability.actual} real students · ${slot.availability.remaining} real seats left`)}
         </p>
         <p className="mt-2">
-          Kayıt {slot.enrollmentOpen ? "açık" : "kapalı"}
-          {slot.cancelled ? " · DERS İPTAL EDİLDİ" : ""}
+          {slot.enrollmentOpen ? L("Kayıt açık", "Enrolment open") : L("Kayıt kapalı", "Enrolment closed")}
+          {slot.cancelled ? L(" · DERS İPTAL EDİLDİ", " · LESSON CANCELLED") : ""}
         </p>
         {series && (
           <p className="mt-2 text-sm">
-            Haftalık seri: {series._count.sessions} ders · Son tarih{" "}
-            {localDate(series.repeatUntil)}. Tek ders veya bu dersten sonrasını
-            düzenleyebilirsiniz.
+            {L(`Haftalık seri: ${series._count.sessions} ders · Son tarih ${localDate(series.repeatUntil)}. Tek ders veya bu dersten sonrasını düzenleyebilirsiniz.`, `Weekly series: ${series._count.sessions} lessons · Last date ${localDate(series.repeatUntil)}. You can edit one lesson or this one and those after it.`)}
           </p>
         )}
       </div>
@@ -83,10 +85,10 @@ export default async function EditGroupSlotPage({
       />
       <AdminSlotActions id={id} />
       <section className="mt-8">
-        <h2 className="text-xl font-bold">Gerçek öğrenci kayıtları</h2>
+        <h2 className="text-xl font-bold">{L("Gerçek öğrenci kayıtları", "Real student enrolments")}</h2>
         {!bookings.length ? (
           <p className="mt-3">
-            Henüz gerçek öğrenci kaydı yok. Demo doluluğu bu listede görünmez.
+            {L("Henüz gerçek öğrenci kaydı yok. Demo doluluğu bu listede görünmez.", "No real student enrolments yet. Demo fill-up doesn’t show in this list.")}
           </p>
         ) : (
           <ul className="mt-4 divide-y rounded-xl border bg-white">
@@ -97,7 +99,7 @@ export default async function EditGroupSlotPage({
                   {b.student.email}
                 </p>
                 <p className="text-sm">
-                  {b.status === "ACTIVE" ? "Aktif" : "İptal"} ·{" "}
+                  {b.status === "ACTIVE" ? L("Aktif", "Active") : L("İptal", "Cancelled")} ·{" "}
                   {localDate(b.enrolledAt)}
                 </p>
               </li>

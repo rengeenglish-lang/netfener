@@ -1,4 +1,5 @@
 "use server";
+import { isAdmin } from "@/lib/roles";
 import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
@@ -62,7 +63,7 @@ export async function submitSiteReviewAction(_prev: SiteReviewFormState, form: F
 async function requireAdmin() {
   const user = await getAuthContext();
   if (!user) redirect("/sign-in");
-  if (user.role !== "ADMIN") forbidden();
+  if (!isAdmin(user.role)) forbidden();
   return user;
 }
 

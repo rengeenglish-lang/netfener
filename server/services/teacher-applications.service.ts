@@ -1,9 +1,10 @@
 import "server-only";
+import { isAdmin as isAdminRole } from "@/lib/roles";
 import { db } from "@/server/db";
 import { notify } from "@/server/services/notifications.service";
 
 type Viewer = { id: string; role: string };
-const isAdmin = (u: Viewer) => u.role === "ADMIN" || u.role === "SUPER_ADMIN";
+const isAdmin = (u: Viewer) => isAdminRole(u.role);
 const clean = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
 export const TEACHER_APPLICATION_HREF = "/dashboard/ogretmen-basvurusu";

@@ -10,6 +10,7 @@ import { coreExtraQuestions } from "./grammar-book/core-extra";
 import { moreGrammarQuestions } from "./grammar-book/more";
 import { vocabularyBankByLevel } from "./vocabulary-bank";
 import { kelimeMotoruByLevel } from "./kelime-motoru";
+import { wordPowerByLevel } from "./word-power";
 import type { PracticeIdiom } from "./kelime-motoru/practice";
 import { grammarGuides } from "./grammar-book/guides";
 import { spreadAnswers } from "./reading/helpers";
@@ -114,7 +115,7 @@ const withMoreQuestions = (lesson: GrammarLesson): GrammarLesson => moreGrammarQ
 // Step-by-step form guide (who uses what, positive, negative, questions, short answers) for each topic.
 const withGuide = (lesson: GrammarLesson): GrammarLesson => grammarGuides[lesson.id] ? { ...lesson, guide: grammarGuides[lesson.id] } : lesson;
 export const grammarLessons = mapLevels(level => [...[...coreGrammarLessons[level].map(withExtraQuestions), ...expansionByLevel[level].grammar, ...bookGrammarByLevel[level]].map(withMoreQuestions).map(withGuide), ...moreGrammarByLevel[level]]);
-export const vocabularyLessons = mapLevels(level => [...coreVocabularyLessons[level], ...expansionByLevel[level].vocabulary, ...moreVocabularyByLevel[level], ...vocabularyBankByLevel[level], ...kelimeMotoruByLevel[level]]);
+export const vocabularyLessons = mapLevels(level => [...coreVocabularyLessons[level], ...expansionByLevel[level].vocabulary, ...moreVocabularyByLevel[level], ...vocabularyBankByLevel[level], ...wordPowerByLevel[level], ...kelimeMotoruByLevel[level]]);
 export const writingTasks = mapLevels<WritingTask[]>(level => [{
   ...writingLessons[level], id: "starter", module: "Start here",
   canDo: `I can ${cefrProfiles[level].checkpoints.find(item => item.skill === "Writing")!.canDo.replace(/^./, first => first.toLowerCase())}`,

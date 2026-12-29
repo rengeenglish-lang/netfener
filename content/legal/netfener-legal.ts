@@ -433,6 +433,7 @@ export const NETFENER_LEGAL_DOCS: Record<string, LegalDoc> = {
           "• selected-group-slot: seçilen grup dersi saatinin ödeme adımına taşınması (7 gün).",
           "• nf_cookie_consent: çerez tercihinin kendisi (6 ay).",
           "• nf_lang: sağ üstteki TR/EN düğmesiyle seçtiğin site dili; yalnızca dil seçtiğinde kaydedilir (1 yıl).",
+          "• nf_lang_ap: AP sayfalarında TR/EN düğmesiyle seçtiğin dil (AP sayfaları seçim yapılmadıkça İngilizce açılır); yalnızca dil seçtiğinde kaydedilir (1 yıl).",
           "Tema (açık/koyu) ve renk tercihi gibi seçimler çerezle değil, tarayıcının yerel depolamasında yalnızca senin cihazında tutulur.",
         ],
       },

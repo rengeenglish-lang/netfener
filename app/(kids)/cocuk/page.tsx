@@ -10,6 +10,7 @@ import { kidAvatarDataUrl } from "@/server/services/kid-avatar.service";
 import { KidAvatarPicker } from "@/components/kids/KidAvatarPicker";
 import { UpgradeButton } from "@/components/plans/UpgradeButton";
 import { DashboardSwitcher } from "@/components/kids/DashboardSwitcher";
+import { isKidsOnlyAccount } from "@/server/services/kids-account.service";
 
 export const metadata: Metadata = { title: "Çocuk Alanı" };
 
@@ -53,7 +54,7 @@ function StatTile({ icon, value, label, note }: { icon: React.ReactNode; value: 
 export default async function KidsHomePage() {
   const user = await getAuthContext();
   if (!user) return null;
-  const [kid, avatar] = await Promise.all([kidsOverview(user.id), kidAvatarDataUrl(user.id)]);
+  const [kid, avatar, kidsOnly] = await Promise.all([kidsOverview(user.id), kidAvatarDataUrl(user.id), isKidsOnlyAccount(user)]);
   const first = user.name?.split(" ")[0] ?? "Kahraman";
   const levelsShown = LEVELS.filter((l) => kid.papers.some((p) => p.level === l.id));
 
@@ -73,7 +74,8 @@ export default async function KidsHomePage() {
             <Link href="/esol" className="k-tab inline-flex items-center gap-1.5"><Star size={16} aria-hidden="true" /> Yeni Test</Link>
           </nav>
           <div className="flex items-center gap-3">
-            <DashboardSwitcher current="/cocuk" />
+            {/* A kids account has no main dashboard to switch to. */}
+            {kidsOnly ? null : <DashboardSwitcher current="/cocuk" />}
             <UpgradeButton user={user} className="!px-3 !py-1.5 !text-xs" />
             <span className="text-right">
               <span className="block text-[0.7rem] font-bold text-[color:var(--k-muted)]">{kid.totalShields} kalkan</span>
@@ -238,9 +240,11 @@ export default async function KidsHomePage() {
           )}
         </section>
 
-        <p className="mt-10 text-center text-xs font-bold text-[color:var(--k-muted)]">
-          <Link href="/dashboard" className="underline">Ana panele dön</Link>
-        </p>
+        {kidsOnly ? null : (
+          <p className="mt-10 text-center text-xs font-bold text-[color:var(--k-muted)]">
+            <Link href="/dashboard" className="underline">Ana panele dön</Link>
+          </p>
+        )}
       </div>
     </main>
   );

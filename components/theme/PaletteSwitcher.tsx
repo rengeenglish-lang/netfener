@@ -2,6 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Palette } from "lucide-react";
 import { LOGO_N } from "@/components/brand/Logo";
+import { ThemeChoices } from "@/components/theme/ThemeToggle";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { t } from "@/lib/i18n";
 
 /**
  * Keep in sync with scripts/generate-palettes.py (the data-palette blocks in app/globals.css) and
@@ -25,6 +28,8 @@ export const PALETTES = [
 ] as const;
 type PaletteId = (typeof PALETTES)[number]["id"];
 const DEFAULT: PaletteId = "green";
+/** The site colour everyone sees for now. While it is set, the swatches are hidden and saved choices are ignored. */
+const FIXED_PALETTE: PaletteId | null = "blue";
 
 /** The N on its palette tile, as an SVG data URL (same artwork as app/icon.svg). */
 function faviconUrl(id: PaletteId) {
@@ -75,11 +80,18 @@ function applyPalette(id: PaletteId) {
  * float on the left edge over the page; here it never covers content.
  */
 export function PaletteSwitcher({ className = "" }: { className?: string }) {
-  const [palette, setPalette] = useState<PaletteId>(DEFAULT);
+  const locale = useLocale();
+  const [palette, setPalette] = useState<PaletteId>(FIXED_PALETTE ?? DEFAULT);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (FIXED_PALETTE) {
+      applyPalette(FIXED_PALETTE);
+      const observer = new MutationObserver(() => applyFavicon(currentPalette));
+      observer.observe(document.head, { childList: true, subtree: true });
+      return () => observer.disconnect();
+    }
     try {
       const saved = localStorage.getItem("palette");
       if (PALETTES.some((p) => p.id === saved)) {
@@ -127,8 +139,8 @@ export function PaletteSwitcher({ className = "" }: { className?: string }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="true"
-        aria-label={`Site rengi: ${current.name}`}
-        title="Site rengi"
+        aria-label={FIXED_PALETTE ? t(locale, "Görünüm: tema", "Appearance: theme") : t(locale, `Görünüm: tema ve site rengi (${current.name})`, `Appearance: theme and site colour (${current.name})`)}
+        title={t(locale, "Görünüm", "Appearance")}
         className="flex h-10 w-10 items-center justify-center rounded-full text-[color:var(--muted)] transition hover:bg-[color:var(--canvas)] hover:text-[color:var(--accent-strong)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[color:var(--accent-soft)]"
       >
         <span className="relative">
@@ -143,10 +155,13 @@ export function PaletteSwitcher({ className = "" }: { className?: string }) {
       {open ? (
         <div
           role="group"
-          aria-label="Site rengi"
+          aria-label={t(locale, "Görünüm", "Appearance")}
           className="absolute right-0 top-full z-50 mt-2 w-max rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-3 shadow-[var(--shadow-md)]"
         >
-          <p className="mb-2 text-[11px] font-black uppercase tracking-wide text-[color:var(--muted)]">Site rengi</p>
+          <p className="mb-2 text-[11px] font-black uppercase tracking-wide text-[color:var(--muted)]">{t(locale, "Tema", "Theme")}</p>
+          <ThemeChoices />
+          {FIXED_PALETTE ? null : <>
+          <p className="mb-2 mt-3 text-[11px] font-black uppercase tracking-wide text-[color:var(--muted)]">{t(locale, "Site rengi", "Site colour")}</p>
           <div className="grid grid-cols-7 gap-2">
             {PALETTES.map((p) => {
               const active = p.id === palette;
@@ -166,6 +181,7 @@ export function PaletteSwitcher({ className = "" }: { className?: string }) {
               );
             })}
           </div>
+          </>}
         </div>
       ) : null}
     </div>

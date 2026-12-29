@@ -1,12 +1,16 @@
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 /**
  * Numbered jump links to the questions on a marking or result page. Each number links to the
  * question's card (id `q-<questionId>`); the card is highlighted by the browser's :target state.
  */
-export function QuestionIndex({ items }: { items: { id: string; number: number; note?: string }[] }) {
+export async function QuestionIndex({ items }: { items: { id: string; number: number; note?: string }[] }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   if (!items.length) return null;
   return (
-    <nav aria-label="Questions" className="dashboard-panel">
-      <p className="mb-2 text-xs font-bold text-[color:var(--muted)]">Jump to a question</p>
+    <nav aria-label={L("Sorular", "Questions")} className="dashboard-panel">
+      <p className="mb-2 text-xs font-bold text-[color:var(--muted)]">{L("Bir soruya git", "Jump to a question")}</p>
       <ol className="flex flex-wrap gap-2">
         {items.map((item) => (
           <li key={item.id}>

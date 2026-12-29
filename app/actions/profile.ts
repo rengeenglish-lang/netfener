@@ -50,7 +50,8 @@ export async function changePasswordAction(_prev: ProfileFormState, formData: Fo
   });
   if (!parsed.success) return { status: "error", message: await localizeMessage(parsed.error.issues[0]?.message ?? "Lütfen bilgilerinizi kontrol edin.")};
 
-  const dbUser = await db.user.findUnique({ where: { id: user.id }, select: { password: true } });
+  const dbUser = await db.user.findUnique({ where: { id: user.id }, select: { password: true, adminManaged: true } });
+  if (dbUser?.adminManaged) return { status: "error", message: await localizeMessage("Bu hesabın giriş bilgilerini yalnızca yönetici değiştirebilir.") };
   if (!dbUser?.password || !(await verifyPassword(parsed.data.currentPassword, dbUser.password))) {
     return { status: "error", message: await localizeMessage("Mevcut şifreniz hatalı.")};
   }

@@ -8,6 +8,11 @@ export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   EXAM_SIMULATION: "Simülasyon", INDEPENDENT_STUDY: "Yapılandırılmış bağımsız çalışma",
   REVIEW_ASSESSMENT: "Tekrar / değerlendirme",
 };
+export const ACTIVITY_LABELS_EN: Record<ActivityType, string> = {
+  LIVE_INSTRUCTION: "Live teaching", GUIDED_PRACTICE: "Guided practice",
+  EXAM_SIMULATION: "Simulation", INDEPENDENT_STUDY: "Structured independent study",
+  REVIEW_ASSESSMENT: "Review / assessment",
+};
 const examCodes = { IELTS: "IELTS", TOEFL: "TOEFL", YDS: "YDS", PTE: "PTE", "YÖKDİL Fen": "YOKDIL_FEN", "YÖKDİL Sağlık": "YOKDIL_SAGLIK", "YÖKDİL Sosyal": "YOKDIL_SOSYAL" } as const;
 export const approvedProgrammePlans = plans.programmes.map((plan) => ({
   key: `${examCodes[plan.name as keyof typeof examCodes].toLowerCase()}-250-v1`,

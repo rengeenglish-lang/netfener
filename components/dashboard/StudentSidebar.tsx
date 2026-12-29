@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Check, ChevronRight, ClipboardCheck, Home, HelpCircle, LineChart, MonitorPlay, Plus, Sparkles, X } from "lucide-react";
 import { AP_CATALOG, AP_HOME } from "@/lib/ap";
-import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, studentHelp, studentHome, studentPractice, studentSections, type StudentSection } from "@/lib/student-nav";
+import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, studentHelp, studentHome, studentPractice, studentSections, studentWordEngine, type StudentSection } from "@/lib/student-nav";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -23,7 +23,7 @@ export type StudentSidebarInfo = {
 
 const GUIDE_KEY = "netfener-first-visit-guide-dismissed";
 
-function Guide({ steps, onNavigate }: { steps: StudentSidebarInfo["steps"]; onNavigate?: () => void }) {
+function Guide({ steps }: { steps: StudentSidebarInfo["steps"] }) {
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   // Server render and first paint assume "dismissed" so the guide never flashes for students who closed it.
@@ -60,7 +60,7 @@ function Guide({ steps, onNavigate }: { steps: StudentSidebarInfo["steps"]; onNa
           <X size={14} aria-hidden="true" />
         </button>
       </div>
-      <p className="mt-1 text-xs leading-5 text-white/70">{L("Üç adımda başla. Bitirince bu kutu kaybolur.", "Start in three steps. This box disappears when you finish.")}</p>
+      <p className="mt-1 text-xs leading-5 text-white/70">{L("Üç adımda başla; sıradaki adım yukarıdaki “Bugün için” kutusunda. Bitirince bu kutu kaybolur.", "Start in three steps; the next one is in the “For today” box above. This box disappears when you finish.")}</p>
       <ol className="mt-2.5">
         {steps.map((s, i) => (
           <li key={s.label} className="flex items-center gap-2.5 border-t border-white/10 py-2 text-[13px] text-white/90">
@@ -71,9 +71,6 @@ function Guide({ steps, onNavigate }: { steps: StudentSidebarInfo["steps"]; onNa
           </li>
         ))}
       </ol>
-      <Link href={steps[next].href} onClick={onNavigate} className="glass-button mt-2.5 block text-center">
-        {locale === "en" ? `Go to step ${next + 1}` : `${next + 1}. adıma geç`}
-      </Link>
     </section>
   );
 }
@@ -96,6 +93,7 @@ export function StudentSidebar({
   const STUDENT_HOME = studentHome(locale);
   const STUDENT_HELP = studentHelp(locale);
   const STUDENT_PRACTICE = studentPractice(locale);
+  const STUDENT_WORD_ENGINE = studentWordEngine(locale);
   const main = MAIN_SECTION_IDS.map((id) => sections.find((s) => s.id === id)!);
   const secondary = sections.filter((s) => !MAIN_SECTION_IDS.includes(s.id));
   const inSection = (s: StudentSection) =>
@@ -106,9 +104,6 @@ export function StudentSidebar({
   const HomeIcon = STUDENT_HOME.icon;
   return (
     <>
-      <p className="mb-2.5 px-1 text-[13px] text-white/70">
-        {L("Merhaba", "Hello")}{info.firstName ? <> <b className="font-bold text-white">{info.firstName}</b></> : null}
-      </p>
       <Link href={info.today.href} onClick={onNavigate} className="glass-today mb-3 block">
         <span className="block text-[11px] font-semibold text-white/75">{info.today.eyebrow}</span>
         <span className="flex items-center justify-between gap-2 text-[15px] font-extrabold text-white">
@@ -144,6 +139,18 @@ export function StudentSidebar({
             <span className="glass-desc">{STUDENT_PRACTICE.desc}</span>
           </span>
         </Link>
+        {(() => {
+          const on = pathname === STUDENT_WORD_ENGINE.href || pathname.startsWith(STUDENT_WORD_ENGINE.href + "/");
+          return (
+            <Link href={STUDENT_WORD_ENGINE.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={"glass-item " + (on ? "glass-item-active" : "")}>
+              <STUDENT_WORD_ENGINE.icon size={20} aria-hidden="true" />
+              <span>
+                <span className="block text-sm font-bold">{STUDENT_WORD_ENGINE.label}</span>
+                <span className="glass-desc">{STUDENT_WORD_ENGINE.desc}</span>
+              </span>
+            </Link>
+          );
+        })()}
       </nav>
       <ApMenu pathname={pathname} hasAp={Boolean(info.hasAp)} onNavigate={onNavigate} />
       <div className="my-3 border-t border-white/15" />
@@ -169,27 +176,29 @@ export function StudentSidebar({
           <span className="text-[13px] font-semibold">{STUDENT_HELP.label}</span>
         </Link>
       </div>
-      <Guide steps={info.steps} onNavigate={onNavigate} />
+      <Guide steps={info.steps} />
     </>
   );
 }
 
 /** The whole menu for a student on the AP track only (no Netfener plan chosen): AP and nothing else. */
 function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate, hasPlan }: { pathname: string; firstName: string | null; unreadCount: number; onNavigate?: () => void; hasPlan: boolean }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const items = [
-    { href: AP_HOME, label: "My AP mocks", icon: ClipboardCheck },
-    { href: `${AP_HOME}#ap-report`, label: "My AP report", icon: LineChart },
-    { href: "/ap/preview", label: "AP exam tool preview", icon: MonitorPlay },
-    { href: AP_CATALOG, label: "Add AP exams", icon: Plus },
-    { href: NOTIFICATIONS_HREF, label: "Notifications", icon: Bell },
-    hasPlan ? { href: "/dashboard", label: "Back to Netfener", icon: Home } : { href: "/planlar?sec=1", label: "Choose a Netfener plan", icon: Sparkles },
+    { href: AP_HOME, label: L("AP denemelerim", "My AP mocks"), icon: ClipboardCheck },
+    { href: `${AP_HOME}#ap-report`, label: L("AP raporum", "My AP report"), icon: LineChart },
+    { href: "/ap/preview", label: L("AP sınav aracı önizlemesi", "AP exam tool preview"), icon: MonitorPlay },
+    { href: AP_CATALOG, label: L("AP sınavı ekle", "Add AP exams"), icon: Plus },
+    { href: NOTIFICATIONS_HREF, label: L("Bildirimler", "Notifications"), icon: Bell },
+    hasPlan ? { href: "/dashboard", label: L("Netfener’e dön", "Back to Netfener"), icon: Home } : { href: "/planlar?sec=1", label: L("Bir Netfener planı seç", "Choose a Netfener plan"), icon: Sparkles },
   ];
   return (
     <>
-      <p lang="en" className="mb-2.5 px-1 text-[13px] text-white/70">
-        Hello{firstName ? <> <b className="font-bold text-white">{firstName}</b></> : null}
+      <p className="mb-2.5 px-1 text-[13px] text-white/70">
+        {L("Merhaba", "Hello")}{firstName ? <> <b className="font-bold text-white">{firstName}</b></> : null}
       </p>
-      <nav lang="en" aria-label="AP menu" className="space-y-1">
+      <nav aria-label={L("AP menüsü", "AP menu")} className="space-y-1">
         {items.map(({ href, label, icon: Icon }) => {
           const on = pathname === href || (href === AP_HOME && pathname.startsWith(`${AP_HOME}/`));
           return (
@@ -197,7 +206,7 @@ function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate, hasPlan }: {
               <Icon size={20} aria-hidden="true" />
               <span className="text-sm font-bold">{label}</span>
               {href === NOTIFICATIONS_HREF && unreadCount > 0 ? (
-                <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-slate-900" aria-label={`${unreadCount} new notifications`}>{unreadCount > 99 ? "99+" : unreadCount}</span>
+                <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-slate-900" aria-label={L(`${unreadCount} yeni bildirim`, `${unreadCount} new notifications`)}>{unreadCount > 99 ? "99+" : unreadCount}</span>
               ) : null}
             </Link>
           );
@@ -209,17 +218,21 @@ function ApOnlyMenu({ pathname, firstName, unreadCount, onNavigate, hasPlan }: {
 
 /** AP items in the student menu: the AP dashboard, the report, the exam tool preview, adding exams. */
 function ApMenu({ pathname, hasAp, onNavigate }: { pathname: string; hasAp: boolean; onNavigate?: () => void }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
+  // Students who have not added AP exams don't see an AP section; AP is listed with the other exams.
+  if (!hasAp) return null;
   const items = hasAp
     ? [
-        { href: AP_HOME, label: "My AP mocks", icon: ClipboardCheck },
-        { href: `${AP_HOME}#ap-report`, label: "My AP report", icon: LineChart },
-        { href: "/ap/preview", label: "AP exam tool preview", icon: MonitorPlay },
-        { href: AP_CATALOG, label: "Add AP exams", icon: Plus },
+        { href: AP_HOME, label: L("AP denemelerim", "My AP mocks"), icon: ClipboardCheck },
+        { href: `${AP_HOME}#ap-report`, label: L("AP raporum", "My AP report"), icon: LineChart },
+        { href: "/ap/preview", label: L("AP sınav aracı önizlemesi", "AP exam tool preview"), icon: MonitorPlay },
+        { href: AP_CATALOG, label: L("AP sınavı ekle", "Add AP exams"), icon: Plus },
       ]
-    : [{ href: AP_CATALOG, label: "College Board AP Exams", icon: Plus }];
+    : [{ href: AP_CATALOG, label: L("College Board AP sınavları", "College Board AP Exams"), icon: Plus }];
   return (
-    <div lang="en" className="mt-3">
-      <p className="mb-1 px-3 text-[10px] font-bold tracking-widest text-white/60">AP EXAMS</p>
+    <div className="mt-3">
+      <p className="mb-1 px-3 text-[10px] font-bold tracking-widest text-white/60">{L("AP SINAVLARI", "AP EXAMS")}</p>
       <div className="space-y-0.5">
         {items.map(({ href, label, icon: Icon }) => {
           const on = href === AP_HOME ? pathname === AP_HOME || pathname.startsWith(`${AP_HOME}/`) : pathname === href;

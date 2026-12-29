@@ -15,7 +15,7 @@ test("planning rejects duplicates, self-support and oversized links",()=>{
 });
 test("link approvals and clusters are authorized, revision checked, audited and source validated",async()=>{
  const tag=randomUUID();
- const admin=await db.user.create({data:{name:"Planning",email:`p-${tag}@example.test`,role:"ADMIN"}});
+ const admin=await db.user.create({data:{name:"Planning",email:`p-${tag}@example.test`,role:"SUPER_ADMIN"}});
  const student=await db.user.create({data:{name:"Student",email:`s-${tag}@example.test`}});
  const old=await db.appSetting.findUnique({where:{key:CLUSTERS_KEY}});
  const keyword=await db.seoKeyword.create({data:{keyword:"Planning",normalized:tag,languageCode:"tr",market:"TR",intent:"INFORMATIONAL",sourceNote:"Test source"}});

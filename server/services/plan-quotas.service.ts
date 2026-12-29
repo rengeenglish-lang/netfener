@@ -1,4 +1,5 @@
 import "server-only";
+import { isAdmin } from "@/lib/roles";
 import { db } from "@/server/db";
 import { FREE_LIFETIME, LIMIT_LABELS, limitFor, type LimitKey } from "@/lib/plans";
 import { getActivePlan, getFamilyPlan } from "@/server/services/plans.service";
@@ -12,7 +13,7 @@ export function monthRange(at: Date) {
   return { start, end };
 }
 
-const isStaff = (u: Viewer) => u.role === "ADMIN" || u.role === "TEACHER" || u.role === "SUPER_ADMIN";
+const isStaff = (u: Viewer) => isAdmin(u.role) || u.role === "TEACHER" || u.role === "SUPER_ADMIN";
 
 /** This month's allowance for one of the plan limits (Infinity = unlimited). Staff are unlimited. */
 export async function planLimit(user: Viewer, key: LimitKey) {

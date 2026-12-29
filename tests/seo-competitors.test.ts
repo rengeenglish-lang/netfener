@@ -58,7 +58,7 @@ test("SERP summary flags own site, configured competitors, generic platforms and
 
 test("competitor workflow: permissions, limits, import, gaps, keyword tracking, SERP linking, removal", async () => {
   const stamp = randomUUID().slice(0, 8);
-  const admin = await db.user.create({ data: { name: "Comp admin", email: `comp-${stamp}@example.test`, role: "ADMIN" } });
+  const admin = await db.user.create({ data: { name: "Comp admin", email: `comp-${stamp}@example.test`, role: "SUPER_ADMIN" } });
   const teacher = await db.user.create({ data: { name: "Comp teacher", email: `comp-t-${stamp}@example.test`, role: "TEACHER" } });
   const domain = `rival-${stamp}.com`;
   const keyword = await db.seoKeyword.create({ data: { keyword: `yds okuma ${stamp}`, normalized: `yds okuma ${stamp}`, languageCode: "tr-TR", market: "TR", intent: "INFORMATIONAL", sourceNote: "test note" } });

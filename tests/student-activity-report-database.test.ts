@@ -52,3 +52,25 @@ test("the activity report gathers one student's activity from across the site, w
   assert.ok(all?.events.some((event) => event.detail === "A2 · 20/40"));
   assert.equal(await getStudentActivityReport(`missing-${stamp}`, "30", "en", now), null);
 });
+
+test("the report includes Kelime Motoru words and practice-studio work", async () => {
+  const stamp = randomUUID();
+  const now = new Date();
+  const daysAgo = (days: number) => new Date(now.getTime() - days * DAY);
+  const student = await db.user.create({ data: { name: "Practice Student", email: `p${stamp}@example.test` } });
+  await db.lexiconWordState.createMany({ data: [
+    { userId: student.id, wordId: `w1-${stamp}`, level: "B1", status: "KNOWN", updatedAt: daysAgo(2) },
+    { userId: student.id, wordId: `w2-${stamp}`, level: "B1", status: "LEARNING", note: "tricky", updatedAt: daysAgo(2) },
+    { userId: student.id, wordId: `w3-${stamp}`, level: "B1", status: "KNOWN", updatedAt: daysAgo(40) },
+  ] });
+  await db.practiceProgress.create({ data: { userId: student.id, key: "grammar:B1:present-perfect", value: { read: true }, updatedAt: daysAgo(1) } });
+
+  const month = await getStudentActivityReport(student.id, "30", "en", now);
+  assert.ok(month);
+  const lines = month.events.map((event) => `${event.title} | ${event.detail ?? ""}`);
+  assert.ok(lines.includes("Kelime Motoru: studied 2 words (B1) | 1 known, 1 learning, 1 notes"), lines.join("\n"));
+  assert.ok(lines.includes("Worked in the practice studio | Grammar · B1 · present perfect"), lines.join("\n"));
+  const practice = month.summary.find((row) => row.area === "practice");
+  assert.ok(practice?.facts.some((fact) => fact.startsWith("Kelime Motoru: 2 words studied (1 known, 1 learning)")), practice?.facts.join("\n"));
+  assert.ok(practice?.facts.some((fact) => fact.startsWith("Practice studio: 1 items")));
+});

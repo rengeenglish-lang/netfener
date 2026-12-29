@@ -1,26 +1,27 @@
+import { Illustration } from "./Illustration";
 import type { Pic, Scene } from "@/content/cambridge-tests/types";
 
 export const SCENE_BG: Record<Scene["bg"], string> = {
-  park: "linear-gradient(#bfe6ff 0%, #bfe6ff 45%, #9bd67a 45%, #7cc35a 100%)",
-  garden: "linear-gradient(#cdeeff 0%, #cdeeff 40%, #a6dd84 40%, #86c766 100%)",
-  farm: "linear-gradient(#d6f0ff 0%, #d6f0ff 42%, #e8d38a 42%, #cdb46a 100%)",
-  beach: "linear-gradient(#a9dcff 0%, #a9dcff 40%, #5fb3e6 40%, #5fb3e6 62%, #f4dd9c 62%, #ecd08a 100%)",
-  room: "linear-gradient(#fdf3e3 0%, #fdf3e3 68%, #d9b98c 68%, #caa877 100%)",
-  kitchen: "linear-gradient(#fff6e8 0%, #fff6e8 60%, #e9e2d6 60%, #ddd3c3 100%)",
-  classroom: "linear-gradient(#eef6ff 0%, #eef6ff 66%, #c9b08c 66%, #b89c76 100%)",
-  street: "linear-gradient(#cfe9ff 0%, #cfe9ff 50%, #b9bec6 50%, #9aa1ab 100%)",
+  park: "linear-gradient(#edf7ff 0%, #edf7ff 45%, #eff6e7 45%, #e8f1df 100%)",
+  garden: "linear-gradient(#edf8ff 0%, #edf8ff 40%, #edf6e7 40%, #e4efdc 100%)",
+  farm: "linear-gradient(#f0f8ff 0%, #f0f8ff 42%, #f7f1df 42%, #f1e8d0 100%)",
+  beach: "linear-gradient(#eff8ff 0%, #eff8ff 40%, #daedf7 40%, #daedf7 62%, #faf2df 62%, #f5eacf 100%)",
+  room: "linear-gradient(#fcf8f1 0%, #fcf8f1 68%, #f0e7d8 68%, #e9ddc9 100%)",
+  kitchen: "linear-gradient(#fdfaf5 0%, #fdfaf5 60%, #f3f0e9 60%, #ece6da 100%)",
+  classroom: "linear-gradient(#f2f8ff 0%, #f2f8ff 66%, #eee5d6 66%, #e5d9c5 100%)",
+  street: "linear-gradient(#f0f7ff 0%, #f0f7ff 50%, #e6e9ed 50%, #dce1e7 100%)",
 };
 
 const CARD_COLOURS = ["#fff4d6", "#e3f6ee", "#e5efff", "#fde7f0", "#efe7ff", "#ffe9dc"];
 
-/** A big emoji on a soft coloured card, like a flashcard. */
+/** Painted textbook illustrations on a soft coloured card. */
 export function PicCard({ pic, i = 0, size = "lg" }: { pic: Pic; i?: number; size?: "md" | "lg" }) {
   const glyphs = [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(pic.e)].length;
   if (glyphs > 1) {
-    // A story panel: several emoji side by side in a wider frame.
+    // Keep every picture in compound story panels, including repeated objects.
     return (
       <div className="flex w-48 shrink-0 flex-col items-center justify-center gap-1 rounded-3xl border-2 border-white px-3 py-4 shadow-sm" style={{ background: CARD_COLOURS[i % CARD_COLOURS.length] }} aria-hidden="true">
-        <span className="whitespace-nowrap text-4xl leading-none tracking-wide">{pic.e}</span>
+        <span style={{ fontSize: `${Math.min(32, 152 / glyphs)}px` }}><Illustration value={pic.e} /></span>
         {pic.label ? <span className="rounded-full bg-white/80 px-2 text-xs font-black text-slate-700">{pic.label}</span> : null}
       </div>
     );
@@ -31,7 +32,7 @@ export function PicCard({ pic, i = 0, size = "lg" }: { pic: Pic; i?: number; siz
       style={{ background: CARD_COLOURS[i % CARD_COLOURS.length] }}
       aria-hidden="true"
     >
-      <span className={`leading-none ${size === "lg" ? "text-6xl" : "text-4xl"}`}>{pic.e}</span>
+      <Illustration value={pic.e} className={size === "lg" ? "text-[5.5rem]" : "text-[3.75rem]"} />
       {pic.label ? <span className="mt-1 rounded-full bg-white/80 px-2 text-xs font-black text-slate-700">{pic.label}</span> : null}
     </div>
   );
@@ -52,7 +53,7 @@ export const COLOUR_CSS: Record<string, string> = {
 };
 
 /**
- * A simple picture made of emoji placed on a coloured background.
+ * A scene assembled from painted illustrations at the original question coordinates.
  * Tagged items (listening tasks) get a letter badge; `marks` rings an item in the colour the learner chose.
  */
 export function SceneView({ scene, label, marks }: { scene: Scene; label: string; marks?: Record<string, string> }) {
@@ -64,10 +65,10 @@ export function SceneView({ scene, label, marks }: { scene: Scene; label: string
           <span
             key={k}
             className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full leading-none"
-            style={{ left: `${it.x}%`, top: `${it.y}%`, fontSize: `${it.size ?? 2}rem`, boxShadow: ring ? `0 0 0 0.12em ${ring}, 0 0 0 0.2em white` : undefined, background: ring ? `${ring}55` : undefined }}
+            style={{ left: `${it.x}%`, top: `${it.y}%`, fontSize: `${it.size ?? 2}rem`, mixBlendMode: "multiply", boxShadow: ring ? `0 0 0 0.12em ${ring}, 0 0 0 0.2em white` : undefined, background: ring ? `${ring}55` : undefined }}
             aria-hidden="true"
           >
-            {it.e}
+            <Illustration value={it.e} />
             {it.tag ? (
               <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-[11px] font-black text-white" style={{ fontSize: "11px" }}>
                 {it.tag}

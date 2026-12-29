@@ -19,11 +19,12 @@ export default async function ProfilePage() {
   const L = (tr: string, en: string) => t(locale, tr, en);
   const user = await getAuthContext();
   if (!user) return null;
-  const prefs = await db.user.findUnique({ where: { id: user.id }, select: { marketingEmail: true, marketingSms: true, marketingPhone: true } });
+  const prefs = await db.user.findUnique({ where: { id: user.id }, select: { marketingEmail: true, marketingSms: true, marketingPhone: true, adminManaged: true } });
+  const codeAccount = Boolean(prefs?.adminManaged);
 
   return (
     <div>
-      <AccountHeader name={user.name} email={user.email} activeTabLabel={L("Hesabım", "My account")} />
+      <AccountHeader name={user.name} email={codeAccount ? L("Kodla giriş yapan hesap", "Signs in with a code") : user.email} activeTabLabel={L("Hesabım", "My account")} />
       <AccountTabs active="Hesabım" />
 
       <div className="mt-8">
@@ -42,7 +43,12 @@ export default async function ProfilePage() {
           occupation={user.occupation ?? ""}
           educationLevel={user.educationLevel ?? ""}
         />
-        <PasswordForm />
+        {codeAccount ? (
+          <section className="dashboard-panel">
+            <h2 className="section-title text-lg">{L("Oturum Ayarları", "Sign-in settings")}</h2>
+            <p className="mt-2 text-sm text-[color:var(--muted)]">{L("Bu hesaba yöneticinin verdiği giriş koduyla girilir. Kodunu kaybettiysen ya da değiştirmen gerekiyorsa yöneticine başvur; kodu yalnızca yönetici değiştirebilir.", "You sign in to this account with the code from your admin. If you lost your code or need a new one, ask your admin: only an admin can change it.")}</p>
+          </section>
+        ) : <PasswordForm />}
         <MarketingPreferencesForm values={prefs ?? { marketingEmail: false, marketingSms: false, marketingPhone: false }} />
       </div>
     </div>

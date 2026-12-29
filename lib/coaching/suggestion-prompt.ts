@@ -24,6 +24,11 @@ export const SUGGESTION_KIND_LABEL: Record<string, string> = {
   REPORT: "Haftalık rapor anketi",
   SUGGESTION: "Koçluk için öneri",
 };
+export const SUGGESTION_KIND_LABEL_EN: Record<string, string> = {
+  ADVICE: "\"This advice didn’t help\" report",
+  REPORT: "Weekly report survey",
+  SUGGESTION: "Suggestion for coaching",
+};
 
 const FREQUENCY: Record<string, string> = { TOO_MANY: "çok fazla", OK: "uygun", TOO_FEW: "çok az" };
 const DAYS = ["", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];

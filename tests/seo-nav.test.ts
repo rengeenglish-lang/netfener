@@ -24,7 +24,7 @@ import { db } from "../server/db";
 import { getSeoAttention } from "../server/services/seo/dashboard.service";
 test("attention counts reflect article stages and are admin-only", async () => {
   const stamp = randomUUID();
-  const admin = await db.user.create({ data: { name: "Nav admin", email: `nav-${stamp}@example.test`, role: "ADMIN" } });
+  const admin = await db.user.create({ data: { name: "Nav admin", email: `nav-${stamp}@example.test`, role: "SUPER_ADMIN" } });
   const teacher = await db.user.create({ data: { name: "Nav teacher", email: `nav-t-${stamp}@example.test`, role: "TEACHER" } });
   const kw = await db.seoKeyword.create({ data: { keyword: "nav " + stamp, normalized: stamp, languageCode: "tr", market: "TR", intent: "INFORMATIONAL", sourceNote: "t" } });
   const post = await db.blogPost.create({ data: { title: "t", slug: "nav-" + stamp, excerpt: "", content: "", authorId: admin.id } });

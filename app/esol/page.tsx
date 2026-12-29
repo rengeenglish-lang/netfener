@@ -1,3 +1,4 @@
+import { Illustration } from "@/components/cambridge/Illustration";
 import type { Metadata } from "next";
 import { Clock, Sparkles } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
@@ -43,7 +44,7 @@ export default async function EsolPage() {
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {LEVELS.map((lv) => (
           <article key={lv.id} className="flex flex-col rounded-3xl border-2 bg-[color:var(--surface)] p-6" style={{ borderColor: `${lv.colour}55`, ...levelContrastVars(lv.id) }}>
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl text-3xl" style={{ background: `${lv.colour}22` }} aria-hidden="true">{lv.e}</span>
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl text-3xl" style={{ background: `${lv.colour}22` }} aria-hidden="true"><Illustration value={lv.e} className="text-5xl" /></span>
             <h2 className="mt-4 text-xl font-black text-[color:var(--foreground)]" lang="en">{lv.name}</h2>
             <p className="lv-ink mt-1 text-sm font-bold">{lv.cefr} · {locale === "en" ? LEVEL_EN[lv.id].age : lv.age} · {releasedCount(lv.id)} {L("test", "tests")}</p>
             <p className="mt-3 flex-1 text-sm leading-6 text-[color:var(--muted)]">{locale === "en" ? LEVEL_EN[lv.id].blurb : lv.blurb}</p>

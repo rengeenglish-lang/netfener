@@ -1,4 +1,5 @@
 "use server";
+import { isAdmin } from "@/lib/roles";
 import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
@@ -24,7 +25,7 @@ export type RoomsFormState = { status: "idle" | "success" | "error"; message?: s
 
 export async function saveSpeakingClubRoomsAction(_prev: RoomsFormState, form: FormData): Promise<RoomsFormState> {
   const user = await getAuthContext();
-  if (!user || user.role !== "ADMIN") forbidden();
+  if (!user || !isAdmin(user.role)) forbidden();
   try {
     await saveSpeakingClubRooms({
       rooms: CLUB_GROUPS.map((g) => ({ key: g.key, url: String(form.get(`url_${g.key}`) ?? ""), schedule: String(form.get(`schedule_${g.key}`) ?? "") })),

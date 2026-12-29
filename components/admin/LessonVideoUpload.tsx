@@ -13,7 +13,7 @@ import { LESSON_VIDEO_TYPES, isStoredVideo, type LessonVideoKind } from "@/lib/l
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
-function putPart(url: string, blob: Blob, onProgress: (loaded: number) => void) {
+function putPart(url: string, blob: Blob, onProgress: (loaded: number) => void, L: (tr: string, en: string) => string) {
   return new Promise<string>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("PUT", url);
@@ -21,9 +21,9 @@ function putPart(url: string, blob: Blob, onProgress: (loaded: number) => void) 
     xhr.onload = () => {
       const etag = xhr.getResponseHeader("ETag");
       if (xhr.status >= 200 && xhr.status < 300 && etag) resolve(etag);
-      else reject(new Error(`Parça yüklenemedi (${xhr.status}${etag ? "" : ", ETag yok — R2 CORS ayarında ExposeHeaders: ETag olmalı"}).`));
+      else reject(new Error(L(`Parça yüklenemedi (${xhr.status}${etag ? "" : ", ETag yok — R2 CORS ayarında ExposeHeaders: ETag olmalı"}).`, `A part could not be uploaded (${xhr.status}${etag ? "" : ", no ETag — R2 CORS needs ExposeHeaders: ETag"}).`)));
     };
-    xhr.onerror = () => reject(new Error("Bağlantı hatası."));
+    xhr.onerror = () => reject(new Error(L("Bağlantı hatası.", "Connection error.")));
     xhr.send(blob);
   });
 }
@@ -63,7 +63,7 @@ export function LessonVideoUpload({ kind, lessonId, videoUrl, available }: { kin
           const signed = await signLessonVideoPartAction(kind, lessonId, start.key, start.uploadId, n);
           if (!signed.ok) throw new Error(signed.message);
           try {
-            etag = await putPart(signed.url, blob, (loaded) => setProgress(Math.round(((done + loaded) / file.size) * 100)));
+            etag = await putPart(signed.url, blob, (loaded) => setProgress(Math.round(((done + loaded) / file.size) * 100)), L);
           } catch (e) {
             if (tryNo >= 3) throw e;
           }

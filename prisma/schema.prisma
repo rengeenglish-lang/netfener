@@ -12,11 +12,14 @@ datasource db {
 // ENUMS
 // ====================================================================
 
+/// ADMIN is a Level 2 admin (everything except the owner tools); AP_ADMIN is a Level 3 admin (the AP
+/// section only); SUPER_ADMIN is the owner.
 enum UserRole {
   STUDENT
   TEACHER
   ADMIN
   SUPER_ADMIN
+  AP_ADMIN
 }
 
 enum ExamCode {
@@ -348,6 +351,9 @@ model User {
   password           String?
   name               String
   phone              String?
+  /// Entered on the sign-up form: where the user joins from. Country is an ISO 3166 two-letter code.
+  city               String?
+  country            String?
   nationalId         String?
   birthDate          DateTime?
   occupation         String?
@@ -355,10 +361,31 @@ model User {
   /// Site language for emails and notifications ("tr" or "en"); follows the TR/EN switch.
   locale             String    @default("tr")
   role               UserRole  @default(STUDENT)
+  /// An admin who also teaches: their AP dashboard can switch to the teacher view.
+  alsoTeaches        Boolean   @default(false)
   image              String?
   isActive           Boolean   @default(true)
   /// Set when the user proved they own the address (verification link, password reset or Google).
   emailVerifiedAt    DateTime?
+  /// Accounts a teacher created (AP bulk add): no AP or dashboard access until the email is verified.
+  mustVerifyEmail    Boolean   @default(false)
+  /// Set on accounts created with a first-time password (school list import): the student must choose
+  /// a new password and give their own email address before using the site.
+  mustChangePassword Boolean @default(false)
+  /// Accounts the Super Admin made that sign in with a code (BookR Class style). Only a keyed hash
+  /// of the code is kept: an admin can give a new code, never read the old one.
+  loginCodeHash      String?   @unique
+  /// The sign-in code, encrypted (AES-GCM, key from AUTH_SECRET) so the Super Admin can view it any time.
+  loginCodeSealed    String?
+  /// Set on code accounts: the user cannot change their password, code or email; only an admin can.
+  adminManaged       Boolean   @default(false)
+  /// The teacher who created this account, if one did.
+  createdByTeacherId String?
+  createdByTeacher   User?     @relation("CreatedStudents", fields: [createdByTeacherId], references: [id], onDelete: SetNull)
+  createdStudents    User[]    @relation("CreatedStudents")
+  /// AP dashboard tour: how many visits it opened by itself on (it stops after 3), and when it last did.
+  apTourAutoCount    Int       @default(0)
+  apTourAutoAt       DateTime?
   /// One-click opt-out from abandoned-cart reminders (the only non-essential transactional email).
   cartReminderOptOut Boolean   @default(false)
   /// When the user accepted the Üyelik Sözleşmesi (sign-up box, or first Google sign-in).
@@ -388,6 +415,10 @@ model User {
   speakingClubVisits SpeakingClubVisit[]
   ebookPlanClaims    EbookPlanClaim[]
   apExams            UserApExam[]
+  /// AP courses this user teaches.
+  apCoursesTaught    ApCourse[]       @relation("ApCourseTeacher")
+  /// AP courses this student is enrolled in.
+  apCourseSeats      ApCourseStudent[]
   apMaterials        ApMaterial[]        @relation("ApMaterialOwner")
   apMocks            ApMock[]            @relation("ApMockOwner")
   apAttempts         ApAttempt[]         @relation("ApAttempts")
@@ -437,6 +468,8 @@ model User {
   coachingProfile          CoachingProfile?
   studyPlanWeeks           StudyPlanWeek[]
   studyTasks               StudyTask[]
+  prescriptionsReceived    TeacherPrescription[]   @relation("PrescriptionStudent")
+  prescriptionsGiven       TeacherPrescription[]   @relation("PrescriptionTeacher")
   planProposals            PlanProposal[]
   vocabCards               VocabCard[]
   mistakeEntries           MistakeEntry[]
@@ -467,6 +500,8 @@ model User {
   sessionsRevokedAt        DateTime?
 
   @@index([familyOwnerId])
+  @@index([createdByTeacherId])
+  suggestions              Suggestion[]
   @@map("users")
 }
 
@@ -688,6 +723,7 @@ model LiveSession {
   cohortId              String?
   cohort                ProgrammeCohort?        @relation(fields: [cohortId], references: [id], onDelete: Restrict)
   activityCompletions   ActivityCompletion[]
+  prescriptions         TeacherPrescription[]
   course                Course                  @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@index([cohortId], map: "live_sessions_cohort_id_idx")
@@ -1754,13 +1790,57 @@ model StudyTask {
   startedAt       DateTime?
   postponedCount  Int             @default(0)
   editedByStudent Boolean         @default(false)
+  /// Set when the task comes from a teacher's plan (TeacherPrescription) instead of the auto planner.
+  prescriptionId  String?
   createdAt       DateTime        @default(now())
 
-  week StudyPlanWeek @relation(fields: [weekId], references: [id], onDelete: Cascade)
-  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  week         StudyPlanWeek        @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prescription TeacherPrescription? @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
 
   @@index([userId, date])
+  @@index([prescriptionId])
   @@map("study_tasks")
+}
+
+enum PrescriptionStatus {
+  /// Waiting: the student is still working on an earlier plan.
+  QUEUED
+  /// The student's current plan; its items are tasks in Koçluk.
+  ACTIVE
+  /// Every task ticked, or the student pressed "Planı tamamladım".
+  COMPLETED
+  CANCELLED
+}
+
+/**
+ * A study plan a teacher gives one student after a live or group lesson: Netfener content picked
+ * for the student's chosen exam. A student has at most one ACTIVE plan; a newer one waits (QUEUED)
+ * until the student completes the current one. Students who have had a teacher plan no longer get
+ * the automatic weekly Koçluk plan.
+ */
+model TeacherPrescription {
+  id            String             @id @default(cuid())
+  studentId     String
+  teacherId     String
+  liveSessionId String?
+  note          String?
+  /// [{ kind, title, detail?, href?, refType?, refId?, minutes }] in order.
+  items         Json
+  status        PrescriptionStatus @default(QUEUED)
+  activatedAt   DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime           @default(now())
+
+  student     User         @relation("PrescriptionStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  teacher     User         @relation("PrescriptionTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  liveSession LiveSession? @relation(fields: [liveSessionId], references: [id], onDelete: SetNull)
+  tasks       StudyTask[]
+
+  @@index([studentId, status])
+  @@index([teacherId, createdAt])
+  @@index([liveSessionId])
+  @@map("teacher_prescriptions")
 }
 
 /**
@@ -2503,6 +2583,10 @@ model PushSubscription {
   auth      String
   userAgent String?
   createdAt DateTime @default(now())
+  /// Sends in a row that failed; at PUSH_MAX_FAILURES the phone is skipped and later removed.
+  failureCount  Int       @default(0)
+  lastFailureAt DateTime?
+  lastSuccessAt DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -3011,21 +3095,36 @@ model OnlineDenemeAnswer {
 /// Spin-the-wheel popup: one entry per email, with the prize drawn and when consent was given.
 model WheelEntry {
   id              String   @id @default(cuid())
-  email           String   @unique
+  email           String
   /**
    * Gmail dots and +tags removed, so one mailbox can't spin twice.
    */
-  normalizedEmail String?  @unique
+  normalizedEmail String?
   /**
    * Salted SHA-256 of the request IP; never the raw address.
    */
   ipHash          String?
+  /// The account that spun, when signed in (registered users may spin again; see wheel.service).
+  userId          String?
   prize           String
   consentAt       DateTime
   createdAt       DateTime @default(now())
+  /// Secret in the prize email's link; opening it applies the prize.
+  claimToken      String?   @unique
+  /// The personal coupon or free-pass code the prize became.
+  couponCode      String?
+  claimedAt       DateTime?
+  /// The language the visitor saw the wheel in (the prize email follows it).
+  locale          String?
+  /// Added to HubSpot marketing contacts (the wheel's consent covers campaign emails).
+  hubspotSyncedAt DateTime?
 
   @@index([ipHash, createdAt])
   @@map("wheel_entries")
+
+  @@index([email])
+  @@index([normalizedEmail])
+  @@index([userId])
 }
 
 enum SpeakingReviewStatus {
@@ -3125,6 +3224,7 @@ model ApSubject {
   students  UserApExam[]
   mocks     ApMock[]
   materials ApMaterial[]
+  courses   ApCourse[]
 
   @@map("ap_subjects")
 }
@@ -3139,6 +3239,74 @@ model UserApExam {
 
   @@id([userId, subjectId])
   @@map("user_ap_exams")
+}
+
+/// A teacher's AP class: one AP (or Pre-AP) subject and the students taking it. A teacher may run
+/// several, including more than one for the same subject (e.g. two groups).
+model ApCourse {
+  id        String   @id @default(cuid())
+  teacherId String
+  subjectId String
+  name      String
+  /// The class's video call (Zoom, Jitsi Meet, ...). Never shown to students: they get a "Join exam
+  /// room" button that forwards them after checking they are in the class.
+  meetingUrl String?
+  createdAt DateTime @default(now())
+
+  teacher  User              @relation("ApCourseTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  subject  ApSubject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  students    ApCourseStudent[]
+  assignments ApAssignment[]
+
+  @@index([teacherId])
+  @@map("ap_courses")
+}
+
+enum ApAssignmentMode {
+  /// Taken together in class at the same time; the teacher starts it, watches it and ends it.
+  LIVE
+  /// Taken at any time between opensAt and dueAt.
+  SELF_PACED
+}
+
+/// A mock given to one class as an exam, live or with a deadline.
+model ApAssignment {
+  id            String           @id @default(cuid())
+  courseId      String
+  mockId        String
+  mode          ApAssignmentMode
+  /// SELF_PACED: the window; LIVE: opensAt is the planned start (shown to students).
+  opensAt       DateTime?
+  dueAt         DateTime?
+  /// LIVE: video call link shown in the lobby (join on a second device).
+  meetingUrl    String?
+  liveStartedAt DateTime?
+  liveEndedAt   DateTime?
+  /// LIVE: a message from the teacher shown on every student's exam screen.
+  announcement  String?
+  announcedAt   DateTime?
+  createdById   String
+  createdAt     DateTime         @default(now())
+
+  course   ApCourse    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  mock     ApMock      @relation(fields: [mockId], references: [id], onDelete: Cascade)
+  attempts ApAttempt[]
+
+  @@index([courseId])
+  @@map("ap_assignments")
+}
+
+model ApCourseStudent {
+  courseId  String
+  studentId String
+  addedAt   DateTime @default(now())
+
+  course  ApCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, studentId])
+  @@index([studentId])
+  @@map("ap_course_students")
 }
 
 model ApMaterial {
@@ -3178,6 +3346,8 @@ model ApMock {
   referenceImageId String?
   /// The break between sections (0 = no time limit on the break).
   breakMinutes     Int          @default(10)
+  /// Class only: not in the students' mock list; opened only through a class exam (assignment).
+  classOnly        Boolean      @default(false)
   approvedById     String?
   publishedAt      DateTime?
   createdAt        DateTime     @default(now())
@@ -3188,6 +3358,7 @@ model ApMock {
   questions    ApMockQuestion[]
   attempts     ApAttempt[]
   images       ApImage[]
+  assignments  ApAssignment[]
 
   @@index([subjectId, status])
   @@index([ownerTeacherId])
@@ -3215,6 +3386,8 @@ model ApMockQuestion {
   stimulusImageId String?
   /// An image (graph, diagram, table) shown with the question itself.
   imageId         String?
+  /// MCQ: an image per choice, in the same order as choices (null where a choice has none).
+  choiceImageIds  Json?
   order           Int            @default(0)
 
   mock       ApMock            @relation(fields: [mockId], references: [id], onDelete: Cascade)
@@ -3244,9 +3417,31 @@ model ApAttempt {
   maxScore      Float           @default(0)
   autosavedAt   DateTime?
   tabSwitches   Int             @default(0)
+  /// Class exam this attempt belongs to (null for a mock a student opened on their own).
+  assignmentId  String?
+  /// Hard stop: the deadline of a self-paced class exam, or the moment the teacher ended a live one.
+  stopAt        DateTime?
+  /// Live monitoring: last sign of life from the exam screen and the question on screen (1-based).
+  lastSeenAt    DateTime?
+  currentQuestion Int?
+  /// Safety warnings reported by the exam screen.
+  fullscreenExits Int           @default(0)
+  blockedActions  Int           @default(0)
+  /// Left the exam for another window or app while it stayed on screen.
+  focusLosses     Int           @default(0)
+  /// The teacher is watching this student's pointer until then (pointer is only sent meanwhile).
+  watchUntil      DateTime?
+  /// The latest pointer trail: { vw, vh, q, over, points: [{ x, y, t }] } (x, y as 0–1 of the window).
+  pointer         Json?
+  /// A private warning from the teacher, shown on this student's screen.
+  studentAlert    String?
+  studentAlertAt  DateTime?
 
-  mock    ApMock            @relation(fields: [mockId], references: [id], onDelete: Cascade)
-  user    User              @relation("ApAttempts", fields: [userId], references: [id], onDelete: Cascade)
+  mock       ApMock            @relation(fields: [mockId], references: [id], onDelete: Cascade)
+  user       User              @relation("ApAttempts", fields: [userId], references: [id], onDelete: Cascade)
+  assignment ApAssignment?     @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+
+  @@index([assignmentId])
   answers ApAttemptAnswer[]
   marks   ApMark[]
   events  ApAttemptEvent[]
@@ -3387,4 +3582,41 @@ model PracticeDay {
 
   @@id([userId, day])
   @@map("practice_days")
+}
+
+/// "Suggestion to Netfener": any signed-in user can send one; the Super Admin reads them.
+model Suggestion {
+  id        String    @id @default(cuid())
+  userId    String
+  /// The sender's role when they wrote it.
+  role      UserRole
+  body      String
+  /// The page they were on, for context.
+  page      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user   User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  images SuggestionImage[]
+
+  @@index([createdAt])
+  @@map("suggestions")
+}
+
+/// A screenshot sent with a suggestion. Deleted automatically within 72 hours (hourly clean-up);
+/// the suggestion's text stays.
+model SuggestionImage {
+  id           String   @id @default(cuid())
+  suggestionId String
+  mime         String
+  bytes        Bytes
+  width        Int
+  height       Int
+  createdAt    DateTime @default(now())
+
+  suggestion Suggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([suggestionId])
+  @@map("suggestion_images")
 }

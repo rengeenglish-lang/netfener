@@ -1,0 +1,10026 @@
+[
+  {
+    "key": "🐈",
+    "name": "cat",
+    "sheet": 0,
+    "cell": 0,
+    "rect": {
+      "x": 14,
+      "y": 6,
+      "w": 132,
+      "h": 160,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐈‍⬛",
+    "name": "black cat",
+    "sheet": 0,
+    "cell": 1,
+    "rect": {
+      "x": 177,
+      "y": 8,
+      "w": 130,
+      "h": 158,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐕",
+    "name": "dog",
+    "sheet": 0,
+    "cell": 2,
+    "rect": {
+      "x": 323,
+      "y": 6,
+      "w": 166,
+      "h": 157,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐇",
+    "name": "rabbit",
+    "sheet": 0,
+    "cell": 3,
+    "rect": {
+      "x": 496,
+      "y": 12,
+      "w": 123,
+      "h": 151,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐁",
+    "name": "mouse",
+    "sheet": 0,
+    "cell": 4,
+    "rect": {
+      "x": 636,
+      "y": 55,
+      "w": 159,
+      "h": 101,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐹",
+    "name": "hamster",
+    "sheet": 0,
+    "cell": 5,
+    "rect": {
+      "x": 809,
+      "y": 29,
+      "w": 111,
+      "h": 132,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐿️",
+    "name": "squirrel",
+    "sheet": 0,
+    "cell": 6,
+    "rect": {
+      "x": 957,
+      "y": 24,
+      "w": 136,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦊",
+    "name": "fox",
+    "sheet": 0,
+    "cell": 7,
+    "rect": {
+      "x": 1095,
+      "y": 20,
+      "w": 151,
+      "h": 144,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐺",
+    "name": "wolf",
+    "sheet": 0,
+    "cell": 8,
+    "rect": {
+      "x": 5,
+      "y": 182,
+      "w": 146,
+      "h": 160,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦁",
+    "name": "lion",
+    "sheet": 0,
+    "cell": 9,
+    "rect": {
+      "x": 155,
+      "y": 177,
+      "w": 157,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐅",
+    "name": "tiger",
+    "sheet": 0,
+    "cell": 10,
+    "rect": {
+      "x": 314,
+      "y": 192,
+      "w": 164,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐆",
+    "name": "leopard",
+    "sheet": 0,
+    "cell": 11,
+    "rect": {
+      "x": 484,
+      "y": 190,
+      "w": 136,
+      "h": 152,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐻",
+    "name": "bear",
+    "sheet": 0,
+    "cell": 12,
+    "rect": {
+      "x": 627,
+      "y": 194,
+      "w": 156,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐻‍❄️",
+    "name": "polar bear",
+    "sheet": 0,
+    "cell": 13,
+    "rect": {
+      "x": 789,
+      "y": 203,
+      "w": 147,
+      "h": 138,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐼",
+    "name": "panda",
+    "sheet": 0,
+    "cell": 14,
+    "rect": {
+      "x": 943,
+      "y": 200,
+      "w": 148,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐨",
+    "name": "koala",
+    "sheet": 0,
+    "cell": 15,
+    "rect": {
+      "x": 1105,
+      "y": 189,
+      "w": 137,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐘",
+    "name": "elephant",
+    "sheet": 0,
+    "cell": 16,
+    "rect": {
+      "x": 4,
+      "y": 372,
+      "w": 164,
+      "h": 157,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦒",
+    "name": "giraffe",
+    "sheet": 0,
+    "cell": 17,
+    "rect": {
+      "x": 177,
+      "y": 352,
+      "w": 123,
+      "h": 187,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦓",
+    "name": "zebra",
+    "sheet": 0,
+    "cell": 18,
+    "rect": {
+      "x": 302,
+      "y": 377,
+      "w": 167,
+      "h": 159,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐫",
+    "name": "camel",
+    "sheet": 0,
+    "cell": 19,
+    "rect": {
+      "x": 471,
+      "y": 372,
+      "w": 158,
+      "h": 162,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦘",
+    "name": "kangaroo",
+    "sheet": 0,
+    "cell": 20,
+    "rect": {
+      "x": 631,
+      "y": 365,
+      "w": 138,
+      "h": 174,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦍",
+    "name": "gorilla",
+    "sheet": 0,
+    "cell": 21,
+    "rect": {
+      "x": 782,
+      "y": 368,
+      "w": 157,
+      "h": 168,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐒",
+    "name": "monkey",
+    "sheet": 0,
+    "cell": 22,
+    "rect": {
+      "x": 949,
+      "y": 374,
+      "w": 140,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦫",
+    "name": "beaver",
+    "sheet": 0,
+    "cell": 23,
+    "rect": {
+      "x": 1096,
+      "y": 392,
+      "w": 154,
+      "h": 139,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐄",
+    "name": "cow",
+    "sheet": 0,
+    "cell": 24,
+    "rect": {
+      "x": 3,
+      "y": 563,
+      "w": 156,
+      "h": 133,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐃",
+    "name": "buffalo",
+    "sheet": 0,
+    "cell": 25,
+    "rect": {
+      "x": 161,
+      "y": 571,
+      "w": 158,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐑",
+    "name": "sheep",
+    "sheet": 0,
+    "cell": 26,
+    "rect": {
+      "x": 325,
+      "y": 560,
+      "w": 140,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐏",
+    "name": "ram",
+    "sheet": 0,
+    "cell": 27,
+    "rect": {
+      "x": 467,
+      "y": 554,
+      "w": 156,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐐",
+    "name": "goat",
+    "sheet": 0,
+    "cell": 28,
+    "rect": {
+      "x": 630,
+      "y": 554,
+      "w": 140,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐖",
+    "name": "pig",
+    "sheet": 0,
+    "cell": 29,
+    "rect": {
+      "x": 782,
+      "y": 590,
+      "w": 149,
+      "h": 107,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐴",
+    "name": "horse",
+    "sheet": 0,
+    "cell": 30,
+    "rect": {
+      "x": 933,
+      "y": 547,
+      "w": 154,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐔",
+    "name": "chicken",
+    "sheet": 0,
+    "cell": 31,
+    "rect": {
+      "x": 1112,
+      "y": 556,
+      "w": 125,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐓",
+    "name": "rooster",
+    "sheet": 0,
+    "cell": 32,
+    "rect": {
+      "x": 5,
+      "y": 710,
+      "w": 134,
+      "h": 155,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦆",
+    "name": "duck",
+    "sheet": 0,
+    "cell": 33,
+    "rect": {
+      "x": 156,
+      "y": 732,
+      "w": 140,
+      "h": 132,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪿",
+    "name": "goose",
+    "sheet": 0,
+    "cell": 34,
+    "rect": {
+      "x": 313,
+      "y": 717,
+      "w": 118,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦢",
+    "name": "swan",
+    "sheet": 0,
+    "cell": 35,
+    "rect": {
+      "x": 437,
+      "y": 726,
+      "w": 170,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦅",
+    "name": "eagle",
+    "sheet": 0,
+    "cell": 36,
+    "rect": {
+      "x": 629,
+      "y": 715,
+      "w": 140,
+      "h": 150,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦉",
+    "name": "owl",
+    "sheet": 0,
+    "cell": 37,
+    "rect": {
+      "x": 795,
+      "y": 718,
+      "w": 121,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦜",
+    "name": "parrot",
+    "sheet": 0,
+    "cell": 38,
+    "rect": {
+      "x": 939,
+      "y": 713,
+      "w": 144,
+      "h": 152,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦚",
+    "name": "peacock",
+    "sheet": 0,
+    "cell": 39,
+    "rect": {
+      "x": 1092,
+      "y": 717,
+      "w": 151,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦩",
+    "name": "flamingo",
+    "sheet": 0,
+    "cell": 40,
+    "rect": {
+      "x": 9,
+      "y": 872,
+      "w": 125,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐧",
+    "name": "penguin",
+    "sheet": 0,
+    "cell": 41,
+    "rect": {
+      "x": 187,
+      "y": 879,
+      "w": 85,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕊️",
+    "name": "dove",
+    "sheet": 0,
+    "cell": 42,
+    "rect": {
+      "x": 297,
+      "y": 895,
+      "w": 138,
+      "h": 119,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦤",
+    "name": "dodo bird",
+    "sheet": 0,
+    "cell": 43,
+    "rect": {
+      "x": 451,
+      "y": 874,
+      "w": 142,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦇",
+    "name": "bat",
+    "sheet": 0,
+    "cell": 44,
+    "rect": {
+      "x": 604,
+      "y": 914,
+      "w": 193,
+      "h": 88,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐦",
+    "name": "small blue songbird",
+    "sheet": 0,
+    "cell": 45,
+    "rect": {
+      "x": 811,
+      "y": 908,
+      "w": 115,
+      "h": 102,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐣",
+    "name": "chick",
+    "sheet": 0,
+    "cell": 46,
+    "rect": {
+      "x": 962,
+      "y": 896,
+      "w": 112,
+      "h": 123,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪺",
+    "name": "bird nest containing eggs",
+    "sheet": 0,
+    "cell": 47,
+    "rect": {
+      "x": 1096,
+      "y": 899,
+      "w": 155,
+      "h": 117,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐟",
+    "name": "fish",
+    "sheet": 0,
+    "cell": 48,
+    "rect": {
+      "x": 3,
+      "y": 1047,
+      "w": 152,
+      "h": 78,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐠",
+    "name": "tropical fish",
+    "sheet": 0,
+    "cell": 49,
+    "rect": {
+      "x": 173,
+      "y": 1047,
+      "w": 115,
+      "h": 91,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐬",
+    "name": "dolphin",
+    "sheet": 0,
+    "cell": 50,
+    "rect": {
+      "x": 293,
+      "y": 1040,
+      "w": 151,
+      "h": 112,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐋",
+    "name": "whale",
+    "sheet": 0,
+    "cell": 51,
+    "rect": {
+      "x": 448,
+      "y": 1045,
+      "w": 170,
+      "h": 85,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦈",
+    "name": "shark",
+    "sheet": 0,
+    "cell": 52,
+    "rect": {
+      "x": 624,
+      "y": 1035,
+      "w": 160,
+      "h": 94,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦭",
+    "name": "seal",
+    "sheet": 0,
+    "cell": 53,
+    "rect": {
+      "x": 786,
+      "y": 1039,
+      "w": 147,
+      "h": 99,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐙",
+    "name": "octopus",
+    "sheet": 0,
+    "cell": 54,
+    "rect": {
+      "x": 944,
+      "y": 1038,
+      "w": 160,
+      "h": 110,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪼",
+    "name": "jellyfish",
+    "sheet": 0,
+    "cell": 55,
+    "rect": {
+      "x": 1124,
+      "y": 1024,
+      "w": 112,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐢",
+    "name": "turtle",
+    "sheet": 0,
+    "cell": 56,
+    "rect": {
+      "x": 4,
+      "y": 1158,
+      "w": 153,
+      "h": 95,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐸",
+    "name": "frog",
+    "sheet": 0,
+    "cell": 57,
+    "rect": {
+      "x": 166,
+      "y": 1158,
+      "w": 124,
+      "h": 93,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐊",
+    "name": "crocodile",
+    "sheet": 0,
+    "cell": 58,
+    "rect": {
+      "x": 300,
+      "y": 1164,
+      "w": 158,
+      "h": 86,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐍",
+    "name": "snake",
+    "sheet": 0,
+    "cell": 59,
+    "rect": {
+      "x": 468,
+      "y": 1158,
+      "w": 145,
+      "h": 90,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦎",
+    "name": "lizard",
+    "sheet": 0,
+    "cell": 60,
+    "rect": {
+      "x": 616,
+      "y": 1155,
+      "w": 172,
+      "h": 95,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦔",
+    "name": "hedgehog",
+    "sheet": 0,
+    "cell": 61,
+    "rect": {
+      "x": 790,
+      "y": 1163,
+      "w": 140,
+      "h": 85,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐌",
+    "name": "snail",
+    "sheet": 0,
+    "cell": 62,
+    "rect": {
+      "x": 945,
+      "y": 1163,
+      "w": 151,
+      "h": 87,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦀",
+    "name": "crab",
+    "sheet": 0,
+    "cell": 63,
+    "rect": {
+      "x": 1109,
+      "y": 1163,
+      "w": 144,
+      "h": 88,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "2️⃣",
+    "name": "a wooden number two",
+    "sheet": 1,
+    "cell": 0,
+    "rect": {
+      "x": 8,
+      "y": 10,
+      "w": 144,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "↔️",
+    "name": "left right arrow",
+    "sheet": 1,
+    "cell": 1,
+    "rect": {
+      "x": 157,
+      "y": 34,
+      "w": 155,
+      "h": 106,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⌚",
+    "name": "watch",
+    "sheet": 1,
+    "cell": 2,
+    "rect": {
+      "x": 338,
+      "y": 4,
+      "w": 112,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⌨️",
+    "name": "keyboard",
+    "sheet": 1,
+    "cell": 3,
+    "rect": {
+      "x": 470,
+      "y": 39,
+      "w": 160,
+      "h": 95,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⏰",
+    "name": "alarm clock",
+    "sheet": 1,
+    "cell": 4,
+    "rect": {
+      "x": 648,
+      "y": 2,
+      "w": 119,
+      "h": 157,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⏳",
+    "name": "hourglass with flowing sand",
+    "sheet": 1,
+    "cell": 5,
+    "rect": {
+      "x": 812,
+      "y": 4,
+      "w": 118,
+      "h": 155,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "☀️",
+    "name": "bright golden sun",
+    "sheet": 12,
+    "cell": 0,
+    "rect": {
+      "x": 9,
+      "y": 12,
+      "w": 141,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "☁️",
+    "name": "cloud",
+    "sheet": 1,
+    "cell": 7,
+    "rect": {
+      "x": 1098,
+      "y": 27,
+      "w": 150,
+      "h": 105,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "☂️",
+    "name": "umbrella",
+    "sheet": 1,
+    "cell": 8,
+    "rect": {
+      "x": 4,
+      "y": 172,
+      "w": 152,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "☄️",
+    "name": "comet",
+    "sheet": 1,
+    "cell": 9,
+    "rect": {
+      "x": 158,
+      "y": 164,
+      "w": 154,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "☕",
+    "name": "hot beverage",
+    "sheet": 1,
+    "cell": 10,
+    "rect": {
+      "x": 322,
+      "y": 163,
+      "w": 143,
+      "h": 156,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "☸️",
+    "name": "a wooden ship steering wheel",
+    "sheet": 1,
+    "cell": 11,
+    "rect": {
+      "x": 469,
+      "y": 161,
+      "w": 156,
+      "h": 160,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "♨️",
+    "name": "hot springs",
+    "sheet": 1,
+    "cell": 12,
+    "rect": {
+      "x": 627,
+      "y": 172,
+      "w": 156,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⚓",
+    "name": "anchor",
+    "sheet": 1,
+    "cell": 13,
+    "rect": {
+      "x": 800,
+      "y": 165,
+      "w": 122,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⚖️",
+    "name": "scales",
+    "sheet": 1,
+    "cell": 14,
+    "rect": {
+      "x": 940,
+      "y": 171,
+      "w": 157,
+      "h": 143,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⚠️",
+    "name": "warning sign",
+    "sheet": 1,
+    "cell": 15,
+    "rect": {
+      "x": 1099,
+      "y": 168,
+      "w": 153,
+      "h": 144,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⚪",
+    "name": "one plain white ball",
+    "sheet": 1,
+    "cell": 16,
+    "rect": {
+      "x": 12,
+      "y": 344,
+      "w": 141,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⚽",
+    "name": "soccer ball",
+    "sheet": 1,
+    "cell": 17,
+    "rect": {
+      "x": 166,
+      "y": 338,
+      "w": 140,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛈️",
+    "name": "thunder cloud and rain",
+    "sheet": 1,
+    "cell": 18,
+    "rect": {
+      "x": 313,
+      "y": 323,
+      "w": 157,
+      "h": 163,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛏️",
+    "name": "pick",
+    "sheet": 1,
+    "cell": 19,
+    "rect": {
+      "x": 480,
+      "y": 333,
+      "w": 142,
+      "h": 155,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛑️",
+    "name": "helmet with white cross",
+    "sheet": 1,
+    "cell": 20,
+    "rect": {
+      "x": 624,
+      "y": 342,
+      "w": 159,
+      "h": 143,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛪",
+    "name": "church",
+    "sheet": 1,
+    "cell": 21,
+    "rect": {
+      "x": 785,
+      "y": 324,
+      "w": 153,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛰️",
+    "name": "mountain",
+    "sheet": 1,
+    "cell": 22,
+    "rect": {
+      "x": 940,
+      "y": 342,
+      "w": 156,
+      "h": 143,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛱️",
+    "name": "open beach parasol",
+    "sheet": 13,
+    "cell": 4,
+    "rect": {
+      "x": 635,
+      "y": 5,
+      "w": 150,
+      "h": 151,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛲",
+    "name": "fountain",
+    "sheet": 1,
+    "cell": 24,
+    "rect": {
+      "x": 1,
+      "y": 493,
+      "w": 160,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛵",
+    "name": "sailboat",
+    "sheet": 1,
+    "cell": 25,
+    "rect": {
+      "x": 163,
+      "y": 493,
+      "w": 149,
+      "h": 166,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛸️",
+    "name": "ice skate",
+    "sheet": 1,
+    "cell": 26,
+    "rect": {
+      "x": 316,
+      "y": 504,
+      "w": 149,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛺",
+    "name": "tent",
+    "sheet": 1,
+    "cell": 27,
+    "rect": {
+      "x": 467,
+      "y": 511,
+      "w": 162,
+      "h": 143,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛽",
+    "name": "fuel pump",
+    "sheet": 1,
+    "cell": 28,
+    "rect": {
+      "x": 631,
+      "y": 496,
+      "w": 152,
+      "h": 163,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "✅",
+    "name": "white heavy check mark",
+    "sheet": 1,
+    "cell": 29,
+    "rect": {
+      "x": 785,
+      "y": 515,
+      "w": 152,
+      "h": 135,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "✈️",
+    "name": "airplane",
+    "sheet": 1,
+    "cell": 30,
+    "rect": {
+      "x": 939,
+      "y": 520,
+      "w": 159,
+      "h": 128,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "✉️",
+    "name": "envelope",
+    "sheet": 1,
+    "cell": 31,
+    "rect": {
+      "x": 1106,
+      "y": 525,
+      "w": 144,
+      "h": 110,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "✏️",
+    "name": "pencil",
+    "sheet": 1,
+    "cell": 32,
+    "rect": {
+      "x": 16,
+      "y": 670,
+      "w": 135,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "✨",
+    "name": "sparkles",
+    "sheet": 1,
+    "cell": 33,
+    "rect": {
+      "x": 172,
+      "y": 676,
+      "w": 116,
+      "h": 132,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "❄️",
+    "name": "snowflake",
+    "sheet": 1,
+    "cell": 34,
+    "rect": {
+      "x": 321,
+      "y": 663,
+      "w": 140,
+      "h": 150,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "❌",
+    "name": "cross mark",
+    "sheet": 1,
+    "cell": 35,
+    "rect": {
+      "x": 471,
+      "y": 681,
+      "w": 155,
+      "h": 126,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "❓",
+    "name": "black question mark ornament",
+    "sheet": 1,
+    "cell": 36,
+    "rect": {
+      "x": 661,
+      "y": 670,
+      "w": 108,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "❤️",
+    "name": "red heart-shaped paper cutout",
+    "sheet": 1,
+    "cell": 37,
+    "rect": {
+      "x": 794,
+      "y": 683,
+      "w": 138,
+      "h": 130,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "➖",
+    "name": "heavy minus sign",
+    "sheet": 1,
+    "cell": 38,
+    "rect": {
+      "x": 942,
+      "y": 688,
+      "w": 154,
+      "h": 118,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⬆️",
+    "name": "upwards black arrow",
+    "sheet": 1,
+    "cell": 39,
+    "rect": {
+      "x": 1109,
+      "y": 677,
+      "w": 144,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⬇️",
+    "name": "downwards black arrow",
+    "sheet": 1,
+    "cell": 40,
+    "rect": {
+      "x": 2,
+      "y": 831,
+      "w": 151,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⭐",
+    "name": "white medium star",
+    "sheet": 1,
+    "cell": 41,
+    "rect": {
+      "x": 167,
+      "y": 825,
+      "w": 139,
+      "h": 138,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🅰️",
+    "name": "an exam paper with a large letter A grade",
+    "sheet": 1,
+    "cell": 42,
+    "rect": {
+      "x": 315,
+      "y": 821,
+      "w": 153,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🅿️",
+    "name": "parking sign",
+    "sheet": 12,
+    "cell": 5,
+    "rect": {
+      "x": 805,
+      "y": 21,
+      "w": 123,
+      "h": 123,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🆓",
+    "name": "a small sign reading FREE",
+    "sheet": 1,
+    "cell": 44,
+    "rect": {
+      "x": 631,
+      "y": 822,
+      "w": 149,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🇧🇷",
+    "name": "Brazil national flag",
+    "sheet": 1,
+    "cell": 45,
+    "rect": {
+      "x": 785,
+      "y": 825,
+      "w": 156,
+      "h": 143,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌂",
+    "name": "closed umbrella",
+    "sheet": 1,
+    "cell": 46,
+    "rect": {
+      "x": 965,
+      "y": 815,
+      "w": 106,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌄",
+    "name": "sunrise over mountains",
+    "sheet": 1,
+    "cell": 47,
+    "rect": {
+      "x": 1094,
+      "y": 826,
+      "w": 159,
+      "h": 138,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌅",
+    "name": "sunrise",
+    "sheet": 1,
+    "cell": 48,
+    "rect": {
+      "x": 1,
+      "y": 973,
+      "w": 154,
+      "h": 138,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌈",
+    "name": "rainbow",
+    "sheet": 1,
+    "cell": 49,
+    "rect": {
+      "x": 157,
+      "y": 972,
+      "w": 156,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌉",
+    "name": "bridge at night",
+    "sheet": 1,
+    "cell": 50,
+    "rect": {
+      "x": 315,
+      "y": 973,
+      "w": 154,
+      "h": 139,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌊",
+    "name": "water wave",
+    "sheet": 1,
+    "cell": 51,
+    "rect": {
+      "x": 471,
+      "y": 990,
+      "w": 154,
+      "h": 118,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌋",
+    "name": "volcano",
+    "sheet": 1,
+    "cell": 52,
+    "rect": {
+      "x": 627,
+      "y": 970,
+      "w": 154,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌌",
+    "name": "milky way",
+    "sheet": 1,
+    "cell": 53,
+    "rect": {
+      "x": 783,
+      "y": 971,
+      "w": 157,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌍",
+    "name": "earth globe europe-africa",
+    "sheet": 1,
+    "cell": 54,
+    "rect": {
+      "x": 942,
+      "y": 970,
+      "w": 154,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌑",
+    "name": "new moon symbol",
+    "sheet": 1,
+    "cell": 55,
+    "rect": {
+      "x": 1106,
+      "y": 974,
+      "w": 138,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌙",
+    "name": "crescent moon",
+    "sheet": 1,
+    "cell": 56,
+    "rect": {
+      "x": 1,
+      "y": 1114,
+      "w": 156,
+      "h": 139,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌞",
+    "name": "bright golden sun",
+    "sheet": 12,
+    "cell": 0,
+    "rect": {
+      "x": 9,
+      "y": 12,
+      "w": 141,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌡️",
+    "name": "thermometer",
+    "sheet": 1,
+    "cell": 58,
+    "rect": {
+      "x": 350,
+      "y": 1114,
+      "w": 87,
+      "h": 139,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌧️",
+    "name": "cloud with rain",
+    "sheet": 1,
+    "cell": 59,
+    "rect": {
+      "x": 471,
+      "y": 1114,
+      "w": 151,
+      "h": 139,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌨️",
+    "name": "cloud with snow",
+    "sheet": 1,
+    "cell": 60,
+    "rect": {
+      "x": 633,
+      "y": 1116,
+      "w": 150,
+      "h": 126,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌬️",
+    "name": "wind blowing person showing this expression",
+    "sheet": 1,
+    "cell": 61,
+    "rect": {
+      "x": 786,
+      "y": 1114,
+      "w": 155,
+      "h": 139,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌰",
+    "name": "chestnut",
+    "sheet": 1,
+    "cell": 62,
+    "rect": {
+      "x": 943,
+      "y": 1117,
+      "w": 151,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌱",
+    "name": "seedling",
+    "sheet": 1,
+    "cell": 63,
+    "rect": {
+      "x": 1096,
+      "y": 1126,
+      "w": 157,
+      "h": 127,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌲",
+    "name": "evergreen tree",
+    "sheet": 2,
+    "cell": 0,
+    "rect": {
+      "x": 21,
+      "y": 8,
+      "w": 137,
+      "h": 151,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌳",
+    "name": "deciduous tree",
+    "sheet": 2,
+    "cell": 1,
+    "rect": {
+      "x": 174,
+      "y": 13,
+      "w": 141,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌴",
+    "name": "palm tree",
+    "sheet": 2,
+    "cell": 2,
+    "rect": {
+      "x": 334,
+      "y": 11,
+      "w": 132,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌵",
+    "name": "cactus",
+    "sheet": 2,
+    "cell": 3,
+    "rect": {
+      "x": 501,
+      "y": 11,
+      "w": 102,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌷",
+    "name": "tulip",
+    "sheet": 2,
+    "cell": 4,
+    "rect": {
+      "x": 652,
+      "y": 14,
+      "w": 110,
+      "h": 145,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌸",
+    "name": "cherry blossom",
+    "sheet": 2,
+    "cell": 5,
+    "rect": {
+      "x": 776,
+      "y": 9,
+      "w": 161,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌹",
+    "name": "rose",
+    "sheet": 2,
+    "cell": 6,
+    "rect": {
+      "x": 949,
+      "y": 18,
+      "w": 141,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌻",
+    "name": "sunflower",
+    "sheet": 2,
+    "cell": 7,
+    "rect": {
+      "x": 1110,
+      "y": 9,
+      "w": 135,
+      "h": 150,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌼",
+    "name": "blossom",
+    "sheet": 2,
+    "cell": 8,
+    "rect": {
+      "x": 6,
+      "y": 177,
+      "w": 158,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌽",
+    "name": "ear of maize",
+    "sheet": 2,
+    "cell": 9,
+    "rect": {
+      "x": 176,
+      "y": 172,
+      "w": 136,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌾",
+    "name": "ear of rice",
+    "sheet": 2,
+    "cell": 10,
+    "rect": {
+      "x": 322,
+      "y": 171,
+      "w": 147,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌿",
+    "name": "herb",
+    "sheet": 2,
+    "cell": 11,
+    "rect": {
+      "x": 477,
+      "y": 177,
+      "w": 147,
+      "h": 145,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍂",
+    "name": "fallen leaf",
+    "sheet": 2,
+    "cell": 12,
+    "rect": {
+      "x": 637,
+      "y": 186,
+      "w": 145,
+      "h": 128,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍃",
+    "name": "leaf fluttering in wind",
+    "sheet": 2,
+    "cell": 13,
+    "rect": {
+      "x": 790,
+      "y": 179,
+      "w": 148,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍅",
+    "name": "tomato",
+    "sheet": 2,
+    "cell": 14,
+    "rect": {
+      "x": 950,
+      "y": 179,
+      "w": 138,
+      "h": 138,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍇",
+    "name": "grapes",
+    "sheet": 2,
+    "cell": 15,
+    "rect": {
+      "x": 1104,
+      "y": 172,
+      "w": 139,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍉",
+    "name": "watermelon",
+    "sheet": 2,
+    "cell": 16,
+    "rect": {
+      "x": 11,
+      "y": 334,
+      "w": 146,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍊",
+    "name": "tangerine",
+    "sheet": 2,
+    "cell": 17,
+    "rect": {
+      "x": 168,
+      "y": 350,
+      "w": 144,
+      "h": 127,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍋",
+    "name": "lemon",
+    "sheet": 2,
+    "cell": 18,
+    "rect": {
+      "x": 324,
+      "y": 353,
+      "w": 141,
+      "h": 112,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍌",
+    "name": "banana",
+    "sheet": 2,
+    "cell": 19,
+    "rect": {
+      "x": 471,
+      "y": 348,
+      "w": 151,
+      "h": 119,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍍",
+    "name": "pineapple",
+    "sheet": 2,
+    "cell": 20,
+    "rect": {
+      "x": 656,
+      "y": 327,
+      "w": 103,
+      "h": 163,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍎",
+    "name": "red apple",
+    "sheet": 2,
+    "cell": 21,
+    "rect": {
+      "x": 796,
+      "y": 338,
+      "w": 133,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍐",
+    "name": "pear",
+    "sheet": 2,
+    "cell": 22,
+    "rect": {
+      "x": 960,
+      "y": 333,
+      "w": 110,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍑",
+    "name": "peach",
+    "sheet": 2,
+    "cell": 23,
+    "rect": {
+      "x": 1097,
+      "y": 349,
+      "w": 154,
+      "h": 128,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍒",
+    "name": "cherries",
+    "sheet": 2,
+    "cell": 24,
+    "rect": {
+      "x": 10,
+      "y": 497,
+      "w": 145,
+      "h": 144,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍓",
+    "name": "strawberry",
+    "sheet": 2,
+    "cell": 25,
+    "rect": {
+      "x": 182,
+      "y": 498,
+      "w": 117,
+      "h": 145,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍔",
+    "name": "hamburger",
+    "sheet": 2,
+    "cell": 26,
+    "rect": {
+      "x": 314,
+      "y": 502,
+      "w": 152,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍕",
+    "name": "slice of pizza",
+    "sheet": 2,
+    "cell": 27,
+    "rect": {
+      "x": 469,
+      "y": 499,
+      "w": 157,
+      "h": 144,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍖",
+    "name": "meat on bone",
+    "sheet": 2,
+    "cell": 28,
+    "rect": {
+      "x": 628,
+      "y": 514,
+      "w": 155,
+      "h": 126,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍗",
+    "name": "poultry leg",
+    "sheet": 2,
+    "cell": 29,
+    "rect": {
+      "x": 785,
+      "y": 514,
+      "w": 150,
+      "h": 122,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍚",
+    "name": "cooked rice",
+    "sheet": 2,
+    "cell": 30,
+    "rect": {
+      "x": 941,
+      "y": 515,
+      "w": 145,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍝",
+    "name": "spaghetti",
+    "sheet": 2,
+    "cell": 31,
+    "rect": {
+      "x": 1088,
+      "y": 521,
+      "w": 165,
+      "h": 109,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍞",
+    "name": "bread",
+    "sheet": 2,
+    "cell": 32,
+    "rect": {
+      "x": 1,
+      "y": 661,
+      "w": 167,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍦",
+    "name": "soft ice cream",
+    "sheet": 2,
+    "cell": 33,
+    "rect": {
+      "x": 200,
+      "y": 650,
+      "w": 88,
+      "h": 157,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍩",
+    "name": "doughnut",
+    "sheet": 2,
+    "cell": 34,
+    "rect": {
+      "x": 325,
+      "y": 665,
+      "w": 141,
+      "h": 126,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍪",
+    "name": "cookie",
+    "sheet": 2,
+    "cell": 35,
+    "rect": {
+      "x": 480,
+      "y": 664,
+      "w": 142,
+      "h": 123,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍫",
+    "name": "chocolate bar",
+    "sheet": 2,
+    "cell": 36,
+    "rect": {
+      "x": 633,
+      "y": 657,
+      "w": 145,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍭",
+    "name": "lollipop",
+    "sheet": 2,
+    "cell": 37,
+    "rect": {
+      "x": 810,
+      "y": 656,
+      "w": 103,
+      "h": 151,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍯",
+    "name": "honey pot",
+    "sheet": 2,
+    "cell": 38,
+    "rect": {
+      "x": 943,
+      "y": 645,
+      "w": 136,
+      "h": 160,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍰",
+    "name": "shortcake",
+    "sheet": 2,
+    "cell": 39,
+    "rect": {
+      "x": 1097,
+      "y": 656,
+      "w": 142,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍱",
+    "name": "bento box",
+    "sheet": 2,
+    "cell": 40,
+    "rect": {
+      "x": 1,
+      "y": 827,
+      "w": 154,
+      "h": 132,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍲",
+    "name": "pot of food",
+    "sheet": 2,
+    "cell": 41,
+    "rect": {
+      "x": 157,
+      "y": 822,
+      "w": 161,
+      "h": 135,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍳",
+    "name": "frying pan with egg",
+    "sheet": 12,
+    "cell": 3,
+    "rect": {
+      "x": 475,
+      "y": 9,
+      "w": 144,
+      "h": 135,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍴",
+    "name": "fork and knife",
+    "sheet": 2,
+    "cell": 43,
+    "rect": {
+      "x": 511,
+      "y": 814,
+      "w": 74,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍵",
+    "name": "teacup without handle",
+    "sheet": 2,
+    "cell": 44,
+    "rect": {
+      "x": 630,
+      "y": 835,
+      "w": 131,
+      "h": 119,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍼",
+    "name": "baby bottle",
+    "sheet": 2,
+    "cell": 45,
+    "rect": {
+      "x": 804,
+      "y": 814,
+      "w": 78,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍽️",
+    "name": "fork and knife with plate",
+    "sheet": 2,
+    "cell": 46,
+    "rect": {
+      "x": 925,
+      "y": 833,
+      "w": 160,
+      "h": 123,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍾",
+    "name": "bottle with popping cork",
+    "sheet": 2,
+    "cell": 47,
+    "rect": {
+      "x": 1092,
+      "y": 811,
+      "w": 159,
+      "h": 156,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎁",
+    "name": "wrapped present",
+    "sheet": 2,
+    "cell": 48,
+    "rect": {
+      "x": 11,
+      "y": 975,
+      "w": 145,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎂",
+    "name": "birthday cake",
+    "sheet": 2,
+    "cell": 49,
+    "rect": {
+      "x": 165,
+      "y": 973,
+      "w": 154,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎈",
+    "name": "balloon",
+    "sheet": 2,
+    "cell": 50,
+    "rect": {
+      "x": 342,
+      "y": 971,
+      "w": 88,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎉",
+    "name": "party popper",
+    "sheet": 2,
+    "cell": 51,
+    "rect": {
+      "x": 460,
+      "y": 982,
+      "w": 152,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎒",
+    "name": "school satchel",
+    "sheet": 2,
+    "cell": 52,
+    "rect": {
+      "x": 622,
+      "y": 977,
+      "w": 147,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎓",
+    "name": "graduation cap",
+    "sheet": 2,
+    "cell": 53,
+    "rect": {
+      "x": 777,
+      "y": 986,
+      "w": 161,
+      "h": 116,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎙️",
+    "name": "studio microphone",
+    "sheet": 2,
+    "cell": 54,
+    "rect": {
+      "x": 965,
+      "y": 969,
+      "w": 99,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎛️",
+    "name": "control knobs",
+    "sheet": 2,
+    "cell": 55,
+    "rect": {
+      "x": 1087,
+      "y": 994,
+      "w": 166,
+      "h": 98,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎟️",
+    "name": "admission tickets",
+    "sheet": 2,
+    "cell": 56,
+    "rect": {
+      "x": 4,
+      "y": 1122,
+      "w": 163,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎡",
+    "name": "ferris wheel",
+    "sheet": 2,
+    "cell": 57,
+    "rect": {
+      "x": 174,
+      "y": 1115,
+      "w": 138,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎣",
+    "name": "fishing pole and fish",
+    "sheet": 2,
+    "cell": 58,
+    "rect": {
+      "x": 323,
+      "y": 1115,
+      "w": 143,
+      "h": 135,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎤",
+    "name": "microphone",
+    "sheet": 2,
+    "cell": 59,
+    "rect": {
+      "x": 489,
+      "y": 1113,
+      "w": 109,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎧",
+    "name": "headphone",
+    "sheet": 2,
+    "cell": 60,
+    "rect": {
+      "x": 631,
+      "y": 1113,
+      "w": 128,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎨",
+    "name": "artist palette",
+    "sheet": 2,
+    "cell": 61,
+    "rect": {
+      "x": 777,
+      "y": 1116,
+      "w": 161,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎩",
+    "name": "top hat",
+    "sheet": 2,
+    "cell": 62,
+    "rect": {
+      "x": 946,
+      "y": 1125,
+      "w": 142,
+      "h": 126,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎪",
+    "name": "circus tent",
+    "sheet": 2,
+    "cell": 63,
+    "rect": {
+      "x": 1094,
+      "y": 1113,
+      "w": 158,
+      "h": 132,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎬",
+    "name": "clapper board",
+    "sheet": 3,
+    "cell": 0,
+    "rect": {
+      "x": 13,
+      "y": 10,
+      "w": 138,
+      "h": 144,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎭",
+    "name": "performing arts",
+    "sheet": 3,
+    "cell": 1,
+    "rect": {
+      "x": 163,
+      "y": 6,
+      "w": 149,
+      "h": 152,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎮",
+    "name": "video game",
+    "sheet": 3,
+    "cell": 2,
+    "rect": {
+      "x": 320,
+      "y": 35,
+      "w": 146,
+      "h": 99,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎵",
+    "name": "musical note",
+    "sheet": 3,
+    "cell": 3,
+    "rect": {
+      "x": 502,
+      "y": 14,
+      "w": 99,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎶",
+    "name": "multiple musical notes",
+    "sheet": 3,
+    "cell": 4,
+    "rect": {
+      "x": 645,
+      "y": 23,
+      "w": 135,
+      "h": 111,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎸",
+    "name": "guitar",
+    "sheet": 3,
+    "cell": 5,
+    "rect": {
+      "x": 796,
+      "y": 6,
+      "w": 133,
+      "h": 155,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎹",
+    "name": "musical keyboard",
+    "sheet": 3,
+    "cell": 6,
+    "rect": {
+      "x": 942,
+      "y": 40,
+      "w": 155,
+      "h": 91,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎻",
+    "name": "violin",
+    "sheet": 3,
+    "cell": 7,
+    "rect": {
+      "x": 1108,
+      "y": 4,
+      "w": 134,
+      "h": 157,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎾",
+    "name": "tennis racquet and ball",
+    "sheet": 3,
+    "cell": 8,
+    "rect": {
+      "x": 8,
+      "y": 164,
+      "w": 143,
+      "h": 150,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏀",
+    "name": "orange basketball",
+    "sheet": 12,
+    "cell": 4,
+    "rect": {
+      "x": 642,
+      "y": 21,
+      "w": 128,
+      "h": 125,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏁",
+    "name": "chequered flag",
+    "sheet": 3,
+    "cell": 10,
+    "rect": {
+      "x": 325,
+      "y": 169,
+      "w": 141,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏃",
+    "name": "runner",
+    "sheet": 3,
+    "cell": 11,
+    "rect": {
+      "x": 499,
+      "y": 163,
+      "w": 92,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏃‍♀️",
+    "name": "runner, female sign",
+    "sheet": 3,
+    "cell": 12,
+    "rect": {
+      "x": 651,
+      "y": 163,
+      "w": 108,
+      "h": 156,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏄",
+    "name": "surfer",
+    "sheet": 3,
+    "cell": 13,
+    "rect": {
+      "x": 784,
+      "y": 176,
+      "w": 155,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏅",
+    "name": "sports medal",
+    "sheet": 3,
+    "cell": 14,
+    "rect": {
+      "x": 977,
+      "y": 166,
+      "w": 84,
+      "h": 152,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏆",
+    "name": "trophy",
+    "sheet": 3,
+    "cell": 15,
+    "rect": {
+      "x": 1114,
+      "y": 174,
+      "w": 126,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏇",
+    "name": "horse racing",
+    "sheet": 3,
+    "cell": 16,
+    "rect": {
+      "x": 2,
+      "y": 333,
+      "w": 154,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏊",
+    "name": "swimmer",
+    "sheet": 3,
+    "cell": 17,
+    "rect": {
+      "x": 159,
+      "y": 358,
+      "w": 153,
+      "h": 115,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏊‍♀️",
+    "name": "swimmer, female sign",
+    "sheet": 3,
+    "cell": 18,
+    "rect": {
+      "x": 315,
+      "y": 349,
+      "w": 154,
+      "h": 120,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏋️",
+    "name": "weight lifter",
+    "sheet": 3,
+    "cell": 19,
+    "rect": {
+      "x": 471,
+      "y": 326,
+      "w": 155,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏐",
+    "name": "volleyball",
+    "sheet": 3,
+    "cell": 20,
+    "rect": {
+      "x": 643,
+      "y": 342,
+      "w": 124,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏔️",
+    "name": "snow capped mountain",
+    "sheet": 3,
+    "cell": 21,
+    "rect": {
+      "x": 785,
+      "y": 336,
+      "w": 154,
+      "h": 138,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏕️",
+    "name": "camping",
+    "sheet": 3,
+    "cell": 22,
+    "rect": {
+      "x": 943,
+      "y": 325,
+      "w": 153,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏖️",
+    "name": "beach with umbrella",
+    "sheet": 3,
+    "cell": 23,
+    "rect": {
+      "x": 1099,
+      "y": 332,
+      "w": 154,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏘️",
+    "name": "house buildings",
+    "sheet": 3,
+    "cell": 24,
+    "rect": {
+      "x": 2,
+      "y": 483,
+      "w": 154,
+      "h": 145,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏙️",
+    "name": "cityscape",
+    "sheet": 3,
+    "cell": 25,
+    "rect": {
+      "x": 159,
+      "y": 481,
+      "w": 153,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏚️",
+    "name": "derelict house building",
+    "sheet": 3,
+    "cell": 26,
+    "rect": {
+      "x": 315,
+      "y": 485,
+      "w": 154,
+      "h": 144,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏛️",
+    "name": "classical building",
+    "sheet": 3,
+    "cell": 27,
+    "rect": {
+      "x": 474,
+      "y": 493,
+      "w": 152,
+      "h": 134,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏜️",
+    "name": "desert",
+    "sheet": 3,
+    "cell": 28,
+    "rect": {
+      "x": 629,
+      "y": 508,
+      "w": 154,
+      "h": 121,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏝️",
+    "name": "desert island",
+    "sheet": 3,
+    "cell": 29,
+    "rect": {
+      "x": 786,
+      "y": 494,
+      "w": 153,
+      "h": 135,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏞️",
+    "name": "national park",
+    "sheet": 3,
+    "cell": 30,
+    "rect": {
+      "x": 942,
+      "y": 480,
+      "w": 154,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏟️",
+    "name": "stadium",
+    "sheet": 3,
+    "cell": 31,
+    "rect": {
+      "x": 1100,
+      "y": 505,
+      "w": 153,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏠",
+    "name": "house building",
+    "sheet": 3,
+    "cell": 32,
+    "rect": {
+      "x": 1,
+      "y": 643,
+      "w": 154,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏡",
+    "name": "house with garden",
+    "sheet": 3,
+    "cell": 33,
+    "rect": {
+      "x": 160,
+      "y": 640,
+      "w": 152,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏢",
+    "name": "office building",
+    "sheet": 3,
+    "cell": 34,
+    "rect": {
+      "x": 318,
+      "y": 641,
+      "w": 148,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏤",
+    "name": "european post office",
+    "sheet": 3,
+    "cell": 35,
+    "rect": {
+      "x": 469,
+      "y": 650,
+      "w": 157,
+      "h": 139,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏥",
+    "name": "hospital",
+    "sheet": 3,
+    "cell": 36,
+    "rect": {
+      "x": 632,
+      "y": 644,
+      "w": 151,
+      "h": 145,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏦",
+    "name": "bank",
+    "sheet": 3,
+    "cell": 37,
+    "rect": {
+      "x": 786,
+      "y": 642,
+      "w": 153,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏨",
+    "name": "hotel",
+    "sheet": 3,
+    "cell": 38,
+    "rect": {
+      "x": 942,
+      "y": 642,
+      "w": 154,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏪",
+    "name": "convenience store",
+    "sheet": 3,
+    "cell": 39,
+    "rect": {
+      "x": 1100,
+      "y": 657,
+      "w": 153,
+      "h": 132,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏫",
+    "name": "school",
+    "sheet": 3,
+    "cell": 40,
+    "rect": {
+      "x": 3,
+      "y": 803,
+      "w": 151,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏭",
+    "name": "factory",
+    "sheet": 3,
+    "cell": 41,
+    "rect": {
+      "x": 160,
+      "y": 793,
+      "w": 152,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏰",
+    "name": "european castle",
+    "sheet": 3,
+    "cell": 42,
+    "rect": {
+      "x": 317,
+      "y": 793,
+      "w": 152,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏴‍☠️",
+    "name": "waving black flag, skull and crossbones",
+    "sheet": 3,
+    "cell": 43,
+    "rect": {
+      "x": 476,
+      "y": 803,
+      "w": 150,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏷️",
+    "name": "label",
+    "sheet": 3,
+    "cell": 44,
+    "rect": {
+      "x": 633,
+      "y": 802,
+      "w": 142,
+      "h": 138,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐚",
+    "name": "spiral shell",
+    "sheet": 3,
+    "cell": 45,
+    "rect": {
+      "x": 787,
+      "y": 809,
+      "w": 152,
+      "h": 125,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐛",
+    "name": "bug",
+    "sheet": 3,
+    "cell": 46,
+    "rect": {
+      "x": 950,
+      "y": 812,
+      "w": 138,
+      "h": 122,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐜",
+    "name": "ant",
+    "sheet": 3,
+    "cell": 47,
+    "rect": {
+      "x": 1100,
+      "y": 836,
+      "w": 153,
+      "h": 87,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐝",
+    "name": "honeybee",
+    "sheet": 3,
+    "cell": 48,
+    "rect": {
+      "x": 2,
+      "y": 962,
+      "w": 152,
+      "h": 128,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐞",
+    "name": "lady beetle",
+    "sheet": 3,
+    "cell": 49,
+    "rect": {
+      "x": 164,
+      "y": 960,
+      "w": 146,
+      "h": 123,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐾",
+    "name": "paw prints",
+    "sheet": 3,
+    "cell": 50,
+    "rect": {
+      "x": 324,
+      "y": 950,
+      "w": 134,
+      "h": 132,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👀",
+    "name": "eyes",
+    "sheet": 3,
+    "cell": 51,
+    "rect": {
+      "x": 469,
+      "y": 975,
+      "w": 157,
+      "h": 80,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👂",
+    "name": "ear",
+    "sheet": 3,
+    "cell": 52,
+    "rect": {
+      "x": 654,
+      "y": 945,
+      "w": 99,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👃",
+    "name": "nose",
+    "sheet": 3,
+    "cell": 53,
+    "rect": {
+      "x": 799,
+      "y": 950,
+      "w": 122,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👄",
+    "name": "mouth",
+    "sheet": 3,
+    "cell": 54,
+    "rect": {
+      "x": 947,
+      "y": 976,
+      "w": 144,
+      "h": 93,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👅",
+    "name": "tongue",
+    "sheet": 3,
+    "cell": 55,
+    "rect": {
+      "x": 1114,
+      "y": 947,
+      "w": 127,
+      "h": 144,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👋",
+    "name": "waving hand sign",
+    "sheet": 3,
+    "cell": 56,
+    "rect": {
+      "x": 3,
+      "y": 1107,
+      "w": 121,
+      "h": 144,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👍",
+    "name": "thumbs up sign",
+    "sheet": 3,
+    "cell": 57,
+    "rect": {
+      "x": 158,
+      "y": 1105,
+      "w": 134,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👎",
+    "name": "thumbs down sign",
+    "sheet": 3,
+    "cell": 58,
+    "rect": {
+      "x": 319,
+      "y": 1120,
+      "w": 129,
+      "h": 123,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👏",
+    "name": "clapping hands sign",
+    "sheet": 3,
+    "cell": 59,
+    "rect": {
+      "x": 462,
+      "y": 1119,
+      "w": 135,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👑",
+    "name": "crown",
+    "sheet": 3,
+    "cell": 60,
+    "rect": {
+      "x": 626,
+      "y": 1112,
+      "w": 152,
+      "h": 118,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👒",
+    "name": "womans hat",
+    "sheet": 3,
+    "cell": 61,
+    "rect": {
+      "x": 780,
+      "y": 1123,
+      "w": 165,
+      "h": 112,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👓",
+    "name": "eyeglasses",
+    "sheet": 3,
+    "cell": 62,
+    "rect": {
+      "x": 947,
+      "y": 1139,
+      "w": 157,
+      "h": 66,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👔",
+    "name": "necktie",
+    "sheet": 3,
+    "cell": 63,
+    "rect": {
+      "x": 1148,
+      "y": 1100,
+      "w": 57,
+      "h": 150,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👕",
+    "name": "t-shirt",
+    "sheet": 4,
+    "cell": 0,
+    "rect": {
+      "x": 5,
+      "y": 17,
+      "w": 149,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👖",
+    "name": "jeans",
+    "sheet": 4,
+    "cell": 1,
+    "rect": {
+      "x": 187,
+      "y": 6,
+      "w": 100,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👗",
+    "name": "dress",
+    "sheet": 4,
+    "cell": 2,
+    "rect": {
+      "x": 333,
+      "y": 7,
+      "w": 119,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👚",
+    "name": "womans clothes",
+    "sheet": 4,
+    "cell": 3,
+    "rect": {
+      "x": 502,
+      "y": 1,
+      "w": 100,
+      "h": 160,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👛",
+    "name": "purse",
+    "sheet": 4,
+    "cell": 4,
+    "rect": {
+      "x": 636,
+      "y": 42,
+      "w": 141,
+      "h": 93,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👜",
+    "name": "handbag",
+    "sheet": 4,
+    "cell": 5,
+    "rect": {
+      "x": 787,
+      "y": 6,
+      "w": 149,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👞",
+    "name": "mans shoe",
+    "sheet": 4,
+    "cell": 6,
+    "rect": {
+      "x": 943,
+      "y": 47,
+      "w": 151,
+      "h": 90,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👟",
+    "name": "athletic shoe",
+    "sheet": 4,
+    "cell": 7,
+    "rect": {
+      "x": 1098,
+      "y": 42,
+      "w": 154,
+      "h": 91,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👠",
+    "name": "high-heeled shoe",
+    "sheet": 4,
+    "cell": 8,
+    "rect": {
+      "x": 6,
+      "y": 183,
+      "w": 144,
+      "h": 126,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👦",
+    "name": "boy",
+    "sheet": 4,
+    "cell": 9,
+    "rect": {
+      "x": 165,
+      "y": 170,
+      "w": 147,
+      "h": 152,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👧",
+    "name": "girl",
+    "sheet": 4,
+    "cell": 10,
+    "rect": {
+      "x": 320,
+      "y": 173,
+      "w": 145,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨",
+    "name": "man",
+    "sheet": 4,
+    "cell": 11,
+    "rect": {
+      "x": 471,
+      "y": 171,
+      "w": 152,
+      "h": 151,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍🌾",
+    "name": "man, ear of rice",
+    "sheet": 4,
+    "cell": 12,
+    "rect": {
+      "x": 637,
+      "y": 168,
+      "w": 148,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍🍳",
+    "name": "man, cooking",
+    "sheet": 4,
+    "cell": 13,
+    "rect": {
+      "x": 801,
+      "y": 167,
+      "w": 133,
+      "h": 155,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍🏫",
+    "name": "man, school",
+    "sheet": 4,
+    "cell": 14,
+    "rect": {
+      "x": 941,
+      "y": 177,
+      "w": 154,
+      "h": 145,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍👩‍👦",
+    "name": "man, woman, boy",
+    "sheet": 4,
+    "cell": 15,
+    "rect": {
+      "x": 1097,
+      "y": 169,
+      "w": 156,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍👩‍👧",
+    "name": "man, woman, girl",
+    "sheet": 4,
+    "cell": 16,
+    "rect": {
+      "x": 2,
+      "y": 325,
+      "w": 154,
+      "h": 170,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍🦳",
+    "name": "man, emoji component white hair",
+    "sheet": 4,
+    "cell": 17,
+    "rect": {
+      "x": 158,
+      "y": 330,
+      "w": 154,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩",
+    "name": "woman",
+    "sheet": 4,
+    "cell": 18,
+    "rect": {
+      "x": 323,
+      "y": 331,
+      "w": 145,
+      "h": 164,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩‍⚕️",
+    "name": "woman, staff of aesculapius",
+    "sheet": 4,
+    "cell": 19,
+    "rect": {
+      "x": 471,
+      "y": 325,
+      "w": 148,
+      "h": 170,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩‍✈️",
+    "name": "woman, airplane",
+    "sheet": 4,
+    "cell": 20,
+    "rect": {
+      "x": 631,
+      "y": 325,
+      "w": 150,
+      "h": 170,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩‍🌾",
+    "name": "woman, ear of rice",
+    "sheet": 4,
+    "cell": 21,
+    "rect": {
+      "x": 783,
+      "y": 330,
+      "w": 156,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩‍🍳",
+    "name": "woman, cooking",
+    "sheet": 4,
+    "cell": 22,
+    "rect": {
+      "x": 947,
+      "y": 326,
+      "w": 114,
+      "h": 169,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩‍🏫",
+    "name": "woman, school",
+    "sheet": 4,
+    "cell": 23,
+    "rect": {
+      "x": 1097,
+      "y": 339,
+      "w": 156,
+      "h": 156,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩‍🦰",
+    "name": "woman, emoji component red hair",
+    "sheet": 4,
+    "cell": 24,
+    "rect": {
+      "x": 1,
+      "y": 502,
+      "w": 154,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩‍🦱",
+    "name": "woman, emoji component curly hair",
+    "sheet": 4,
+    "cell": 25,
+    "rect": {
+      "x": 161,
+      "y": 503,
+      "w": 151,
+      "h": 164,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👪",
+    "name": "family",
+    "sheet": 4,
+    "cell": 26,
+    "rect": {
+      "x": 314,
+      "y": 509,
+      "w": 155,
+      "h": 158,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👫",
+    "name": "man and woman holding hands",
+    "sheet": 4,
+    "cell": 27,
+    "rect": {
+      "x": 473,
+      "y": 500,
+      "w": 153,
+      "h": 167,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👮",
+    "name": "police officer",
+    "sheet": 4,
+    "cell": 28,
+    "rect": {
+      "x": 634,
+      "y": 498,
+      "w": 146,
+      "h": 169,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👴",
+    "name": "older man",
+    "sheet": 4,
+    "cell": 29,
+    "rect": {
+      "x": 785,
+      "y": 506,
+      "w": 154,
+      "h": 161,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👵",
+    "name": "older woman",
+    "sheet": 4,
+    "cell": 30,
+    "rect": {
+      "x": 942,
+      "y": 508,
+      "w": 153,
+      "h": 159,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👶",
+    "name": "baby",
+    "sheet": 4,
+    "cell": 31,
+    "rect": {
+      "x": 1097,
+      "y": 508,
+      "w": 156,
+      "h": 159,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👷",
+    "name": "construction worker",
+    "sheet": 4,
+    "cell": 32,
+    "rect": {
+      "x": 15,
+      "y": 670,
+      "w": 138,
+      "h": 160,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💂",
+    "name": "guardsman",
+    "sheet": 4,
+    "cell": 33,
+    "rect": {
+      "x": 183,
+      "y": 669,
+      "w": 105,
+      "h": 161,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💇",
+    "name": "haircut",
+    "sheet": 4,
+    "cell": 34,
+    "rect": {
+      "x": 313,
+      "y": 673,
+      "w": 157,
+      "h": 157,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💊",
+    "name": "pill",
+    "sheet": 4,
+    "cell": 35,
+    "rect": {
+      "x": 487,
+      "y": 717,
+      "w": 123,
+      "h": 87,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💍",
+    "name": "ring",
+    "sheet": 4,
+    "cell": 36,
+    "rect": {
+      "x": 636,
+      "y": 696,
+      "w": 128,
+      "h": 119,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💎",
+    "name": "gem stone",
+    "sheet": 4,
+    "cell": 37,
+    "rect": {
+      "x": 794,
+      "y": 699,
+      "w": 132,
+      "h": 114,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💔",
+    "name": "broken heart",
+    "sheet": 4,
+    "cell": 38,
+    "rect": {
+      "x": 945,
+      "y": 693,
+      "w": 146,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💙",
+    "name": "blue heart",
+    "sheet": 4,
+    "cell": 39,
+    "rect": {
+      "x": 1104,
+      "y": 694,
+      "w": 142,
+      "h": 126,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💚",
+    "name": "green heart",
+    "sheet": 4,
+    "cell": 40,
+    "rect": {
+      "x": 11,
+      "y": 846,
+      "w": 137,
+      "h": 119,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💛",
+    "name": "yellow heart",
+    "sheet": 4,
+    "cell": 41,
+    "rect": {
+      "x": 166,
+      "y": 846,
+      "w": 139,
+      "h": 117,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💜",
+    "name": "purple heart",
+    "sheet": 4,
+    "cell": 42,
+    "rect": {
+      "x": 323,
+      "y": 846,
+      "w": 138,
+      "h": 119,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💡",
+    "name": "electric light bulb",
+    "sheet": 4,
+    "cell": 43,
+    "rect": {
+      "x": 501,
+      "y": 832,
+      "w": 91,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💤",
+    "name": "sleeping symbol",
+    "sheet": 4,
+    "cell": 44,
+    "rect": {
+      "x": 627,
+      "y": 862,
+      "w": 156,
+      "h": 102,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💥",
+    "name": "impact burst",
+    "sheet": 12,
+    "cell": 6,
+    "rect": {
+      "x": 952,
+      "y": 13,
+      "w": 137,
+      "h": 133,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💦",
+    "name": "splashing water",
+    "sheet": 12,
+    "cell": 2,
+    "rect": {
+      "x": 326,
+      "y": 14,
+      "w": 131,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💧",
+    "name": "droplet",
+    "sheet": 4,
+    "cell": 47,
+    "rect": {
+      "x": 1136,
+      "y": 838,
+      "w": 80,
+      "h": 125,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💨",
+    "name": "moving wind",
+    "sheet": 12,
+    "cell": 1,
+    "rect": {
+      "x": 160,
+      "y": 18,
+      "w": 150,
+      "h": 112,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💪",
+    "name": "flexed biceps",
+    "sheet": 4,
+    "cell": 49,
+    "rect": {
+      "x": 168,
+      "y": 974,
+      "w": 140,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💬",
+    "name": "speech balloon",
+    "sheet": 4,
+    "cell": 50,
+    "rect": {
+      "x": 314,
+      "y": 984,
+      "w": 152,
+      "h": 120,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💰",
+    "name": "money bag",
+    "sheet": 4,
+    "cell": 51,
+    "rect": {
+      "x": 480,
+      "y": 976,
+      "w": 136,
+      "h": 135,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💵",
+    "name": "banknote with dollar sign",
+    "sheet": 4,
+    "cell": 52,
+    "rect": {
+      "x": 627,
+      "y": 1002,
+      "w": 157,
+      "h": 92,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💻",
+    "name": "personal computer",
+    "sheet": 4,
+    "cell": 53,
+    "rect": {
+      "x": 790,
+      "y": 988,
+      "w": 149,
+      "h": 114,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💼",
+    "name": "briefcase",
+    "sheet": 4,
+    "cell": 54,
+    "rect": {
+      "x": 952,
+      "y": 981,
+      "w": 137,
+      "h": 126,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📄",
+    "name": "page facing up",
+    "sheet": 4,
+    "cell": 55,
+    "rect": {
+      "x": 1115,
+      "y": 981,
+      "w": 123,
+      "h": 127,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📅",
+    "name": "calendar",
+    "sheet": 4,
+    "cell": 56,
+    "rect": {
+      "x": 8,
+      "y": 1124,
+      "w": 149,
+      "h": 123,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📌",
+    "name": "pushpin",
+    "sheet": 4,
+    "cell": 57,
+    "rect": {
+      "x": 191,
+      "y": 1127,
+      "w": 95,
+      "h": 121,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📍",
+    "name": "round pushpin",
+    "sheet": 4,
+    "cell": 58,
+    "rect": {
+      "x": 347,
+      "y": 1127,
+      "w": 85,
+      "h": 122,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📏",
+    "name": "straight ruler",
+    "sheet": 4,
+    "cell": 59,
+    "rect": {
+      "x": 471,
+      "y": 1132,
+      "w": 157,
+      "h": 109,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📐",
+    "name": "triangular ruler",
+    "sheet": 4,
+    "cell": 60,
+    "rect": {
+      "x": 631,
+      "y": 1122,
+      "w": 133,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📒",
+    "name": "ledger",
+    "sheet": 4,
+    "cell": 61,
+    "rect": {
+      "x": 783,
+      "y": 1131,
+      "w": 159,
+      "h": 111,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📔",
+    "name": "notebook with decorative cover",
+    "sheet": 4,
+    "cell": 62,
+    "rect": {
+      "x": 956,
+      "y": 1115,
+      "w": 130,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📕",
+    "name": "closed red book",
+    "sheet": 13,
+    "cell": 3,
+    "rect": {
+      "x": 494,
+      "y": 32,
+      "w": 134,
+      "h": 121,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📖",
+    "name": "open book",
+    "sheet": 5,
+    "cell": 0,
+    "rect": {
+      "x": 5,
+      "y": 40,
+      "w": 161,
+      "h": 98,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📗",
+    "name": "closed green book",
+    "sheet": 13,
+    "cell": 6,
+    "rect": {
+      "x": 936,
+      "y": 24,
+      "w": 149,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📘",
+    "name": "closed blue book",
+    "sheet": 13,
+    "cell": 7,
+    "rect": {
+      "x": 1090,
+      "y": 26,
+      "w": 150,
+      "h": 127,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📚",
+    "name": "books",
+    "sheet": 5,
+    "cell": 3,
+    "rect": {
+      "x": 477,
+      "y": 22,
+      "w": 144,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📜",
+    "name": "scroll",
+    "sheet": 5,
+    "cell": 4,
+    "rect": {
+      "x": 632,
+      "y": 12,
+      "w": 145,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📝",
+    "name": "memo",
+    "sheet": 5,
+    "cell": 5,
+    "rect": {
+      "x": 798,
+      "y": 10,
+      "w": 136,
+      "h": 144,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📞",
+    "name": "telephone receiver",
+    "sheet": 5,
+    "cell": 6,
+    "rect": {
+      "x": 955,
+      "y": 8,
+      "w": 122,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📟",
+    "name": "pager",
+    "sheet": 5,
+    "cell": 7,
+    "rect": {
+      "x": 1106,
+      "y": 27,
+      "w": 141,
+      "h": 111,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📢",
+    "name": "public address loudspeaker",
+    "sheet": 5,
+    "cell": 8,
+    "rect": {
+      "x": 9,
+      "y": 165,
+      "w": 148,
+      "h": 163,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📦",
+    "name": "package",
+    "sheet": 5,
+    "cell": 9,
+    "rect": {
+      "x": 164,
+      "y": 188,
+      "w": 147,
+      "h": 127,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📧",
+    "name": "e-mail symbol",
+    "sheet": 5,
+    "cell": 10,
+    "rect": {
+      "x": 322,
+      "y": 182,
+      "w": 140,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📮",
+    "name": "postbox",
+    "sheet": 5,
+    "cell": 11,
+    "rect": {
+      "x": 504,
+      "y": 164,
+      "w": 89,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📰",
+    "name": "newspaper",
+    "sheet": 5,
+    "cell": 12,
+    "rect": {
+      "x": 620,
+      "y": 181,
+      "w": 168,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📱",
+    "name": "mobile phone",
+    "sheet": 5,
+    "cell": 13,
+    "rect": {
+      "x": 811,
+      "y": 173,
+      "w": 104,
+      "h": 155,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📵",
+    "name": "no mobile phones",
+    "sheet": 5,
+    "cell": 14,
+    "rect": {
+      "x": 946,
+      "y": 173,
+      "w": 142,
+      "h": 156,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📷",
+    "name": "camera",
+    "sheet": 5,
+    "cell": 15,
+    "rect": {
+      "x": 1101,
+      "y": 189,
+      "w": 150,
+      "h": 122,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📸",
+    "name": "camera with flash",
+    "sheet": 5,
+    "cell": 16,
+    "rect": {
+      "x": 7,
+      "y": 331,
+      "w": 142,
+      "h": 170,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📹",
+    "name": "video camera",
+    "sheet": 5,
+    "cell": 17,
+    "rect": {
+      "x": 160,
+      "y": 359,
+      "w": 149,
+      "h": 118,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📺",
+    "name": "television",
+    "sheet": 5,
+    "cell": 18,
+    "rect": {
+      "x": 318,
+      "y": 362,
+      "w": 151,
+      "h": 125,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📿",
+    "name": "prayer beads",
+    "sheet": 5,
+    "cell": 19,
+    "rect": {
+      "x": 475,
+      "y": 345,
+      "w": 139,
+      "h": 156,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔊",
+    "name": "speaker with three sound waves",
+    "sheet": 5,
+    "cell": 20,
+    "rect": {
+      "x": 628,
+      "y": 357,
+      "w": 154,
+      "h": 134,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔋",
+    "name": "battery",
+    "sheet": 5,
+    "cell": 21,
+    "rect": {
+      "x": 831,
+      "y": 351,
+      "w": 61,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔌",
+    "name": "electric plug",
+    "sheet": 5,
+    "cell": 22,
+    "rect": {
+      "x": 941,
+      "y": 352,
+      "w": 145,
+      "h": 145,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔍",
+    "name": "left-pointing magnifying glass",
+    "sheet": 5,
+    "cell": 23,
+    "rect": {
+      "x": 1097,
+      "y": 355,
+      "w": 153,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔑",
+    "name": "key",
+    "sheet": 5,
+    "cell": 24,
+    "rect": {
+      "x": 10,
+      "y": 523,
+      "w": 139,
+      "h": 128,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔒",
+    "name": "lock",
+    "sheet": 5,
+    "cell": 25,
+    "rect": {
+      "x": 180,
+      "y": 511,
+      "w": 111,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔘",
+    "name": "one grey round button",
+    "sheet": 5,
+    "cell": 26,
+    "rect": {
+      "x": 329,
+      "y": 525,
+      "w": 126,
+      "h": 127,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔥",
+    "name": "fire",
+    "sheet": 5,
+    "cell": 27,
+    "rect": {
+      "x": 477,
+      "y": 510,
+      "w": 142,
+      "h": 150,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔦",
+    "name": "electric torch",
+    "sheet": 5,
+    "cell": 28,
+    "rect": {
+      "x": 633,
+      "y": 521,
+      "w": 143,
+      "h": 127,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔧",
+    "name": "wrench",
+    "sheet": 5,
+    "cell": 29,
+    "rect": {
+      "x": 789,
+      "y": 518,
+      "w": 142,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔨",
+    "name": "hammer",
+    "sheet": 5,
+    "cell": 30,
+    "rect": {
+      "x": 949,
+      "y": 512,
+      "w": 139,
+      "h": 151,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔪",
+    "name": "hocho",
+    "sheet": 5,
+    "cell": 31,
+    "rect": {
+      "x": 1101,
+      "y": 510,
+      "w": 149,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔬",
+    "name": "microscope",
+    "sheet": 5,
+    "cell": 32,
+    "rect": {
+      "x": 26,
+      "y": 665,
+      "w": 114,
+      "h": 168,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔭",
+    "name": "telescope",
+    "sheet": 5,
+    "cell": 33,
+    "rect": {
+      "x": 165,
+      "y": 677,
+      "w": 142,
+      "h": 155,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔺",
+    "name": "one red triangle",
+    "sheet": 5,
+    "cell": 34,
+    "rect": {
+      "x": 315,
+      "y": 687,
+      "w": 139,
+      "h": 125,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕐",
+    "name": "clock person showing this expression one oclock",
+    "sheet": 5,
+    "cell": 35,
+    "rect": {
+      "x": 457,
+      "y": 667,
+      "w": 167,
+      "h": 166,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕒",
+    "name": "clock person showing this expression three oclock",
+    "sheet": 5,
+    "cell": 36,
+    "rect": {
+      "x": 626,
+      "y": 669,
+      "w": 157,
+      "h": 164,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕯️",
+    "name": "candle",
+    "sheet": 5,
+    "cell": 37,
+    "rect": {
+      "x": 807,
+      "y": 666,
+      "w": 126,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕰️",
+    "name": "mantelpiece clock",
+    "sheet": 5,
+    "cell": 38,
+    "rect": {
+      "x": 943,
+      "y": 692,
+      "w": 153,
+      "h": 132,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕳️",
+    "name": "a dark hole in the ground",
+    "sheet": 5,
+    "cell": 39,
+    "rect": {
+      "x": 1099,
+      "y": 680,
+      "w": 154,
+      "h": 150,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕵️",
+    "name": "sleuth or spy",
+    "sheet": 5,
+    "cell": 40,
+    "rect": {
+      "x": 12,
+      "y": 836,
+      "w": 144,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕶️",
+    "name": "dark sunglasses",
+    "sheet": 5,
+    "cell": 41,
+    "rect": {
+      "x": 163,
+      "y": 886,
+      "w": 147,
+      "h": 66,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕷️",
+    "name": "spider",
+    "sheet": 5,
+    "cell": 42,
+    "rect": {
+      "x": 316,
+      "y": 849,
+      "w": 150,
+      "h": 133,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕸️",
+    "name": "spider web",
+    "sheet": 5,
+    "cell": 43,
+    "rect": {
+      "x": 473,
+      "y": 842,
+      "w": 146,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🖊️",
+    "name": "lower left ballpoint pen",
+    "sheet": 5,
+    "cell": 44,
+    "rect": {
+      "x": 634,
+      "y": 852,
+      "w": 141,
+      "h": 125,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🖌️",
+    "name": "lower left paintbrush",
+    "sheet": 5,
+    "cell": 45,
+    "rect": {
+      "x": 786,
+      "y": 849,
+      "w": 144,
+      "h": 127,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🖍️",
+    "name": "lower left crayon",
+    "sheet": 5,
+    "cell": 46,
+    "rect": {
+      "x": 944,
+      "y": 850,
+      "w": 147,
+      "h": 130,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🖤",
+    "name": "black heart",
+    "sheet": 5,
+    "cell": 47,
+    "rect": {
+      "x": 1108,
+      "y": 858,
+      "w": 134,
+      "h": 122,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🖥️",
+    "name": "desktop computer",
+    "sheet": 5,
+    "cell": 48,
+    "rect": {
+      "x": 4,
+      "y": 997,
+      "w": 153,
+      "h": 118,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🖨️",
+    "name": "printer",
+    "sheet": 5,
+    "cell": 49,
+    "rect": {
+      "x": 172,
+      "y": 996,
+      "w": 139,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🖱️",
+    "name": "three button mouse",
+    "sheet": 5,
+    "cell": 50,
+    "rect": {
+      "x": 334,
+      "y": 991,
+      "w": 112,
+      "h": 130,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🖼️",
+    "name": "frame with picture",
+    "sheet": 5,
+    "cell": 51,
+    "rect": {
+      "x": 477,
+      "y": 998,
+      "w": 141,
+      "h": 117,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🗄️",
+    "name": "file cabinet",
+    "sheet": 5,
+    "cell": 52,
+    "rect": {
+      "x": 654,
+      "y": 986,
+      "w": 103,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🗑️",
+    "name": "wastebasket",
+    "sheet": 5,
+    "cell": 53,
+    "rect": {
+      "x": 804,
+      "y": 988,
+      "w": 116,
+      "h": 133,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🗓️",
+    "name": "spiral calendar pad",
+    "sheet": 5,
+    "cell": 54,
+    "rect": {
+      "x": 941,
+      "y": 996,
+      "w": 151,
+      "h": 123,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🗞️",
+    "name": "rolled-up newspaper",
+    "sheet": 5,
+    "cell": 55,
+    "rect": {
+      "x": 1098,
+      "y": 1002,
+      "w": 155,
+      "h": 106,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🗣️",
+    "name": "speaking head in silhouette",
+    "sheet": 5,
+    "cell": 56,
+    "rect": {
+      "x": 4,
+      "y": 1129,
+      "w": 103,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🗺️",
+    "name": "world map",
+    "sheet": 5,
+    "cell": 57,
+    "rect": {
+      "x": 157,
+      "y": 1138,
+      "w": 155,
+      "h": 111,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🗼",
+    "name": "tokyo tower",
+    "sheet": 5,
+    "cell": 58,
+    "rect": {
+      "x": 315,
+      "y": 1124,
+      "w": 154,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🗽",
+    "name": "statue of liberty",
+    "sheet": 5,
+    "cell": 59,
+    "rect": {
+      "x": 505,
+      "y": 1124,
+      "w": 97,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🗿",
+    "name": "moyai",
+    "sheet": 5,
+    "cell": 60,
+    "rect": {
+      "x": 627,
+      "y": 1128,
+      "w": 154,
+      "h": 125,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😀",
+    "name": "grinning person showing this expression",
+    "sheet": 5,
+    "cell": 61,
+    "rect": {
+      "x": 788,
+      "y": 1124,
+      "w": 150,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😂",
+    "name": "person with tears of joy",
+    "sheet": 5,
+    "cell": 62,
+    "rect": {
+      "x": 946,
+      "y": 1125,
+      "w": 150,
+      "h": 128,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😄",
+    "name": "smiling person with open mouth and smiling eyes",
+    "sheet": 5,
+    "cell": 63,
+    "rect": {
+      "x": 1106,
+      "y": 1125,
+      "w": 136,
+      "h": 128,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😅",
+    "name": "smiling person with open mouth and cold sweat",
+    "sheet": 6,
+    "cell": 0,
+    "rect": {
+      "x": 3,
+      "y": 7,
+      "w": 153,
+      "h": 168,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😊",
+    "name": "smiling person with smiling eyes",
+    "sheet": 6,
+    "cell": 1,
+    "rect": {
+      "x": 164,
+      "y": 10,
+      "w": 148,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😋",
+    "name": "person showing this expression savouring delicious food",
+    "sheet": 6,
+    "cell": 2,
+    "rect": {
+      "x": 318,
+      "y": 6,
+      "w": 152,
+      "h": 169,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😍",
+    "name": "smiling person with heart-shaped eyes",
+    "sheet": 6,
+    "cell": 3,
+    "rect": {
+      "x": 474,
+      "y": 6,
+      "w": 152,
+      "h": 169,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😐",
+    "name": "neutral person showing this expression",
+    "sheet": 6,
+    "cell": 4,
+    "rect": {
+      "x": 629,
+      "y": 7,
+      "w": 154,
+      "h": 168,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😓",
+    "name": "person with cold sweat",
+    "sheet": 6,
+    "cell": 5,
+    "rect": {
+      "x": 787,
+      "y": 8,
+      "w": 149,
+      "h": 167,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😔",
+    "name": "pensive person showing this expression",
+    "sheet": 6,
+    "cell": 6,
+    "rect": {
+      "x": 941,
+      "y": 7,
+      "w": 153,
+      "h": 168,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😞",
+    "name": "disappointed person showing this expression",
+    "sheet": 6,
+    "cell": 7,
+    "rect": {
+      "x": 1098,
+      "y": 13,
+      "w": 153,
+      "h": 162,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😟",
+    "name": "worried person showing this expression",
+    "sheet": 6,
+    "cell": 8,
+    "rect": {
+      "x": 2,
+      "y": 180,
+      "w": 154,
+      "h": 168,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😠",
+    "name": "angry person showing this expression",
+    "sheet": 6,
+    "cell": 9,
+    "rect": {
+      "x": 160,
+      "y": 180,
+      "w": 152,
+      "h": 168,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😢",
+    "name": "crying person showing this expression",
+    "sheet": 6,
+    "cell": 10,
+    "rect": {
+      "x": 318,
+      "y": 182,
+      "w": 151,
+      "h": 166,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😣",
+    "name": "persevering person showing this expression",
+    "sheet": 6,
+    "cell": 11,
+    "rect": {
+      "x": 473,
+      "y": 182,
+      "w": 152,
+      "h": 166,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😤",
+    "name": "person with look of triumph",
+    "sheet": 6,
+    "cell": 12,
+    "rect": {
+      "x": 628,
+      "y": 182,
+      "w": 155,
+      "h": 166,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😨",
+    "name": "fearful person showing this expression",
+    "sheet": 6,
+    "cell": 13,
+    "rect": {
+      "x": 787,
+      "y": 183,
+      "w": 152,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😩",
+    "name": "weary person showing this expression",
+    "sheet": 6,
+    "cell": 14,
+    "rect": {
+      "x": 943,
+      "y": 182,
+      "w": 153,
+      "h": 166,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😬",
+    "name": "grimacing person showing this expression",
+    "sheet": 6,
+    "cell": 15,
+    "rect": {
+      "x": 1099,
+      "y": 183,
+      "w": 152,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😮",
+    "name": "person with open mouth",
+    "sheet": 6,
+    "cell": 16,
+    "rect": {
+      "x": 3,
+      "y": 352,
+      "w": 153,
+      "h": 166,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😰",
+    "name": "person with open mouth and cold sweat",
+    "sheet": 6,
+    "cell": 17,
+    "rect": {
+      "x": 162,
+      "y": 353,
+      "w": 150,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😱",
+    "name": "person showing this expression screaming in fear",
+    "sheet": 6,
+    "cell": 18,
+    "rect": {
+      "x": 318,
+      "y": 354,
+      "w": 151,
+      "h": 164,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😴",
+    "name": "sleeping person showing this expression",
+    "sheet": 6,
+    "cell": 19,
+    "rect": {
+      "x": 473,
+      "y": 372,
+      "w": 153,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😹",
+    "name": "laughing orange cat",
+    "sheet": 13,
+    "cell": 2,
+    "rect": {
+      "x": 343,
+      "y": 11,
+      "w": 135,
+      "h": 143,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🙇",
+    "name": "person bowing deeply",
+    "sheet": 6,
+    "cell": 21,
+    "rect": {
+      "x": 822,
+      "y": 356,
+      "w": 85,
+      "h": 162,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🙈",
+    "name": "see-no-evil monkey",
+    "sheet": 6,
+    "cell": 22,
+    "rect": {
+      "x": 941,
+      "y": 358,
+      "w": 153,
+      "h": 160,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚀",
+    "name": "rocket",
+    "sheet": 6,
+    "cell": 23,
+    "rect": {
+      "x": 1098,
+      "y": 354,
+      "w": 146,
+      "h": 164,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚁",
+    "name": "helicopter",
+    "sheet": 6,
+    "cell": 24,
+    "rect": {
+      "x": 4,
+      "y": 546,
+      "w": 152,
+      "h": 110,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚂",
+    "name": "steam locomotive",
+    "sheet": 6,
+    "cell": 25,
+    "rect": {
+      "x": 161,
+      "y": 527,
+      "w": 151,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚃",
+    "name": "railway car",
+    "sheet": 6,
+    "cell": 26,
+    "rect": {
+      "x": 320,
+      "y": 562,
+      "w": 148,
+      "h": 99,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚆",
+    "name": "train",
+    "sheet": 6,
+    "cell": 27,
+    "rect": {
+      "x": 472,
+      "y": 555,
+      "w": 153,
+      "h": 110,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚉",
+    "name": "station",
+    "sheet": 6,
+    "cell": 28,
+    "rect": {
+      "x": 629,
+      "y": 539,
+      "w": 154,
+      "h": 127,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚌",
+    "name": "bus",
+    "sheet": 6,
+    "cell": 29,
+    "rect": {
+      "x": 790,
+      "y": 556,
+      "w": 149,
+      "h": 104,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚏",
+    "name": "bus stop",
+    "sheet": 6,
+    "cell": 30,
+    "rect": {
+      "x": 946,
+      "y": 540,
+      "w": 147,
+      "h": 135,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚑",
+    "name": "ambulance",
+    "sheet": 6,
+    "cell": 31,
+    "rect": {
+      "x": 1098,
+      "y": 557,
+      "w": 153,
+      "h": 102,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚒",
+    "name": "fire engine",
+    "sheet": 6,
+    "cell": 32,
+    "rect": {
+      "x": 1,
+      "y": 690,
+      "w": 155,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚓",
+    "name": "police car",
+    "sheet": 6,
+    "cell": 33,
+    "rect": {
+      "x": 162,
+      "y": 712,
+      "w": 153,
+      "h": 99,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚕",
+    "name": "taxi",
+    "sheet": 6,
+    "cell": 34,
+    "rect": {
+      "x": 321,
+      "y": 704,
+      "w": 148,
+      "h": 107,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚗",
+    "name": "automobile",
+    "sheet": 6,
+    "cell": 35,
+    "rect": {
+      "x": 473,
+      "y": 712,
+      "w": 153,
+      "h": 95,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚜",
+    "name": "tractor",
+    "sheet": 6,
+    "cell": 36,
+    "rect": {
+      "x": 629,
+      "y": 691,
+      "w": 154,
+      "h": 121,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚢",
+    "name": "ship",
+    "sheet": 6,
+    "cell": 37,
+    "rect": {
+      "x": 788,
+      "y": 695,
+      "w": 151,
+      "h": 123,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚤",
+    "name": "speedboat",
+    "sheet": 6,
+    "cell": 38,
+    "rect": {
+      "x": 945,
+      "y": 723,
+      "w": 150,
+      "h": 92,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚦",
+    "name": "vertical traffic light",
+    "sheet": 6,
+    "cell": 39,
+    "rect": {
+      "x": 1144,
+      "y": 686,
+      "w": 68,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚨",
+    "name": "police cars revolving light",
+    "sheet": 6,
+    "cell": 40,
+    "rect": {
+      "x": 6,
+      "y": 857,
+      "w": 150,
+      "h": 117,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚩",
+    "name": "triangular flag on post",
+    "sheet": 6,
+    "cell": 41,
+    "rect": {
+      "x": 182,
+      "y": 837,
+      "w": 130,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚪",
+    "name": "door",
+    "sheet": 6,
+    "cell": 42,
+    "rect": {
+      "x": 347,
+      "y": 839,
+      "w": 89,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚰",
+    "name": "potable water symbol",
+    "sheet": 6,
+    "cell": 43,
+    "rect": {
+      "x": 479,
+      "y": 846,
+      "w": 139,
+      "h": 134,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚲",
+    "name": "bicycle",
+    "sheet": 6,
+    "cell": 44,
+    "rect": {
+      "x": 627,
+      "y": 855,
+      "w": 157,
+      "h": 120,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚴",
+    "name": "bicyclist",
+    "sheet": 6,
+    "cell": 45,
+    "rect": {
+      "x": 797,
+      "y": 837,
+      "w": 138,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚶",
+    "name": "pedestrian",
+    "sheet": 6,
+    "cell": 46,
+    "rect": {
+      "x": 967,
+      "y": 837,
+      "w": 99,
+      "h": 145,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚶‍♀️",
+    "name": "woman walking",
+    "sheet": 13,
+    "cell": 1,
+    "rect": {
+      "x": 214,
+      "y": 7,
+      "w": 96,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛁",
+    "name": "bathtub",
+    "sheet": 6,
+    "cell": 48,
+    "rect": {
+      "x": 3,
+      "y": 1007,
+      "w": 153,
+      "h": 117,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛂",
+    "name": "passport control",
+    "sheet": 6,
+    "cell": 49,
+    "rect": {
+      "x": 166,
+      "y": 994,
+      "w": 143,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛋️",
+    "name": "couch and lamp",
+    "sheet": 6,
+    "cell": 50,
+    "rect": {
+      "x": 314,
+      "y": 1000,
+      "w": 154,
+      "h": 122,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛌",
+    "name": "sleeping accommodation",
+    "sheet": 6,
+    "cell": 51,
+    "rect": {
+      "x": 473,
+      "y": 992,
+      "w": 152,
+      "h": 133,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛍️",
+    "name": "shopping bags",
+    "sheet": 6,
+    "cell": 52,
+    "rect": {
+      "x": 631,
+      "y": 999,
+      "w": 148,
+      "h": 128,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛏️",
+    "name": "bed",
+    "sheet": 6,
+    "cell": 53,
+    "rect": {
+      "x": 786,
+      "y": 1015,
+      "w": 153,
+      "h": 106,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛑",
+    "name": "octagonal sign",
+    "sheet": 6,
+    "cell": 54,
+    "rect": {
+      "x": 957,
+      "y": 997,
+      "w": 121,
+      "h": 130,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛒",
+    "name": "shopping trolley",
+    "sheet": 6,
+    "cell": 55,
+    "rect": {
+      "x": 1104,
+      "y": 996,
+      "w": 143,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛕",
+    "name": "hindu temple",
+    "sheet": 6,
+    "cell": 56,
+    "rect": {
+      "x": 2,
+      "y": 1129,
+      "w": 154,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛗",
+    "name": "elevator",
+    "sheet": 6,
+    "cell": 57,
+    "rect": {
+      "x": 164,
+      "y": 1132,
+      "w": 146,
+      "h": 121,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛝",
+    "name": "playground slide",
+    "sheet": 6,
+    "cell": 58,
+    "rect": {
+      "x": 318,
+      "y": 1129,
+      "w": 150,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛞",
+    "name": "wheel",
+    "sheet": 6,
+    "cell": 59,
+    "rect": {
+      "x": 485,
+      "y": 1133,
+      "w": 132,
+      "h": 120,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛟",
+    "name": "ring buoy",
+    "sheet": 6,
+    "cell": 60,
+    "rect": {
+      "x": 639,
+      "y": 1134,
+      "w": 125,
+      "h": 119,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛣️",
+    "name": "motorway",
+    "sheet": 6,
+    "cell": 61,
+    "rect": {
+      "x": 782,
+      "y": 1143,
+      "w": 155,
+      "h": 110,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛤️",
+    "name": "railway track",
+    "sheet": 6,
+    "cell": 62,
+    "rect": {
+      "x": 942,
+      "y": 1136,
+      "w": 148,
+      "h": 117,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛫",
+    "name": "airplane departure",
+    "sheet": 6,
+    "cell": 63,
+    "rect": {
+      "x": 1097,
+      "y": 1142,
+      "w": 156,
+      "h": 111,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛰️",
+    "name": "satellite",
+    "sheet": 7,
+    "cell": 0,
+    "rect": {
+      "x": 8,
+      "y": 22,
+      "w": 151,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛴",
+    "name": "scooter",
+    "sheet": 7,
+    "cell": 1,
+    "rect": {
+      "x": 187,
+      "y": 12,
+      "w": 117,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛵",
+    "name": "motor scooter",
+    "sheet": 7,
+    "cell": 2,
+    "rect": {
+      "x": 342,
+      "y": 12,
+      "w": 127,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛶",
+    "name": "canoe",
+    "sheet": 7,
+    "cell": 3,
+    "rect": {
+      "x": 478,
+      "y": 42,
+      "w": 144,
+      "h": 100,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛷",
+    "name": "sled",
+    "sheet": 7,
+    "cell": 4,
+    "rect": {
+      "x": 633,
+      "y": 44,
+      "w": 148,
+      "h": 95,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛸",
+    "name": "flying saucer",
+    "sheet": 7,
+    "cell": 5,
+    "rect": {
+      "x": 786,
+      "y": 46,
+      "w": 153,
+      "h": 69,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛹",
+    "name": "skateboard",
+    "sheet": 7,
+    "cell": 6,
+    "rect": {
+      "x": 944,
+      "y": 42,
+      "w": 143,
+      "h": 90,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛻",
+    "name": "pickup truck",
+    "sheet": 7,
+    "cell": 7,
+    "rect": {
+      "x": 1098,
+      "y": 47,
+      "w": 155,
+      "h": 85,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤍",
+    "name": "white heart",
+    "sheet": 7,
+    "cell": 8,
+    "rect": {
+      "x": 10,
+      "y": 190,
+      "w": 140,
+      "h": 126,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤎",
+    "name": "brown heart",
+    "sheet": 7,
+    "cell": 9,
+    "rect": {
+      "x": 164,
+      "y": 189,
+      "w": 143,
+      "h": 125,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤐",
+    "name": "zipper-mouth person showing this expression",
+    "sheet": 7,
+    "cell": 10,
+    "rect": {
+      "x": 314,
+      "y": 168,
+      "w": 155,
+      "h": 161,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤔",
+    "name": "thinking person showing this expression",
+    "sheet": 7,
+    "cell": 11,
+    "rect": {
+      "x": 473,
+      "y": 171,
+      "w": 153,
+      "h": 158,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤕",
+    "name": "person with head-bandage",
+    "sheet": 7,
+    "cell": 12,
+    "rect": {
+      "x": 629,
+      "y": 170,
+      "w": 153,
+      "h": 159,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤖",
+    "name": "robot person showing this expression",
+    "sheet": 7,
+    "cell": 13,
+    "rect": {
+      "x": 789,
+      "y": 173,
+      "w": 149,
+      "h": 156,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤝",
+    "name": "handshake",
+    "sheet": 7,
+    "cell": 14,
+    "rect": {
+      "x": 940,
+      "y": 204,
+      "w": 155,
+      "h": 94,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤡",
+    "name": "clown person showing this expression",
+    "sheet": 7,
+    "cell": 15,
+    "rect": {
+      "x": 1097,
+      "y": 166,
+      "w": 156,
+      "h": 163,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤢",
+    "name": "nauseated person showing this expression",
+    "sheet": 7,
+    "cell": 16,
+    "rect": {
+      "x": 2,
+      "y": 337,
+      "w": 154,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤩",
+    "name": "grinning person with star eyes",
+    "sheet": 7,
+    "cell": 17,
+    "rect": {
+      "x": 158,
+      "y": 335,
+      "w": 154,
+      "h": 167,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤫",
+    "name": "person with finger covering closed lips",
+    "sheet": 7,
+    "cell": 18,
+    "rect": {
+      "x": 316,
+      "y": 338,
+      "w": 154,
+      "h": 164,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤲",
+    "name": "palms up together",
+    "sheet": 7,
+    "cell": 19,
+    "rect": {
+      "x": 475,
+      "y": 374,
+      "w": 149,
+      "h": 100,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤵",
+    "name": "man in tuxedo",
+    "sheet": 7,
+    "cell": 20,
+    "rect": {
+      "x": 636,
+      "y": 338,
+      "w": 141,
+      "h": 164,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥄",
+    "name": "spoon",
+    "sheet": 7,
+    "cell": 21,
+    "rect": {
+      "x": 785,
+      "y": 360,
+      "w": 150,
+      "h": 134,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥅",
+    "name": "goal net",
+    "sheet": 7,
+    "cell": 22,
+    "rect": {
+      "x": 940,
+      "y": 372,
+      "w": 156,
+      "h": 115,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥐",
+    "name": "croissant",
+    "sheet": 7,
+    "cell": 23,
+    "rect": {
+      "x": 1098,
+      "y": 372,
+      "w": 155,
+      "h": 107,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥒",
+    "name": "cucumber",
+    "sheet": 7,
+    "cell": 24,
+    "rect": {
+      "x": 8,
+      "y": 529,
+      "w": 147,
+      "h": 123,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥔",
+    "name": "potato",
+    "sheet": 7,
+    "cell": 25,
+    "rect": {
+      "x": 164,
+      "y": 530,
+      "w": 146,
+      "h": 123,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥕",
+    "name": "carrot",
+    "sheet": 7,
+    "cell": 26,
+    "rect": {
+      "x": 318,
+      "y": 509,
+      "w": 150,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥖",
+    "name": "baguette bread",
+    "sheet": 7,
+    "cell": 27,
+    "rect": {
+      "x": 470,
+      "y": 528,
+      "w": 156,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥚",
+    "name": "egg",
+    "sheet": 7,
+    "cell": 28,
+    "rect": {
+      "x": 652,
+      "y": 519,
+      "w": 104,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥛",
+    "name": "glass of milk",
+    "sheet": 7,
+    "cell": 29,
+    "rect": {
+      "x": 810,
+      "y": 508,
+      "w": 99,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥞",
+    "name": "pancakes",
+    "sheet": 7,
+    "cell": 30,
+    "rect": {
+      "x": 934,
+      "y": 534,
+      "w": 163,
+      "h": 115,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥣",
+    "name": "bowl with spoon",
+    "sheet": 7,
+    "cell": 31,
+    "rect": {
+      "x": 1102,
+      "y": 521,
+      "w": 143,
+      "h": 127,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥤",
+    "name": "cup with straw",
+    "sheet": 7,
+    "cell": 32,
+    "rect": {
+      "x": 35,
+      "y": 668,
+      "w": 93,
+      "h": 151,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥥",
+    "name": "coconut",
+    "sheet": 7,
+    "cell": 33,
+    "rect": {
+      "x": 157,
+      "y": 685,
+      "w": 153,
+      "h": 135,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥧",
+    "name": "pie",
+    "sheet": 7,
+    "cell": 34,
+    "rect": {
+      "x": 314,
+      "y": 688,
+      "w": 155,
+      "h": 116,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥪",
+    "name": "sandwich",
+    "sheet": 7,
+    "cell": 35,
+    "rect": {
+      "x": 472,
+      "y": 690,
+      "w": 154,
+      "h": 116,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥬",
+    "name": "leafy green",
+    "sheet": 7,
+    "cell": 36,
+    "rect": {
+      "x": 629,
+      "y": 677,
+      "w": 152,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥭",
+    "name": "mango",
+    "sheet": 7,
+    "cell": 37,
+    "rect": {
+      "x": 789,
+      "y": 686,
+      "w": 149,
+      "h": 128,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥱",
+    "name": "yawning person showing this expression",
+    "sheet": 7,
+    "cell": 38,
+    "rect": {
+      "x": 940,
+      "y": 672,
+      "w": 156,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥶",
+    "name": "freezing person showing this expression",
+    "sheet": 7,
+    "cell": 39,
+    "rect": {
+      "x": 1106,
+      "y": 670,
+      "w": 146,
+      "h": 151,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥸",
+    "name": "disguised person showing this expression",
+    "sheet": 7,
+    "cell": 40,
+    "rect": {
+      "x": 2,
+      "y": 825,
+      "w": 154,
+      "h": 145,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥾",
+    "name": "hiking boot",
+    "sheet": 7,
+    "cell": 41,
+    "rect": {
+      "x": 164,
+      "y": 836,
+      "w": 148,
+      "h": 130,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦋",
+    "name": "butterfly",
+    "sheet": 7,
+    "cell": 42,
+    "rect": {
+      "x": 315,
+      "y": 849,
+      "w": 154,
+      "h": 106,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦴",
+    "name": "bone",
+    "sheet": 7,
+    "cell": 43,
+    "rect": {
+      "x": 475,
+      "y": 849,
+      "w": 147,
+      "h": 109,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦵",
+    "name": "leg",
+    "sheet": 7,
+    "cell": 44,
+    "rect": {
+      "x": 653,
+      "y": 827,
+      "w": 79,
+      "h": 143,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦶",
+    "name": "foot",
+    "sheet": 7,
+    "cell": 45,
+    "rect": {
+      "x": 783,
+      "y": 834,
+      "w": 148,
+      "h": 130,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦷",
+    "name": "tooth",
+    "sheet": 7,
+    "cell": 46,
+    "rect": {
+      "x": 963,
+      "y": 837,
+      "w": 105,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦸",
+    "name": "superhero",
+    "sheet": 7,
+    "cell": 47,
+    "rect": {
+      "x": 1093,
+      "y": 826,
+      "w": 157,
+      "h": 144,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦺",
+    "name": "safety vest",
+    "sheet": 7,
+    "cell": 48,
+    "rect": {
+      "x": 18,
+      "y": 980,
+      "w": 125,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧀",
+    "name": "cheese wedge",
+    "sheet": 7,
+    "cell": 49,
+    "rect": {
+      "x": 169,
+      "y": 986,
+      "w": 134,
+      "h": 125,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧁",
+    "name": "cupcake",
+    "sheet": 7,
+    "cell": 50,
+    "rect": {
+      "x": 330,
+      "y": 976,
+      "w": 123,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧃",
+    "name": "beverage box",
+    "sheet": 7,
+    "cell": 51,
+    "rect": {
+      "x": 506,
+      "y": 972,
+      "w": 94,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧊",
+    "name": "ice cube",
+    "sheet": 7,
+    "cell": 52,
+    "rect": {
+      "x": 630,
+      "y": 990,
+      "w": 150,
+      "h": 113,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧍",
+    "name": "a person standing upright",
+    "sheet": 7,
+    "cell": 53,
+    "rect": {
+      "x": 837,
+      "y": 972,
+      "w": 48,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧑",
+    "name": "adult",
+    "sheet": 7,
+    "cell": 54,
+    "rect": {
+      "x": 937,
+      "y": 976,
+      "w": 159,
+      "h": 138,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧑‍⚕️",
+    "name": "adult, staff of aesculapius",
+    "sheet": 7,
+    "cell": 55,
+    "rect": {
+      "x": 1120,
+      "y": 976,
+      "w": 114,
+      "h": 138,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧑‍⚖️",
+    "name": "adult, scales",
+    "sheet": 7,
+    "cell": 56,
+    "rect": {
+      "x": 1,
+      "y": 1116,
+      "w": 157,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧑‍✈️",
+    "name": "adult, airplane",
+    "sheet": 7,
+    "cell": 57,
+    "rect": {
+      "x": 169,
+      "y": 1116,
+      "w": 117,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧑‍🌾",
+    "name": "adult, ear of rice",
+    "sheet": 7,
+    "cell": 58,
+    "rect": {
+      "x": 319,
+      "y": 1118,
+      "w": 154,
+      "h": 135,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧑‍🍳",
+    "name": "adult, cooking",
+    "sheet": 7,
+    "cell": 59,
+    "rect": {
+      "x": 495,
+      "y": 1117,
+      "w": 125,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧑‍🔧",
+    "name": "adult, wrench",
+    "sheet": 7,
+    "cell": 60,
+    "rect": {
+      "x": 631,
+      "y": 1117,
+      "w": 147,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧑‍🔬",
+    "name": "adult, microscope",
+    "sheet": 7,
+    "cell": 61,
+    "rect": {
+      "x": 781,
+      "y": 1122,
+      "w": 148,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧑‍🚀",
+    "name": "adult, rocket",
+    "sheet": 7,
+    "cell": 62,
+    "rect": {
+      "x": 941,
+      "y": 1117,
+      "w": 155,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧑‍🚒",
+    "name": "adult, fire engine",
+    "sheet": 7,
+    "cell": 63,
+    "rect": {
+      "x": 1105,
+      "y": 1116,
+      "w": 139,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧒",
+    "name": "child",
+    "sheet": 8,
+    "cell": 0,
+    "rect": {
+      "x": 17,
+      "y": 10,
+      "w": 136,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧔",
+    "name": "bearded person",
+    "sheet": 8,
+    "cell": 1,
+    "rect": {
+      "x": 161,
+      "y": 9,
+      "w": 152,
+      "h": 156,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧗",
+    "name": "person climbing",
+    "sheet": 8,
+    "cell": 2,
+    "rect": {
+      "x": 336,
+      "y": 4,
+      "w": 133,
+      "h": 160,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧜",
+    "name": "merperson",
+    "sheet": 8,
+    "cell": 3,
+    "rect": {
+      "x": 473,
+      "y": 5,
+      "w": 147,
+      "h": 157,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧢",
+    "name": "billed cap",
+    "sheet": 8,
+    "cell": 4,
+    "rect": {
+      "x": 630,
+      "y": 27,
+      "w": 151,
+      "h": 113,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧣",
+    "name": "scarf",
+    "sheet": 8,
+    "cell": 5,
+    "rect": {
+      "x": 788,
+      "y": 10,
+      "w": 149,
+      "h": 158,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧤",
+    "name": "gloves",
+    "sheet": 8,
+    "cell": 6,
+    "rect": {
+      "x": 947,
+      "y": 15,
+      "w": 136,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧥",
+    "name": "coat",
+    "sheet": 8,
+    "cell": 7,
+    "rect": {
+      "x": 1117,
+      "y": 7,
+      "w": 116,
+      "h": 159,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧦",
+    "name": "socks",
+    "sheet": 8,
+    "cell": 8,
+    "rect": {
+      "x": 13,
+      "y": 180,
+      "w": 134,
+      "h": 170,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧩",
+    "name": "jigsaw puzzle piece",
+    "sheet": 8,
+    "cell": 9,
+    "rect": {
+      "x": 180,
+      "y": 190,
+      "w": 125,
+      "h": 162,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧪",
+    "name": "test tube",
+    "sheet": 8,
+    "cell": 10,
+    "rect": {
+      "x": 367,
+      "y": 179,
+      "w": 52,
+      "h": 174,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧭",
+    "name": "compass",
+    "sheet": 8,
+    "cell": 11,
+    "rect": {
+      "x": 472,
+      "y": 177,
+      "w": 142,
+      "h": 173,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧮",
+    "name": "abacus",
+    "sheet": 8,
+    "cell": 12,
+    "rect": {
+      "x": 623,
+      "y": 183,
+      "w": 161,
+      "h": 166,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧳",
+    "name": "luggage",
+    "sheet": 8,
+    "cell": 13,
+    "rect": {
+      "x": 814,
+      "y": 178,
+      "w": 101,
+      "h": 178,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧴",
+    "name": "lotion bottle",
+    "sheet": 8,
+    "cell": 14,
+    "rect": {
+      "x": 976,
+      "y": 178,
+      "w": 92,
+      "h": 180,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧶",
+    "name": "ball of yarn",
+    "sheet": 8,
+    "cell": 15,
+    "rect": {
+      "x": 1098,
+      "y": 187,
+      "w": 147,
+      "h": 169,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧸",
+    "name": "teddy bear",
+    "sheet": 8,
+    "cell": 16,
+    "rect": {
+      "x": 8,
+      "y": 368,
+      "w": 143,
+      "h": 169,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧹",
+    "name": "broom",
+    "sheet": 8,
+    "cell": 17,
+    "rect": {
+      "x": 169,
+      "y": 368,
+      "w": 121,
+      "h": 174,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧺",
+    "name": "basket",
+    "sheet": 8,
+    "cell": 18,
+    "rect": {
+      "x": 314,
+      "y": 370,
+      "w": 152,
+      "h": 163,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧽",
+    "name": "sponge",
+    "sheet": 8,
+    "cell": 19,
+    "rect": {
+      "x": 472,
+      "y": 397,
+      "w": 151,
+      "h": 126,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧾",
+    "name": "receipt",
+    "sheet": 8,
+    "cell": 20,
+    "rect": {
+      "x": 625,
+      "y": 377,
+      "w": 142,
+      "h": 157,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🩳",
+    "name": "shorts",
+    "sheet": 8,
+    "cell": 21,
+    "rect": {
+      "x": 774,
+      "y": 389,
+      "w": 170,
+      "h": 138,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🩷",
+    "name": "a pink heart-shaped paper cutout",
+    "sheet": 8,
+    "cell": 22,
+    "rect": {
+      "x": 947,
+      "y": 394,
+      "w": 147,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🩹",
+    "name": "adhesive bandage",
+    "sheet": 8,
+    "cell": 23,
+    "rect": {
+      "x": 1096,
+      "y": 396,
+      "w": 155,
+      "h": 120,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🩺",
+    "name": "stethoscope",
+    "sheet": 8,
+    "cell": 24,
+    "rect": {
+      "x": 16,
+      "y": 549,
+      "w": 138,
+      "h": 171,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪀",
+    "name": "yo-yo",
+    "sheet": 8,
+    "cell": 25,
+    "rect": {
+      "x": 176,
+      "y": 571,
+      "w": 135,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪁",
+    "name": "kite",
+    "sheet": 8,
+    "cell": 26,
+    "rect": {
+      "x": 315,
+      "y": 546,
+      "w": 141,
+      "h": 178,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪆",
+    "name": "nesting dolls",
+    "sheet": 8,
+    "cell": 27,
+    "rect": {
+      "x": 463,
+      "y": 564,
+      "w": 172,
+      "h": 143,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪏",
+    "name": "shovel",
+    "sheet": 8,
+    "cell": 28,
+    "rect": {
+      "x": 657,
+      "y": 548,
+      "w": 99,
+      "h": 176,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪐",
+    "name": "ringed planet",
+    "sheet": 8,
+    "cell": 29,
+    "rect": {
+      "x": 764,
+      "y": 579,
+      "w": 181,
+      "h": 107,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪑",
+    "name": "chair",
+    "sheet": 8,
+    "cell": 30,
+    "rect": {
+      "x": 951,
+      "y": 552,
+      "w": 107,
+      "h": 170,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪓",
+    "name": "axe",
+    "sheet": 8,
+    "cell": 31,
+    "rect": {
+      "x": 1098,
+      "y": 551,
+      "w": 150,
+      "h": 159,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪙",
+    "name": "coin",
+    "sheet": 8,
+    "cell": 32,
+    "rect": {
+      "x": 6,
+      "y": 742,
+      "w": 147,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪜",
+    "name": "ladder",
+    "sheet": 8,
+    "cell": 33,
+    "rect": {
+      "x": 182,
+      "y": 726,
+      "w": 103,
+      "h": 175,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪞",
+    "name": "mirror",
+    "sheet": 8,
+    "cell": 34,
+    "rect": {
+      "x": 325,
+      "y": 726,
+      "w": 136,
+      "h": 175,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪟",
+    "name": "window",
+    "sheet": 8,
+    "cell": 35,
+    "rect": {
+      "x": 481,
+      "y": 736,
+      "w": 139,
+      "h": 155,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪢",
+    "name": "knot",
+    "sheet": 8,
+    "cell": 36,
+    "rect": {
+      "x": 628,
+      "y": 783,
+      "w": 156,
+      "h": 76,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪣",
+    "name": "bucket",
+    "sheet": 8,
+    "cell": 37,
+    "rect": {
+      "x": 793,
+      "y": 728,
+      "w": 137,
+      "h": 169,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪥",
+    "name": "toothbrush",
+    "sheet": 8,
+    "cell": 38,
+    "rect": {
+      "x": 941,
+      "y": 734,
+      "w": 151,
+      "h": 160,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪧",
+    "name": "a wooden signpost",
+    "sheet": 8,
+    "cell": 39,
+    "rect": {
+      "x": 1097,
+      "y": 728,
+      "w": 152,
+      "h": 172,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪨",
+    "name": "rock",
+    "sheet": 8,
+    "cell": 40,
+    "rect": {
+      "x": 3,
+      "y": 922,
+      "w": 152,
+      "h": 117,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪮",
+    "name": "a comb",
+    "sheet": 8,
+    "cell": 41,
+    "rect": {
+      "x": 161,
+      "y": 920,
+      "w": 151,
+      "h": 124,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪰",
+    "name": "fly",
+    "sheet": 8,
+    "cell": 42,
+    "rect": {
+      "x": 328,
+      "y": 920,
+      "w": 141,
+      "h": 119,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪲",
+    "name": "beetle",
+    "sheet": 8,
+    "cell": 43,
+    "rect": {
+      "x": 480,
+      "y": 922,
+      "w": 133,
+      "h": 121,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪴",
+    "name": "potted plant",
+    "sheet": 8,
+    "cell": 44,
+    "rect": {
+      "x": 626,
+      "y": 903,
+      "w": 154,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪵",
+    "name": "wood",
+    "sheet": 8,
+    "cell": 45,
+    "rect": {
+      "x": 785,
+      "y": 922,
+      "w": 153,
+      "h": 122,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪽",
+    "name": "a single white bird wing",
+    "sheet": 8,
+    "cell": 46,
+    "rect": {
+      "x": 944,
+      "y": 903,
+      "w": 146,
+      "h": 143,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🫖",
+    "name": "a teapot",
+    "sheet": 8,
+    "cell": 47,
+    "rect": {
+      "x": 1092,
+      "y": 916,
+      "w": 160,
+      "h": 121,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🫙",
+    "name": "an empty glass jar",
+    "sheet": 8,
+    "cell": 48,
+    "rect": {
+      "x": 23,
+      "y": 1062,
+      "w": 110,
+      "h": 158,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐱",
+    "name": "cat",
+    "sheet": 0,
+    "cell": 0,
+    "rect": {
+      "x": 14,
+      "y": 6,
+      "w": 132,
+      "h": 160,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐶",
+    "name": "dog",
+    "sheet": 0,
+    "cell": 2,
+    "rect": {
+      "x": 323,
+      "y": 6,
+      "w": 166,
+      "h": 157,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐭",
+    "name": "mouse",
+    "sheet": 0,
+    "cell": 4,
+    "rect": {
+      "x": 636,
+      "y": 55,
+      "w": 159,
+      "h": 101,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐮",
+    "name": "cow",
+    "sheet": 0,
+    "cell": 24,
+    "rect": {
+      "x": 3,
+      "y": 563,
+      "w": 156,
+      "h": 133,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐷",
+    "name": "pig",
+    "sheet": 0,
+    "cell": 29,
+    "rect": {
+      "x": 782,
+      "y": 590,
+      "w": 149,
+      "h": 107,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐯",
+    "name": "tiger",
+    "sheet": 0,
+    "cell": 10,
+    "rect": {
+      "x": 314,
+      "y": 192,
+      "w": 164,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐵",
+    "name": "monkey",
+    "sheet": 0,
+    "cell": 22,
+    "rect": {
+      "x": 949,
+      "y": 374,
+      "w": 140,
+      "h": 165,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐳",
+    "name": "whale",
+    "sheet": 0,
+    "cell": 51,
+    "rect": {
+      "x": 448,
+      "y": 1045,
+      "w": 170,
+      "h": 85,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕗",
+    "name": "round analog clock showing exactly eight oclock",
+    "sheet": 9,
+    "cell": 0,
+    "rect": {
+      "x": 10,
+      "y": 16,
+      "w": 138,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍✈️",
+    "name": "male airline pilot in uniform",
+    "sheet": 9,
+    "cell": 1,
+    "rect": {
+      "x": 205,
+      "y": 5,
+      "w": 58,
+      "h": 158,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛼",
+    "name": "roller skate",
+    "sheet": 9,
+    "cell": 2,
+    "rect": {
+      "x": 330,
+      "y": 15,
+      "w": 128,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👥",
+    "name": "busts in silhouette",
+    "sheet": 9,
+    "cell": 3,
+    "rect": {
+      "x": 486,
+      "y": 35,
+      "w": 133,
+      "h": 115,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📨",
+    "name": "incoming envelope",
+    "sheet": 9,
+    "cell": 4,
+    "rect": {
+      "x": 642,
+      "y": 21,
+      "w": 126,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚐",
+    "name": "minibus",
+    "sheet": 9,
+    "cell": 5,
+    "rect": {
+      "x": 786,
+      "y": 46,
+      "w": 158,
+      "h": 96,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍🚀",
+    "name": "male astronaut",
+    "sheet": 9,
+    "cell": 6,
+    "rect": {
+      "x": 977,
+      "y": 3,
+      "w": 76,
+      "h": 155,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛖",
+    "name": "thatched hut",
+    "sheet": 9,
+    "cell": 7,
+    "rect": {
+      "x": 1097,
+      "y": 18,
+      "w": 156,
+      "h": 133,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕠",
+    "name": "round analog clock showing exactly five-thirty",
+    "sheet": 9,
+    "cell": 8,
+    "rect": {
+      "x": 10,
+      "y": 175,
+      "w": 140,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕔",
+    "name": "round analog clock showing exactly five oclock",
+    "sheet": 9,
+    "cell": 9,
+    "rect": {
+      "x": 167,
+      "y": 175,
+      "w": 139,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕢",
+    "name": "round analog clock showing exactly seven-thirty",
+    "sheet": 9,
+    "cell": 10,
+    "rect": {
+      "x": 323,
+      "y": 175,
+      "w": 140,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📋",
+    "name": "clipboard",
+    "sheet": 9,
+    "cell": 11,
+    "rect": {
+      "x": 493,
+      "y": 167,
+      "w": 109,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💷",
+    "name": "banknote with pound sign",
+    "sheet": 9,
+    "cell": 12,
+    "rect": {
+      "x": 628,
+      "y": 204,
+      "w": 155,
+      "h": 84,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔵",
+    "name": "blue ball",
+    "sheet": 9,
+    "cell": 13,
+    "rect": {
+      "x": 800,
+      "y": 188,
+      "w": 124,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💐",
+    "name": "bouquet",
+    "sheet": 9,
+    "cell": 14,
+    "rect": {
+      "x": 949,
+      "y": 171,
+      "w": 138,
+      "h": 156,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤿",
+    "name": "diving mask",
+    "sheet": 9,
+    "cell": 15,
+    "rect": {
+      "x": 1101,
+      "y": 195,
+      "w": 148,
+      "h": 109,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "♟️",
+    "name": "black chess pawn",
+    "sheet": 9,
+    "cell": 16,
+    "rect": {
+      "x": 27,
+      "y": 346,
+      "w": 114,
+      "h": 132,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧘",
+    "name": "person in lotus position",
+    "sheet": 9,
+    "cell": 17,
+    "rect": {
+      "x": 163,
+      "y": 338,
+      "w": 144,
+      "h": 151,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥽",
+    "name": "goggles",
+    "sheet": 9,
+    "cell": 18,
+    "rect": {
+      "x": 316,
+      "y": 368,
+      "w": 152,
+      "h": 96,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦡",
+    "name": "badger",
+    "sheet": 9,
+    "cell": 19,
+    "rect": {
+      "x": 472,
+      "y": 364,
+      "w": 151,
+      "h": 112,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌫️",
+    "name": "fog",
+    "sheet": 9,
+    "cell": 20,
+    "rect": {
+      "x": 629,
+      "y": 344,
+      "w": 154,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦯",
+    "name": "probing cane",
+    "sheet": 9,
+    "cell": 21,
+    "rect": {
+      "x": 791,
+      "y": 335,
+      "w": 135,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍🦱",
+    "name": "curly-haired man",
+    "sheet": 9,
+    "cell": 22,
+    "rect": {
+      "x": 942,
+      "y": 338,
+      "w": 150,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏸",
+    "name": "badminton racquet and shuttlecock",
+    "sheet": 9,
+    "cell": 23,
+    "rect": {
+      "x": 1101,
+      "y": 338,
+      "w": 147,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏑",
+    "name": "field hockey stick and ball",
+    "sheet": 9,
+    "cell": 24,
+    "rect": {
+      "x": 11,
+      "y": 504,
+      "w": 137,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕘",
+    "name": "round analog clock showing exactly nine oclock",
+    "sheet": 9,
+    "cell": 25,
+    "rect": {
+      "x": 164,
+      "y": 505,
+      "w": 140,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👱‍♀️",
+    "name": "blond-haired woman",
+    "sheet": 9,
+    "cell": 26,
+    "rect": {
+      "x": 314,
+      "y": 501,
+      "w": 146,
+      "h": 152,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎳",
+    "name": "bowling",
+    "sheet": 9,
+    "cell": 27,
+    "rect": {
+      "x": 476,
+      "y": 510,
+      "w": 144,
+      "h": 143,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦖",
+    "name": "t-rex",
+    "sheet": 9,
+    "cell": 28,
+    "rect": {
+      "x": 628,
+      "y": 509,
+      "w": 152,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐉",
+    "name": "dragon",
+    "sheet": 9,
+    "cell": 29,
+    "rect": {
+      "x": 790,
+      "y": 509,
+      "w": 148,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥗",
+    "name": "green salad",
+    "sheet": 9,
+    "cell": 30,
+    "rect": {
+      "x": 942,
+      "y": 518,
+      "w": 154,
+      "h": 132,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍜",
+    "name": "steaming bowl",
+    "sheet": 9,
+    "cell": 31,
+    "rect": {
+      "x": 1111,
+      "y": 546,
+      "w": 131,
+      "h": 107,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕓",
+    "name": "round analog clock showing exactly four oclock",
+    "sheet": 9,
+    "cell": 32,
+    "rect": {
+      "x": 10,
+      "y": 669,
+      "w": 139,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕟",
+    "name": "round analog clock showing exactly four-thirty",
+    "sheet": 9,
+    "cell": 33,
+    "rect": {
+      "x": 167,
+      "y": 669,
+      "w": 139,
+      "h": 143,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤧",
+    "name": "sneezing person portrait",
+    "sheet": 9,
+    "cell": 34,
+    "rect": {
+      "x": 312,
+      "y": 662,
+      "w": 157,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📓",
+    "name": "notebook",
+    "sheet": 9,
+    "cell": 35,
+    "rect": {
+      "x": 490,
+      "y": 674,
+      "w": 121,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍🚒",
+    "name": "male firefighter",
+    "sheet": 9,
+    "cell": 36,
+    "rect": {
+      "x": 667,
+      "y": 658,
+      "w": 74,
+      "h": 158,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚚",
+    "name": "delivery truck",
+    "sheet": 9,
+    "cell": 37,
+    "rect": {
+      "x": 790,
+      "y": 694,
+      "w": 149,
+      "h": 103,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔔",
+    "name": "bell",
+    "sheet": 9,
+    "cell": 38,
+    "rect": {
+      "x": 965,
+      "y": 667,
+      "w": 113,
+      "h": 138,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌭",
+    "name": "hot dog",
+    "sheet": 9,
+    "cell": 39,
+    "rect": {
+      "x": 1102,
+      "y": 692,
+      "w": 147,
+      "h": 107,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤓",
+    "name": "nerd person portrait",
+    "sheet": 9,
+    "cell": 40,
+    "rect": {
+      "x": 3,
+      "y": 822,
+      "w": 151,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👱",
+    "name": "person with blond hair",
+    "sheet": 9,
+    "cell": 41,
+    "rect": {
+      "x": 157,
+      "y": 823,
+      "w": 153,
+      "h": 152,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔢",
+    "name": "physical classroom number cards",
+    "sheet": 9,
+    "cell": 42,
+    "rect": {
+      "x": 312,
+      "y": 863,
+      "w": 157,
+      "h": 93,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥘",
+    "name": "shallow pan of food",
+    "sheet": 9,
+    "cell": 43,
+    "rect": {
+      "x": 475,
+      "y": 858,
+      "w": 149,
+      "h": 90,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪡",
+    "name": "sewing needle",
+    "sheet": 9,
+    "cell": 44,
+    "rect": {
+      "x": 639,
+      "y": 830,
+      "w": 134,
+      "h": 138,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚣",
+    "name": "rowboat",
+    "sheet": 9,
+    "cell": 45,
+    "rect": {
+      "x": 783,
+      "y": 859,
+      "w": 155,
+      "h": 106,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🪂",
+    "name": "parachute",
+    "sheet": 9,
+    "cell": 46,
+    "rect": {
+      "x": 945,
+      "y": 818,
+      "w": 147,
+      "h": 152,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🟡",
+    "name": "yellow ball",
+    "sheet": 9,
+    "cell": 47,
+    "rect": {
+      "x": 1114,
+      "y": 836,
+      "w": 124,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🟤",
+    "name": "brown ball",
+    "sheet": 9,
+    "cell": 48,
+    "rect": {
+      "x": 19,
+      "y": 995,
+      "w": 120,
+      "h": 125,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛷️",
+    "name": "skier",
+    "sheet": 9,
+    "cell": 49,
+    "rect": {
+      "x": 159,
+      "y": 986,
+      "w": 137,
+      "h": 135,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦃",
+    "name": "turkey",
+    "sheet": 9,
+    "cell": 50,
+    "rect": {
+      "x": 318,
+      "y": 984,
+      "w": 138,
+      "h": 136,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👬",
+    "name": "two men holding hands",
+    "sheet": 9,
+    "cell": 51,
+    "rect": {
+      "x": 480,
+      "y": 978,
+      "w": 137,
+      "h": 143,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐥",
+    "name": "front-facing baby chick",
+    "sheet": 9,
+    "cell": 52,
+    "rect": {
+      "x": 650,
+      "y": 984,
+      "w": 113,
+      "h": 137,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏓",
+    "name": "table tennis paddle and ball",
+    "sheet": 9,
+    "cell": 53,
+    "rect": {
+      "x": 784,
+      "y": 995,
+      "w": 143,
+      "h": 125,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👭",
+    "name": "two women holding hands",
+    "sheet": 9,
+    "cell": 54,
+    "rect": {
+      "x": 944,
+      "y": 979,
+      "w": 148,
+      "h": 141,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍👩‍👧‍👦",
+    "name": "family of father mother daughter and son",
+    "sheet": 9,
+    "cell": 55,
+    "rect": {
+      "x": 1096,
+      "y": 979,
+      "w": 157,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍟",
+    "name": "french fries",
+    "sheet": 9,
+    "cell": 56,
+    "rect": {
+      "x": 19,
+      "y": 1131,
+      "w": 118,
+      "h": 122,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥁",
+    "name": "drum with drumsticks",
+    "sheet": 9,
+    "cell": 57,
+    "rect": {
+      "x": 165,
+      "y": 1137,
+      "w": 139,
+      "h": 113,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐰",
+    "name": "rabbit person portrait",
+    "sheet": 9,
+    "cell": 58,
+    "rect": {
+      "x": 334,
+      "y": 1126,
+      "w": 104,
+      "h": 127,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔴",
+    "name": "red ball",
+    "sheet": 9,
+    "cell": 59,
+    "rect": {
+      "x": 491,
+      "y": 1141,
+      "w": 112,
+      "h": 111,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⚫",
+    "name": "black ball",
+    "sheet": 9,
+    "cell": 60,
+    "rect": {
+      "x": 650,
+      "y": 1142,
+      "w": 113,
+      "h": 110,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦛",
+    "name": "hippopotamus",
+    "sheet": 9,
+    "cell": 61,
+    "rect": {
+      "x": 786,
+      "y": 1144,
+      "w": 152,
+      "h": 108,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🙂",
+    "name": "slightly smiling person portrait",
+    "sheet": 9,
+    "cell": 62,
+    "rect": {
+      "x": 950,
+      "y": 1123,
+      "w": 139,
+      "h": 130,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍🎨",
+    "name": "male painter with paintbrush and palette",
+    "sheet": 9,
+    "cell": 63,
+    "rect": {
+      "x": 1114,
+      "y": 1124,
+      "w": 134,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍬",
+    "name": "candy",
+    "sheet": 10,
+    "cell": 0,
+    "rect": {
+      "x": 12,
+      "y": 41,
+      "w": 138,
+      "h": 89,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🟢",
+    "name": "plain green ball",
+    "sheet": 13,
+    "cell": 5,
+    "rect": {
+      "x": 798,
+      "y": 28,
+      "w": 114,
+      "h": 117,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍⚕️",
+    "name": "male doctor",
+    "sheet": 10,
+    "cell": 2,
+    "rect": {
+      "x": 331,
+      "y": 9,
+      "w": 116,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎲",
+    "name": "game die",
+    "sheet": 10,
+    "cell": 3,
+    "rect": {
+      "x": 491,
+      "y": 52,
+      "w": 117,
+      "h": 103,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💃",
+    "name": "dancer",
+    "sheet": 10,
+    "cell": 4,
+    "rect": {
+      "x": 640,
+      "y": 6,
+      "w": 130,
+      "h": 160,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "3️⃣",
+    "name": "wooden number 3",
+    "sheet": 10,
+    "cell": 5,
+    "rect": {
+      "x": 815,
+      "y": 25,
+      "w": 96,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "5️⃣",
+    "name": "wooden number 5",
+    "sheet": 10,
+    "cell": 6,
+    "rect": {
+      "x": 972,
+      "y": 26,
+      "w": 98,
+      "h": 128,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "4️⃣",
+    "name": "wooden number 4",
+    "sheet": 10,
+    "cell": 7,
+    "rect": {
+      "x": 1121,
+      "y": 25,
+      "w": 105,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎺",
+    "name": "trumpet",
+    "sheet": 10,
+    "cell": 8,
+    "rect": {
+      "x": 4,
+      "y": 190,
+      "w": 151,
+      "h": 101,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎀",
+    "name": "ribbon",
+    "sheet": 10,
+    "cell": 9,
+    "rect": {
+      "x": 160,
+      "y": 193,
+      "w": 144,
+      "h": 127,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩‍🎤",
+    "name": "female singer with microphone",
+    "sheet": 10,
+    "cell": 10,
+    "rect": {
+      "x": 319,
+      "y": 176,
+      "w": 147,
+      "h": 151,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚿",
+    "name": "shower",
+    "sheet": 10,
+    "cell": 11,
+    "rect": {
+      "x": 486,
+      "y": 175,
+      "w": 115,
+      "h": 151,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⬜",
+    "name": "plain white square card",
+    "sheet": 10,
+    "cell": 12,
+    "rect": {
+      "x": 646,
+      "y": 192,
+      "w": 118,
+      "h": 117,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕣",
+    "name": "round analog clock showing exactly eight-thirty",
+    "sheet": 10,
+    "cell": 13,
+    "rect": {
+      "x": 790,
+      "y": 176,
+      "w": 143,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "😷",
+    "name": "person with medical mask",
+    "sheet": 10,
+    "cell": 14,
+    "rect": {
+      "x": 943,
+      "y": 176,
+      "w": 152,
+      "h": 152,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕑",
+    "name": "round analog clock showing exactly two oclock",
+    "sheet": 10,
+    "cell": 15,
+    "rect": {
+      "x": 1103,
+      "y": 176,
+      "w": 143,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⛴️",
+    "name": "ferry",
+    "sheet": 10,
+    "cell": 16,
+    "rect": {
+      "x": 3,
+      "y": 357,
+      "w": 148,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥼",
+    "name": "white laboratory coat",
+    "sheet": 10,
+    "cell": 17,
+    "rect": {
+      "x": 178,
+      "y": 339,
+      "w": 116,
+      "h": 155,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩‍🦲",
+    "name": "woman, emoji component bald",
+    "sheet": 10,
+    "cell": 18,
+    "rect": {
+      "x": 314,
+      "y": 351,
+      "w": 153,
+      "h": 147,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🛩️",
+    "name": "small airplane",
+    "sheet": 10,
+    "cell": 19,
+    "rect": {
+      "x": 469,
+      "y": 390,
+      "w": 154,
+      "h": 70,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "7️⃣",
+    "name": "wooden number 7",
+    "sheet": 10,
+    "cell": 20,
+    "rect": {
+      "x": 663,
+      "y": 359,
+      "w": 90,
+      "h": 129,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "6️⃣",
+    "name": "wooden number 6",
+    "sheet": 10,
+    "cell": 21,
+    "rect": {
+      "x": 807,
+      "y": 355,
+      "w": 105,
+      "h": 140,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "✍️",
+    "name": "writing hand",
+    "sheet": 10,
+    "cell": 22,
+    "rect": {
+      "x": 967,
+      "y": 366,
+      "w": 129,
+      "h": 94,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦄",
+    "name": "white unicorn horse",
+    "sheet": 13,
+    "cell": 0,
+    "rect": {
+      "x": 11,
+      "y": 6,
+      "w": 168,
+      "h": 142,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "0️⃣",
+    "name": "wooden number 0",
+    "sheet": 10,
+    "cell": 24,
+    "rect": {
+      "x": 26,
+      "y": 525,
+      "w": 105,
+      "h": 135,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "1️⃣",
+    "name": "wooden number 1",
+    "sheet": 10,
+    "cell": 25,
+    "rect": {
+      "x": 194,
+      "y": 526,
+      "w": 92,
+      "h": 134,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "✂️",
+    "name": "black scissors",
+    "sheet": 10,
+    "cell": 26,
+    "rect": {
+      "x": 317,
+      "y": 529,
+      "w": 149,
+      "h": 132,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧕",
+    "name": "person with headscarf",
+    "sheet": 10,
+    "cell": 27,
+    "rect": {
+      "x": 474,
+      "y": 511,
+      "w": 146,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤽",
+    "name": "water polo",
+    "sheet": 10,
+    "cell": 28,
+    "rect": {
+      "x": 626,
+      "y": 515,
+      "w": 155,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧰",
+    "name": "toolbox",
+    "sheet": 10,
+    "cell": 29,
+    "rect": {
+      "x": 789,
+      "y": 535,
+      "w": 146,
+      "h": 111,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏒",
+    "name": "ice hockey stick and puck",
+    "sheet": 10,
+    "cell": 30,
+    "rect": {
+      "x": 949,
+      "y": 516,
+      "w": 133,
+      "h": 144,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤸",
+    "name": "person doing cartwheel",
+    "sheet": 10,
+    "cell": 31,
+    "rect": {
+      "x": 1100,
+      "y": 517,
+      "w": 151,
+      "h": 145,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏌️",
+    "name": "golfer",
+    "sheet": 10,
+    "cell": 32,
+    "rect": {
+      "x": 8,
+      "y": 679,
+      "w": 141,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥊",
+    "name": "boxing glove",
+    "sheet": 10,
+    "cell": 33,
+    "rect": {
+      "x": 162,
+      "y": 690,
+      "w": 148,
+      "h": 139,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⏲️",
+    "name": "timer clock",
+    "sheet": 10,
+    "cell": 34,
+    "rect": {
+      "x": 321,
+      "y": 684,
+      "w": 142,
+      "h": 146,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐎",
+    "name": "horse",
+    "sheet": 10,
+    "cell": 35,
+    "rect": {
+      "x": 472,
+      "y": 681,
+      "w": 149,
+      "h": 148,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🇪🇸",
+    "name": "Spain national flag",
+    "sheet": 10,
+    "cell": 36,
+    "rect": {
+      "x": 634,
+      "y": 707,
+      "w": 143,
+      "h": 96,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🇺🇸",
+    "name": "United States national flag",
+    "sheet": 10,
+    "cell": 37,
+    "rect": {
+      "x": 791,
+      "y": 706,
+      "w": 142,
+      "h": 97,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🇦🇺",
+    "name": "Australia national flag",
+    "sheet": 10,
+    "cell": 38,
+    "rect": {
+      "x": 947,
+      "y": 710,
+      "w": 145,
+      "h": 87,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍏",
+    "name": "green apple",
+    "sheet": 10,
+    "cell": 39,
+    "rect": {
+      "x": 1114,
+      "y": 692,
+      "w": 130,
+      "h": 134,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎄",
+    "name": "christmas tree",
+    "sheet": 10,
+    "cell": 40,
+    "rect": {
+      "x": 8,
+      "y": 839,
+      "w": 141,
+      "h": 157,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "📻",
+    "name": "radio",
+    "sheet": 10,
+    "cell": 41,
+    "rect": {
+      "x": 167,
+      "y": 857,
+      "w": 140,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🫏",
+    "name": "donkey",
+    "sheet": 10,
+    "cell": 42,
+    "rect": {
+      "x": 335,
+      "y": 852,
+      "w": 121,
+      "h": 139,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤹",
+    "name": "juggling",
+    "sheet": 10,
+    "cell": 43,
+    "rect": {
+      "x": 500,
+      "y": 842,
+      "w": 110,
+      "h": 154,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🔤",
+    "name": "physical classroom alphabet cards",
+    "sheet": 10,
+    "cell": 44,
+    "rect": {
+      "x": 627,
+      "y": 872,
+      "w": 155,
+      "h": 94,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕕",
+    "name": "round analog clock showing exactly six oclock",
+    "sheet": 10,
+    "cell": 45,
+    "rect": {
+      "x": 789,
+      "y": 849,
+      "w": 144,
+      "h": 145,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍿",
+    "name": "popcorn",
+    "sheet": 10,
+    "cell": 46,
+    "rect": {
+      "x": 958,
+      "y": 848,
+      "w": 127,
+      "h": 145,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧙",
+    "name": "mage",
+    "sheet": 10,
+    "cell": 47,
+    "rect": {
+      "x": 1106,
+      "y": 843,
+      "w": 139,
+      "h": 153,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🐪",
+    "name": "dromedary camel",
+    "sheet": 10,
+    "cell": 48,
+    "rect": {
+      "x": 7,
+      "y": 1009,
+      "w": 146,
+      "h": 128,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎢",
+    "name": "roller coaster",
+    "sheet": 10,
+    "cell": 49,
+    "rect": {
+      "x": 159,
+      "y": 1014,
+      "w": 154,
+      "h": 121,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕖",
+    "name": "round analog clock showing exactly seven oclock",
+    "sheet": 10,
+    "cell": 50,
+    "rect": {
+      "x": 325,
+      "y": 1002,
+      "w": 134,
+      "h": 135,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍧",
+    "name": "shaved ice",
+    "sheet": 10,
+    "cell": 51,
+    "rect": {
+      "x": 483,
+      "y": 1004,
+      "w": 122,
+      "h": 133,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍛",
+    "name": "curry and rice",
+    "sheet": 10,
+    "cell": 52,
+    "rect": {
+      "x": 623,
+      "y": 1019,
+      "w": 160,
+      "h": 107,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🏺",
+    "name": "amphora",
+    "sheet": 10,
+    "cell": 53,
+    "rect": {
+      "x": 815,
+      "y": 1004,
+      "w": 94,
+      "h": 131,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🟥",
+    "name": "red square card",
+    "sheet": 10,
+    "cell": 54,
+    "rect": {
+      "x": 963,
+      "y": 1018,
+      "w": 110,
+      "h": 108,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🟦",
+    "name": "blue square card",
+    "sheet": 10,
+    "cell": 55,
+    "rect": {
+      "x": 1119,
+      "y": 1017,
+      "w": 111,
+      "h": 109,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🟨",
+    "name": "yellow square card",
+    "sheet": 10,
+    "cell": 56,
+    "rect": {
+      "x": 23,
+      "y": 1147,
+      "w": 110,
+      "h": 100,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🇯🇵",
+    "name": "Japan national flag",
+    "sheet": 10,
+    "cell": 57,
+    "rect": {
+      "x": 172,
+      "y": 1158,
+      "w": 129,
+      "h": 84,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🇨🇦",
+    "name": "Canada national flag",
+    "sheet": 10,
+    "cell": 58,
+    "rect": {
+      "x": 324,
+      "y": 1160,
+      "w": 139,
+      "h": 80,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🇮🇹",
+    "name": "Italy national flag",
+    "sheet": 10,
+    "cell": 59,
+    "rect": {
+      "x": 484,
+      "y": 1153,
+      "w": 130,
+      "h": 87,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤴",
+    "name": "prince",
+    "sheet": 10,
+    "cell": 60,
+    "rect": {
+      "x": 636,
+      "y": 1139,
+      "w": 130,
+      "h": 111,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🚇",
+    "name": "metro",
+    "sheet": 10,
+    "cell": 61,
+    "rect": {
+      "x": 787,
+      "y": 1145,
+      "w": 147,
+      "h": 105,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🦞",
+    "name": "lobster",
+    "sheet": 10,
+    "cell": 62,
+    "rect": {
+      "x": 946,
+      "y": 1147,
+      "w": 145,
+      "h": 101,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "⚡",
+    "name": "high voltage sign",
+    "sheet": 10,
+    "cell": 63,
+    "rect": {
+      "x": 1116,
+      "y": 1145,
+      "w": 119,
+      "h": 104,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🤒",
+    "name": "person with thermometer",
+    "sheet": 11,
+    "cell": 0,
+    "rect": {
+      "x": 5,
+      "y": 21,
+      "w": 148,
+      "h": 155,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩‍🔬",
+    "name": "female scientist",
+    "sheet": 11,
+    "cell": 1,
+    "rect": {
+      "x": 167,
+      "y": 24,
+      "w": 145,
+      "h": 150,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩‍🎨",
+    "name": "female painter with paintbrush and palette",
+    "sheet": 11,
+    "cell": 2,
+    "rect": {
+      "x": 320,
+      "y": 17,
+      "w": 141,
+      "h": 158,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🩱",
+    "name": "one-piece swimsuit",
+    "sheet": 11,
+    "cell": 3,
+    "rect": {
+      "x": 505,
+      "y": 18,
+      "w": 89,
+      "h": 158,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🟩",
+    "name": "green square card",
+    "sheet": 11,
+    "cell": 4,
+    "rect": {
+      "x": 647,
+      "y": 37,
+      "w": 119,
+      "h": 117,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🟧",
+    "name": "orange square card",
+    "sheet": 11,
+    "cell": 5,
+    "rect": {
+      "x": 802,
+      "y": 36,
+      "w": 121,
+      "h": 118,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🍣",
+    "name": "sushi",
+    "sheet": 11,
+    "cell": 6,
+    "rect": {
+      "x": 950,
+      "y": 41,
+      "w": 137,
+      "h": 104,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌮",
+    "name": "taco",
+    "sheet": 11,
+    "cell": 7,
+    "rect": {
+      "x": 1105,
+      "y": 37,
+      "w": 141,
+      "h": 119,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🥋",
+    "name": "martial arts uniform",
+    "sheet": 11,
+    "cell": 8,
+    "rect": {
+      "x": 17,
+      "y": 191,
+      "w": 120,
+      "h": 176,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "💌",
+    "name": "love letter",
+    "sheet": 11,
+    "cell": 9,
+    "rect": {
+      "x": 162,
+      "y": 222,
+      "w": 149,
+      "h": 122,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🎷",
+    "name": "saxophone",
+    "sheet": 11,
+    "cell": 10,
+    "rect": {
+      "x": 326,
+      "y": 193,
+      "w": 121,
+      "h": 170,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🕡",
+    "name": "round analog clock showing exactly six-thirty",
+    "sheet": 11,
+    "cell": 11,
+    "rect": {
+      "x": 472,
+      "y": 200,
+      "w": 153,
+      "h": 159,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👨‍🔧",
+    "name": "male car mechanic",
+    "sheet": 11,
+    "cell": 12,
+    "rect": {
+      "x": 632,
+      "y": 192,
+      "w": 149,
+      "h": 176,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👩‍💼",
+    "name": "female office worker with briefcase",
+    "sheet": 11,
+    "cell": 13,
+    "rect": {
+      "x": 816,
+      "y": 188,
+      "w": 105,
+      "h": 187,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🌠",
+    "name": "shooting star",
+    "sheet": 11,
+    "cell": 14,
+    "rect": {
+      "x": 936,
+      "y": 201,
+      "w": 159,
+      "h": 149,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👸",
+    "name": "princess",
+    "sheet": 11,
+    "cell": 15,
+    "rect": {
+      "x": 1102,
+      "y": 188,
+      "w": 145,
+      "h": 183,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧛",
+    "name": "vampire",
+    "sheet": 11,
+    "cell": 16,
+    "rect": {
+      "x": 5,
+      "y": 389,
+      "w": 146,
+      "h": 176,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "🧜‍♀️",
+    "name": "merperson, female sign",
+    "sheet": 11,
+    "cell": 17,
+    "rect": {
+      "x": 161,
+      "y": 387,
+      "w": 148,
+      "h": 180,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  },
+  {
+    "key": "👻",
+    "name": "ghost",
+    "sheet": 11,
+    "cell": 18,
+    "rect": {
+      "x": 320,
+      "y": 399,
+      "w": 141,
+      "h": 169,
+      "sheetWidth": 1254,
+      "sheetHeight": 1254
+    }
+  }
+]

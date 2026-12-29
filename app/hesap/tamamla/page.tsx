@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/roles";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getAuthContext } from "@/server/auth/context";
@@ -23,6 +24,6 @@ export default async function CompleteSignIn({ searchParams }: { searchParams: P
     if (row && Date.now() - row.createdAt.getTime() < 15 * 60_000)
       await recordRegistrationAttribution(user.id, params.src).catch(() => undefined);
   }
-  const staff = user.role === "TEACHER" || user.role === "ADMIN";
+  const staff = user.role === "TEACHER" || user.role === "AP_ADMIN" || isAdmin(user.role);
   redirect(safeNextPath(params.next) ?? (staff ? await staffLandingPath(user) : await studentLandingPath(user.id)));
 }

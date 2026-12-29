@@ -15,6 +15,7 @@ const CARDS = [
   { name: "IELTS", note: "Academic · General", bg: g("IELTS"), x: 6, y: 0, r: -16 },
   { name: "TOEFL", note: "iBT", bg: g("TOEFL"), x: 20, y: 6, r: -9 },
   { name: "YDS", note: "ÖSYM", bg: g("YDS"), x: 34, y: 12, r: -3 },
+  { name: "PTE", note: "Pearson", bg: "linear-gradient(150deg, #c2367a, #7a1d4c)", x: 48, y: 18, r: 3 },
   { name: "YÖKDİL", note: "Fen · Sağlık · Sosyal", bg: g("YOKDIL_FEN"), x: 30, y: 40, r: 5 },
   { name: "AP", note: "College Board", bg: "linear-gradient(150deg, #334155, #0f172a)", x: 46, y: 44, r: 10 },
   { name: "ESOL", note: "Cambridge", bg: g("ESOL"), x: 60, y: 50, r: 15 },
@@ -74,7 +75,7 @@ export function HomeHero({ levelTestHref, locale = "tr" }: { levelTestHref: stri
           <span className={`${styles.line} ${styles.l2}`}>{t(locale, "hiç bu kadar", "has never been")}</span>
           <span className={`${styles.line} ${styles.hot}`}>{t(locale, "kolay olmadı", "this easy")}</span>
         </h1>
-        <p className={styles.copy}>{t(locale, "IELTS, TOEFL, YDS, YÖKDİL, ESOL ve AP için konu anlatımları, deneme sınavları, canlı grup dersleri ve çalışma materyalleri: ilk dersten sınav gününe kadar tek platformda.", "Lessons, mock exams, live group lessons and study materials for IELTS, TOEFL, YDS, YÖKDİL, ESOL and AP: from the first lesson to exam day, on one platform.")}</p>
+        <p className={styles.copy}>{t(locale, "IELTS, TOEFL, YDS, YÖKDİL, PTE, Cambridge (ESOL) ve AP için konu anlatımları, deneme sınavları, canlı grup dersleri ve çalışma materyalleri: ilk dersten sınav gününe kadar tek platformda.", "Lessons, mock exams, live group lessons and study materials for IELTS, TOEFL, YDS, YÖKDİL, PTE, Cambridge (ESOL) and AP: from the first lesson to exam day, on one platform.")}</p>
         <div className={styles.actions}>
           <Link href="#sinavini-sec" className={styles.cta}>{t(locale, "Sınavını seç", "Choose your exam")}</Link>
           <Link href={levelTestHref} className={styles.secondary}>{t(locale, "Ücretsiz seviye tespiti", "Free level test")}</Link>

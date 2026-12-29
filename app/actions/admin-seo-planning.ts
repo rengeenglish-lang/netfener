@@ -1,4 +1,5 @@
 "use server";
+import { isOwner } from "@/lib/roles";
 import { localizeMessage } from "@/lib/i18n-server";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/server/auth/context";
@@ -6,7 +7,7 @@ import { saveApprovedLinks, saveClusters } from "@/server/services/seo/planning.
 export async function savePlanningAction(_: { ok: boolean; message: string }, form: FormData) {
   try {
     const actor = await getAuthContext();
-    if (actor?.role !== "ADMIN") throw new Error("Unauthorized");
+    if (!isOwner(actor?.role)) throw new Error("Unauthorized");
     const payload = String(form.get("payload") || "");
     if (payload.length > 60000) throw new Error("Too large");
     const input = JSON.parse(payload);

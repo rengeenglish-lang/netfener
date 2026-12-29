@@ -10,7 +10,7 @@ after(async () => db.$disconnect());
 
 test("legal editor: admin authorization, draft isolation, publication, conflict handling and historical consent", async () => {
   const stamp = randomUUID();
-  const admin = await db.user.create({ data: { name: "Legal test admin", email: `a-${stamp}@example.test`, role: "ADMIN" } });
+  const admin = await db.user.create({ data: { name: "Legal test admin", email: `a-${stamp}@example.test`, role: "SUPER_ADMIN" } });
   const teacher = await db.user.create({ data: { name: "Teacher", email: `t-${stamp}@example.test`, role: "TEACHER" } });
   await assert.rejects(getLegalEditor(teacher.id), /yönetici/);
   const initial = await getLegalEditor(admin.id);

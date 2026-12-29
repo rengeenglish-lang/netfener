@@ -73,15 +73,32 @@ export function ExamLockdown({ lang, watermark, children }: { lang: Lang; waterm
       noticeTimer.current = setTimeout(() => setNotice(null), 4000);
     };
     const block = (e: Event) => e.preventDefault();
+    // Exam screens that report warnings to the teacher (class exams) listen for this event.
+    const report = (kind: "fullscreen" | "blocked" | "focus") => window.dispatchEvent(new CustomEvent("exam-violation", { detail: kind }));
     const blockClipboard = (e: Event) => {
       e.preventDefault();
       bump(t.blocked);
+      report("blocked");
     };
     const onFullscreen = () => {
-      if (!document.fullscreenElement && startedRef.current) bump(t.exitedFs);
+      if (!document.fullscreenElement && startedRef.current) {
+        bump(t.exitedFs);
+        report("fullscreen");
+      }
     };
     const onVisibility = () => {
       if (document.visibilityState === "hidden" && startedRef.current) bump(t.tabLeft);
+    };
+    // Focus moved to another window or app while the exam is still on screen (a minimised window
+    // or another tab is caught by visibilitychange instead).
+    const onBlur = () => {
+      if (!startedRef.current) return;
+      setTimeout(() => {
+        if (document.visibilityState === "visible" && !document.hasFocus()) {
+          bump(t.tabLeft);
+          report("focus");
+        }
+      }, 150);
     };
     const onKeyDown = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
@@ -92,7 +109,10 @@ export function ExamLockdown({ lang, watermark, children }: { lang: Lang; waterm
       if (e.key === "F12" || e.key === "PrintScreen" || devtools || clipboardOrPrint || pasteShortcut) {
         e.preventDefault();
         e.stopPropagation();
-        if (!e.repeat) bump(t.blocked);
+        if (!e.repeat) {
+          bump(t.blocked);
+          report("blocked");
+        }
       }
     };
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -103,6 +123,7 @@ export function ExamLockdown({ lang, watermark, children }: { lang: Lang; waterm
 
     document.addEventListener("fullscreenchange", onFullscreen);
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("blur", onBlur);
     document.addEventListener("keydown", onKeyDown, true);
     document.addEventListener("copy", blockClipboard, true);
     document.addEventListener("cut", blockClipboard, true);
@@ -114,6 +135,7 @@ export function ExamLockdown({ lang, watermark, children }: { lang: Lang; waterm
     return () => {
       document.removeEventListener("fullscreenchange", onFullscreen);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", onBlur);
       document.removeEventListener("keydown", onKeyDown, true);
       document.removeEventListener("copy", blockClipboard, true);
       document.removeEventListener("cut", blockClipboard, true);

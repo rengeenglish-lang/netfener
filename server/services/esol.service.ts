@@ -1,4 +1,5 @@
 import "server-only";
+import { isAdmin } from "@/lib/roles";
 import { db } from "@/server/db";
 import { decideEsolAdd, esolLevelOfRef, esolLevelRef, esolLevelsIn, nextEsolLevel, type EsolAddDecision } from "@/lib/esol";
 import { getFamilyPlan } from "@/server/services/plans.service";
@@ -9,7 +10,7 @@ type Student = { id: string; role: string };
 
 /** Staff and Gold holders may follow several ESOL levels at once. */
 export async function canHoldSeveralEsolLevels(user: Student) {
-  if (user.role === "ADMIN" || user.role === "TEACHER") return true;
+  if (isAdmin(user.role) || user.role === "TEACHER") return true;
   return Boolean(await getFamilyPlan(user.id));
 }
 

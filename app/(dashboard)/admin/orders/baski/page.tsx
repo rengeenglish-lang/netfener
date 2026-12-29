@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { listPrintOrders } from "@/server/services/orders.service";
 import { isShippedProduct, formatShippingAddress, parseShippingAddress } from "@/lib/shipping";
-import { t } from "@/lib/i18n";
+import { intlLocale, t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,26 +12,27 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The queue the print partner works from: paid orders with a book to print and post. */
 export default async function AdminPrintOrdersPage() {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const orders = await listPrintOrders();
 
   return (
     <div>
       <p className="eyebrow">
-        <Link href="/admin/orders" className="hover:underline">Siparişler</Link> › Baskı
+        <Link href="/admin/orders" className="hover:underline">{L("Siparişler", "Orders")}</Link> › {L("Baskı", "Print")}
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="page-title">Baskı Siparişleri</h1>
-        <a className="ghost-button" href="/api/admin/baski-siparisleri" download>CSV indir</a>
+        <h1 className="page-title">{L("Baskı Siparişleri", "Print Orders")}</h1>
+        <a className="ghost-button" href="/api/admin/baski-siparisleri" download>{L("CSV indir", "Download CSV")}</a>
       </div>
       <p className="mt-3 text-sm text-[color:var(--muted)]">
-        Ödemesi tamamlanmış, basılıp kargolanacak siparişler — en eskisi en üstte. Listeyi CSV olarak indirip
-        baskı/kargo iş ortağına iletebilirsin.
+        {L("Ödemesi tamamlanmış, basılıp kargolanacak siparişler — en eskisi en üstte. Listeyi CSV olarak indirip baskı/kargo iş ortağına iletebilirsin.", "Paid orders to print and post — oldest first. Download the list as CSV and send it to the print and shipping partner.")}
       </p>
 
       <div className="dashboard-panel mt-6 overflow-x-auto">
         <table className="dashboard-table">
           <thead>
-            <tr><th>Sipariş</th><th>Tarih</th><th>Basılacak kitaplar</th><th>Teslimat adresi</th></tr>
+            <tr><th>{L("Sipariş", "Order")}</th><th>{L("Tarih", "Date")}</th><th>{L("Basılacak kitaplar", "Books to print")}</th><th>{L("Teslimat adresi", "Delivery address")}</th></tr>
           </thead>
           <tbody>
             {orders.map((order) => {
@@ -42,7 +43,7 @@ export default async function AdminPrintOrdersPage() {
                   <td className="font-mono text-xs text-[color:var(--muted)]">
                     <Link href={`/admin/orders/${order.id}`} className="hover:underline">{order.id.slice(0, 10)}…</Link>
                   </td>
-                  <td className="whitespace-nowrap text-sm">{order.createdAt.toLocaleDateString("tr-TR")}</td>
+                  <td className="whitespace-nowrap text-sm">{order.createdAt.toLocaleDateString(intlLocale(locale))}</td>
                   <td className="text-sm">
                     <ul>
                       {printed.map((item) => (
@@ -56,14 +57,14 @@ export default async function AdminPrintOrdersPage() {
                         {formatShippingAddress(address).map((line) => <span key={line} className="block">{line}</span>)}
                       </address>
                     ) : (
-                      <span className="font-semibold text-[color:var(--danger)]">Adres yok — müşteriyle iletişime geç</span>
+                      <span className="font-semibold text-[color:var(--danger)]">{L("Adres yok — müşteriyle iletişime geç", "No address — contact the customer")}</span>
                     )}
                   </td>
                 </tr>
               );
             })}
             {orders.length === 0 ? (
-              <tr><td colSpan={4} className="py-8 text-center text-[color:var(--muted)]">Basılacak sipariş yok.</td></tr>
+              <tr><td colSpan={4} className="py-8 text-center text-[color:var(--muted)]">{L("Basılacak sipariş yok.", "No orders to print.")}</td></tr>
             ) : null}
           </tbody>
         </table>

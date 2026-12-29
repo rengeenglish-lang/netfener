@@ -5,12 +5,16 @@ import { weekRange, localDate, lessonTime, DEFAULT_CAPACITY } from "@/lib/availa
 import { WeekView } from "@/components/availability/WeekView";
 import { AvailabilityRefresh } from "@/components/availability/AvailabilityRefresh";
 import { AdminSlotDialogProvider, type SlotDetailData } from "@/components/availability/AdminSlotDialogProvider";
+import { t } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 export const dynamic = "force-dynamic";
 export default async function GroupAdminPage({
   searchParams,
 }: {
   searchParams: Promise<{ week?: string }>;
 }) {
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
   const { week } = await searchParams;
   const { start, end } = weekRange(week);
   const [slots, courses, teachers] = await Promise.all([
@@ -79,14 +83,14 @@ export default async function GroupAdminPage({
       <AvailabilityRefresh />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="eyebrow">Group Availability</p>
-          <h1 className="page-title">Grup uygunluğu</h1>
+          <p className="eyebrow">{L("Grup dersleri", "Group Availability")}</p>
+          <h1 className="page-title">{L("Grup uygunluğu", "Group availability")}</h1>
         </div>
         <Link href="/admin/group-availability/new" className="primary-button">
-          + Ders ekle
+          {L("+ Ders ekle", "+ Add a lesson")}
         </Link>
       </div>
-      <p className="mt-2 text-sm text-slate-500">Bir dersi yönetmek için karta tıklayın.</p>
+      <p className="mt-2 text-sm text-slate-500">{L("Bir dersi yönetmek için karta tıklayın.", "Click a card to manage a lesson.")}</p>
       <WeekView week={week} slots={slots} admin />
     </AdminSlotDialogProvider>
   );

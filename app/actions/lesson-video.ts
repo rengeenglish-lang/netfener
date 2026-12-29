@@ -1,4 +1,5 @@
 "use server";
+import { isAdmin } from "@/lib/roles";
 import { localizeMessage } from "@/lib/i18n-server";
 
 import { revalidatePath } from "next/cache";
@@ -16,7 +17,7 @@ type Result<T> = ({ ok: true } & T) | { ok: false; message: string };
 
 async function staffOnly() {
   const user = await getAuthContext();
-  if (!user || (user.role !== "ADMIN" && user.role !== "TEACHER")) throw new Error("Bu işlem için yetkiniz yok.");
+  if (!user || (!isAdmin(user.role) && user.role !== "TEACHER")) throw new Error("Bu işlem için yetkiniz yok.");
 }
 
 const kindOf = (k: string): LessonVideoKind => (k === "ders" ? "ders" : "konu");

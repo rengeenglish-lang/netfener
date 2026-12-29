@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
+import { InstallBanner } from "@/components/pwa/InstallBanner";
+import { AppNotifyPrompt } from "@/components/pwa/AppNotifyPrompt";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import "./interface.css";
+import { InterfaceSwitcher } from "@/components/theme/InterfaceSwitcher";
+import { interfaceDesign, interfaceDesignScript } from "@/lib/interface-design";
 import { Navbar } from "@/components/nav/Navbar";
 import { Footer } from "@/components/nav/Footer";
 import { ApFooter, ApNavbar } from "@/components/nav/ApChrome";
@@ -12,7 +17,7 @@ import { SpinWheelPopup } from "@/components/promo/SpinWheelPopup";
 import { getSiteUrl } from "@/server/env";
 import { OutsideExamScreen } from "@/components/exam/OutsideExamScreen";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
-import { getLocale } from "@/lib/i18n-server";
+import { getChosenApLocale, getChosenLocale, getLocale } from "@/lib/i18n-server";
 import { t } from "@/lib/i18n";
 
 // Inter (variable) with Latin Extended for Turkish characters (ğ, ş, ı, İ).
@@ -23,7 +28,7 @@ const bodyFont = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-body
  * visitors never see a white flash, and the colour-switcher palette, so a chosen colour never flashes
  * green first. Kept tiny and dependency-free; ThemeToggle and PaletteSwitcher update them later.
  */
-const THEME_SCRIPT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}d.dataset.theme=t;var p=localStorage.getItem("palette");if(["blue","purple","orange","red","teal","cyan","indigo","pink","amber","slate","white","black"].indexOf(p)>=0)d.dataset.palette=p}catch(e){d.dataset.theme="light"}})()`;
+const THEME_SCRIPT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}d.dataset.theme=t;d.dataset.palette="blue"}catch(e){d.dataset.theme="light";d.dataset.palette="blue"}})()`;
 
 
 // No logo/banner image exists in the repo yet (public/ is empty), so Open Graph previews are
@@ -43,16 +48,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
+  const [locale, chosen, apChosen] = await Promise.all([getLocale(), getChosenLocale(), getChosenApLocale()]);
   return (
-    <html lang={locale} className={bodyFont.variable} suppressHydrationWarning>
+    <html lang={locale} className={bodyFont.variable} data-palette="blue" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: interfaceDesignScript(interfaceDesign(process.env.NEXT_PUBLIC_INTERFACE_DEFAULT)) }} />
       </head>
       <body>
-        <LocaleProvider locale={locale}>
+        <LocaleProvider locale={locale} chosen={chosen} apChosen={apChosen}>
         <OutsideExamScreen>
           <ChromeSwitch site={<Navbar />} ap={<ApNavbar />} />
+          <InterfaceSwitcher />
         </OutsideExamScreen>
         {children}
         <OutsideExamScreen>
@@ -60,6 +67,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <LiveChatWidget />
           <WhatsAppButton />
           <SpinWheelPopup />
+          <InstallBanner />
+          <AppNotifyPrompt />
         </OutsideExamScreen>
         <CookieBanner />
         </LocaleProvider>

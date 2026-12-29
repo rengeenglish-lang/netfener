@@ -1,3 +1,5 @@
+import { countryName } from "@/lib/geo";
+import { isAdmin } from "@/lib/roles";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -36,7 +38,7 @@ export default async function AdminStudentDetailPage({ params, searchParams }: P
   if (!student) notFound();
 
   const viewer = await getAuthContext();
-  const isAdministrator = viewer?.role === "ADMIN" || viewer?.role === "SUPER_ADMIN";
+  const isAdministrator = isAdmin(viewer?.role);
   const [access, grantable] = isAdministrator ? await Promise.all([listStudentAccess(id), listGrantableProducts()]) : [[], []];
   const report = isAdministrator ? await getStudentActivityReport(id, period, locale) : null;
   const conversation = (await listMessagesForStudent(id)).slice(0, 5);
@@ -60,7 +62,7 @@ export default async function AdminStudentDetailPage({ params, searchParams }: P
         <Link href="/admin/students" className="hover:underline">{L("Öğrenciler", "Students")}</Link> › {student.name}
       </p>
       <h1 className="page-title">{student.name}</h1>
-      <p className="page-copy">{student.email}</p>
+      <p className="page-copy">{student.email}{student.city || student.country ? ` · ${[student.city, countryName(student.country, locale)].filter(Boolean).join(", ")}` : ""}</p>
       <a href="#message" className="primary-button mt-3 inline-flex">{L("Mesaj gönder", "Send message")}</a>
 
       <section id="message" className="dashboard-panel mt-6 scroll-mt-24">

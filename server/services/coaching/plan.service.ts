@@ -14,6 +14,7 @@ import { examPerformance, weakSkillsFrom } from "@/server/services/coaching/insi
 import { countDueMistakes, recurringMistakeTopics } from "@/server/services/coaching/notebook.service";
 import { ensureVocabIntake, hasSiteVocabulary } from "@/server/services/coaching/vocab.service";
 import type { CoachingProfileRow } from "@/server/services/coaching/profile.service";
+import { isTeacherLed, settlePrescriptions } from "@/server/services/coaching/prescriptions.service";
 
 type User = { id: string; role: string };
 type Basis = { generated: boolean; dailyMinutes: number; studyDays: number[]; focus: string[]; v?: number };
@@ -109,6 +110,8 @@ function taskRows(tasks: PlannedTask[], weekId: string, userId: string) {
 
 /** Creates the week's plan the first time it's needed (lazily, from any coaching page or the cron). */
 export async function ensureWeekPlan(profile: CoachingProfileRow, user: User, weekStartKey: string, todayKey: string) {
+  // A student with a teacher's plan gets no automatic weekly plan: tasks come from the teacher.
+  if (await isTeacherLed(profile.userId)) return weekRow(profile.userId, weekStartKey);
   const existing = await db.studyPlanWeek.findUnique({ where: { userId_weekStart: { userId: profile.userId, weekStart: dayKeyToDate(weekStartKey) } } });
   const basis0 = existing?.basis as Basis | null | undefined;
   if (existing && basis0?.generated) {
@@ -161,6 +164,7 @@ async function weekRow(userId: string, weekStartKey: string) {
  * fresh plan. Completed tasks and anything the student edited or added stay as they are.
  */
 export async function regenerateRemaining(profile: CoachingProfileRow, user: User, todayKey: string) {
+  if (await isTeacherLed(profile.userId)) return;
   const weekStartKey = weekStartOf(todayKey);
   const week = await weekRow(profile.userId, weekStartKey);
   const { tasks, basis } = await planTasks(profile, user, weekStartKey, todayKey);
@@ -189,10 +193,13 @@ async function ownTask(userId: string, taskId: string) {
 export async function completeTask(userId: string, taskId: string, selfMinutes?: number | null) {
   const task = await ownTask(userId, taskId);
   if (!task) return null;
-  return db.studyTask.update({
+  const updated = await db.studyTask.update({
     where: { id: task.id },
     data: { status: "DONE", completion: "SELF", completedAt: new Date(), selfMinutes: selfMinutes && selfMinutes > 0 ? Math.min(600, selfMinutes) : null },
   });
+  // The last tick of a teacher's plan completes it and starts the next one.
+  if (task.prescriptionId) await settlePrescriptions(userId);
+  return updated;
 }
 
 export async function reopenTask(userId: string, taskId: string) {
@@ -248,7 +255,8 @@ export async function addCustomTask(userId: string, input: { title: string; deta
 }
 
 export function deleteTask(userId: string, taskId: string) {
-  return db.studyTask.deleteMany({ where: { id: taskId, userId } });
+  // A teacher's tasks stay: the plan is finished by ticking them or with "Planı tamamladım".
+  return db.studyTask.deleteMany({ where: { id: taskId, userId, prescriptionId: null } });
 }
 
 /**

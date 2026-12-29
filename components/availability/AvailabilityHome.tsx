@@ -12,24 +12,8 @@ export async function AvailabilityHome() {
   const slots = (await listGroupSlots(start, end))
     .filter((s) => s.startsAt > new Date() && !s.cancelled)
     .slice(0, 3);
-  if (!slots.length) {
-    return (
-      <section
-        id="group-availability"
-        className="mx-auto my-12 flex w-[calc(100%-32px)] max-w-[1320px] flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-blue-50/60 px-5 py-4 sm:w-[calc(100%-48px)] lg:w-[calc(100%-64px)]"
-        aria-label={L("Bu haftanın grup dersleri", "This week’s group lessons")}
-      >
-        <AvailabilityRefresh />
-        <p className="text-sm text-slate-700">
-          <span className="font-extrabold text-blue-700">{L("Grup dersleri:", "Group lessons:")}</span>{" "}
-          {L("Bu hafta için yeni dersler planlanıyor.", "New lessons are being planned for this week.")}
-        </p>
-        <Link className="text-sm font-extrabold text-blue-700 hover:underline" href="/group-lessons">
-          {L("Tüm haftalık uygunluğu gör →", "See the full weekly schedule →")}
-        </Link>
-      </section>
-    );
-  }
+  // Nothing scheduled this week: show nothing rather than an empty notice that reads like news.
+  if (!slots.length) return null;
   return (
     <section
       id="group-availability"

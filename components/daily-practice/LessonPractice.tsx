@@ -22,6 +22,7 @@ import styles from "./daily-practice.module.css";
 import FlipWordCard from "./FlipWordCard";
 import WordGames from "./WordGames";
 import { KELIME_MOTORU_MODULE, idiomExample, idiomQuestions, idiomUsed, setQuestions, withReviewTests, type KelimeMotoruLesson, type PracticeIdiom } from "@/lib/daily-practice/kelime-motoru/practice";
+import { ENRICHMENT_MODULES } from "@/lib/daily-practice/word-power/modules";
 
 const isAnswers = (value: unknown): value is number[] => Array.isArray(value) && value.length <= 60 && value.every(item => Number.isInteger(item) && item >= 0 && item < 4);
 
@@ -39,11 +40,13 @@ export default function LessonPractice({ kind, level, locale, userId, initialLes
     const flow = neighbours(lessons, lesson.id, id => `${base}&lesson=${id}`);
     const done = completed.includes(lesson.id);
     const km = kind === "vocabulary" && (lesson as KelimeMotoruLesson).module === KELIME_MOTORU_MODULE;
+    // Phrasal verbs, idioms and Word power topics get the same games as Kelime Motoru sets.
+    const games = km || (kind === "vocabulary" && ENRICHMENT_MODULES.includes((lesson as KelimeMotoruLesson).module ?? ""));
     const test = km && (lesson as KelimeMotoruLesson).review;
     const steps = test ? [{ id: "step-test", label: tr ? "Genel test" : "Review test", done }] : [
       { id: "step-learn", label: kind === "grammar" ? (tr ? "Öğren" : "Learn") : (tr ? "Kelimeleri incele" : "Study the words") },
       { id: "step-practise", label: tr ? "Alıştırma yap" : "Practise", done },
-      ...(km ? [{ id: "step-games", label: tr ? "Oyunlar" : "Games" }] : []),
+      ...(games ? [{ id: "step-games", label: tr ? "Oyunlar" : "Games" }] : []),
       ...(km && (lesson as KelimeMotoruLesson).idioms?.length ? [{ id: "step-idioms", label: tr ? "Deyimler" : "Idioms" }] : []),
       { id: "step-use", label: tr ? "Kendin kullan" : "Use it" },
     ];
@@ -107,10 +110,11 @@ function GrammarDetail({ lesson, number, locale, level, userId }: { lesson: Gram
 function VocabularyDetail({ lesson, locale, level, userId, levelIdioms }: { lesson: KelimeMotoruLesson; locale: string; level: PracticeLevel; userId: string; levelIdioms: PracticeIdiom[] }) {
   const tr = locale === "tr";
   const km = lesson.module === KELIME_MOTORU_MODULE;
+  const rich = km || ENRICHMENT_MODULES.includes(lesson.module ?? "");
   const [flipped, setFlipped] = useState<Set<number>>(() => new Set());
   const allFlipped = flipped.size === lesson.words.length;
   const flip = (index: number) => setFlipped(current => { const next = new Set(current); if (next.has(index)) next.delete(index); else next.add(index); return next; });
-  const questions = useMemo(() => km ? setQuestions(lesson.words, lesson.id) : vocabularyQuestions(lesson), [km, lesson]);
+  const questions = useMemo(() => rich ? setQuestions(lesson.words, lesson.id) : vocabularyQuestions(lesson), [rich, lesson]);
   const idioms = lesson.idioms ?? [];
   let step = 2;
   return <div className={styles.stack}>
@@ -120,10 +124,10 @@ function VocabularyDetail({ lesson, locale, level, userId, levelIdioms }: { less
       <h2 className={styles.storyTitle} lang="en">{lesson.title}</h2><Focus lesson={lesson} locale={locale} />
       <div className={styles.flashcardGrid}>{lesson.words.map((word, index) => <FlipWordCard key={`${lesson.id}:${word.word}:${index}`} item={word} level={level} locale={locale} flipped={flipped.has(index)} onFlip={() => flip(index)} />)}</div>
     </section>
-    <StepMarker id="step-practise" number={step++} title={tr ? "Alıştırma yap" : "Practise"} hint={km ? (tr ? "İngilizce anlam ve boşluk doldurma soruları: her kelime için bir soru." : "Meaning and gap-fill questions in English: one for every word.") : (tr ? "Her tanım için doğru kelimeyi seç." : "Choose the right word for each meaning.")} />
-    <QuizPractice kind="vocabulary" id={lesson.id} level={level} locale={locale} userId={userId} questions={questions} nextHref={km ? "#step-games" : "#step-use"} nextLabel={km ? (tr ? "Oyunlara geç" : "Go to the games") : (tr ? "3. adıma geç: Kendin kullan" : "Go to step 3: Use it")} />
-    {km && <>
-      <StepMarker id="step-games" number={step++} title={tr ? "Oyunlarla pekiştir" : "Play with the words"} hint={tr ? "Bu setin kelimeleriyle altı oyun: kelime avı, cümle kurma, hafıza, harf karıştırma, boşluk doldurma ve balon patlatma." : "Six games with this set's words: word search, sentence builder, memory, unscramble, fill the gap and balloon pop."} />
+    <StepMarker id="step-practise" number={step++} title={tr ? "Alıştırma yap" : "Practise"} hint={rich ? (tr ? "İngilizce anlam ve boşluk doldurma soruları: her kelime için bir soru." : "Meaning and gap-fill questions in English: one for every word.") : (tr ? "Her tanım için doğru kelimeyi seç." : "Choose the right word for each meaning.")} />
+    <QuizPractice kind="vocabulary" id={lesson.id} level={level} locale={locale} userId={userId} questions={questions} nextHref={rich ? "#step-games" : "#step-use"} nextLabel={rich ? (tr ? "Oyunlara geç" : "Go to the games") : (tr ? "3. adıma geç: Kendin kullan" : "Go to step 3: Use it")} />
+    {rich && <>
+      <StepMarker id="step-games" number={step++} title={tr ? "Oyunlarla pekiştir" : "Play with the words"} hint={tr ? "Bu konunun kelimeleriyle altı oyun: kelime avı, cümle kurma, hafıza, harf karıştırma, boşluk doldurma ve balon patlatma." : "Six games with these words: word search, sentence builder, memory, unscramble, fill the gap and balloon pop."} />
       <WordGames key={`games:${lesson.id}`} locale={locale} level={level} userId={userId} seed={lesson.id} words={lesson.words} sentences={lesson.words.map(item => item.example)} />
     </>}
     {km && idioms.length > 0 && <IdiomStep lesson={lesson} idioms={idioms} pool={levelIdioms} number={step++} locale={locale} level={level} userId={userId} />}

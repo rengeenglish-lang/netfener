@@ -20,6 +20,8 @@ export const AP_WARNINGS_MIN = [5, 1] as const;
 export const AP_AUTOSAVE_MS = 5_000;
 
 export const MOCK_STATUS_LABEL = { DRAFT: "Draft", REVIEW: "Awaiting approval", PUBLISHED: "Published", ARCHIVED: "Archived" } as const;
+export const MOCK_STATUS_LABEL_TR = { DRAFT: "Taslak", REVIEW: "Onay bekliyor", PUBLISHED: "Yayında", ARCHIVED: "Arşivlendi" } as const;
+export const mockStatusLabel = (locale: "tr" | "en", status: keyof typeof MOCK_STATUS_LABEL) => (locale === "tr" ? MOCK_STATUS_LABEL_TR : MOCK_STATUS_LABEL)[status];
 
 export const CHOICE_LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
 
@@ -43,9 +45,16 @@ export function parseSections(raw: unknown): ApSection[] {
 
 export const totalMinutes = (sections: ApSection[]) => sections.reduce((sum, s) => sum + s.minutes, 0);
 
+/** Choice texts in order. A choice may have no text when it is a picture (e.g. a graph). */
 export function parseChoices(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
-  return raw.map((c) => String(c ?? "").trim()).filter(Boolean).slice(0, CHOICE_LETTERS.length);
+  return raw.map((c) => String(c ?? "").trim()).slice(0, CHOICE_LETTERS.length);
+}
+
+/** Image ids per choice, lined up with parseChoices (null where a choice has no picture). */
+export function parseChoiceImageIds(raw: unknown, count: number): (string | null)[] {
+  const list = Array.isArray(raw) ? raw : [];
+  return Array.from({ length: count }, (_, i) => (typeof list[i] === "string" && list[i] ? (list[i] as string) : null));
 }
 
 export function choiceLetters(count: number) {
@@ -91,7 +100,7 @@ export type CsvQuestion = {
 export const CSV_HEADER = ["section", "type", "prompt", "choiceA", "choiceB", "choiceC", "choiceD", "choiceE", "answer", "marks", "wordLimit", "rubric", "stimulus"] as const;
 
 /** RFC 4180-style CSV: quoted fields, doubled quotes, commas and newlines inside quotes. */
-export function parseCsv(text: string): string[][] {
+export function parseCsv(text: string, delimiter = ","): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -107,7 +116,7 @@ export function parseCsv(text: string): string[][] {
         } else quoted = false;
       } else field += c;
     } else if (c === '"') quoted = true;
-    else if (c === ",") {
+    else if (c === delimiter) {
       row.push(field);
       field = "";
     } else if (c === "\n" || c === "\r") {
@@ -246,6 +255,23 @@ export function sectionsFromCsv(text: string): { sections: ApSection[]; errors: 
 /** A mock title from an uploaded file's name: "unit-3_practice.csv" → "unit 3 practice". */
 export function titleFromFileName(name: string) {
   return name.replace(/\.[^.]*$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+}
+
+/** A yyyy-mm-dd date from a filter form as the start (or end) of that day in Turkey; anything else is ignored. */
+export function apDayBound(value: string | undefined, end = false) {
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T${end ? "23:59:59" : "00:00:00"}+03:00`) : undefined;
+}
+
+/** Results-page filters from the query string, shared by the page and its CSV download. */
+export function apResultsQuery(q: { mock?: string; subject?: string; from?: string; to?: string }) {
+  return { mockId: q.mock || undefined, subjectId: q.subject || undefined, from: apDayBound(q.from), to: apDayBound(q.to, true) };
+}
+
+/** Count, average, highest and lowest percentage of a set of marked attempts. */
+export function resultStats(percents: (number | null)[]) {
+  const xs = percents.filter((p): p is number => p !== null);
+  if (!xs.length) return { count: 0, average: null, high: null, low: null };
+  return { count: xs.length, average: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length), high: Math.max(...xs), low: Math.min(...xs) };
 }
 
 export function formatClock(ms: number) {
@@ -409,7 +435,8 @@ export function osName(f: Pick<DeviceFacts, "userAgent" | "platform">) {
 }
 
 /** Turns what the browser reports into the checklist shown to the student. */
-export function deviceChecks(f: DeviceFacts): DeviceCheck[] {
+export function deviceChecks(f: DeviceFacts, locale: "tr" | "en" = "en"): DeviceCheck[] {
+  const L = (tr: string, en: string) => (locale === "tr" ? tr : en);
   const os = osName(f);
   const phone = f.mobile || os === "iPhone (iOS)" || (os === "Android" && Math.min(f.screen.width, f.screen.height) < 600);
   const shortSide = Math.min(f.screen.width, f.screen.height);
@@ -417,79 +444,145 @@ export function deviceChecks(f: DeviceFacts): DeviceCheck[] {
   return [
     {
       id: "os",
-      label: "Operating system",
+      label: L("İşletim sistemi", "Operating system"),
       status: os === "Unknown" ? "warn" : phone ? "warn" : "ok",
-      detail: phone ? `${os}: phones work, but a computer or tablet is recommended for a full mock.` : os === "Unknown" ? "We could not tell which system this is." : os,
+      detail: phone ? L(`${os}: telefon çalışır ama tam bir deneme için bilgisayar veya tablet önerilir.`, `${os}: phones work, but a computer or tablet is recommended for a full mock.`) : os === "Unknown" ? L("Bunun hangi sistem olduğunu anlayamadık.", "We could not tell which system this is.") : os,
     },
-    { id: "browser", label: "Browser", status: f.modernBrowser ? "ok" : "fail", detail: f.modernBrowser ? "Up to date enough for the exam screen." : "Update your browser (Chrome, Edge, Safari or Firefox) before test day." },
+    { id: "browser", label: L("Tarayıcı", "Browser"), status: f.modernBrowser ? "ok" : "fail", detail: f.modernBrowser ? L("Sınav ekranı için yeterince güncel.", "Up to date enough for the exam screen.") : L("Sınav gününden önce tarayıcınızı güncelleyin (Chrome, Edge, Safari veya Firefox).", "Update your browser (Chrome, Edge, Safari or Firefox) before test day.") },
     {
       id: "memory",
-      label: "Memory",
+      label: L("Bellek", "Memory"),
       status: f.memoryGb === null || f.memoryGb >= 4 ? "ok" : f.memoryGb >= 2 ? "warn" : "fail",
-      detail: f.memoryGb === null ? "Not reported by this browser; nothing to fix." : `About ${f.memoryGb} GB${f.memoryGb < 4 ? ": close other apps and tabs during the mock." : "."}`,
+      detail: f.memoryGb === null ? L("Bu tarayıcı bildirmiyor; düzeltilecek bir şey yok.", "Not reported by this browser; nothing to fix.") : L(`Yaklaşık ${f.memoryGb} GB${f.memoryGb < 4 ? ": deneme sırasında diğer uygulamaları ve sekmeleri kapatın." : "."}`, `About ${f.memoryGb} GB${f.memoryGb < 4 ? ": close other apps and tabs during the mock." : "."}`),
     },
     {
       id: "disk",
-      label: "Disk space",
+      label: L("Disk alanı", "Disk space"),
       status: !f.storageWorks ? "fail" : f.storageFreeMb !== null && f.storageFreeMb < 50 ? "warn" : "ok",
-      detail: !f.storageWorks ? "The browser cannot save answers while offline. Turn off private browsing or allow site data." : f.storageFreeMb !== null && f.storageFreeMb < 50 ? "Very little space left for saving answers offline." : "Answers can be kept on this device if the connection drops.",
+      detail: !f.storageWorks ? L("Tarayıcı çevrimdışıyken cevapları kaydedemiyor. Gizli gezintiyi kapatın veya site verilerine izin verin.", "The browser cannot save answers while offline. Turn off private browsing or allow site data.") : f.storageFreeMb !== null && f.storageFreeMb < 50 ? L("Cevapları çevrimdışı kaydetmek için çok az yer kaldı.", "Very little space left for saving answers offline.") : L("Bağlantı koparsa cevaplar bu cihazda saklanabilir.", "Answers can be kept on this device if the connection drops."),
     },
-    { id: "cookies", label: "Sign-in cookies", status: f.cookies ? "ok" : "fail", detail: f.cookies ? "Allowed." : "Allow cookies for netfener.com so you stay signed in." },
+    { id: "cookies", label: L("Oturum çerezleri", "Sign-in cookies"), status: f.cookies ? "ok" : "fail", detail: f.cookies ? L("İzin verilmiş.", "Allowed.") : L("Oturumunuzun açık kalması için netfener.com çerezlerine izin verin.", "Allow cookies for netfener.com so you stay signed in.") },
     {
       id: "screen",
-      label: "Screen size",
+      label: L("Ekran boyutu", "Screen size"),
       status: shortSide >= 600 && longSide >= 1000 ? "ok" : "warn",
-      detail: `${f.screen.width} × ${f.screen.height}${shortSide >= 600 && longSide >= 1000 ? "" : ": a larger screen makes passages and graphs easier to read."}`,
+      detail: `${f.screen.width} × ${f.screen.height}${shortSide >= 600 && longSide >= 1000 ? "" : L(": daha büyük bir ekran metinleri ve grafikleri okumayı kolaylaştırır.", ": a larger screen makes passages and graphs easier to read.")}`,
     },
     {
       id: "network",
-      label: "Internet connection",
+      label: L("İnternet bağlantısı", "Internet connection"),
       status: !f.online || f.latencyMs === null ? "fail" : f.latencyMs > 1500 ? "warn" : "ok",
-      detail: !f.online || f.latencyMs === null ? "Could not reach Netfener. Check your connection." : `Reached Netfener in ${f.latencyMs} ms${f.latencyMs > 1500 ? ": a slow connection; answers still save when it catches up." : "."}`,
+      detail: !f.online || f.latencyMs === null ? L("Netfener’e ulaşılamadı. Bağlantınızı kontrol edin.", "Could not reach Netfener. Check your connection.") : L(`Netfener’e ${f.latencyMs} ms’de ulaşıldı${f.latencyMs > 1500 ? ": bağlantı yavaş; cevaplar yine de bağlantı yetişince kaydedilir." : "."}`, `Reached Netfener in ${f.latencyMs} ms${f.latencyMs > 1500 ? ": a slow connection; answers still save when it catches up." : "."}`),
     },
     {
       id: "clock",
-      label: "Device clock",
+      label: L("Cihaz saati", "Device clock"),
       status: f.clockSkewMs === null || Math.abs(f.clockSkewMs) < 120_000 ? "ok" : "warn",
-      detail: f.clockSkewMs === null || Math.abs(f.clockSkewMs) < 120_000 ? "In step with Netfener." : "Your clock is off; the exam timer uses Netfener's time, so this is fine, but set the clock to automatic.",
+      detail: f.clockSkewMs === null || Math.abs(f.clockSkewMs) < 120_000 ? L("Netfener ile uyumlu.", "In step with Netfener.") : L("Saatiniz kaymış; sınav sayacı Netfener’in saatini kullandığı için sorun değil, ama saati otomatiğe alın.", "Your clock is off; the exam timer uses Netfener's time, so this is fine, but set the clock to automatic."),
     },
   ];
 }
 
-export function deviceVerdict(checks: DeviceCheck[]) {
-  if (checks.some((c) => c.status === "fail")) return { title: "This device does not meet the requirements", tone: "fail" as const };
-  if (checks.some((c) => c.status === "warn")) return { title: "This device can be used, with notes", tone: "warn" as const };
-  return { title: "This device meets the listed requirements", tone: "ok" as const };
+export function deviceVerdict(checks: DeviceCheck[], locale: "tr" | "en" = "en") {
+  const L = (tr: string, en: string) => (locale === "tr" ? tr : en);
+  if (checks.some((c) => c.status === "fail")) return { title: L("Bu cihaz gereksinimleri karşılamıyor", "This device does not meet the requirements"), tone: "fail" as const };
+  if (checks.some((c) => c.status === "warn")) return { title: L("Bu cihaz kullanılabilir, notlarla", "This device can be used, with notes"), tone: "warn" as const };
+  return { title: L("Bu cihaz listelenen gereksinimleri karşılıyor", "This device meets the listed requirements"), tone: "ok" as const };
 }
 
 // ---------------------------------------------------------------------------------------------
 // Rich text in questions: ```code block```, `code`, **bold**, *italic*, x^{2}, H_{2}O
 // ---------------------------------------------------------------------------------------------
 
-export type RichSeg = { text: string; block?: boolean; code?: boolean; bold?: boolean; italic?: boolean; sup?: boolean; sub?: boolean };
+export type RichSeg = { text: string; block?: boolean; code?: boolean; bold?: boolean; italic?: boolean; sup?: boolean; sub?: boolean; math?: boolean; display?: boolean; table?: { head: string[] | null; rows: string[][] } };
 
-const RICH = /```\n?([\s\S]*?)\n?```|`([^`\n]+)`|\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*?)\*|\^\{([^}\n]+)\}|_\{([^}\n]+)\}/g;
+/** Two or more lines that start and end with "|": a table. A "|---|---|" line under the first row makes it the header. */
+const TABLE = /(?:^|\n)((?:[ \t]*\|[^\n]*\|[ \t]*(?:\n|$)){2,})/g;
+
+function parseTable(src: string): { head: string[] | null; rows: string[][] } {
+  const lines = src.trim().split("\n").map((l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim()));
+  const isRule = (cells: string[]) => cells.every((c) => /^:?-{2,}:?$/.test(c));
+  if (lines.length > 1 && isRule(lines[1])) return { head: lines[0], rows: lines.slice(2) };
+  return { head: null, rows: lines.filter((l) => !isRule(l)) };
+}
+
+/**
+ * Code first (so a $ inside code stays literal), then LaTeX maths: $$…$$ and \[…\] on their own
+ * line, \(…\) and $…$ inline. An inline $…$ must not start or end with a space and must not be
+ * followed by a digit, so prices such as "$5 and $10" stay plain text.
+ */
+const RICH = /```\n?([\s\S]*?)\n?```|`([^`\n]+)`|\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$(?=[^\s$])([^$\n]*?[^\s$])\$(?!\d)|\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*?)\*|\^\{([^}\n]+)\}|_\{([^}\n]+)\}/g;
 
 /** Splits question text into styled pieces; the markers themselves are not shown. */
-export function parseRich(src: string): RichSeg[] {
+export function parseRich(raw: string): RichSeg[] {
+  // Form fields arrive with Windows line ends (\r\n); count and match on plain \n.
+  const src = raw.includes("\r") ? raw.replace(/\r\n?/g, "\n") : raw;
+  if (!src.includes("|")) return parseInline(src);
+  const out: RichSeg[] = [];
+  let at = 0;
+  for (const m of src.matchAll(TABLE)) {
+    const start = m.index + (m[0].startsWith("\n") ? 1 : 0);
+    if (start > at) out.push(...parseInline(src.slice(at, start)));
+    const table = parseTable(m[1]);
+    // Counted (for highlights) and read aloud as its cells, row by row.
+    out.push({ text: [table.head, ...table.rows].filter(Boolean).map((r) => r!.join(", ")).join(". "), table });
+    at = m.index + m[0].length;
+  }
+  if (at < src.length) out.push(...parseInline(src.slice(at)));
+  return out;
+}
+
+function parseInline(src: string): RichSeg[] {
   const out: RichSeg[] = [];
   let at = 0;
   for (const m of src.matchAll(RICH)) {
     if (m.index > at) out.push({ text: src.slice(at, m.index) });
     if (m[1] !== undefined) out.push({ text: m[1], block: true });
     else if (m[2] !== undefined) out.push({ text: m[2], code: true });
-    else if (m[3] !== undefined) out.push({ text: m[3], bold: true });
-    else if (m[4] !== undefined) out.push({ text: m[4], italic: true });
-    else if (m[5] !== undefined) out.push({ text: m[5], sup: true });
-    else out.push({ text: m[6], sub: true });
+    else if (m[3] !== undefined || m[4] !== undefined) out.push({ text: (m[3] ?? m[4]).trim(), math: true, display: true });
+    else if (m[5] !== undefined || m[6] !== undefined) out.push({ text: (m[5] ?? m[6]).trim(), math: true });
+    else if (m[7] !== undefined) out.push({ text: m[7], bold: true });
+    else if (m[8] !== undefined) out.push({ text: m[8], italic: true });
+    else if (m[9] !== undefined) out.push({ text: m[9], sup: true });
+    else out.push({ text: m[10], sub: true });
     at = m.index + m[0].length;
   }
   if (at < src.length) out.push({ text: src.slice(at) });
   return out;
 }
 
-/** The text as shown (and as read aloud, and as counted for highlights). */
+/** The text as shown (and as counted for highlights); a formula counts as its LaTeX source. */
 export const plainText = (src: string) => parseRich(src).map((s) => s.text).join("");
+
+/** A formula said in words, roughly, for read aloud: "\\frac{x-4}{2}" becomes "(x-4) over (2)". */
+export function spokenMath(tex: string) {
+  let s = tex;
+  for (let i = 0; i < 4; i++) {
+    s = s
+      .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, " ($1) over ($2) ")
+      .replace(/\\sqrt\[([^\]]*)\]\{([^{}]*)\}/g, " the $1 root of ($2) ")
+      .replace(/\\sqrt\{([^{}]*)\}/g, " the square root of ($1) ")
+      .replace(/\\lim_\{([^{}]*)\}/g, " the limit as $1 of ")
+      .replace(/\\(?:int)_\{([^{}]*)\}\^\{([^{}]*)\}/g, " the integral from $1 to $2 of ")
+      .replace(/\\sum_\{([^{}]*)\}\^\{([^{}]*)\}/g, " the sum from $1 to $2 of ");
+  }
+  const words: Record<string, string> = { to: "approaches", rightarrow: "approaches", infty: "infinity", int: "the integral of", sum: "the sum of", pi: "pi", theta: "theta", alpha: "alpha", beta: "beta", Delta: "delta", delta: "delta", lambda: "lambda", mu: "mu", sigma: "sigma", omega: "omega", cdot: "times", times: "times", div: "divided by", pm: "plus or minus", le: "is at most", leq: "is at most", ge: "is at least", geq: "is at least", ne: "is not equal to", neq: "is not equal to", approx: "is approximately", ln: "ln", log: "log", sin: "sine", cos: "cosine", tan: "tangent", lim: "the limit of" };
+  return s
+    .replace(/\^\{?2\}?/g, " squared ")
+    .replace(/\^\{?3\}?/g, " cubed ")
+    .replace(/\^\{([^{}]*)\}/g, " to the power $1 ")
+    .replace(/\^(\w)/g, " to the power $1 ")
+    .replace(/_\{([^{}]*)\}/g, " sub $1 ")
+    .replace(/\\(left|right)/g, "")
+    .replace(/\\([A-Za-z]+)/g, (_, w: string) => ` ${words[w] ?? w} `)
+    .replace(/[{}\\]/g, " ")
+    .replace(/=/g, " equals ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** The text as read aloud: formulas in words, formatting markers dropped. */
+export const spokenText = (src: string): string => parseRich(src).map((s) => (s.math ? ` ${spokenMath(s.text)} ` : s.table ? ` ${[s.table.head, ...s.table.rows].filter(Boolean).map((r): string => r!.map((c): string => spokenText(c).trim()).join(", ")).join(". ")}. ` : s.text)).join("").replace(/ {2,}/g, " ");
 
 /** Styled pieces cut at highlight edges: each run carries its style and highlight (or null). */
 export function richRuns(segs: RichSeg[], list: Highlight[]) {
@@ -499,6 +592,13 @@ export function richRuns(segs: RichSeg[], list: Highlight[]) {
   let at = 0;
   for (const seg of segs) {
     const end = at + seg.text.length;
+    if (seg.math || seg.table) {
+      // A formula or table is never cut: it is highlighted whole when a highlight touches it.
+      const hi = list.findIndex((h) => h.start < end && h.end > at);
+      runs.push({ ...seg, highlight: hi >= 0 ? hi : null });
+      at = end;
+      continue;
+    }
     const points = [at, ...[...cuts].filter((c) => c > at && c < end).sort((a, b) => a - b), end];
     for (let i = 0; i < points.length - 1; i++) {
       const from = points[i];

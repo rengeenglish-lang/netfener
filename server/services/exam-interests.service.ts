@@ -5,6 +5,19 @@ import { countdownFor, parseInterests, slugForCode, type InterestCode } from "@/
 
 const toKey = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 
+/**
+ * Whether the learner has told us their exam: picked one under Sınavlarım, set a goal for one, or
+ * added an AP exam. Every "choose your exam" prompt uses this one rule.
+ */
+export async function hasChosenExam(user: { id: string }) {
+  const [interests, goal, ap] = await Promise.all([
+    db.userExamInterest.count({ where: { userId: user.id } }),
+    db.examGoal.count({ where: { userId: user.id, isActive: true } }),
+    db.userApExam.count({ where: { userId: user.id } }),
+  ]);
+  return interests + goal + ap > 0;
+}
+
 export async function getExamInterests(userId: string) {
   const rows = await db.userExamInterest.findMany({ where: { userId }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] });
   return rows.map((r) => ({ code: r.examCode as InterestCode, examDate: toKey(r.examDate) }));
