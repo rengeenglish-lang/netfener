@@ -375,4 +375,13 @@ export const MESSAGES_EN: Record<string, string> = {
   "Ders kaydedildi.": "Lesson saved.",
   "Rezervasyonunuz iptal edildi.": "Your booking was cancelled.",
   "Aktif bir hesap gerekiyor.": "An active account is needed.",
+  "Lütfen bir mesaj yazın.": "Please write a message.",
+  "Mesaj en fazla 4000 karakter olabilir.": "The message can be at most 4000 characters.",
+  "Bu e-posta adresiyle kayıtlı bir öğrenci bulunamadı.": "No student is registered with this email address.",
+  "Mesaj öğrenciye gönderildi. Öğrenci bildirim alacak.": "The message was sent. The student will get a notification.",
+  "Yanıtın gönderildi.": "Your reply was sent.",
+  "Yanıt gönderilemedi.": "The reply couldn't be sent.",
+  "Öğrenci bulunamadı.": "Student not found.",
+  "Mesaj bulunamadı.": "Message not found.",
+  "Bu mesajı zaten yanıtladın.": "You have already replied to this message.",
 };
