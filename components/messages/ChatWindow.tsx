@@ -40,6 +40,8 @@ export function ChatWindow({ messages, side, studentId, title, subtitle, initial
   const input = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
+    // Once on open, so the header's unread badge reflects the messages this page just marked as read.
+    router.refresh();
     const timer = window.setInterval(() => { if (document.visibilityState === "visible") router.refresh(); }, POLL_MS);
     return () => window.clearInterval(timer);
   }, [router]);

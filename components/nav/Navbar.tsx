@@ -6,11 +6,12 @@ import { favoriteProductIds } from "@/server/services/favorites.service";
 import { recordVisit } from "@/server/services/visits.service";
 import { MobileNavToggle } from "@/components/nav/MobileNavToggle";
 import { signOutAction } from "@/app/actions/sign-out";
-import { Heart, LogIn, LogOut, Search, ShoppingCart, UserRound } from "lucide-react";
+import { Heart, LogIn, LogOut, MessageCircle, Search, ShoppingCart, UserRound } from "lucide-react";
 import { FamilyProfileBar } from "@/components/family/FamilyProfileBar";
 import { db } from "@/server/db";
 import { Logo } from "@/components/brand/Logo";
 import { getAuthContext } from "@/server/auth/context";
+import { countUnreadForStaff, countUnreadForStudent } from "@/server/services/chat.service";
 import { examCountdownBar } from "@/server/services/exam-interests.service";
 import { ExamCountdownBar } from "@/components/exam-interests/ExamCountdownBar";
 import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
@@ -40,6 +41,21 @@ export async function Navbar() {
   const viewer = userId ? await getAuthContext() : null;
   const bar = viewer?.role === "STUDENT" ? await examCountdownBar(viewer.id).catch(() => null) : null;
   // Inside a family member's profile (Gold): say whose dashboard this is, with a way back.
+  // Messages: staff open the team inbox, everyone else their chat with Netfener; the badge counts unread messages.
+  const isStaff = viewer ? ["TEACHER", "ADMIN", "SUPER_ADMIN"].includes(viewer.role) : false;
+  const messagesHref = isStaff ? "/admin/mesajlar" : "/dashboard/mesajlar";
+  const unreadMessages = viewer ? await (isStaff ? countUnreadForStaff() : countUnreadForStudent(viewer.id)).catch(() => 0) : 0;
+  const messagesLabel = unreadMessages ? t(locale, `Mesajlar (${unreadMessages} okunmamış)`, `Messages (${unreadMessages} unread)`) : t(locale, "Mesajlar", "Messages");
+  const messagesLink = (className: string, size: number) => viewer ? (
+    <Link href={messagesHref} className={`${className} relative`} aria-label={messagesLabel} title={messagesLabel}>
+      <MessageCircle size={size} aria-hidden="true" />
+      {unreadMessages ? (
+        <span className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-[color:var(--danger,#dc2626)] px-1 text-[10px] font-semibold leading-4 text-white">
+          {unreadMessages > 99 ? "99+" : unreadMessages}
+        </span>
+      ) : null}
+    </Link>
+  ) : null;
   const familyOwner = viewer?.familyOwnerId ? await db.user.findUnique({ where: { id: viewer.familyOwnerId }, select: { id: true, name: true } }) : null;
   return (
     <header className="site-navigation sticky top-0 z-50 border-b border-[color:var(--border)] bg-white/90 backdrop-blur-xl">
@@ -98,6 +114,7 @@ export async function Navbar() {
                 </span>
               ) : null}
             </Link>
+            {messagesLink("ghost-button", 17)}
             <Link
               href="/cart"
               className="ghost-button relative gap-1.5 whitespace-nowrap"
@@ -117,6 +134,7 @@ export async function Navbar() {
           <Link href="/ara" className="ghost-button px-2" aria-label={t(locale, "Sitede ara", "Search the site")}>
             <Search size={18} aria-hidden="true" />
           </Link>
+          {messagesLink("ghost-button px-2", 18)}
           <MobileNavToggle
             links={NAV_LINKS}
             isSignedIn={Boolean(session?.user)}
