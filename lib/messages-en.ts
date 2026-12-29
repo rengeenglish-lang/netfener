@@ -384,4 +384,5 @@ export const MESSAGES_EN: Record<string, string> = {
   "Öğrenci bulunamadı.": "Student not found.",
   "Mesaj bulunamadı.": "Message not found.",
   "Bu mesajı zaten yanıtladın.": "You have already replied to this message.",
+  "Mesaj göndermek için giriş yapmalısınız.": "You need to sign in to send a message.",
 };

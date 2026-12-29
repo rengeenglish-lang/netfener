@@ -92,7 +92,7 @@ export async function getStudentActivityReport(userId: string, period: ReportPer
     db.order.findMany({ where: { userId, createdAt: range }, orderBy: { createdAt: "desc" }, take, select: { createdAt: true, status: true, total: true, items: { select: { titleSnapshot: true, quantity: true } } } }),
     db.certificate.findMany({ where: { userId, issuedAt: range }, orderBy: { issuedAt: "desc" }, take, select: { issuedAt: true, title: true } }),
     db.userBadge.findMany({ where: { userId, earnedAt: range }, orderBy: { earnedAt: "desc" }, take, select: { earnedAt: true, badgeKey: true } }),
-    db.teacherMessage.findMany({ where: { studentId: userId, createdAt: range }, orderBy: { createdAt: "desc" }, take, select: { createdAt: true, body: true, repliedAt: true, sentById: true } }),
+    db.chatMessage.findMany({ where: { studentId: userId, createdAt: range }, orderBy: { createdAt: "desc" }, take, select: { createdAt: true, body: true, fromStaff: true, readAt: true } }),
     // Kelime Motoru: each word the student marked, saw or noted, by its last change.
     db.lexiconWordState.findMany({ where: { userId, updatedAt: range }, orderBy: { updatedAt: "desc" }, take: LIMIT * 5, select: { updatedAt: true, level: true, status: true, note: true } }),
     // Practice studio: one row per lesson, game, reading or speaking item the student worked on.
@@ -212,11 +212,10 @@ export async function getStudentActivityReport(userId: string, period: ReportPer
   for (const badge of badges) push(badge.earnedAt, "achievements", L("Rozet kazandı", "Earned a badge"), badge.badgeKey);
   for (const message of messages) {
     const text = `${message.body.slice(0, 120)}${message.body.length > 120 ? "…" : ""}`;
-    if (message.sentById) {
-      push(message.createdAt, "messages", L("Netfener'den mesaj aldı", "Received a message from Netfener"), `${text}${message.repliedAt ? ` · ${L("öğrenci yanıtladı", "student replied")}` : ""}`);
-      if (message.repliedAt) push(message.repliedAt, "messages", L("Netfener mesajını yanıtladı", "Replied to a Netfener message"));
-    } else push(message.createdAt, "messages", L("Öğretmene mesaj yazdı", "Messaged a teacher"), `${text}${message.repliedAt ? ` · ${L("yanıtlandı", "answered")}` : ` · ${L("yanıt bekliyor", "awaiting reply")}`}`);
+    if (message.fromStaff) push(message.createdAt, "messages", L("Netfener'den mesaj aldı", "Received a message from Netfener"), `${text}${message.readAt ? ` · ${L("görüldü", "seen")}` : ""}`);
+    else push(message.createdAt, "messages", L("Netfener'e mesaj yazdı", "Messaged Netfener"), text);
   }
+
 
   events.sort((a, b) => b.at.getTime() - a.at.getTime());
 
@@ -255,7 +254,7 @@ export async function getStudentActivityReport(userId: string, period: ReportPer
     { area: "live", count: count("live"), facts: [L(`${groupLessons.length} grup dersi kaydı`, `${groupLessons.length} group-lesson bookings`), L(`${cohorts.length} program başvurusu`, `${cohorts.length} programme applications`), L(`${clubVisits.length} konuşma kulübü günü`, `${clubVisits.length} speaking-club days`)] },
     { area: "purchases", count: count("purchases"), facts: [L(`${orders.length} sipariş, ${paidOrders.length} ödendi`, `${orders.length} orders, ${paidOrders.length} paid`), L(`Toplam ${spent.toLocaleString("tr-TR")} TL`, `Total ${spent.toLocaleString("tr-TR")} TL`)] },
     { area: "achievements", count: count("achievements"), facts: [L(`${certificates.length} sertifika, ${badges.length} rozet`, `${certificates.length} certificates, ${badges.length} badges`)] },
-    { area: "messages", count: count("messages"), facts: [L(`${messages.length} mesaj, ${messages.filter((message) => !message.sentById && !message.repliedAt).length} yanıt bekliyor`, `${messages.length} messages, ${messages.filter((message) => !message.sentById && !message.repliedAt).length} awaiting reply`)] },
+    { area: "messages", count: count("messages"), facts: [L(`${messages.filter((message) => !message.fromStaff).length} mesaj yazdı, ${messages.filter((message) => message.fromStaff).length} mesaj aldı`, `${messages.filter((message) => !message.fromStaff).length} sent, ${messages.filter((message) => message.fromStaff).length} received`)] },
   ];
 
   return { from, to: now, joinedAt: user.createdAt, lastActiveAt, activeDays, pageViews, summary, events, truncated };
