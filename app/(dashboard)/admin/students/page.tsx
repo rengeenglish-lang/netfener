@@ -49,7 +49,7 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
                 <td className="whitespace-nowrap">
                   <Link href={`/admin/students/${student.id}`} className="ghost-button">{L("Görüntüle", "View")}</Link>
                   {isAdministrator ? <Link href={`/admin/students/${student.id}#activity`} className="ghost-button ml-2">{L("Etkinlik raporu", "Activity report")}</Link> : null}
-                  <Link href={`/admin/students/${student.id}#message`} className="ghost-button ml-2">{L("Mesaj gönder", "Send message")}</Link>
+                  <Link href={`/admin/mesajlar?student=${student.id}`} className="ghost-button ml-2">{L("Mesaj gönder", "Send message")}</Link>
                 </td>
               </tr>
             ))}

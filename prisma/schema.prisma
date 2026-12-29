@@ -486,6 +486,8 @@ model User {
   sentMessages             TeacherMessage[]          @relation("MessageStudent")
   answeredMessages         TeacherMessage[]          @relation("MessageResponder")
   staffMessages            TeacherMessage[]          @relation("MessageSender")
+  chatThread               ChatMessage[]             @relation("ChatStudent")
+  chatSent                 ChatMessage[]             @relation("ChatSender")
   studyGoals               StudyGoal[]
   englishPlacements        EnglishPlacement[]
   accessGrants             AccessGrant[]
@@ -1521,6 +1523,27 @@ model TeacherMessage {
   @@index([studentId, createdAt])
   @@index([repliedAt])
   @@map("teacher_messages")
+}
+
+/**
+ * Messenger-style chat between a student and the Netfener team: one conversation per student
+ * (studentId), every message a row. `readAt` is when the other side first saw it.
+ */
+model ChatMessage {
+  id        String    @id @default(cuid())
+  studentId String
+  senderId  String?
+  fromStaff Boolean
+  body      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  student User  @relation("ChatStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  sender  User? @relation("ChatSender", fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, createdAt])
+  @@index([fromStaff, readAt])
+  @@map("chat_messages")
 }
 
 /**
