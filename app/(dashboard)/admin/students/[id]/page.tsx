@@ -6,6 +6,7 @@ import { getActiveGoal } from "@/server/services/diagnostic-goals.service";
 import { getRoadmap } from "@/server/services/study-roadmap.service";
 import { getAttemptHistory } from "@/server/services/diagnostic-results.service";
 import { db } from "@/server/db";
+import { listMessagesForStudent } from "@/server/services/messages.service";
 import { SeverityBadge } from "@/components/diagnostics/SeverityBadge";
 import { intlLocale, t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -14,6 +15,7 @@ import { listGrantableProducts, listStudentAccess } from "@/server/services/admi
 import { grantProductAction, revokeGrantAction } from "@/app/actions/admin-grants";
 import { GrantAccessPanel } from "@/components/admin/GrantAccessPanel";
 import { StudentActivityReport } from "@/components/admin/StudentActivityReport";
+import { StaffMessageForm } from "@/components/messages/StaffMessageForm";
 import { ACTIVITY_AREAS, getStudentActivityReport, parseReportPeriod, type ActivityArea } from "@/server/services/student-activity-report.service";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,6 +39,7 @@ export default async function AdminStudentDetailPage({ params, searchParams }: P
   const isAdministrator = viewer?.role === "ADMIN" || viewer?.role === "SUPER_ADMIN";
   const [access, grantable] = isAdministrator ? await Promise.all([listStudentAccess(id), listGrantableProducts()]) : [[], []];
   const report = isAdministrator ? await getStudentActivityReport(id, period, locale) : null;
+  const conversation = (await listMessagesForStudent(id)).slice(0, 5);
 
   const goal = await getActiveGoal(id);
   const [roadmap, history, responses] = await Promise.all([
@@ -58,6 +61,27 @@ export default async function AdminStudentDetailPage({ params, searchParams }: P
       </p>
       <h1 className="page-title">{student.name}</h1>
       <p className="page-copy">{student.email}</p>
+      <a href="#message" className="primary-button mt-3 inline-flex">{L("Mesaj gönder", "Send message")}</a>
+
+      <section id="message" className="dashboard-panel mt-6 scroll-mt-24">
+        <h2 className="section-title !text-lg">{L("Öğrenciye mesaj gönder", "Message this student")}</h2>
+        <StaffMessageForm studentId={id} studentName={student.name ?? undefined} />
+        {conversation.length ? (
+          <div className="mt-6">
+            <h3 className="text-sm font-bold">{L("Son mesajlar", "Recent messages")}</h3>
+            <ul className="mt-2 divide-y divide-[color:var(--border)] text-sm">
+              {conversation.map((m) => (
+                <li key={m.id} className="py-3">
+                  <p className="text-xs text-[color:var(--muted)]">{m.sentById ? L(`${m.sentBy?.name ?? "Netfener"} → öğrenci`, `${m.sentBy?.name ?? "Netfener"} → student`) : L("Öğrenciden", "From the student")} · {m.createdAt.toLocaleString(intlLocale(locale), { timeZone: "Europe/Istanbul" })}</p>
+                  <p className="mt-1 whitespace-pre-wrap">{m.body}</p>
+                  {m.reply ? <p className="mt-2 whitespace-pre-wrap rounded-lg bg-[color:var(--brand-soft)] p-2"><b>{m.sentById ? L("Öğrenci", "Student") : (m.repliedBy?.name ?? L("Yanıt", "Reply"))}:</b> {m.reply}</p> : <p className="mt-1 text-xs font-semibold text-amber-700">{m.sentById ? L("Öğrenci henüz yanıtlamadı", "No reply from the student yet") : L("Yanıt bekliyor", "Awaiting reply")}</p>}
+                </li>
+              ))}
+            </ul>
+            <a href="/admin/mesajlar" className="mt-2 inline-block text-xs font-bold text-[color:var(--brand)] hover:underline">{L("Tüm mesajlar", "All messages")}</a>
+          </div>
+        ) : null}
+      </section>
 
       {report ? <StudentActivityReport studentId={id} report={report} period={period} area={area} locale={locale} /> : null}
 

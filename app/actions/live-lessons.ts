@@ -9,7 +9,7 @@ import { db } from "@/server/db";
 import { addToCart } from "@/server/services/cart.service";
 import { getGroupSlot, enrollGroupSlotAndSeries } from "@/server/services/group-availability.service";
 import { enrollmentGrantsAccess } from "@/lib/diagnostics/access";
-import { sendTeacherMessage, replyToTeacherMessage } from "@/server/services/messages.service";
+import { sendTeacherMessage, replyToTeacherMessage, sendStaffMessage, replyToStaffMessage } from "@/server/services/messages.service";
 import { errorText } from "@/lib/form-error";
 
 /**
@@ -68,7 +68,51 @@ export async function replyTeacherMessageAction(messageId: string, _state: Messa
   const staff = await requireStaff();
   const reply = String(formData.get("reply") ?? "").trim();
   if (reply.length < 2) return { status: "error", message: await localizeMessage("Lütfen bir yanıt yazın.")};
-  await replyToTeacherMessage(messageId, staff.id, reply.slice(0, 4000));
+  try {
+    await replyToTeacherMessage(messageId, staff.id, reply.slice(0, 4000));
+  } catch (error) {
+    return { status: "error", message: await localizeMessage(errorText(error, "Yanıt gönderilemedi.")) };
+  }
   revalidatePath("/admin/mesajlar");
   return { status: "success", message: await localizeMessage("Yanıt gönderildi.")};
+}
+
+const staffMessageSchema = z.object({
+  body: z.string().trim().min(2, "Lütfen bir mesaj yazın.").max(4000, "Mesaj en fazla 4000 karakter olabilir."),
+  studentId: z.string().trim().optional(),
+  email: z.string().trim().toLowerCase().optional(),
+});
+
+/** Staff write to a student: from the student's page (studentId) or the messages page (email). */
+export async function sendStaffMessageAction(_state: MessageFormState, formData: FormData): Promise<MessageFormState> {
+  const staff = await requireStaff();
+  const parsed = staffMessageSchema.safeParse({ body: formData.get("body"), studentId: formData.get("studentId") || undefined, email: formData.get("email") || undefined });
+  if (!parsed.success) return { status: "error", message: await localizeMessage(parsed.error.issues[0]?.message ?? "Mesaj gönderilemedi.") };
+  const student = parsed.data.studentId
+    ? await db.user.findUnique({ where: { id: parsed.data.studentId }, select: { id: true } })
+    : parsed.data.email ? await db.user.findUnique({ where: { email: parsed.data.email }, select: { id: true } }) : null;
+  if (!student) return { status: "error", message: await localizeMessage("Bu e-posta adresiyle kayıtlı bir öğrenci bulunamadı.") };
+  try {
+    await sendStaffMessage(staff.id, student.id, parsed.data.body);
+  } catch (error) {
+    return { status: "error", message: await localizeMessage(errorText(error, "Mesaj gönderilemedi.")) };
+  }
+  revalidatePath("/admin/mesajlar");
+  revalidatePath(`/admin/students/${student.id}`);
+  return { status: "success", message: await localizeMessage("Mesaj öğrenciye gönderildi. Öğrenci bildirim alacak.") };
+}
+
+/** The student answers a message Netfener staff sent them. */
+export async function replyStaffMessageAction(messageId: string, _state: MessageFormState, formData: FormData): Promise<MessageFormState> {
+  const user = await getAuthContext();
+  if (!user) redirect(`/sign-in?next=${encodeURIComponent("/dashboard/mesajlar")}`);
+  const reply = String(formData.get("reply") ?? "").trim();
+  if (reply.length < 2) return { status: "error", message: await localizeMessage("Lütfen bir yanıt yazın.") };
+  try {
+    await replyToStaffMessage(messageId, user.id, reply.slice(0, 4000));
+  } catch (error) {
+    return { status: "error", message: await localizeMessage(errorText(error, "Yanıt gönderilemedi.")) };
+  }
+  revalidatePath("/dashboard/mesajlar");
+  return { status: "success", message: await localizeMessage("Yanıtın gönderildi.") };
 }

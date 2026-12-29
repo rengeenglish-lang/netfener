@@ -452,6 +452,7 @@ model User {
   mistakeExplanationViews  MistakeExplanationView[]
   sentMessages             TeacherMessage[]          @relation("MessageStudent")
   answeredMessages         TeacherMessage[]          @relation("MessageResponder")
+  staffMessages            TeacherMessage[]          @relation("MessageSender")
   studyGoals               StudyGoal[]
   englishPlacements        EnglishPlacement[]
   accessGrants             AccessGrant[]
@@ -1460,10 +1461,16 @@ model SavedTest {
 /**
  * "Öğretmenine mesaj gönder" — a student question to the teaching staff, answered from /admin/mesajlar.
  */
+/**
+ * A conversation between a student and Netfener staff. Usually the student writes `body` and staff
+ * answer in `reply`. When staff start it (`sentById` set), `body` is the staff message and `reply`
+ * is the student's answer.
+ */
 model TeacherMessage {
   id          String    @id @default(cuid())
   studentId   String
   courseId    String?
+  sentById    String?
   body        String
   reply       String?
   repliedById String?
@@ -1472,6 +1479,7 @@ model TeacherMessage {
 
   student   User    @relation("MessageStudent", fields: [studentId], references: [id], onDelete: Cascade)
   repliedBy User?   @relation("MessageResponder", fields: [repliedById], references: [id], onDelete: SetNull)
+  sentBy    User?   @relation("MessageSender", fields: [sentById], references: [id], onDelete: SetNull)
   course    Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
 
   @@index([studentId, createdAt])
