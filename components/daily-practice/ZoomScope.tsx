@@ -10,7 +10,8 @@ const BOX_CLASSES = [
   styles.lessonContext, styles.practiceDirections, styles.rule, styles.modelAnswer,
 ];
 const SELECTOR = BOX_CLASSES.filter(Boolean).map(name => `.${name.split(" ")[0]}`).join(", ");
-const IGNORE = "button, a, input, select, textarea, summary, label, [role=tab], [role=dialog], [contenteditable]";
+// Words in reading texts open their own highlight/note box instead (see AnnotatedText).
+const IGNORE = "button, a, input, select, textarea, summary, label, details, [role=tab], [role=dialog], [contenteditable], [data-word]";
 
 /**
  * Wraps the whole practice hub. Clicking a content box — tips, goals, reading
