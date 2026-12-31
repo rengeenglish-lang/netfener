@@ -23,7 +23,6 @@ import { Mic,
   PenLine,
   Pencil,
   ShoppingBag,
-  Target,
   Timer,
   TrendingUp,
   UserRound,
@@ -59,8 +58,9 @@ export const STUDENT_WORD_ENGINE = { href: "/dashboard/kelime-motoru", label: "K
 /**
  * The student menu: four plain-language sections (home, learn, practise, progress) plus tools and
  * account. Each section has its own hub page listing its items with a sentence each, so the
- * sidebar stays short. Konuşma pratiği only applies to IELTS/TOEFL-style exams, so it is dropped
- * once the student's goal is a YDS/YÖKDİL one.
+ * sidebar stays short. Each page is listed once: İngilizce pratik and Kelime Motoru have their own
+ * main-menu rows and AP its own block. Konuşma pratiği and the Cambridge (kids) pages only apply to
+ * IELTS/TOEFL/Cambridge-style exams, so they are dropped once the student's goal is a YDS/YÖKDİL one.
  */
 export function studentSections(examFamily: ExamFamily | null, locale: "tr" | "en" = "tr"): StudentSection[] {
   const sections: StudentSection[] = [
@@ -75,7 +75,6 @@ export function studentSections(examFamily: ExamFamily | null, locale: "tr" | "e
         { href: "/dashboard/lessons", label: "Derslerim", desc: "Kayıtlı olduğun derslere devam et.", icon: BookOpen },
         { href: "/dashboard/books", label: "Kitaplarım", desc: "Aldığın kitaplar ve ücretsiz e-kitaplar.", icon: BookOpen },
         { href: "/dashboard/live-sessions", label: "Canlı Derslerim", desc: "Canlı ders programın ve katılım bağlantıların.", icon: CalendarDays },
-        { href: "/dashboard/kelime-motoru", label: "Kelime Motoru", desc: "Kelimeleri tekrar ederek kalıcı hale getir.", icon: Layers },
         { href: "/dashboard/kocluk", label: "Ücretsiz Koçluk", desc: "Sana özel çalışma planı ve haftalık takip.", icon: Compass },
         { href: "/dashboard/ogretmen-plani", label: "Öğretmen planım", desc: "Öğretmeninin derslerden sonra verdiği çalışma planı.", icon: ClipboardList },
       ],
@@ -87,10 +86,10 @@ export function studentSections(examFamily: ExamFamily | null, locale: "tr" | "e
       desc: "Pratik, deneme, konuşma, yazma",
       icon: Pencil,
       items: [
+        { href: "/seviye-tespit", label: "Seviye Tespit", desc: "Seviyeni öğren, eksik konularını bul.", icon: ClipboardCheck },
         { href: "/dashboard/testlerim", label: "Testlerim", desc: "Ekle dediğin denemeler ve testler.", icon: ClipboardCheck },
         { href: "/dashboard/practice", label: "Pratik Bankası", desc: "Konuya göre kısa soru setleri çöz.", icon: ListChecks },
         { href: "/dashboard/mock-exam", label: "Deneme Sınavı", desc: "Gerçek sınav süresiyle tam deneme çöz.", icon: Timer },
-        { href: "/dashboard/ap", label: "AP Mocks", desc: "Timed AP practice mocks, marked by a teacher.", icon: ClipboardList },
         ...(examFamily === "ACADEMIC_SKILLS" ? [] : [{ href: "/dashboard/yds-denemeleri", label: "Online YDS Denemeleri", desc: "YDS formatında online denemeler.", icon: ClipboardList }]),
         ...(examFamily === "TRANSLATION_GRAMMAR"
           ? []
@@ -110,12 +109,14 @@ export function studentSections(examFamily: ExamFamily | null, locale: "tr" | "e
       icon: LineChart,
       items: [
         { href: "/dashboard/progress", label: "İlerleme Raporu", desc: "Nerede olduğunu ve neyi geliştirmen gerektiğini gör.", icon: TrendingUp },
-        { href: "/cocuk", label: "Çocuk Alanı", desc: "Starters, Movers ve Flyers için oyunlu panel.", icon: Award },
-        { href: "/dashboard/cambridge-raporlarim", label: "Cambridge Raporlarım", desc: "Kalkanların, sonuçların ve gelişim grafiğin.", icon: Award },
+        ...(examFamily === "TRANSLATION_GRAMMAR"
+          ? []
+          : [
+              { href: "/cocuk", label: "Çocuk Alanı", desc: "Starters, Movers ve Flyers için oyunlu panel.", icon: Award },
+              { href: "/dashboard/cambridge-raporlarim", label: "Cambridge Raporlarım", desc: "Kalkanların, sonuçların ve gelişim grafiğin.", icon: Award },
+            ]),
         { href: "/dashboard/hatalarim", label: "Hatalarım", desc: "Yanlış yaptığın soruları tekrar çöz.", icon: History },
-        { href: "/seviye-tespit", label: "Seviye Tespit", desc: "Seviyeni öğren, eksik konularını bul.", icon: ClipboardCheck },
         { href: "/dashboard/sinavlarim", label: "Sınavlarım", desc: "Hazırlandığın sınavlar ve hedef puanın.", icon: Hourglass },
-        { href: "/dashboard/hedeflerim", label: "Hedef Geçmişim", desc: "Önceki hedeflerin ve ulaştığın sonuçlar.", icon: Target },
         { href: "/dashboard/sertifikalarim", label: "Sertifikalarım", desc: "Kazandığın sertifikaları indir.", icon: Award },
       ],
     },
@@ -126,7 +127,6 @@ export function studentSections(examFamily: ExamFamily | null, locale: "tr" | "e
       desc: "Sözlük, thesaurus, kaynaklar, puan hesaplama",
       icon: Wrench,
       items: [
-        { href: "/ingilizce-pratik", label: "İngilizce pratik", desc: "A1–C2 hikâye, dil bilgisi, kelime, konuşma ve kelime oyunları.", icon: Mic },
         { href: "/sozluk", label: "Sözlük", desc: "İngilizce kelimelerin Türkçe karşılıklarını ve örneklerini bul.", icon: Languages },
         { href: "/thesaurus", label: "Thesaurus", desc: "Eş ve zıt anlamlı kelimeleri örneklerle bul.", icon: WholeWord },
         { href: "/kaynaklar/e-kitaplar", label: "Kaynaklar", desc: "Ücretsiz ve ücretli çalışma materyalleri.", icon: ShoppingBag },
@@ -176,7 +176,6 @@ const ITEM_EN: Record<string, [string, string]> = {
   "/dashboard/testlerim": ["My Tests", "The mocks and tests you added."],
   "/dashboard/practice": ["Practice Bank", "Short question sets by topic."],
   "/dashboard/mock-exam": ["Mock Exam", "A full mock with the real exam time."],
-  "/dashboard/ap": ["AP Mocks", "Timed AP practice mocks, marked by a teacher."],
   "/dashboard/yds-denemeleri": ["Online YDS Mocks", "Online mocks in the YDS format."],
   "/dashboard/speaking-practice": ["Speaking practice", "Answer spoken questions and get instant feedback."],
   "/dashboard/ielts-speaking": ["My IELTS Speaking results", "Scores and notes from your speaking mocks."],
@@ -188,9 +187,7 @@ const ITEM_EN: Record<string, [string, string]> = {
   "/dashboard/hatalarim": ["My Mistakes", "Solve the questions you got wrong again."],
   "/seviye-tespit": ["Placement Test", "Find your level and the topics you are missing."],
   "/dashboard/sinavlarim": ["My Exams", "The exams you are preparing for and your target score."],
-  "/dashboard/hedeflerim": ["Goal History", "Your earlier goals and the results you reached."],
   "/dashboard/sertifikalarim": ["My Certificates", "Download the certificates you earned."],
-  "/ingilizce-pratik": ["English practice", "A1–C2 stories, grammar, vocabulary, speaking and word games."],
   "/sozluk": ["Dictionary", "Find Turkish meanings and examples of English words."],
   "/thesaurus": ["Thesaurus", "Find synonyms and antonyms with examples."],
   "/kaynaklar/e-kitaplar": ["Resources", "Free and paid study materials."],

@@ -520,3 +520,32 @@ export function renderSessionReminderEmail(input: Parameters<typeof renderSessio
 export function renderCartReminderEmail(input: Parameters<typeof renderCartReminderEmailTr>[0], locale: EmailLocale = "tr"): EmailContent {
   return locale === "en" ? renderCartReminderEmailEn(input) : renderCartReminderEmailTr(input);
 }
+
+/** A free level test result, sent to the address the visitor typed under their result. */
+export function renderLevelResultEmail(
+  input: { testName: string; correct: number; total: number; cefr: string | null; topics: { name: string; correct: number; total: number }[]; retakeUrl: string; registerUrl: string; siteUrl: string },
+  locale: EmailLocale = "tr",
+): EmailContent {
+  const en = locale === "en";
+  const percent = input.total ? Math.round((input.correct / input.total) * 100) : 0;
+  const rows = [
+    ...(input.cefr ? [{ label: en ? "Estimated CEFR level" : "Tahmini CEFR seviyesi", value: input.cefr }] : []),
+    { label: en ? "Correct answers" : "Doğru cevap", value: `${input.correct} / ${input.total} (%${percent})` },
+    ...input.topics.slice(0, 12).map((t) => ({ label: t.name, value: `${t.correct} / ${t.total}` })),
+  ];
+  const { html, text } = frame({
+    heading: en ? `Your ${input.testName} result` : `${input.testName} sonucun`,
+    intro: en
+      ? ["Hello,", `Here is the result of the free ${input.testName} you took on Netfener.`]
+      : ["Merhaba,", `Netfener'de çözdüğün ücretsiz ${input.testName} sonucun aşağıda.`],
+    rows,
+    cta: { label: en ? "Create a free account and get a study plan" : "Ücretsiz hesap aç, çalışma planını al", href: input.registerUrl },
+    outro: en
+      ? ["This short test is an estimate, not an official certificate.", `Want to try again? ${input.retakeUrl}`]
+      : ["Bu kısa test bir tahmindir; resmî bir sertifika değildir.", `Tekrar çözmek istersen: ${input.retakeUrl}`],
+    siteUrl: input.siteUrl,
+    footer: en ? "You received this email because you asked for your level test result to be sent to this address." : "Bu e-postayı seviye testi sonucunun bu adrese gönderilmesini istediğin için aldın.",
+    lang: en ? "en" : "tr",
+  });
+  return { subject: en ? `Your Netfener ${input.testName} result` : `Netfener ${input.testName} sonucun`, html, text };
+}

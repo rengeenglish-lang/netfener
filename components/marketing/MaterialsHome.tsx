@@ -22,7 +22,8 @@ function memberHref(href: string, isSignedIn: boolean) {
 export type HomeFreeList = { slug: string; title: string; exam: string; description: string; words: number };
 
 export function MaterialsHome({ reviews = [], isSignedIn = false, stats, freeLists = [], locale = "tr" }: { reviews?: PublicReview[]; isSignedIn?: boolean; stats?: HomeStatsInput; freeLists?: HomeFreeList[]; locale?: Locale }) {
-  const levelTestHref = memberHref("/seviye-tespit", isSignedIn);
+  // The free level tests are open to everyone; members also have the full one in their panel.
+  const levelTestHref = "/seviye-testi";
   const L = (tr: string, en: string) => t(locale, tr, en);
   const en = locale === "en";
   return <main id="main-content" className={styles.home}>
@@ -60,7 +61,7 @@ export function MaterialsHome({ reviews = [], isSignedIn = false, stats, freeLis
           <p className={styles.copy}>{L("Her sınavın deneme ekranı, gerçek sınavın düzenini izler: süre, soru gezintisi ve cevap kâğıdı. Her sınav için kaç tam deneme olduğunu da buradan gör.", "Each exam’s mock screen follows the real exam’s layout: timer, question navigation and answer sheet. See here how many full mocks each exam has.")}</p>
           <div className={styles.actions}>
             <Link href="/konu-anlatim" className="primary-button">{L("İlk konuyu incele", "See the first lesson")} <ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link href={memberHref("/dashboard/speaking-practice", isSignedIn)} className="secondary-button">{L("Speaking pratiği", "Speaking practice")}</Link>
+            <Link href={memberHref("/dashboard/speaking-practice", isSignedIn)} className="secondary-button">{L("Konuşma pratiği", "Speaking practice")}</Link>
           </div>
         </div>
         <ExamMockShowcase counts={mockCounts()} />

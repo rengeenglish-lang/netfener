@@ -22,6 +22,8 @@ import { t, type Locale } from "@/lib/i18n";
 // Sınavlar opens the exam cards (/exams), each with an Ekle button; no dropdown.
 const navLinks = (locale: Locale) => [
   { href: "/exams", label: t(locale, "Sınavlar", "Exams") },
+  // Free and open to everyone, no account needed.
+  { href: "/seviye-testi", label: t(locale, "Seviye Testi", "Level Test") },
   { href: "/kaynaklar/e-kitaplar", label: t(locale, "E-kitaplar", "E-books") },
   { href: "/group-lessons", label: t(locale, "Grup Dersleri", "Group Lessons") },
   { href: "/planlar", label: t(locale, "Planlar", "Plans") },

@@ -59,11 +59,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <LocaleProvider locale={locale} chosen={chosen} apChosen={apChosen}>
         <OutsideExamScreen>
           <ChromeSwitch site={<Navbar />} ap={<ApNavbar />} />
-          <InterfaceSwitcher />
         </OutsideExamScreen>
         {children}
         <OutsideExamScreen>
           <ChromeSwitch site={<Footer />} ap={<ApFooter />} />
+          {/* Appearance settings sit under the footer, out of the way of a visitor's first screen. */}
+          <InterfaceSwitcher />
           <LiveChatWidget />
           <WhatsAppButton />
           <SpinWheelPopup />

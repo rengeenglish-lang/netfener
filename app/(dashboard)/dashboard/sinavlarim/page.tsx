@@ -37,7 +37,7 @@ export default async function MyExamsPage() {
         <p className="text-sm text-[color:var(--muted)]">{L("Not: Personel hesaplarında içerik kısıtlaması ve geri sayım uygulanmaz.", "Note: Staff accounts have no content restrictions or countdown.")}</p>
       ) : null}
       <p className="text-sm text-[color:var(--muted)]">
-        {locale === "en" ? <>See the <Link href="/tools/exam-calendar" className="font-semibold underline">exam calendar</Link> for all dates. Courses and books you bought are always open, whatever you choose here.</> : <>Tüm tarihler için <Link href="/tools/exam-calendar" className="font-semibold underline">sınav takvimine</Link> göz at. Satın aldığın kurslar ve kitaplar seçimden bağımsız olarak her zaman açıktır.</>}
+        {locale === "en" ? <>See the <Link href="/tools/exam-calendar" className="font-semibold underline">exam calendar</Link> for all dates. Courses and books you bought are always open, whatever you choose here. Your earlier goals are in <Link href="/dashboard/hedeflerim" className="font-semibold underline">Goal History</Link>.</> : <>Tüm tarihler için <Link href="/tools/exam-calendar" className="font-semibold underline">sınav takvimine</Link> göz at. Satın aldığın kurslar ve kitaplar seçimden bağımsız olarak her zaman açıktır. Önceki hedeflerin <Link href="/dashboard/hedeflerim" className="font-semibold underline">Hedef Geçmişim</Link> sayfasında.</>}
       </p>
     </div>
   );

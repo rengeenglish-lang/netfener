@@ -3643,3 +3643,34 @@ model SuggestionImage {
   @@index([suggestionId])
   @@map("suggestion_images")
 }
+
+/**
+ * A free level test taken on the public /seviye-testi pages, with or without an account. The
+ * result is saved when the test is graded; `email` is filled in only when the visitor asks for the
+ * result by email, and `marketingConsent` records whether they also agreed to news from Netfener.
+ */
+model PublicLevelResult {
+  id               String    @id @default(cuid())
+  /** "genel-ingilizce" or an exam slug (ielts, yds, ...). */
+  testKey          String
+  testName         String
+  correct          Int
+  total            Int
+  cefr             String?
+  /** Per-topic counts: [{ name, correct, total }]. */
+  breakdown        Json
+  locale           String    @default("tr")
+  /** Signed in when the test was taken; null for visitors. */
+  userId           String?
+  /** SHA-256 of the visitor's IP with AUTH_SECRET, only for rate limits. */
+  ipHash           String?
+  email            String?
+  marketingConsent Boolean   @default(false)
+  emailedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([email])
+  @@index([ipHash, createdAt])
+  @@map("public_level_results")
+}

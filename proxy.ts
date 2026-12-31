@@ -7,10 +7,12 @@ import { db } from "@/server/db";
 const { auth } = NextAuth(authConfig);
 
 /**
- * Pages anyone may open although they sit under a members-only path: the Sınavlar cards and the
- * College Board AP Exams cards (Ekle / Add asks guests to sign up).
+ * Pages anyone may open although they sit under a members-only path: the Sınavlar cards, each
+ * exam's overview page and the College Board AP Exams cards (Ekle / Add asks guests to sign up).
  */
 const PUBLIC_PAGES = ["/exams", "/ap"];
+/** Each exam's overview page (/exams/ielts …): visitors look first, then sign up for the lessons. */
+const isPublicPage = (path: string) => PUBLIC_PAGES.includes(path) || /^\/exams\/[a-z0-9-]+\/?$/.test(path);
 
 /** Set on every matched request; read with `requestPath()`. */
 const PATH_HEADER = "x-nf-path";
@@ -37,7 +39,7 @@ export default auth(async (req) => {
     const user = await db.user.findUnique({ where: { id: userId }, select: { role: true } });
     if (user?.role === "AP_ADMIN") return NextResponse.redirect(new URL("/admin/ap", req.url));
   }
-  if (req.auth || PUBLIC_PAGES.includes(path)) {
+  if (req.auth || isPublicPage(path)) {
     // Lets layouts see the page being opened (the admin layout keeps Level 3 admins inside AP).
     const headers = new Headers(req.headers);
     headers.set(PATH_HEADER, path);
