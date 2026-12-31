@@ -4,12 +4,13 @@ import { getSiteUrl } from "@/server/env";
 import { allHeadwords } from "@/lib/dictionary";
 import { termSlug } from "@/lib/dictionary/text";
 import { LEVELS } from "@/content/cambridge-tests/registry";
+import { hasLiveDiagnostic } from "@/lib/diagnostics/exam-family";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl();
 
   const [examTypes, products, blogPosts] = await Promise.all([
-    db.examType.findMany({ where: { active: true, code: { not: "ESOL" } }, select: { slug: true } }),
+    db.examType.findMany({ where: { active: true, code: { not: "ESOL" } }, select: { slug: true, code: true } }),
     db.product.findMany({ where: { isPublished: true, category: { not: "PLAN" } }, select: { slug: true, category: true, updatedAt: true } }),
     db.blogPost.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, publishedAt: true, updatedAt: true } }),
   ]);
@@ -39,6 +40,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/sozluk` },
     { url: `${base}/ingilizce-pratik` },
     { url: `${base}/thesaurus` },
+    // Free level tests, open without an account.
+    { url: `${base}/seviye-testi` },
+    { url: `${base}/seviye-testi/genel-ingilizce` },
+    ...examTypes.filter((e) => hasLiveDiagnostic(e.code)).map((e) => ({ url: `${base}/seviye-testi/${e.slug}` })),
   ];
 
   // Every English headword has its own "… ne demek?" page.

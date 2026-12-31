@@ -88,7 +88,7 @@ export const STAFF_EN: Record<string, string> = {
   "/admin/oneriler": "Suggestion box", "GELEN KUTUSU": "INBOX", "DEĞERLENDİRME": "MARKING",
   GENEL: "GENERAL", "ÖĞRENCİLER": "STUDENTS", "KOÇLUK VE CANLI DERS": "COACHING AND LIVE LESSONS", "İÇERİK": "CONTENT", "SATIŞ": "SALES", PAZARLAMA: "MARKETING", AYARLAR: "SETTINGS",
   "/admin": "Overview", "/admin/analitik": "Analytics", [NOTIFICATIONS_HREF]: "Notifications", "/admin/students": "Students", "/admin/ogretmen-planlari": "Student plans", "/admin/ogretmen-basvurulari": "Teacher applications",
-  "/admin/mesajlar": "Student messages", "/admin/leads": "Contact form requests", "/admin/yorumlar": "Site reviews (to approve)", "/admin/submissions": "Mock writing/speaking marking", "/admin/ielts-speaking": "IELTS Speaking marking",
+  "/admin/mesajlar": "Student messages", "/admin/seviye-testi": "Free level tests (emails)", "/admin/leads": "Contact form requests", "/admin/yorumlar": "Site reviews (to approve)", "/admin/submissions": "Mock writing/speaking marking", "/admin/ielts-speaking": "IELTS Speaking marking",
   "/admin/kocluk/oneriler": "Coaching feedback", "/admin/group-availability": "Group availability", "/admin/konu-anlatim": "Topic lessons", "/admin/diagnostik/konular": "Placement: topics",
   "/admin/diagnostik/sorular": "Placement: questions", "/admin/diagnostik/degerlendirmeler": "Placement results", "/admin/kaynaklar": "Resources", "/admin/curricula": "250-hour programmes",
   "/admin/orders": "Orders", "/admin/commerce": "Membership sales", "/admin/products": "Products", "/admin/coupons": "Coupons", "/admin/faturalar": "Invoices",
@@ -178,6 +178,7 @@ export const STAFF_GROUPS: { label: string; items: { href: string; label: string
   {
     label: "PAZARLAMA",
     items: [
+      { href: "/admin/seviye-testi", label: "Ücretsiz seviye testleri (e-postalar)", icon: Inbox, adminOnly: true },
       { href: "/admin/blog", label: "Blog", icon: Newspaper, adminOnly: true },
       { href: "/admin/seo", label: "SEO Autopilot", icon: Search, ownerOnly: true },
       { href: "/admin/testimonials", label: "Referanslar (katılımcı görüşleri)", icon: Quote, adminOnly: true },

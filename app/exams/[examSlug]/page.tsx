@@ -10,6 +10,7 @@ import { t } from "@/lib/i18n";
 import { skillText } from "@/lib/exam-subsite";
 import { STAT_EN } from "@/lib/exam-landing";
 import { getLocale } from "@/lib/i18n-server";
+import { hasLiveDiagnostic } from "@/lib/diagnostics/exam-family";
 
 type Props = { params: Promise<{ examSlug: string }> };
 
@@ -38,6 +39,8 @@ export default async function ExamHomePage({ params }: Props) {
   const name = isYokdil(exam.code) ? exam.name.replace(/^YÖKDİL\s*/i, "YÖKDİL · ") : exam.name;
   const speaking = SPEAKING[exam.code];
   const first = user?.name?.split(" ")[0];
+  // Visitors can try the exam's questions in the free level test, without an account.
+  const freeLevelTest = hasLiveDiagnostic(exam.code) ? `/seviye-testi/${exam.slug}` : "/seviye-testi";
 
   return (
     <>
@@ -50,7 +53,7 @@ export default async function ExamHomePage({ params }: Props) {
         {!user ? (
           <div className="flex flex-wrap gap-2">
             <Link href={`/register?next=${encodeURIComponent(subsiteHref(exam.slug))}`} className="primary-button">{L("Ücretsiz başla", "Start free")}</Link>
-            <Link href={subsiteHref(exam.slug, "konular")} className="secondary-button">{L("Konulara göz at", "Browse the lessons")}</Link>
+            <Link href={freeLevelTest} className="secondary-button">{L("Ücretsiz seviye testi çöz", "Take the free level test")}</Link>
           </div>
         ) : null}
       </header>
@@ -86,7 +89,7 @@ export default async function ExamHomePage({ params }: Props) {
 
       <SectionLabel>{L("Hazırlığını tamamla", "Complete your preparation")}</SectionLabel>
       <ul className="grid gap-3 sm:grid-cols-3">
-        <li><SubsiteCard href={member("/seviye-tespit")} className="h-full"><Compass aria-hidden="true" className="text-[color:var(--accent-strong)]" /><p className="mt-3 font-bold">{L("Seviye tespiti", "Level test")}</p><p className="text-sm text-[color:var(--muted)]">{L("Eksiklerini gör, nereden başlayacağını öğren.", "See your gaps and find out where to start.")}</p></SubsiteCard></li>
+        <li><SubsiteCard href={user ? "/seviye-tespit" : freeLevelTest} className="h-full"><Compass aria-hidden="true" className="text-[color:var(--accent-strong)]" /><p className="mt-3 font-bold">{L("Seviye tespiti", "Level test")}</p><p className="text-sm text-[color:var(--muted)]">{L("Eksiklerini gör, nereden başlayacağını öğren.", "See your gaps and find out where to start.")}</p></SubsiteCard></li>
         <li><SubsiteCard href={subsiteHref(exam.slug, "canli-dersler")} className="h-full"><Users aria-hidden="true" className="text-[color:var(--accent-strong)]" /><p className="mt-3 font-bold">{L("Canlı grup dersleri", "Live group lessons")}</p><p className="text-sm text-[color:var(--muted)]">{L(`${name} için küçük gruplarda programlı ders.`, `Scheduled lessons in small groups for ${name}.`)}</p></SubsiteCard></li>
         <li><SubsiteCard href={subsiteHref(exam.slug, "kaynaklar")} className="h-full"><Library aria-hidden="true" className="text-[color:var(--accent-strong)]" /><p className="mt-3 font-bold">{L("Kaynaklar", "Resources")}</p><p className="text-sm text-[color:var(--muted)]">{L(`${name} kitapları ve çalışma paketleri.`, `${name} books and study packs.`)}</p></SubsiteCard></li>
       </ul>
