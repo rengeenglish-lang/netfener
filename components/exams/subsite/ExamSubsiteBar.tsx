@@ -40,7 +40,7 @@ export function ExamSubsiteBar({ exam, exams, tracks, hideSections = false, shar
           <ul className="absolute left-0 top-full z-40 mt-2 w-56 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-1.5 shadow-[0_18px_40px_rgb(var(--shadow-rgb)/.16)]">
             {exams.map((e) => (
               <li key={e.slug}>
-                <Link href={subsiteHref(e.slug)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-[color:var(--canvas)]">
+                <Link href={subsiteHref(e.slug, current ?? "home")} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-[color:var(--canvas)]">
                   <span className="size-2 rounded-full" style={{ background: e.color }} aria-hidden="true" />
                   {e.name}
                 </Link>

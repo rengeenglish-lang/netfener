@@ -133,20 +133,15 @@ export default async function TopicsIndexPage({ searchParams }: Props) {
   );
 
   return (
-    <ExamFrame slug={examSlug} contentClassName="">
-    <main className="inner-page mx-auto w-full max-w-[1680px] px-4 py-14 sm:px-6 lg:px-8">
-      <PageHero>
-        <p className="eyebrow">
-          {L("Konu Anlatım", "Lessons")}
-        </p>
-        <h1 className="page-title">
-          {L("Sınavına konu konu, sıfırdan hazırlan", "Prepare for your exam topic by topic, from scratch")}
-        </h1>
-        <p className="page-copy !text-lg !font-semibold">
-          {L("Her konunun sınavda kaç soru olarak karşına çıktığını gör, dersleri sırayla tamamla.", "See how many exam questions each topic brings and complete the lessons in order.")}
-        </p>
-      </PageHero>
-      <div className="mt-5 flex justify-end">
+    <ExamFrame slug={examSlug} contentClassName="" topbar>
+    <main className="inner-page mx-auto w-full max-w-[1680px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
+      {/* The exam menu sits in the top bar above; this header stays one line so the lesson starts high. */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="eyebrow">{L("Konu Anlatım", "Lessons")}</p>
+          <h1 className="text-2xl font-extrabold tracking-[-.02em] sm:text-3xl">{L(`${activeExam?.name ?? ""} konu anlatımı`, `${activeExam?.name ?? ""} lessons`)}</h1>
+          <p className="mt-1 text-sm text-[color:var(--muted)]">{L("Her konunun sınavda kaç soru getirdiğini gör, dersleri sırayla tamamla.", "See how many exam questions each topic brings and complete the lessons in order.")}</p>
+        </div>
         <ExamPickerDropdown
           current={{ slug: examSlug, name: activeExam?.name ?? examSlug }}
           exams={exams.filter((item) => canOpenExam(allowed, item.slug)).map((item) => ({ slug: item.slug, name: item.name }))}
@@ -166,7 +161,7 @@ export default async function TopicsIndexPage({ searchParams }: Props) {
         </div>
       ) : (
         <>
-          <details className="relative mt-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_35px_rgb(var(--shadow-rgb)/.07)] sm:p-6">
+          <details className="relative mt-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_35px_rgb(var(--shadow-rgb)/.07)] sm:p-6">
             <summary className="cursor-pointer list-none">
               <span className="text-lg font-extrabold tracking-[-.01em] text-slate-900">
                 {L(`${activeExam?.name} Soru Dağılımı`, `${activeExam?.name} Question Distribution`)}
@@ -224,7 +219,7 @@ export default async function TopicsIndexPage({ searchParams }: Props) {
             </table>
           </details>
 
-          <div className="mt-8">
+          <div className="mt-5">
             <KonuAnlatimDashboard
               key={`${activeExam?.id ?? examSlug}-${topicSlug ?? ""}`}
               examName={activeExam?.name ?? ""}

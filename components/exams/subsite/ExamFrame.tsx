@@ -65,10 +65,27 @@ async function sidebarExtras(slug: string, signedIn: boolean): Promise<{ extras:
  * Exam subsite frame: a sticky left sidebar on desktop and the slim top bar on phones, with the
  * page in the remaining column. Renders the page alone when the exam is unknown.
  */
-export async function ExamFrame({ slug, children, contentClassName = "mx-auto w-full max-w-[1100px] px-4 pb-20 pt-8 lg:px-8" }: { slug: string; children: React.ReactNode; contentClassName?: string }) {
+export async function ExamFrame({ slug, children, contentClassName = "mx-auto w-full max-w-[1100px] px-4 pb-20 pt-8 lg:px-8", topbar = false }: {
+  slug: string;
+  children: React.ReactNode;
+  contentClassName?: string;
+  /** Pages with their own left column (the lesson reader's topic list) get the exam menu as a top bar instead of a sidebar. */
+  topbar?: boolean;
+}) {
   const [nav, viewer] = await Promise.all([loadSubsiteNav({ slug }), getAuthContext()]);
   if (!nav) return <>{children}</>;
   const { extras, facts } = nav.hub ? { extras: [], facts: [] } : await sidebarExtras(slug, Boolean(viewer));
+  if (topbar) {
+    return (
+      <div className="exam-subsite exam-subsite--topbar min-h-[70vh] bg-[color:var(--canvas)]">
+        <ExamSubsiteBar exam={nav.exam} exams={EXAMS} tracks={nav.tracks} hideSections={nav.hub} extras={extras} />
+        <div className={contentClassName}>
+          {viewer ? <div className="mx-auto mb-2 flex max-w-[1680px] justify-end px-4 pt-3 sm:px-6 lg:px-8"><UpgradeButton user={viewer} /></div> : null}
+          {children}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="exam-subsite min-h-[70vh] bg-[color:var(--canvas)] lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
       <aside className="exam-subsite-sidebar sticky top-[76px] hidden h-[calc(100vh-76px)] overflow-y-auto border-r border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-6 lg:block">
