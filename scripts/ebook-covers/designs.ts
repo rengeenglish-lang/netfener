@@ -192,7 +192,7 @@ export const COVERS: CoverDesign[] = [
   { slug: "cumlenin-icini-gor", title: ["CÜMLENİN", "İÇİNİ GÖR"], exam: "YDS & YÖKDİL", subtitle: "YDS ve YÖKDİL Grameri · Örüntü Tanıma ve Sınav Stratejisi", tagline: "SENTENCE X-RAY · PATTERNS · EXAM STRATEGY", accent: "#f2c14e", facts: ["17 modül", "9 adım", "144 sayfa"], art: sentenceArt },
   {
     slug: "kelimenin-izini-sur", title: ["KELİMENİN", "İZİNİ SÜR"], exam: "YDS & YÖKDİL", subtitle: "Cilt 1 · Temel Akademik Kelimeler", tagline: "WORD FAMILIES · CONTEXT · EXAM DECISIONS", accent: "#67d392", facts: ["125 kelime ailesi", "25 ünite", "282 sayfa"], art: familyArt,
-    back: { blurb: "Kelimeyi ezberlemek yetmez; sınavda cümlenin istediği biçimi seçebilmen gerekir. Bu kitap YDS ve YÖKDİL'in en sık çıkan 125 akademik kelime ailesini, her biri iki sayfalık bir rota ile öğretir.", stats: [["125", "kelime ailesi"], ["25", "tematik ünite"], ["250", "çalışma sayfası"]], list: "Aile tabloları · Anlam ayrımı · Türkçe tuzakları · Özgün sınav soruları · Cloze testleri · Grammar Lab · Cevap anahtarı ve neden açıklamaları" },
+    back: { blurb: "Kelimeyi ezberlemek yetmez; sınavda cümlenin istediği biçimi seçebilmen gerekir. Bu kitap YDS ve YÖKDİL'in en sık çıkan 125 akademik kelime ailesini, her biri iki adımlık bir rota ile öğretir.", stats: [["125", "kelime ailesi"], ["25", "tematik ünite"], ["250", "çalışma bölümü"]], list: "Aile tabloları · Anlam ayrımı · Türkçe tuzakları · Özgün sınav soruları · Cloze testleri · Grammar Lab · Cevap anahtarı ve neden açıklamaları" },
   },
   {
     slug: "phrasal-verbs", title: ["THE ULTIMATE", "PHRASAL VERBS", "GUIDE"], exam: "YDS & YÖKDİL", subtitle: "Sınavda en sık karşılaşılan phrasal verb'ler", tagline: "MEANING · SYNONYM · CONTEXT · EXAM DECISIONS", accent: "#34c46e", facts: ["480 phrasal verb", "30 ünite", "120 özgün soru"], art: phrasalArt,
@@ -326,46 +326,47 @@ export const BOOK_TYPE_CSS = `
 .nf-cover, .nf-back { font-family: "Liberation Sans", Arial, sans-serif; font-weight: 400; letter-spacing: normal; }
 
 
-:root { --ink:#0f172a; --muted:#334155; --on-dark:#ffffff; --on-dark-key:#fde047; }
-html, body { font-family: "Inter", "Liberation Sans", Arial, sans-serif; font-size: 12.6pt; font-weight: 500; line-height: 1.5; letter-spacing: -.004em; color: var(--ink); }
-b, strong { font-weight: 800; }
+:root { --ink:#0f172a; --muted:#334155; --on-dark:#ffffff; --on-dark-key:#fde047; --cream:#ffffff; }
+.toc-front { background: #ffffff; }
+html, body { font-family: "Inter", "Liberation Sans", Arial, sans-serif; font-size: 12.6pt; font-weight: 400; line-height: 1.5; letter-spacing: -.004em; color: var(--ink); }
+b, strong { font-weight: 700; }
 /* coloured band: white text, the small brand word in bright yellow (never green on purple) */
 .band { padding: 7mm 13mm 5mm; }
 .band .gold, .band-eyebrow { color: var(--on-dark-key) !important; }
-.band-title { color: var(--on-dark); font-weight: 800; font-size: 18pt; letter-spacing: -.01em; white-space: nowrap; }
-.band-right { color: #ffffff; opacity: .92; font-weight: 800; }
-.kicker, .badge, .pfoot, .final { font-weight: 800; }
+.band-title { color: var(--on-dark); font-weight: 700; font-size: 18pt; letter-spacing: -.01em; white-space: nowrap; }
+.band-right { color: #ffffff; opacity: .92; font-weight: 700; }
+.kicker, .badge, .pfoot, .final { font-weight: 700; }
 .kicker { font-size: 9pt; }
 .badge { font-size: 7.6pt; }
-.unit-title { font-weight: 800; font-size: 22pt; letter-spacing: -.015em; }
+.unit-title { font-weight: 700; font-size: 22pt; letter-spacing: -.015em; }
 .page-unit .card p { font-size: 11.4pt; line-height: 1.5; }
 .vrow { font-size: 11pt; padding: 1.3mm 3mm; }
-.vname { font-weight: 800; font-size: 12pt; color: var(--navy); }
+.vname { font-weight: 700; font-size: 12pt; color: var(--navy); }
 .vpage { font-size: 9pt; }
-.entry-head h3 { font-weight: 800; font-size: 19pt; letter-spacing: -.01em; }
-.syn { font-weight: 800; font-size: 12.6pt; }
-.entry-tr { font-weight: 700; font-size: 12.6pt; color: var(--ink); }
+.entry-head h3 { font-weight: 700; font-size: 19pt; letter-spacing: -.01em; }
+.syn { font-weight: 700; font-size: 12.6pt; }
+.entry-tr { font-weight: 600; font-size: 12.6pt; color: var(--ink); }
 .entry-ex { font-size: 12.6pt; color: var(--ink); }
-.entry-ex .trx { font-size: 11.2pt; font-weight: 500; color: #1e293b; }
+.entry-ex .trx { font-size: 11.2pt; font-weight: 400; color: #1e293b; }
 /* summary boxes (Lock it in, answer keys): a pale tint of the book colour, so the text stands out, not the box */
-.lock, .dark, .dark-teal { background: color-mix(in srgb, var(--navy) 9%, #ffffff) !important; border: 1.2px solid color-mix(in srgb, var(--navy) 28%, #ffffff); color: var(--ink) !important; font-weight: 600; }
+.lock, .dark, .dark-teal { background: color-mix(in srgb, var(--navy) 9%, #ffffff) !important; border: 1.2px solid color-mix(in srgb, var(--navy) 28%, #ffffff); color: var(--ink) !important; font-weight: 500; }
 .lock { font-size: 11pt; }
 .lock *, .dark *, .dark-teal * { color: var(--ink) !important; }
 .lock .kicker, .dark .kicker, .dark-teal .kicker, .lock .gold, .dark .gold, .dark-teal b { color: var(--navy) !important; }
-.lock-key { font-size: 10.8pt; font-weight: 800; border-left-color: color-mix(in srgb, var(--navy) 30%, #ffffff) !important; }
+.lock-key { font-size: 10.8pt; font-weight: 700; border-left-color: color-mix(in srgb, var(--navy) 30%, #ffffff) !important; }
 .lock-key, .lock-key * { color: var(--navy) !important; }
 .page-unit .dark { font-size: 10.8pt; }
 .reading { font-size: 12.2pt; line-height: 1.55; }
 .q { padding: 3.4mm 5mm; margin-bottom: 3mm; }
-.q-stem { font-weight: 700; font-size: 12.4pt; }
-.q-opts { font-size: 11.6pt; font-weight: 600; }
-.q-why { font-size: 10.4pt; font-weight: 500; color: var(--ink); }
+.q-stem { font-weight: 600; font-size: 12.4pt; }
+.q-opts { font-size: 11.6pt; font-weight: 500; }
+.q-why { font-size: 10.4pt; font-weight: 400; color: var(--ink); }
 .q-why .kicker { color: var(--ink) !important; }
 .ans .kicker { color: #065f46 !important; }
 .trap .kicker { color: #9f1239 !important; }
 .pool, .match > div { font-size: 11.2pt; }
 .muted { font-size: 10.6pt; color: var(--muted); }
-.toc-row b { font-weight: 800; font-size: 12pt; }
+.toc-row b { font-weight: 700; font-size: 12pt; }
 .toc-row p, .toc-no { font-size: 9.4pt; }
 .index { font-size: 9.6pt; }
 `;
@@ -375,30 +376,30 @@ export const PREPOSITIONS_TYPE_CSS = `
 .nf-cover, .nf-back { font-family: "Liberation Sans", Arial, sans-serif; font-weight: 400; letter-spacing: normal; }
 
 :root { --ink:#0f172a; --muted:#334155; --key:#fde047; }
-body { font-family: "Inter", "Liberation Sans", Arial, sans-serif; font-weight: 500; color: var(--ink); }
-b, strong { font-weight: 800; }
-.ph { height: 14mm; font-size: 8.6pt; font-weight: 800; color: #fff; }
+body { font-family: "Inter", "Liberation Sans", Arial, sans-serif; font-weight: 400; color: var(--ink); }
+b, strong { font-weight: 700; }
+.ph { height: 14mm; font-size: 8.6pt; font-weight: 700; color: #fff; }
 .ph b { color: var(--key); }
-.pf { font-size: 8.6pt; color: var(--muted); font-weight: 600; }
+.pf { font-size: 8.6pt; color: var(--muted); font-weight: 500; }
 .cols { top: 21mm; }
-.kicker { font-size: 8.8pt; font-weight: 800; color: color-mix(in srgb, var(--pink) 72%, #000); }
+.kicker { font-size: 8.8pt; font-weight: 700; color: color-mix(in srgb, var(--pink) 72%, #000); }
 .kicker.light { color: var(--key); }
-.page-h, .opener h2, .titlepage h1, .dv h1 { font-family: "Inter", "Liberation Sans", sans-serif; font-weight: 800; letter-spacing: -.015em; }
+.page-h, .opener h2, .titlepage h1, .dv h1 { font-family: "Inter", "Liberation Sans", sans-serif; font-weight: 700; letter-spacing: -.015em; }
 .page-h { font-size: 24pt; }
 .lead, .tip, .tp-sub { font-size: 12pt; line-height: 1.55; color: var(--ink); }
-.en-h { font-size: 13pt; font-weight: 800; }
-.en-tr { font-size: 11.4pt; font-weight: 800; color: color-mix(in srgb, var(--pink) 72%, #000); }
-.en-note { font-size: 10.6pt; color: var(--muted); font-weight: 500; }
-.en-ex { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 12pt; font-weight: 500; line-height: 1.45; }
+.en-h { font-size: 13pt; font-weight: 700; }
+.en-tr { font-size: 11.4pt; font-weight: 700; color: color-mix(in srgb, var(--pink) 72%, #000); }
+.en-note { font-size: 10.6pt; color: var(--muted); font-weight: 400; }
+.en-ex { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 12pt; font-weight: 400; line-height: 1.45; }
 .en-trx { font-size: 10.8pt; color: #1e293b; }
-.sec-h { font-size: 9.8pt; font-weight: 800; }
-.practice { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 12pt; font-weight: 500; }
-.q-stem { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 12pt; font-weight: 700; }
-.q-opts { font-size: 11.2pt; font-weight: 600; }
+.sec-h { font-size: 9.8pt; font-weight: 700; }
+.practice { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 12pt; font-weight: 400; }
+.q-stem { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 12pt; font-weight: 600; }
+.q-opts { font-size: 11.2pt; font-weight: 500; }
 .q-why { font-size: 10.4pt; color: var(--ink); }
 .keybox { font-size: 10.2pt; color: var(--muted); }
-.fq { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 11.6pt; font-weight: 500; }
-.fq-opts { font-size: 11pt; font-weight: 600; }
+.fq { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 11.6pt; font-weight: 400; }
+.fq-opts { font-size: 11pt; font-weight: 500; }
 .fkey span { font-size: 10.4pt; }
 .fkey i { font-size: 8pt; color: var(--muted); }
 .fsol, .keys p { font-size: 10.4pt; }
@@ -412,10 +413,10 @@ b, strong { font-weight: 800; }
 .dv-k, .dv li span { color: var(--key); }
 .dv-s { color: #fff; }
 .dv li { font-size: 12.4pt; }
-.op-q { font-size: 12.4pt; color: color-mix(in srgb, var(--pink) 72%, #000); font-weight: 600; }
-.chips span { font-size: 10pt; font-weight: 800; }
+.op-q { font-size: 12.4pt; color: color-mix(in srgb, var(--pink) 72%, #000); font-weight: 500; }
+.chips span { font-size: 10pt; font-weight: 700; }
 /* summary box: a pale tint, dark text */
-.contrasts { background: color-mix(in srgb, var(--green) 9%, #fff); border: 1.2px solid color-mix(in srgb, var(--green) 28%, #fff); color: var(--ink); font-size: 11pt; font-weight: 600; }
+.contrasts { background: color-mix(in srgb, var(--green) 9%, #fff); border: 1.2px solid color-mix(in srgb, var(--green) 28%, #fff); color: var(--ink); font-size: 11pt; font-weight: 500; }
 .contrasts b { color: var(--green); }
 .legal { font-size: 8.6pt; color: var(--muted); }
 `;
@@ -425,26 +426,26 @@ export const DENEME_TYPE_CSS = `
 .nf-cover, .nf-back { font-family: "Liberation Sans", Arial, sans-serif; font-weight: 400; letter-spacing: normal; }
 
 :root { --ink:#0f172a; --muted:#334155; }
-body { font-family: "Inter", "Liberation Sans", Arial, sans-serif; font-weight: 500; color: var(--ink); }
-b, strong { font-weight: 800; }
-.ph { font-size: 8.6pt; font-weight: 800; }
-.pf { font-size: 8.6pt; color: var(--muted); font-weight: 600; }
-.sec-t { font-size: 10.2pt; font-weight: 800; }
-.sec-t span { color: var(--muted); font-weight: 500; }
+body { font-family: "Inter", "Liberation Sans", Arial, sans-serif; font-weight: 400; color: var(--ink); }
+b, strong { font-weight: 700; }
+.ph { font-size: 8.6pt; font-weight: 700; }
+.pf { font-size: 8.6pt; color: var(--muted); font-weight: 500; }
+.sec-t { font-size: 10.2pt; font-weight: 700; }
+.sec-t span { color: var(--muted); font-weight: 400; }
 .sec-i { font-size: 9.4pt; }
-.q, .passage { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 11.2pt; font-weight: 500; line-height: 1.42; }
-.qn { font-size: 10.2pt; font-weight: 800; }
+.q, .passage { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 11.2pt; font-weight: 400; line-height: 1.42; }
+.qn { font-size: 10.2pt; font-weight: 700; }
 .stem { text-align: left; }
-.opts b { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 10.2pt; font-weight: 800; }
+.opts b { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 10.2pt; font-weight: 700; }
 .passage { text-align: left; }
-.p-note { font-size: 9.4pt; font-weight: 800; }
-.end { font-size: 9.8pt; font-weight: 800; }
-.sol-head { font-size: 10.2pt; font-weight: 800; }
+.p-note { font-size: 9.4pt; font-weight: 700; }
+.end { font-size: 9.8pt; font-weight: 700; }
+.sol-head { font-size: 10.2pt; font-weight: 700; }
 .sol { font-size: 10pt; line-height: 1.45; }
 .sol-a { width: 5.6mm; height: 5.6mm; font-size: 8.6pt; }
 .sol p { color: var(--ink); }
-.op h1, .page-h, .as-top h2 { font-family: "Inter", "Liberation Sans", sans-serif; font-weight: 800; letter-spacing: -.015em; }
-.op-k, .op-t th, .mini-h { color: var(--muted); font-weight: 800; }
+.op h1, .page-h, .as-top h2 { font-family: "Inter", "Liberation Sans", sans-serif; font-weight: 700; letter-spacing: -.015em; }
+.op-k, .op-t th, .mini-h { color: var(--muted); font-weight: 700; }
 .op-s, .lead, .op-box, .tips { font-size: 11.6pt; color: var(--ink); line-height: 1.55; }
 .op-t { font-size: 10.6pt; }
 .op-times { font-size: 10.4pt; }
