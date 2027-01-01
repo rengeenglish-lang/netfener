@@ -28,8 +28,8 @@ export async function LockedPracticeTest({ gate, exam, testTitle, returnTo, libr
         <h1 className="mt-1 text-2xl font-black" lang="en">{testTitle}</h1>
         <p className="page-copy mt-3">
           {gate === "sign-in"
-            ? L(`Practice Test 1 herkese ücretsiz. Diğer ${exam} denemeleri Deneme Sınavı planlarına dahildir; önce giriş yap.`, `Practice Test 1 is free for everyone. The other ${exam} mocks are included in the Mock Exam plans; sign in first.`)
-            : L(`Practice Test 1 herkese ücretsiz. Diğer ${exam} denemeleri Deneme Sınavı planlarına dahildir.`, `Practice Test 1 is free for everyone. The other ${exam} mocks are included in the Mock Exam plans.`)}
+            ? L(`Practice Test 1 ve 2 herkese ücretsiz. Diğer ${exam} denemeleri Deneme Sınavı planlarına dahildir; önce giriş yap.`, `Practice Tests 1 and 2 are free for everyone. The other ${exam} mocks are included in the Mock Exam plans; sign in first.`)
+            : L(`Practice Test 1 ve 2 herkese ücretsiz. Diğer ${exam} denemeleri Deneme Sınavı planlarına dahildir.`, `Practice Tests 1 and 2 are free for everyone. The other ${exam} mocks are included in the Mock Exam plans.`)}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {gate === "sign-in" ? (

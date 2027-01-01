@@ -2,9 +2,10 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Check, ChevronRight, ClipboardCheck, Home, HelpCircle, LineChart, MonitorPlay, Plus, Sparkles, X } from "lucide-react";
+import { Bell, Check, ChevronRight, ClipboardCheck, Gamepad2, Home, HelpCircle, Languages, Layers, LineChart, Mic, MonitorPlay, Plus, Sparkles, X } from "lucide-react";
+import { DEFAULT_TOOLS, findTool, type AddableTool, type ToolKey } from "@/lib/addable-tools";
 import { AP_CATALOG, AP_HOME } from "@/lib/ap";
-import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, studentHelp, studentHome, studentPractice, studentSections, studentWordEngine, type StudentSection } from "@/lib/student-nav";
+import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, studentHelp, studentHome, studentSections, type StudentSection } from "@/lib/student-nav";
 import type { ExamFamily } from "@/lib/generated/prisma/enums";
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -19,7 +20,11 @@ export type StudentSidebarInfo = {
   apOnly?: boolean;
   /** Has added AP exams: the AP items are listed in the menu. */
   hasAp?: boolean;
+  /** The free tools shown in the menu (the ones they added, or the default pair). */
+  tools?: ToolKey[];
 };
+
+const TOOL_ICONS: Record<AddableTool["icon"], typeof Home> = { practice: Mic, cards: Layers, games: Gamepad2, dictionary: Languages };
 
 const GUIDE_KEY = "netfener-first-visit-guide-dismissed";
 
@@ -92,8 +97,6 @@ export function StudentSidebar({
   const sections = studentSections(examFamily, locale);
   const STUDENT_HOME = studentHome(locale);
   const STUDENT_HELP = studentHelp(locale);
-  const STUDENT_PRACTICE = studentPractice(locale);
-  const STUDENT_WORD_ENGINE = studentWordEngine(locale);
   const main = MAIN_SECTION_IDS.map((id) => sections.find((s) => s.id === id)!);
   const secondary = sections.filter((s) => !MAIN_SECTION_IDS.includes(s.id));
   const inSection = (s: StudentSection) =>
@@ -132,25 +135,25 @@ export function StudentSidebar({
             </Link>
           );
         })}
-        <Link href={STUDENT_PRACTICE.href} onClick={onNavigate} className="glass-item">
-          <STUDENT_PRACTICE.icon size={20} aria-hidden="true" />
-          <span>
-            <span className="block text-sm font-bold">{STUDENT_PRACTICE.label}</span>
-            <span className="glass-desc">{STUDENT_PRACTICE.desc}</span>
-          </span>
-        </Link>
-        {(() => {
-          const on = pathname === STUDENT_WORD_ENGINE.href || pathname.startsWith(STUDENT_WORD_ENGINE.href + "/");
+        {(info.tools ?? DEFAULT_TOOLS).map((key) => {
+          const tool = findTool(key);
+          if (!tool) return null;
+          const Icon = TOOL_ICONS[tool.icon];
+          const on = pathname === tool.href || pathname.startsWith(tool.href + "/");
           return (
-            <Link href={STUDENT_WORD_ENGINE.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={"glass-item " + (on ? "glass-item-active" : "")}>
-              <STUDENT_WORD_ENGINE.icon size={20} aria-hidden="true" />
+            <Link key={key} href={tool.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={"glass-item " + (on ? "glass-item-active" : "")}>
+              <Icon size={20} aria-hidden="true" />
               <span>
-                <span className="block text-sm font-bold">{STUDENT_WORD_ENGINE.label}</span>
-                <span className="glass-desc">{STUDENT_WORD_ENGINE.desc}</span>
+                <span className="block text-sm font-bold">{L(tool.name, tool.nameEn)}</span>
+                <span className="glass-desc">{L("Ücretsiz", "Free")}</span>
               </span>
             </Link>
           );
-        })()}
+        })}
+        <Link href="/exams#araclar" onClick={onNavigate} className="glass-item glass-item-small">
+          <Plus size={18} aria-hidden="true" />
+          <span className="text-[13px] font-semibold">{L("Araç veya sınav ekle", "Add a tool or exam")}</span>
+        </Link>
       </nav>
       <ApMenu pathname={pathname} hasAp={Boolean(info.hasAp)} onNavigate={onNavigate} />
       <div className="my-3 border-t border-white/15" />

@@ -9,6 +9,8 @@ import { t } from "@/lib/i18n";
 import { skillText } from "@/lib/exam-subsite";
 import { getLocale } from "@/lib/i18n-server";
 import { hasLiveDiagnostic } from "@/lib/diagnostics/exam-family";
+import { getPlanAccess } from "@/server/services/plans.service";
+import { PreviewButton } from "@/components/access/PreviewButton";
 
 type Props = { params: Promise<{ examSlug: string }> };
 
@@ -28,6 +30,7 @@ export default async function ExamHomePage({ params }: Props) {
   const exam = await getSubsiteExam((await params).examSlug);
   if (!exam) notFound();
   const user = await getAuthContext();
+  const hasPlan = (await getPlanAccess(user)).can("KONU_ANLATIMI");
   const topics = await getExamTopicsWithProgress(exam.id, user?.id);
   const skills = skillProgress(topics);
   const byQuestionType = !topics.some((t) => t.category);
@@ -44,10 +47,11 @@ export default async function ExamHomePage({ params }: Props) {
           <h1 className="mt-1 text-3xl font-extrabold tracking-[-.025em] sm:text-4xl">{first ? L(`Merhaba, ${first} 👋`, `Hello, ${first} 👋`) : locale === "en" ? `Your ${exam.name} preparation is here.` : exam.content?.headline ?? `${exam.name} hazırlığın burada.`}</h1>
           <p className="mt-2 max-w-2xl text-[color:var(--muted)]">{user ? L(`${name} hazırlığın`, `Your ${name} preparation`) : locale === "en" ? `Lessons, practice questions and mock exams for ${exam.name}.` : exam.content?.description}</p>
         </div>
-        {!user ? (
-          <div className="flex flex-wrap gap-2">
-            <Link href={`/register?next=${encodeURIComponent(subsiteHref(exam.slug))}`} className="primary-button">{L("Ücretsiz başla", "Start free")}</Link>
-            <Link href={freeLevelTest} className="secondary-button">{L("Ücretsiz seviye testi çöz", "Take the free level test")}</Link>
+        {!user || !hasPlan ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {!user ? <Link href={`/register?next=${encodeURIComponent(subsiteHref(exam.slug))}`} className="primary-button">{L("Ücretsiz başla", "Start free")}</Link> : null}
+            <PreviewButton name={L(`${exam.name} önizlemesi`, `${exam.name} preview`)} previewHref={`/konu-anlatim?exam=${exam.slug}`} signedIn={Boolean(user)} itemWord={["konu", "topics"]} className="secondary-button" />
+            {!user ? <Link href={freeLevelTest} className="ghost-button">{L("Ücretsiz seviye testi", "Free level test")}</Link> : null}
           </div>
         ) : null}
       </header>

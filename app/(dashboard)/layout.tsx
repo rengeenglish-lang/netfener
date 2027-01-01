@@ -7,6 +7,8 @@ import { getAuthContext } from "@/server/auth/context";
 import { DashboardShell } from "@/components/admin/AdminShell";
 import { getActiveGoal } from "@/server/services/diagnostic-goals.service";
 import { examFamilyForCode } from "@/lib/diagnostics/exam-family";
+import { myTools } from "@/server/services/added-tools.service";
+import { DEFAULT_TOOLS } from "@/lib/addable-tools";
 import { syncBillingNotices } from "@/server/services/billing.service";
 import { db } from "@/server/db";
 import { refreshAndNotify } from "@/server/services/coaching/coaching.service";
@@ -35,9 +37,10 @@ import { getChosenLocaleForPage, getLocale } from "@/lib/i18n-server";
 async function buildStudentInfo(user: { id: string; name: string | null }, examChosen: boolean): Promise<StudentSidebarInfo> {
   const locale = await getLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
-  const [level, plan] = await Promise.all([
+  const [level, plan, tools] = await Promise.all([
     db.diagnosticAttempt.findFirst({ where: { userId: user.id, kind: "FULL_DIAGNOSTIC", status: "COMPLETED" }, select: { id: true } }).catch(() => null),
     db.coachingProfile.findUnique({ where: { userId: user.id }, select: { id: true } }).catch(() => null),
+    myTools(user.id).catch(() => ({ tools: DEFAULT_TOOLS, added: false })),
   ]);
   const steps = [
     { label: L("Sınavını seç", "Choose your exam"), href: "/dashboard/sinavlarim", done: examChosen },
@@ -49,6 +52,7 @@ async function buildStudentInfo(user: { id: string; name: string | null }, examC
     firstName: user.name?.trim().split(/\s+/)[0] ?? null,
     today: next ? { eyebrow: L("Bugün için", "For today"), label: next.label, href: next.href } : { eyebrow: L("Bugün için", "For today"), label: L("Soru çözmeye devam et", "Keep practising"), href: "/dashboard/soru-coz" },
     steps,
+    tools: tools.tools,
   };
 }
 

@@ -21,6 +21,7 @@ import { ContentAccordion } from "@/components/topics/ContentAccordion";
 import { useStudyTimer } from "@/components/topics/useStudyTimer";
 import { pickStudyQuote } from "@/lib/study-quotes";
 import { CourseNav, stepLabel } from "@/components/topics/CourseNav";
+import { PREVIEW_ITEMS, plansHrefFor } from "@/lib/preview";
 import { TopicSummaryStrip } from "@/components/topics/TopicSummaryStrip";
 import { ChevronLeft, ChevronRight, Languages, ListTree } from "lucide-react";
 import { QuestionCard } from "@/components/topics/QuestionCard";
@@ -275,6 +276,11 @@ export function KonuAnlatimDashboard({
       locked={locked}
       completedTopicCount={completedTopicCount}
       onSelectLesson={(topic, lessonId) => {
+        // Past the free preview, a topic opens the plans instead.
+        if (locked.has(topic.id)) {
+          window.location.assign(plansHrefFor(`/konu-anlatim?exam=${examSlug}`));
+          return;
+        }
         selectLesson(topic, lessonId);
         setMobileNavOpen(false);
       }}
@@ -360,12 +366,12 @@ export function KonuAnlatimDashboard({
                 Bu konu planına dahil değil
               </p>
               <p className="mx-auto mt-2 max-w-lg text-base text-slate-600">
-                Her sınavın ilk konusu ücretsiz önizlemedir. Tüm konu
+                Her sınavın ilk {PREVIEW_ITEMS} konusu ücretsiz önizlemedir. Tüm konu
                 anlatımlarına erişmek için Pro veya Premium planlarından
-                birini seç.
+                birini seç ya da erişim kodunu kullan.
               </p>
               <Link
-                href={isSignedIn ? "/dashboard/mock-exam#planlar" : "/planlar"}
+                href={plansHrefFor(`/konu-anlatim?exam=${examSlug}`)}
                 className="primary-button mt-5"
               >
                 Planları incele
