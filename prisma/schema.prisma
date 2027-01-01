@@ -489,6 +489,8 @@ model User {
   chatThread               ChatMessage[]             @relation("ChatStudent")
   chatSent                 ChatMessage[]             @relation("ChatSender")
   addedTools               UserAddedTool[]
+  bookPageStudies          BookPageStudy[]
+  bookReadingStates        BookReadingState[]
   studyGoals               StudyGoal[]
   englishPlacements        EnglishPlacement[]
   accessGrants             AccessGrant[]
@@ -3686,4 +3688,38 @@ model UserAddedTool {
 
   @@id([userId, tool])
   @@map("user_added_tools")
+}
+
+/**
+ * A learner's study marks on one page of a Netfener book in the online reader: highlighted and
+ * underlined words (keyed by the word's position on the page), notes on words, and a page note.
+ */
+model BookPageStudy {
+  userId    String
+  bookSlug  String
+  page      Int
+  /// { "<wordIndex>": { c?: "y"|"g"|"b"|"p", u?: true, n?: string, w: string } }
+  marks     Json
+  note      String?
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, bookSlug, page])
+  @@index([userId, updatedAt])
+  @@map("book_page_studies")
+}
+
+/** Where the learner is in a book, and the pages they bookmarked. */
+model BookReadingState {
+  userId    String
+  bookSlug  String
+  lastPage  Int      @default(0)
+  bookmarks Int[]    @default([])
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, bookSlug])
+  @@map("book_reading_states")
 }

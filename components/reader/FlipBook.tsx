@@ -1,6 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Bookmark, BookmarkCheck, Highlighter, NotebookPen } from "lucide-react";
+import { StudyLayer } from "./StudyLayer";
+import { StudyPanel } from "./StudyPanel";
+import { useBookStudy } from "./useBookStudy";
 
 const TURN_MS = 620;
 const SOUND_KEY = "netfener-reader-sound";
@@ -58,12 +62,14 @@ function readNarrow() {
   return window.matchMedia(NARROW).matches;
 }
 
-function Sheet({ src, alt, page, side, height }: {
+function Sheet({ src, alt, page, side, height, overlay }: {
   src: string | null;
   alt: string;
   page: number;
   side: "left" | "right";
   height: string;
+  /** The study layer (marks, tappable words) drawn over the page. */
+  overlay?: ReactNode;
 }) {
   return (
     <figure
@@ -74,7 +80,8 @@ function Sheet({ src, alt, page, side, height }: {
         <>
           {/* eslint-disable-next-line @next/next/no-img-element -- entitlement-checked route, rendered per request, never publicly cached */}
           <img src={src} alt={alt} className="block h-full w-full select-none object-contain" draggable={false} />
-          <figcaption className="absolute bottom-1 w-full text-center text-[10px] font-bold text-black/40">{page}</figcaption>
+          {overlay}
+          <figcaption className="pointer-events-none absolute bottom-1 w-full text-center text-[10px] font-bold text-black/40">{page}</figcaption>
           {/* the shadow that falls into the gutter of an open book */}
           <span
             aria-hidden
@@ -101,6 +108,15 @@ export function FlipBook({ slug, title, pageCount }: { slug: string; title: stri
   // Rendered on the server as a sound-off spread, then corrected once the browser can be asked.
   const sound = useSyncExternalStore(subscribeSound, readSound, () => false);
   const spread = !useSyncExternalStore(subscribeNarrow, readNarrow, () => false);
+  const [studyMode, setStudyMode] = useState(false);
+  const [panel, setPanel] = useState(false);
+  const resumed = useRef(false);
+  const openPageRef = useRef<(page: number) => void>(() => undefined);
+  // Back to where the reader stopped last time, once their study data has arrived.
+  const { study, setMark, setPageNote, toggleBookmark, rememberPage } = useBookStudy(slug, (s) => {
+    resumed.current = true;
+    if (s.lastPage > 1) openPageRef.current(s.lastPage);
+  });
 
   const pageUrl = useCallback(
     (page: number) => (page >= 1 && page <= pageCount ? `/api/ebooks/${slug}/sayfa/${page}` : null),
@@ -134,8 +150,34 @@ export function FlipBook({ slug, title, pageCount }: { slug: string; title: stri
     window.setTimeout(() => setTurn(null), TURN_MS + 40);
   }, [leaf, pageCount, sound, spread, step, turn]);
 
+  /** Opens the spread that shows `page` (1-based). */
+  const openPage = useCallback((page: number) => {
+    if (page < 1 || page > pageCount) return;
+    setLeaf(spread ? Math.max(0, page - (page % 2)) : page - 1);
+  }, [pageCount, spread]);
+
+  useEffect(() => {
+    openPageRef.current = openPage;
+  }, [openPage]);
+
+  // The page being read is remembered a moment after the reader stops turning.
+  const current = spread ? (leaf > 0 ? leaf : 1) : leaf + 1;
+  useEffect(() => {
+    if (!resumed.current) return;
+    const timer = window.setTimeout(() => rememberPage(current), 1500);
+    return () => window.clearTimeout(timer);
+  }, [current, rememberPage]);
+
+  const layer = (page: number) =>
+    page >= 1 && page <= pageCount ? (
+      <StudyLayer slug={slug} page={page} study={study?.pages[page]} active={studyMode && !turn} onMark={(index, mark) => setMark(page, index, mark)} />
+    ) : null;
+  const bookmarked = Boolean(study?.bookmarks.includes(current));
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // Typing a note must not turn the page.
+      if (event.target instanceof HTMLElement && /^(INPUT|TEXTAREA)$/.test(event.target.tagName)) return;
       if (event.key === "ArrowRight") go("next");
       if (event.key === "ArrowLeft") go("prev");
     };
@@ -177,7 +219,7 @@ export function FlipBook({ slug, title, pageCount }: { slug: string; title: stri
               event.preventDefault();
               const target = Number(jump);
               if (Number.isInteger(target) && target >= 1 && target <= pageCount) {
-                setLeaf(spread ? Math.max(0, target - (target % 2)) : target - 1);
+                openPage(target);
                 setJump("");
               }
             }}
@@ -194,6 +236,15 @@ export function FlipBook({ slug, title, pageCount }: { slug: string; title: stri
             />
             <button type="submit" className="rounded-lg border border-white/15 px-3 py-1.5 text-sm font-bold hover:bg-white/10">Git</button>
           </form>
+          <button type="button" onClick={() => setStudyMode((v) => !v)} aria-pressed={studyMode} title="Kelimeye dokun: vurgula, altını çiz, sözlükte bak, deftere kaydet, not al" className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold ${studyMode ? "border-amber-300 bg-amber-300 text-slate-900" : "border-white/15 hover:bg-white/10"}`}>
+            <Highlighter size={15} aria-hidden="true" /> {studyMode ? "Çalışma modu açık" : "Çalışma modu"}
+          </button>
+          <button type="button" onClick={() => toggleBookmark(current)} aria-pressed={bookmarked} aria-label={bookmarked ? `Sayfa ${current}: yer imini kaldır` : `Sayfa ${current}: yer imi ekle`} className={`grid size-9 place-items-center rounded-lg border ${bookmarked ? "border-amber-300 text-amber-300" : "border-white/15 hover:bg-white/10"}`}>
+            {bookmarked ? <BookmarkCheck size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />}
+          </button>
+          <button type="button" onClick={() => setPanel((v) => !v)} aria-pressed={panel} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-sm font-bold hover:bg-white/10">
+            <NotebookPen size={15} aria-hidden="true" /> Notlarım
+          </button>
           <button
             type="button"
             onClick={toggleSound}
@@ -219,9 +270,9 @@ export function FlipBook({ slug, title, pageCount }: { slug: string; title: stri
             }}
           >
             {spread ? (
-              <Sheet src={pageUrl(leaf)} alt={`${title}, sayfa ${leaf}`} page={leaf} side="left" height={sheetHeight} />
+              <Sheet src={pageUrl(leaf)} alt={`${title}, sayfa ${leaf}`} page={leaf} side="left" height={sheetHeight} overlay={layer(leaf)} />
             ) : null}
-            <Sheet src={pageUrl(right)} alt={`${title}, sayfa ${right}`} page={right} side="right" height={sheetHeight} />
+            <Sheet src={pageUrl(right)} alt={`${title}, sayfa ${right}`} page={right} side="right" height={sheetHeight} overlay={layer(right)} />
 
             {turn ? (
               <div
@@ -261,8 +312,20 @@ export function FlipBook({ slug, title, pageCount }: { slug: string; title: stri
       </div>
 
       <footer className="border-t border-white/10 px-4 py-3 text-center text-xs text-white/40 sm:px-6">
-        Ok tuşlarıyla da sayfa çevirebilirsin. Bu sürüm indirilemez; PDF sürümü ayrı satılır.
+        Ok tuşlarıyla sayfa çevir. “Çalışma modu”nda bir kelimeye dokun: vurgula, altını çiz, sözlükte bak, kelime defterine kaydet ya da not al.
       </footer>
+
+      {panel && study ? (
+        <StudyPanel
+          slug={slug}
+          page={current}
+          pages={study.pages}
+          bookmarks={study.bookmarks}
+          onGo={(page) => { openPage(page); }}
+          onPageNote={setPageNote}
+          onClose={() => setPanel(false)}
+        />
+      ) : null}
 
       <audio ref={audio} src="/reader/page-flip.wav" preload="auto" />
     </div>

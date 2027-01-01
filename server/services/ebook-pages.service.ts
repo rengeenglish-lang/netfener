@@ -59,3 +59,71 @@ export async function renderEbookPage(slug: string, page: number, scale = 1.5): 
   loaded.destroy();
   return jpeg;
 }
+
+/** A word on a page: its text and its box in thousandths of the page (x, y, width, height). */
+export type PageWord = [string, number, number, number, number];
+
+const wordCache = new Map<string, PageWord[]>();
+const WORD_CACHE_MAX = 2000;
+
+/**
+ * The words on one page with their positions, so the reader can lay a selectable layer over the
+ * page image (highlight, underline, look up, save a word). Text only, never the page's drawing.
+ */
+export async function ebookPageWords(slug: string, page: number): Promise<PageWord[]> {
+  const key = `${slug}:${page}`;
+  const hit = wordCache.get(key);
+  if (hit) return hit;
+  const { document, pageCount } = await openBook(slug);
+  if (!Number.isInteger(page) || page < 1 || page > pageCount) throw new Error("Page out of range");
+  const loaded = document.loadPage(page - 1);
+  const [x0, y0, x1, y1] = loaded.getBounds();
+  const w = x1 - x0;
+  const h = y1 - y0;
+  const text = loaded.toStructuredText("preserve-whitespace");
+  const words: PageWord[] = [];
+  let cur: { t: string; b: [number, number, number, number] } | null = null;
+  const flush = () => {
+    if (cur && /[\p{L}\p{N}]/u.test(cur.t)) {
+      const [a, b, c, d] = cur.b;
+      words.push([cur.t, Math.round(((a - x0) / w) * 1000), Math.round(((b - y0) / h) * 1000), Math.round(((c - a) / w) * 1000), Math.round(((d - b) / h) * 1000)]);
+    }
+    cur = null;
+  };
+  text.walk({
+    beginLine: flush,
+    endLine: flush,
+    onChar(c: string, _origin: unknown, _font: unknown, _size: number, quad: number[]) {
+      if (/\s/.test(c)) return flush();
+      const xs = [quad[0], quad[2], quad[4], quad[6]];
+      const ys = [quad[1], quad[3], quad[5], quad[7]];
+      const box: [number, number, number, number] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      if (!cur) cur = { t: c, b: box };
+      else {
+        cur.t += c;
+        cur.b = [Math.min(cur.b[0], box[0]), Math.min(cur.b[1], box[1]), Math.max(cur.b[2], box[2]), Math.max(cur.b[3], box[3])];
+      }
+    },
+  });
+  flush();
+  text.destroy();
+  loaded.destroy();
+  if (wordCache.size >= WORD_CACHE_MAX) wordCache.delete(wordCache.keys().next().value as string);
+  wordCache.set(key, words);
+  return words;
+}
+
+/** Pages whose text contains the query (case and Turkish dotted/dotless i ignored), with a snippet. */
+export async function searchEbook(slug: string, query: string, limit = 40): Promise<{ page: number; snippet: string }[]> {
+  const fold = (s: string) => s.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i");
+  const q = fold(query.trim());
+  if (q.length < 2) return [];
+  const { pageCount } = await openBook(slug);
+  const hits: { page: number; snippet: string }[] = [];
+  for (let page = 1; page <= pageCount && hits.length < limit; page++) {
+    const line = (await ebookPageWords(slug, page)).map((w) => w[0]).join(" ");
+    const at = fold(line).indexOf(q);
+    if (at >= 0) hits.push({ page, snippet: line.slice(Math.max(0, at - 50), at + q.length + 70) });
+  }
+  return hits;
+}

@@ -26,8 +26,8 @@ const TOOLS: Tool[] = [
   { key: "feedback", label: ["Hızlı geri bildirim", "Quick feedback"], icon: MessageSquareWarning, tone: "text-red-600", full: "" },
 ];
 
-/** Pages with their own full-screen tools, where the rail would only get in the way. */
-const HIDDEN = [/^\/cocuk(\/|$)/, /^\/admin(\/|$)/, /^\/ap(\/|$)/, /^\/dashboard\/mesajlar/, /^\/sign-in/, /^\/register/];
+/** Pages with their own full-screen tools, where the rail would only get in the way (the book reader has its own study tools). */
+const HIDDEN = [/^\/cocuk(\/|$)/, /^\/admin(\/|$)/, /^\/ap(\/|$)/, /^\/dashboard\/mesajlar/, /^\/sign-in/, /^\/register/, /^\/kaynaklar\/e-kitaplar\/oku\//];
 
 /**
  * The student's tool rail: a column of icons on the right edge of every page. Each icon opens a
@@ -363,6 +363,25 @@ function NotesPanel() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-[color:var(--muted)]">{L(`${data.total} işaret ve not`, `${data.total} highlights and notes`)}</p>
+      {data.books.length ? (
+        <>
+          <h3 className="text-sm font-extrabold">{L("Kitaplarımda", "In my books")}</h3>
+          <ul className="space-y-2">
+            {data.books.map((n, i) => (
+              <li key={`${n.bookSlug}:${n.page}:${i}`}>
+                <a href={`/kaynaklar/e-kitaplar/oku/${n.bookSlug}`} target="_blank" rel="noopener noreferrer" className="block rounded-2xl border border-[color:var(--border)] p-3 hover:border-[color:var(--accent)]">
+                  <div className="flex items-center justify-between gap-2">
+                    {n.word ? <span lang="en" className={`rounded px-1.5 font-bold text-slate-900 ${MARK[{ y: "yellow", g: "green", b: "blue", p: "pink" }[n.colour ?? ""] ?? ""] ?? "bg-[color:var(--canvas)] text-[color:var(--foreground)]"}`}>{n.word}</span> : <span className="text-xs font-bold">{L("Sayfa notu", "Page note")}</span>}
+                    <span className="truncate text-[11px] font-semibold text-[color:var(--muted)]">{n.title} · {L("s.", "p.")} {n.page}</span>
+                  </div>
+                  {n.note ? <p className="mt-1.5 line-clamp-3 text-sm leading-6">{n.note}</p> : null}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {data.notes.length ? <h3 className="pt-1 text-sm font-extrabold">{L("İngilizce pratik", "English practice")}</h3> : null}
+        </>
+      ) : null}
       <ul className="space-y-2">
         {data.notes.map((n) => (
           <li key={n.key} className="rounded-2xl border border-[color:var(--border)] p-3">
