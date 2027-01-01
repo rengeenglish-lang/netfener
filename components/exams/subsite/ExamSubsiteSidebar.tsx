@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, BookOpen, ChevronDown, ClipboardList, Home, Library, Timer, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, BookOpen, ChevronDown, ClipboardList, Compass, Home, Library, Mic2, Timer, Type, Users, type LucideIcon } from "lucide-react";
 import { SUBSITE_SECTIONS, sectionForPath, subsiteHref, type SubsiteSectionKey } from "@/lib/exam-subsite";
 import { t } from "@/lib/i18n";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -18,8 +18,13 @@ const ICONS: Record<SubsiteSectionKey, LucideIcon> = {
 
 type Exam = { slug: string; name: string; color: string };
 
+/** A link beyond the subsite's own sections (worked out on the server: members-only ones ask guests to sign up). */
+export type SubsiteExtra = { href: string; label: string; icon: "level" | "speaking" | "words" };
+export type SubsiteFact = { value: string; label: string };
+export const EXTRA_ICONS: Record<SubsiteExtra["icon"], LucideIcon> = { level: Compass, speaking: Mic2, words: Type };
+
 /** Desktop sidebar for an exam subsite: exam switcher, YÖKDİL tracks, sections (active = solid pill). */
-export function ExamSubsiteSidebar({ exam, exams, tracks, hideSections = false }: { exam: Exam; exams: Exam[]; tracks: { slug: string; label: string }[]; hideSections?: boolean }) {
+export function ExamSubsiteSidebar({ exam, exams, tracks, hideSections = false, extras = [], facts = [] }: { exam: Exam; exams: Exam[]; tracks: { slug: string; label: string }[]; hideSections?: boolean; extras?: SubsiteExtra[]; facts?: SubsiteFact[] }) {
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const pathname = usePathname();
@@ -86,8 +91,41 @@ export function ExamSubsiteSidebar({ exam, exams, tracks, hideSections = false }
               );
             })}
           </ul>
+          {extras.length ? (
+            <>
+              <p className="mb-1.5 mt-5 px-1 text-[11px] font-bold uppercase tracking-[.14em] text-[color:var(--muted)]">{L("Hazırlığını tamamla", "Complete your preparation")}</p>
+              <ul className="grid gap-1">
+                {extras.map((x) => {
+                  const Icon = EXTRA_ICONS[x.icon];
+                  const on = pathname === x.href;
+                  return (
+                    <li key={x.icon}>
+                      <Link href={x.href} aria-current={on ? "page" : undefined} className={`flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-semibold transition ${on ? "bg-[color:var(--accent)] text-[color:var(--on-accent)]" : "text-[color:var(--muted)] hover:bg-[color:var(--canvas)] hover:text-[color:var(--foreground)]"}`}>
+                        <Icon size={18} aria-hidden="true" />
+                        {x.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          ) : null}
         </nav>
       )}
+
+      {facts.length ? (
+        <section aria-label={L("Sınavı tanı", "About the exam")} className="mt-auto">
+          <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[.14em] text-[color:var(--muted)]">{L("Sınavı tanı", "About the exam")}</p>
+          <dl className="grid grid-cols-2 gap-1.5">
+            {facts.map((f) => (
+              <div key={f.label} className="flex flex-col-reverse rounded-xl border border-[color:var(--border)] bg-[color:var(--canvas)] px-2.5 py-2">
+                <dt className="mt-0.5 text-[11px] leading-4 text-[color:var(--muted)]">{f.label}</dt>
+                <dd className="text-base font-extrabold leading-tight" style={{ color: exam.color }}>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
     </div>
   );
 }

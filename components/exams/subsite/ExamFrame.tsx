@@ -5,6 +5,11 @@ import { EXAM_META } from "@/lib/exam-types";
 import { PLATFORM_EXAMS } from "@/lib/platform";
 import { TRACK_LABELS, TRACK_LABELS_EN, YOKDIL_CODES, isYokdil } from "@/lib/exam-subsite";
 import { getLocale } from "@/lib/i18n-server";
+import { t } from "@/lib/i18n";
+import { STAT_EN } from "@/lib/exam-landing";
+import { hasLiveDiagnostic } from "@/lib/diagnostics/exam-family";
+import { getSubsiteExam } from "@/server/services/exam-subsite.service";
+import type { SubsiteExtra, SubsiteFact } from "./ExamSubsiteSidebar";
 import { ExamSubsiteBar } from "./ExamSubsiteBar";
 import { ExamSubsiteSidebar } from "./ExamSubsiteSidebar";
 
@@ -31,6 +36,31 @@ async function yokdilTracks() {
 }
 const EXAMS = PLATFORM_EXAMS.map((e) => ({ slug: e.slug, name: e.name, color: e.color }));
 
+/** Speaking practice exists for these exams; the others get Kelime Motoru in its place. */
+const SPEAKING: Partial<Record<string, string>> = { IELTS: "/dashboard/speaking-practice/ielts", TOEFL: "/dashboard/speaking-practice/toefl" };
+
+/**
+ * The links beyond the subsite's own sections (level test, speaking or words) and the exam's key
+ * facts, shown in the sidebar on every page of the exam. Members-only links send visitors to sign up.
+ */
+async function sidebarExtras(slug: string, signedIn: boolean): Promise<{ extras: SubsiteExtra[]; facts: SubsiteFact[] }> {
+  const exam = await getSubsiteExam(slug);
+  if (!exam) return { extras: [], facts: [] };
+  const locale = await getLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
+  const member = (href: string) => (signedIn ? href : `/register?next=${encodeURIComponent(href)}`);
+  const levelTest = signedIn ? "/seviye-tespit" : hasLiveDiagnostic(exam.code) ? `/seviye-testi/${exam.slug}` : "/seviye-testi";
+  const speaking = SPEAKING[exam.code];
+  const extras: SubsiteExtra[] = [
+    { href: levelTest, label: L("Seviye tespiti", "Level test"), icon: "level" },
+    ...(speaking ? [{ href: member(speaking), label: L("Speaking pratiği", "Speaking practice"), icon: "speaking" as const }] : []),
+    { href: member("/dashboard/kelime-motoru"), label: L("Kelime Motoru", "Vocabulary Engine"), icon: "words" },
+  ];
+  const en = (s: string) => (locale === "en" ? STAT_EN[s] ?? s : s);
+  const facts = (exam.content?.stats ?? []).map((f) => ({ value: en(f.value), label: en(f.label) }));
+  return { extras, facts };
+}
+
 /**
  * Exam subsite frame: a sticky left sidebar on desktop and the slim top bar on phones, with the
  * page in the remaining column. Renders the page alone when the exam is unknown.
@@ -38,14 +68,15 @@ const EXAMS = PLATFORM_EXAMS.map((e) => ({ slug: e.slug, name: e.name, color: e.
 export async function ExamFrame({ slug, children, contentClassName = "mx-auto w-full max-w-[1100px] px-4 pb-20 pt-8 lg:px-8" }: { slug: string; children: React.ReactNode; contentClassName?: string }) {
   const [nav, viewer] = await Promise.all([loadSubsiteNav({ slug }), getAuthContext()]);
   if (!nav) return <>{children}</>;
+  const { extras, facts } = nav.hub ? { extras: [], facts: [] } : await sidebarExtras(slug, Boolean(viewer));
   return (
     <div className="exam-subsite min-h-[70vh] bg-[color:var(--canvas)] lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
       <aside className="exam-subsite-sidebar sticky top-[76px] hidden h-[calc(100vh-76px)] overflow-y-auto border-r border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-6 lg:block">
-        <ExamSubsiteSidebar exam={nav.exam} exams={EXAMS} tracks={nav.tracks} hideSections={nav.hub} />
+        <ExamSubsiteSidebar exam={nav.exam} exams={EXAMS} tracks={nav.tracks} hideSections={nav.hub} extras={extras} facts={facts} />
       </aside>
       <div className="min-w-0">
         <div className="lg:hidden">
-          <ExamSubsiteBar exam={nav.exam} exams={EXAMS} tracks={nav.tracks} hideSections={nav.hub} />
+          <ExamSubsiteBar exam={nav.exam} exams={EXAMS} tracks={nav.tracks} hideSections={nav.hub} extras={extras} />
         </div>
         <div className={contentClassName}>
           {viewer ? <div className="mb-4 flex justify-end"><UpgradeButton user={viewer} /></div> : null}

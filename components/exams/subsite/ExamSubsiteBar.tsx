@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { BarChart3, BookOpen, ChevronDown, ClipboardList, Home, Library, Timer, Users, type LucideIcon } from "lucide-react";
 import { SUBSITE_SECTIONS, sectionForPath, subsiteHref, type SubsiteSectionKey } from "@/lib/exam-subsite";
 import { t } from "@/lib/i18n";
+import { EXTRA_ICONS, type SubsiteExtra } from "./ExamSubsiteSidebar";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const ICONS: Record<SubsiteSectionKey, LucideIcon> = {
@@ -19,7 +20,7 @@ const ICONS: Record<SubsiteSectionKey, LucideIcon> = {
 type Exam = { slug: string; name: string; color: string };
 
 /** Sticky subsite bar: exam switcher, YÖKDİL track switch and section navigation (active = solid pill). */
-export function ExamSubsiteBar({ exam, exams, tracks, hideSections = false, sharedOnly = false, wrapperClassName }: { exam: Exam; exams: Exam[]; tracks: { slug: string; label: string }[]; hideSections?: boolean; sharedOnly?: boolean; wrapperClassName?: string }) {
+export function ExamSubsiteBar({ exam, exams, tracks, hideSections = false, sharedOnly = false, wrapperClassName, extras = [] }: { exam: Exam; exams: Exam[]; tracks: { slug: string; label: string }[]; hideSections?: boolean; sharedOnly?: boolean; wrapperClassName?: string; extras?: SubsiteExtra[] }) {
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const pathname = usePathname();
@@ -61,6 +62,15 @@ export function ExamSubsiteBar({ exam, exams, tracks, hideSections = false, shar
               >
                 <Icon size={16} aria-hidden="true" />
                 {L(s.label, s.labelEn)}
+              </Link>
+            );
+          })}
+          {extras.map((x) => {
+            const Icon = EXTRA_ICONS[x.icon];
+            return (
+              <Link key={x.icon} href={x.href} className="inline-flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-2 text-sm font-semibold text-[color:var(--muted)] transition hover:bg-[color:var(--canvas)] hover:text-[color:var(--foreground)]">
+                <Icon size={16} aria-hidden="true" />
+                {x.label}
               </Link>
             );
           })}
