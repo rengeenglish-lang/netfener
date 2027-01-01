@@ -313,3 +313,152 @@ export function backCoverHtml(d: CoverDesign): string {
 }
 
 export const findCover = (slug: string) => COVERS.find((c) => c.slug === slug);
+
+/**
+ * The Netfener book typography, appended after a builder's own CSS so it wins. Large, easy-to-read
+ * body text (about 12.5 pt, readable on a phone), heavier weights, and every colour pair
+ * high-contrast: white or yellow on the coloured band, dark ink on light boxes. Summary boxes are a
+ * pale tint of the book colour so the text stands out, not the box. The builders' class names are
+ * shared (band, kicker, card, q, lock, dark…), so one block serves every book.
+ */
+export const BOOK_TYPE_CSS = `
+/* covers keep their own typography */
+.nf-cover, .nf-back { font-family: "Liberation Sans", Arial, sans-serif; font-weight: 400; letter-spacing: normal; }
+
+
+:root { --ink:#0f172a; --muted:#334155; --on-dark:#ffffff; --on-dark-key:#fde047; }
+html, body { font-family: "Inter", "Liberation Sans", Arial, sans-serif; font-size: 12.6pt; font-weight: 500; line-height: 1.5; letter-spacing: -.004em; color: var(--ink); }
+b, strong { font-weight: 800; }
+/* coloured band: white text, the small brand word in bright yellow (never green on purple) */
+.band { padding: 7mm 13mm 5mm; }
+.band .gold, .band-eyebrow { color: var(--on-dark-key) !important; }
+.band-title { color: var(--on-dark); font-weight: 800; font-size: 18pt; letter-spacing: -.01em; white-space: nowrap; }
+.band-right { color: #ffffff; opacity: .92; font-weight: 800; }
+.kicker, .badge, .pfoot, .final { font-weight: 800; }
+.kicker { font-size: 9pt; }
+.badge { font-size: 7.6pt; }
+.unit-title { font-weight: 800; font-size: 22pt; letter-spacing: -.015em; }
+.page-unit .card p { font-size: 11.4pt; line-height: 1.5; }
+.vrow { font-size: 11pt; padding: 1.3mm 3mm; }
+.vname { font-weight: 800; font-size: 12pt; color: var(--navy); }
+.vpage { font-size: 9pt; }
+.entry-head h3 { font-weight: 800; font-size: 19pt; letter-spacing: -.01em; }
+.syn { font-weight: 800; font-size: 12.6pt; }
+.entry-tr { font-weight: 700; font-size: 12.6pt; color: var(--ink); }
+.entry-ex { font-size: 12.6pt; color: var(--ink); }
+.entry-ex .trx { font-size: 11.2pt; font-weight: 500; color: #1e293b; }
+/* summary boxes (Lock it in, answer keys): a pale tint of the book colour, so the text stands out, not the box */
+.lock, .dark, .dark-teal { background: color-mix(in srgb, var(--navy) 9%, #ffffff) !important; border: 1.2px solid color-mix(in srgb, var(--navy) 28%, #ffffff); color: var(--ink) !important; font-weight: 600; }
+.lock { font-size: 11pt; }
+.lock *, .dark *, .dark-teal * { color: var(--ink) !important; }
+.lock .kicker, .dark .kicker, .dark-teal .kicker, .lock .gold, .dark .gold, .dark-teal b { color: var(--navy) !important; }
+.lock-key { font-size: 10.8pt; font-weight: 800; border-left-color: color-mix(in srgb, var(--navy) 30%, #ffffff) !important; }
+.lock-key, .lock-key * { color: var(--navy) !important; }
+.page-unit .dark { font-size: 10.8pt; }
+.reading { font-size: 12.2pt; line-height: 1.55; }
+.q { padding: 3.4mm 5mm; margin-bottom: 3mm; }
+.q-stem { font-weight: 700; font-size: 12.4pt; }
+.q-opts { font-size: 11.6pt; font-weight: 600; }
+.q-why { font-size: 10.4pt; font-weight: 500; color: var(--ink); }
+.q-why .kicker { color: var(--ink) !important; }
+.ans .kicker { color: #065f46 !important; }
+.trap .kicker { color: #9f1239 !important; }
+.pool, .match > div { font-size: 11.2pt; }
+.muted { font-size: 10.6pt; color: var(--muted); }
+.toc-row b { font-weight: 800; font-size: 12pt; }
+.toc-row p, .toc-no { font-size: 9.4pt; }
+.index { font-size: 9.6pt; }
+`;
+
+/** The same typography for the Prepositions Master Class builder's own class names. */
+export const PREPOSITIONS_TYPE_CSS = `
+.nf-cover, .nf-back { font-family: "Liberation Sans", Arial, sans-serif; font-weight: 400; letter-spacing: normal; }
+
+:root { --ink:#0f172a; --muted:#334155; --key:#fde047; }
+body { font-family: "Inter", "Liberation Sans", Arial, sans-serif; font-weight: 500; color: var(--ink); }
+b, strong { font-weight: 800; }
+.ph { height: 14mm; font-size: 8.6pt; font-weight: 800; color: #fff; }
+.ph b { color: var(--key); }
+.pf { font-size: 8.6pt; color: var(--muted); font-weight: 600; }
+.cols { top: 21mm; }
+.kicker { font-size: 8.8pt; font-weight: 800; color: color-mix(in srgb, var(--pink) 72%, #000); }
+.kicker.light { color: var(--key); }
+.page-h, .opener h2, .titlepage h1, .dv h1 { font-family: "Inter", "Liberation Sans", sans-serif; font-weight: 800; letter-spacing: -.015em; }
+.page-h { font-size: 24pt; }
+.lead, .tip, .tp-sub { font-size: 12pt; line-height: 1.55; color: var(--ink); }
+.en-h { font-size: 13pt; font-weight: 800; }
+.en-tr { font-size: 11.4pt; font-weight: 800; color: color-mix(in srgb, var(--pink) 72%, #000); }
+.en-note { font-size: 10.6pt; color: var(--muted); font-weight: 500; }
+.en-ex { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 12pt; font-weight: 500; line-height: 1.45; }
+.en-trx { font-size: 10.8pt; color: #1e293b; }
+.sec-h { font-size: 9.8pt; font-weight: 800; }
+.practice { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 12pt; font-weight: 500; }
+.q-stem { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 12pt; font-weight: 700; }
+.q-opts { font-size: 11.2pt; font-weight: 600; }
+.q-why { font-size: 10.4pt; color: var(--ink); }
+.keybox { font-size: 10.2pt; color: var(--muted); }
+.fq { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 11.6pt; font-weight: 500; }
+.fq-opts { font-size: 11pt; font-weight: 600; }
+.fkey span { font-size: 10.4pt; }
+.fkey i { font-size: 8pt; color: var(--muted); }
+.fsol, .keys p { font-size: 10.4pt; }
+.fsol span { color: var(--muted); }
+.ix { font-size: 9.8pt; }
+.steps div { font-size: 10.6pt; }
+.part-row { font-size: 11.4pt; }
+.part-row p { font-size: 10pt; color: var(--muted); }
+.toc { font-size: 10.6pt; }
+.toc .toc-part { font-size: 8.6pt; color: color-mix(in srgb, var(--pink) 72%, #000); }
+.dv-k, .dv li span { color: var(--key); }
+.dv-s { color: #fff; }
+.dv li { font-size: 12.4pt; }
+.op-q { font-size: 12.4pt; color: color-mix(in srgb, var(--pink) 72%, #000); font-weight: 600; }
+.chips span { font-size: 10pt; font-weight: 800; }
+/* summary box: a pale tint, dark text */
+.contrasts { background: color-mix(in srgb, var(--green) 9%, #fff); border: 1.2px solid color-mix(in srgb, var(--green) 28%, #fff); color: var(--ink); font-size: 11pt; font-weight: 600; }
+.contrasts b { color: var(--green); }
+.legal { font-size: 8.6pt; color: var(--muted); }
+`;
+
+/** The same typography for the YDS mock-paper builder (two-column exam booklet). */
+export const DENEME_TYPE_CSS = `
+.nf-cover, .nf-back { font-family: "Liberation Sans", Arial, sans-serif; font-weight: 400; letter-spacing: normal; }
+
+:root { --ink:#0f172a; --muted:#334155; }
+body { font-family: "Inter", "Liberation Sans", Arial, sans-serif; font-weight: 500; color: var(--ink); }
+b, strong { font-weight: 800; }
+.ph { font-size: 8.6pt; font-weight: 800; }
+.pf { font-size: 8.6pt; color: var(--muted); font-weight: 600; }
+.sec-t { font-size: 10.2pt; font-weight: 800; }
+.sec-t span { color: var(--muted); font-weight: 500; }
+.sec-i { font-size: 9.4pt; }
+.q, .passage { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 11.2pt; font-weight: 500; line-height: 1.42; }
+.qn { font-size: 10.2pt; font-weight: 800; }
+.stem { text-align: left; }
+.opts b { font-family: "Inter", "Liberation Sans", sans-serif; font-size: 10.2pt; font-weight: 800; }
+.passage { text-align: left; }
+.p-note { font-size: 9.4pt; font-weight: 800; }
+.end { font-size: 9.8pt; font-weight: 800; }
+.sol-head { font-size: 10.2pt; font-weight: 800; }
+.sol { font-size: 10pt; line-height: 1.45; }
+.sol-a { width: 5.6mm; height: 5.6mm; font-size: 8.6pt; }
+.sol p { color: var(--ink); }
+.op h1, .page-h, .as-top h2 { font-family: "Inter", "Liberation Sans", sans-serif; font-weight: 800; letter-spacing: -.015em; }
+.op-k, .op-t th, .mini-h { color: var(--muted); font-weight: 800; }
+.op-s, .lead, .op-box, .tips { font-size: 11.6pt; color: var(--ink); line-height: 1.55; }
+.op-t { font-size: 10.6pt; }
+.op-times { font-size: 10.4pt; }
+/* the answer-key page holds every test's grid: letters stay compact */
+.key { margin-top: 3mm; }
+.keys .page-h { font-size: 20pt; }
+.key-t { font-size: 9pt; }
+.key-g span { font-size: 9pt; padding: .7mm 0; }
+.key-g i { font-size: 6.8pt; color: var(--muted); }
+.keys .lead { font-size: 10.6pt; }
+.track table { font-size: 10.4pt; }
+.track small { color: var(--muted); }
+.steps div { font-size: 10.4pt; }
+.toc { font-size: 10.8pt; }
+.as-name, .as-score { font-size: 10.2pt; }
+.legal { font-size: 8.6pt; color: var(--muted); }
+`;

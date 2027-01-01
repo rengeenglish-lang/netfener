@@ -16,7 +16,7 @@ import * as mupdf from "mupdf";
 import { chromium } from "playwright";
 import { LETTERS, ROMAN, SETS, printed, type Printed } from "../content/yds-denemeler/index";
 import { SECTIONS, type Deneme } from "../content/yds-denemeler/types";
-import { COVER_CSS, backCoverHtml, coverHtml, findCover, bookPalette } from "./ebook-covers/designs";
+import { COVER_CSS, DENEME_TYPE_CSS, backCoverHtml, coverHtml, findCover, bookPalette } from "./ebook-covers/designs";
 
 const ROOT = process.cwd();
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -268,7 +268,7 @@ body { margin: 0; background: #888; font-family: "Liberation Sans", Arial, sans-
 .toc i { flex: 1; border-bottom: 1px dotted #a9b5ae; }
 .toc b { min-width: 8mm; text-align: right; }
 .legal { position: absolute; bottom: 0; left: 0; right: 0; font-size: 7.6pt; color: var(--muted); }
-`;
+` + DENEME_TYPE_CSS;
 
 /** Turns the parts into pages in the browser and fills the contents page numbers. */
 function paginate() {
