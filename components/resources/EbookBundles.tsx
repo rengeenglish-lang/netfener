@@ -1,6 +1,7 @@
 import { Book3D } from "@/components/ui/Book3D";
 import Link from "next/link";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
+import { BundleShelfButton } from "./BookShelfButton";
 import { NETFENER_BUNDLES, bundleBooks, BUNDLE_EN } from "@/lib/netfener-bundles";
 import type { BundleOffer } from "@/server/services/ebooks.service";
 import { t } from "@/lib/i18n";
@@ -23,7 +24,7 @@ export async function EbookBundles({ offers, signedIn }: {
     <section className="mt-12" aria-labelledby="netfener-bundles-heading">
       <h2 id="netfener-bundles-heading" className="section-title">{L("Birlikte al, daha az öde", "Buy together, pay less")}</h2>
       <p className="mt-3 text-sm leading-6 text-[color:var(--muted)]">
-        {L("Setlerdeki kitapların tamamı hesabına tanımlanır; her birini ayrı ayrı indirebilirsin.", "Every book in a set is added to your account; you can download each one separately.")}
+        {L("Setlerdeki kitapların tamamı hesabına tanımlanır; her biri Kitaplarım altında ayrı açılır, ayrı indirilir.", "Every book in a set is added to your account; each opens and downloads on its own under My books.")}
       </p>
 
       <ul className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -136,6 +137,7 @@ export async function EbookBundles({ offers, signedIn }: {
                     )}
                   </div>
                 </div>
+                {signedIn ? <div className="mt-3"><BundleShelfButton slug={bundle.slug} count={books.length} /></div> : null}
               </div>
             </li>
           );

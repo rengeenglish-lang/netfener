@@ -2,7 +2,7 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Check, ChevronRight, ClipboardCheck, Gamepad2, Home, HelpCircle, Languages, Layers, LineChart, Mic, MonitorPlay, Plus, Sparkles, X } from "lucide-react";
+import { Bell, BookOpen, Check, ChevronRight, ClipboardCheck, Gamepad2, Lock, Home, HelpCircle, Languages, Layers, LineChart, Mic, MonitorPlay, Plus, Sparkles, X } from "lucide-react";
 import { DEFAULT_TOOLS, findTool, type AddableTool, type ToolKey } from "@/lib/addable-tools";
 import { AP_CATALOG, AP_HOME } from "@/lib/ap";
 import { MAIN_SECTION_IDS, NOTIFICATIONS_HREF, studentHelp, studentHome, studentSections, type StudentSection } from "@/lib/student-nav";
@@ -22,6 +22,8 @@ export type StudentSidebarInfo = {
   hasAp?: boolean;
   /** The free tools shown in the menu (the ones they added, or the default pair). */
   tools?: ToolKey[];
+  /** Books the learner added or bought: each opens on its own from "Kitaplarım". */
+  books?: { slug: string; title: string; cover: string; canRead: boolean }[];
 };
 
 const TOOL_ICONS: Record<AddableTool["icon"], typeof Home> = { practice: Mic, cards: Layers, games: Gamepad2, dictionary: Languages };
@@ -155,6 +157,7 @@ export function StudentSidebar({
           <span className="text-[13px] font-semibold">{L("Araç veya sınav ekle", "Add a tool or exam")}</span>
         </Link>
       </nav>
+      <BooksMenu books={info.books ?? []} onNavigate={onNavigate} />
       <ApMenu pathname={pathname} hasAp={Boolean(info.hasAp)} onNavigate={onNavigate} />
       <div className="my-3 border-t border-white/15" />
       <div className="space-y-0.5">
@@ -247,6 +250,55 @@ function ApMenu({ pathname, hasAp, onNavigate }: { pathname: string; hasAp: bool
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Kitaplarım: every added book on its own line, opening in the reader (or its preview until it is
+ * bought). With no books yet it is a single "Yardımcı Kitaplar" link to the book platform.
+ */
+function BooksMenu({ books, onNavigate }: { books: NonNullable<StudentSidebarInfo["books"]>; onNavigate?: () => void }) {
+  const locale = useLocale();
+  const L = (tr: string, en: string) => t(locale, tr, en);
+  if (!books.length) {
+    return (
+      <Link href="/kaynaklar/e-kitaplar" onClick={onNavigate} className="glass-item mt-1">
+        <BookOpen size={20} aria-hidden="true" />
+        <span>
+          <span className="block text-sm font-bold">{L("Yardımcı Kitaplar", "Helpful Books")}</span>
+          <span className="glass-desc">{L("Tek tek ya da set halinde", "One by one or as a set")}</span>
+        </span>
+      </Link>
+    );
+  }
+  return (
+    <div className="mt-3">
+      <p className="mb-1 px-3 text-[10px] font-bold tracking-widest text-white/60">{L("KİTAPLARIM", "MY BOOKS")}</p>
+      <ul className="space-y-0.5">
+        {books.map((b) => (
+          <li key={b.slug}>
+            <a
+              href={b.canRead ? `/kaynaklar/e-kitaplar/oku/${b.slug}` : `/kaynaklar/e-kitaplar/onizleme/${b.slug}`}
+              target={b.canRead ? "_blank" : undefined}
+              rel={b.canRead ? "noopener noreferrer" : undefined}
+              onClick={onNavigate}
+              className="glass-item glass-item-small"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- tiny static cover */}
+              <img src={b.cover} alt="" width={22} height={31} className="h-[31px] w-[22px] shrink-0 rounded-[3px] object-cover shadow" />
+              <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{b.title}</span>
+              {b.canRead ? null : <Lock size={13} aria-label={L("Kilitli", "Locked")} className="shrink-0 opacity-70" />}
+            </a>
+          </li>
+        ))}
+        <li>
+          <Link href="/kaynaklar/e-kitaplar" onClick={onNavigate} className="glass-item glass-item-small">
+            <Plus size={16} aria-hidden="true" />
+            <span className="text-[13px] font-semibold">{L("Yardımcı Kitaplar", "Helpful Books")}</span>
+          </Link>
+        </li>
+      </ul>
     </div>
   );
 }
