@@ -488,6 +488,7 @@ model User {
   staffMessages            TeacherMessage[]          @relation("MessageSender")
   chatThread               ChatMessage[]             @relation("ChatStudent")
   chatSent                 ChatMessage[]             @relation("ChatSender")
+  addedTools               UserAddedTool[]
   studyGoals               StudyGoal[]
   englishPlacements        EnglishPlacement[]
   accessGrants             AccessGrant[]
@@ -3673,4 +3674,16 @@ model PublicLevelResult {
   @@index([email])
   @@index([ipHash, createdAt])
   @@map("public_level_results")
+}
+
+/** A free tool the learner added to their menu from the catalogue (see lib/addable-tools.ts). */
+model UserAddedTool {
+  userId    String
+  tool      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, tool])
+  @@map("user_added_tools")
 }

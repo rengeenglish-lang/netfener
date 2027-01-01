@@ -1,5 +1,6 @@
 import { canPreviewFirstTopic } from "@/server/services/exam-access";
 import { PageHero } from "@/components/ui/PageHero";
+import { PREVIEW_ITEMS } from "@/lib/preview";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -110,14 +111,14 @@ export default async function TopicsIndexPage({ searchParams }: Props) {
   const allTopics = activeExam
     ? await listExamTopicsWithLessons(activeExam.id)
     : [];
-  // Without a plan only the first topic is a free preview; the rest are sent without their lesson
+  // Without a plan the first PREVIEW_ITEMS topics are a free preview; the rest are sent without their lesson
   // bodies/videos so the paid content never reaches the browser.
   // Ücretsiz plan: the first topic is open only for the exam the learner chose in Sınavlarım.
   const preview = !hasAccess && (await canPreviewFirstTopic(user?.id, examSlug));
-  const lockedTopicIds = hasAccess ? [] : allTopics.slice(preview ? 1 : 0).map((t) => t.id);
+  const lockedTopicIds = hasAccess ? [] : allTopics.slice(preview ? PREVIEW_ITEMS : 0).map((t) => t.id);
   const topics = hasAccess
     ? allTopics
-    : allTopics.map((t, i) => (i === 0 && preview ? t : { ...t, lessons: t.lessons.map((l) => ({ ...l, contentBody: null, contentBodyEn: null, videoUrl: null })) }));
+    : allTopics.map((t, i) => (i < PREVIEW_ITEMS && preview ? t : { ...t, lessons: t.lessons.map((l) => ({ ...l, contentBody: null, contentBodyEn: null, videoUrl: null })) }));
   const initialTopicId = topics.find((t) => t.slug === topicSlug)?.id;
   const [completedLessonIds, notes] = await Promise.all([
     user
