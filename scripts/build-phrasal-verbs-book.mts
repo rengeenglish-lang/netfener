@@ -12,7 +12,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 import { UNITS } from "../content/phrasal-verbs/index";
 import type { PhrasalVerb, Unit } from "../content/phrasal-verbs/types";
-import { COVER_CSS, backCoverHtml, coverHtml, findCover, bookPalette } from "./ebook-covers/designs";
+import { COVER_CSS, BOOK_TYPE_CSS, backCoverHtml, coverHtml, findCover, bookPalette } from "./ebook-covers/designs";
 
 const COVER = findCover("phrasal-verbs")!;
 const PAL = bookPalette("phrasal-verbs");
@@ -20,7 +20,9 @@ const PAL = bookPalette("phrasal-verbs");
 const ROOT = process.cwd();
 const SLUG = "phrasal-verbs";
 const TITLE = "The Ultimate Phrasal Verbs Guide";
-const PER_PAGE = 4;
+/** Entries per page and questions per exam page, sized for the large Netfener book type. */
+const PER_PAGE = 3;
+const Q_PER_PAGE = 2;
 const SEP_LABEL = { A: "AYRILABİLİR", Ç: "AYRILMAZ", N: "NESNE ALMAZ" } as const;
 const OPTION = ["A", "B", "C", "D", "E"];
 
@@ -64,19 +66,23 @@ const band = (eyebrow: string, title: string, right: string, logo = false) => `
 </header>`;
 const footer = (n: number) => `<footer class="pfoot">netfener.com · ${pad(n)}</footer>`;
 
-// ---------- page numbering is known up front: front matter, then 7 pages a unit ----------
-const FRONT = 8; // cover, title, copyright, how-to, contents ×2, particle guide ×2
+// ---------- page numbering is known up front: front matter, then each unit's pages ----------
+const FRONT = 9; // cover, title, copyright, how-to, contents ×3, particle guide ×2
 const entryPages = (u: Unit) => Math.ceil(u.verbs.length / PER_PAGE);
+const examPages = (u: Unit) => Math.ceil(u.questions.length / Q_PER_PAGE);
+/** Opener (theme) + list of structures, the entry pages, In Action ×2, the exam pages. */
+const unitPages = (u: Unit) => 2 + entryPages(u) + 2 + examPages(u);
 const unitStart: number[] = [];
 {
   let p = FRONT + 1;
   for (const u of UNITS) {
     unitStart.push(p);
-    p += 1 + entryPages(u) + 2;
+    p += unitPages(u);
   }
 }
+const INDEX_START = unitStart[UNITS.length - 1] + unitPages(UNITS[UNITS.length - 1]);
 const verbPage = new Map<string, { unit: number; page: number }>();
-UNITS.forEach((u, ui) => u.verbs.forEach((v, vi) => verbPage.set(v.pv, { unit: ui + 1, page: unitStart[ui] + 1 + Math.floor(vi / PER_PAGE) })));
+UNITS.forEach((u, ui) => u.verbs.forEach((v, vi) => verbPage.set(v.pv, { unit: ui + 1, page: unitStart[ui] + 2 + Math.floor(vi / PER_PAGE) })));
 const TOTAL_VERBS = UNITS.reduce((n, u) => n + u.verbs.length, 0);
 const TOTAL_QUESTIONS = UNITS.reduce((n, u) => n + u.questions.length, 0);
 
@@ -122,18 +128,18 @@ ${band("NETFENER", "BU KİTAP NASIL ÇALIŞILIR?", "NETFENER PHRASAL ROTASI")}
     <div class="step"><span>3</span><b>EDATI OKU</b><p>Edatın anlama kattığı yönü yakala: <i>up</i> tamamlar, <i>out</i> ortaya çıkarır, <i>off</i> ayırır ya da başlatır.</p></div>
     <div class="step"><span>4</span><b>SINAVDA SEÇ</b><p>Özgün soruyu çöz, sonra en güçlü çeldiricinin neden yanlış olduğunu açıkla.</p></div>
   </div>
-  <p class="kicker mt">HER ÜNİTE YEDİ SAYFA</p>
+  <p class="kicker mt">HER ÜNİTENİN SAYFALARI</p>
   <div class="grid2">
     <section class="card">
-      <p class="kicker teal">AÇILIŞ · 1 SAYFA</p>
+      <p class="kicker teal">AÇILIŞ · 2 SAYFA</p>
       <p>Ünitenin teması, ${UNITS[0].verbs.length} yapının listesi ve <b>edatın mantığı</b> kutusu.</p>
-      <p class="kicker teal mt-s">YAPILAR · 4 SAYFA</p>
+      <p class="kicker teal mt-s">YAPILAR · ${entryPages(UNITS[0])} SAYFA</p>
       <p>Her yapı için Türkçe anlam, akademik eş (=), ayrılabilirlik ve özgün örnek cümle ile çevirisi.</p>
     </section>
     <section class="card">
-      <p class="kicker teal">IN ACTION · 1 SAYFA</p>
+      <p class="kicker teal">IN ACTION · 2 SAYFA</p>
       <p>Bağlam içinde okuma, paragraf izi, şıklara bakmadan cloze testi ve eş anlam eşleştirme.</p>
-      <p class="kicker teal mt-s">SINAVDA KARAR ANI · 1 SAYFA</p>
+      <p class="kicker teal mt-s">SINAVDA KARAR ANI · ${examPages(UNITS[0])} SAYFA</p>
       <p>YDS/YÖKDİL tarzında 4 özgün soru; her biri için cevap gerekçesi ve çeldirici analizi.</p>
     </section>
   </div>
@@ -152,20 +158,21 @@ ${band("NETFENER", "BU KİTAP NASIL ÇALIŞILIR?", "NETFENER PHRASAL ROTASI")}
 </div>
 ${footer(4)}`);
 
-// Contents: two pages, units split evenly.
-const half = Math.ceil(UNITS.length / 2);
-[UNITS.slice(0, half), UNITS.slice(half)].forEach((group, gi) => {
+// Contents: three pages, units split evenly.
+const CONTENTS_PAGES = 3;
+const half = Math.ceil(UNITS.length / CONTENTS_PAGES);
+Array.from({ length: CONTENTS_PAGES }, (_, gi) => UNITS.slice(gi * half, (gi + 1) * half)).forEach((group, gi) => {
   add("contents", `
 ${band("NETFENER", "İÇİNDEKİLER", `${UNITS.length} ÜNİTE · ${TOTAL_VERBS} PHRASAL VERB`)}
 <div class="body">
-  ${gi === 0 ? `<div class="toc-row toc-front"><span class="toc-no">—</span><div><b>Edatların Mantığı</b><p>up · out · off · down · on · in · over · away · back · through</p></div><span class="toc-page">07</span></div>` : ""}
+  ${gi === 0 ? `<div class="toc-row toc-front"><span class="toc-no">—</span><div><b>Edatların Mantığı</b><p>up · out · off · down · on · in · over · away · back · through</p></div><span class="toc-page">${pad(5 + CONTENTS_PAGES)}</span></div>` : ""}
   ${group
     .map((u, i) => {
       const n = gi * half + i;
       return `<div class="toc-row"><span class="toc-no">ÜNİTE ${pad(n + 1)}</span><div><b>${esc(u.title)}</b><p>${u.verbs.slice(0, 6).map((v) => esc(upper(v.pv.replace(OBJ, "")))).join(" · ")} …</p></div><span class="toc-page">${pad(unitStart[n])}</span></div>`;
     })
     .join("")}
-  ${gi === 1 ? `<div class="toc-row toc-front"><span class="toc-no">—</span><div><b>Alfabetik Dizin</b><p>${TOTAL_VERBS} yapı, ünite ve sayfa numarasıyla</p></div><span class="toc-page">${pad(unitStart[UNITS.length - 1] + 7)}</span></div>` : ""}
+  ${gi === CONTENTS_PAGES - 1 ? `<div class="toc-row toc-front"><span class="toc-no">—</span><div><b>Alfabetik Dizin</b><p>${TOTAL_VERBS} yapı, ünite ve sayfa numarasıyla</p></div><span class="toc-page">${pad(INDEX_START)}</span></div>` : ""}
 </div>
 ${footer(5 + gi)}`);
 });
@@ -193,7 +200,7 @@ ${band("NETFENER", "EDATLARIN MANTIĞI", gi === 0 ? "BÖLÜM 1 · UP · OUT · O
     .join("")}
   ${gi === 1 ? `<section class="dark"><div><p class="kicker gold">SINAV İPUCU</p><p>Şıklarda aynı fiille kurulmuş üç phrasal verb görürsen (<i>put off / put out / put up with</i>), fiile değil edata ve boşluktan sonra gelen nesneye bak. Nesnenin türü (bir toplantı mı, bir yangın mı, bir davranış mı) doğru edatı seçtirir.</p></div></section>` : ""}
 </div>
-${footer(7 + gi)}`);
+${footer(5 + CONTENTS_PAGES + gi)}`);
 });
 
 // ---------- units ----------
@@ -204,7 +211,7 @@ UNITS.forEach((u, ui) => {
   for (let i = 0; i < u.verbs.length; i += PER_PAGE) chunks.push(u.verbs.slice(i, i + PER_PAGE));
 
   add("unit", `
-${band("NETFENER", `ÜNİTE ${pad(no)}`, `${u.verbs.length} PHRASAL VERB · 7 SAYFA`)}
+${band("NETFENER", `ÜNİTE ${pad(no)}`, `${u.verbs.length} PHRASAL VERB · ${unitPages(u)} SAYFA`)}
 <div class="body">
   <section class="card">
     <p class="kicker teal">ÜNİTE TEMASI</p>
@@ -213,16 +220,23 @@ ${band("NETFENER", `ÜNİTE ${pad(no)}`, `${u.verbs.length} PHRASAL VERB · 7 SA
     <hr>
     <p>${esc(u.intro)}</p>
   </section>
-  <p class="kicker mt">BU ÜNİTEDEKİ YAPILAR</p>
+  <section class="dark mt">
+    <div><p class="kicker gold">EDATIN MANTIĞI</p><p>${esc(u.particleNote)}</p></div>
+    <div><p class="kicker gold">ÜNİTE HEDEFİ</p><p>Bu ünitenin sonunda ${u.verbs.length} yapıyı anlamı ve akademik eşiyle tanıyıp sınav cümlesinde doğru yapıyı seçebileceksin.</p><p class="muted-light">Önerilen süre: 60–75 dakika · Tekrar: 1. gün · 3. gün · 7. gün</p></div>
+  </section>
+</div>
+${footer(p)}`);
+  p++;
+
+  add("unit", `
+${band("NETFENER", `ÜNİTE ${pad(no)} · YAPILAR`, `${u.verbs.length} PHRASAL VERB`)}
+<div class="body">
+  <p class="kicker">BU ÜNİTEDEKİ YAPILAR</p>
   <div class="vlist">
     ${u.verbs
       .map((v, i) => `<div class="vrow"><span class="vnum">${i + 1}</span><span class="vname">${pvHtml(v.pv)}</span><span class="vtr">${esc(v.tr.split(";")[0])}</span><span class="vsyn">${v.syn === "—" ? "" : `= ${esc(v.syn)}`}</span><span class="vpage">S. ${pad(verbPage.get(v.pv)!.page)}</span></div>`)
       .join("")}
   </div>
-  <section class="dark mt">
-    <div><p class="kicker gold">EDATIN MANTIĞI</p><p>${esc(u.particleNote)}</p></div>
-    <div><p class="kicker gold">ÜNİTE HEDEFİ</p><p>Bu ünitenin sonunda ${u.verbs.length} yapıyı anlamı ve akademik eşiyle tanıyıp sınav cümlesinde doğru yapıyı seçebileceksin.</p><p class="muted-light">Önerilen süre: 60–75 dakika · Tekrar: 1. gün · 3. gün · 7. gün</p></div>
-  </section>
 </div>
 ${footer(p)}`);
   p++;
@@ -266,7 +280,14 @@ ${band("NETFENER", `ÜNİTE ${pad(no)} IN ACTION`, "BAĞLAM · CLOZE · EŞ ANLA
   <section class="card slim"><p class="kicker teal">BU SAYFANIN AMACI</p><p>Yapıların anlamını hatırlamak yetmez. Bu sayfada onları bir paragrafın akışı içinde okuyacak, boşluğun istediği yapıyı şıklara bakmadan bulacak ve akademik eşleriyle eşleştireceksin.</p></section>
   <p class="kicker mt">01 · BAĞLAM İÇİNDE OKU</p>
   <section class="card"><p class="reading">${esc(u.reading)}</p><p class="trail">Paragraf izi: ${esc(u.readingTrail)}</p></section>
-  <p class="kicker mt">02 · CLOZE TEST · ŞIKTAN ÖNCE TAHMİN ET</p>
+</div>
+${footer(p)}`);
+  p++;
+
+  add("action", `
+${band("NETFENER", `ÜNİTE ${pad(no)} IN ACTION`, "CLOZE · EŞ ANLAM")}
+<div class="body">
+  <p class="kicker">02 · CLOZE TEST · ŞIKTAN ÖNCE TAHMİN ET</p>
   <div class="cloze">
     <section class="dark-teal"><p>${clozeHtml}</p></section>
     <section class="pool"><p class="kicker gold">YAPI HAVUZU</p>${seeded(u.cloze.pool, no + 3).map((w) => `<p>${esc(w)}</p>`).join("")}<p class="muted">Gerekirse fiilin biçimini cümleye uydur.</p></section>
@@ -285,19 +306,21 @@ ${band("NETFENER", `ÜNİTE ${pad(no)} IN ACTION`, "BAĞLAM · CLOZE · EŞ ANLA
 ${footer(p)}`);
   p++;
 
+  const shuffled = u.questions.map((raw, qi) => {
+    // Options are written answer-first; a fixed shuffle spreads the key over A–E.
+    const order = seeded([0, 1, 2, 3, 4], no * 31 + qi * 7 + 5);
+    return { ...raw, options: order.map((i) => raw.options[i]) as typeof raw.options, answer: order.indexOf(raw.answer) };
+  });
+  for (let start = 0; start < shuffled.length; start += Q_PER_PAGE) {
   add("exam", `
 ${band("NETFENER", `ÜNİTE ${pad(no)} · SINAVDA KARAR ANI`, `${u.questions.length} ÖZGÜN SORU · YDS / YÖKDİL TARZI`)}
 <div class="body">
-  ${u.questions
-    .map((raw, qi) => {
-      // Options are written answer-first; a fixed shuffle spreads the key over A–E.
-      const order = seeded([0, 1, 2, 3, 4], no * 31 + qi * 7 + 5);
-      return { ...raw, options: order.map((i) => raw.options[i]) as typeof raw.options, answer: order.indexOf(raw.answer) };
-    })
+  ${shuffled
+    .slice(start, start + Q_PER_PAGE)
     .map(
-      (q, qi) => `
+      (q, k) => `
   <section class="q">
-    <p class="kicker teal">SORU ${qi + 1}</p>
+    <p class="kicker teal">SORU ${start + k + 1}</p>
     <p class="q-stem">${esc(q.stem).replace(/-{3,}/g, "<span class=\"blank\">----</span>")}</p>
     <p class="q-opts">${q.options.map((o, oi) => `<span>${OPTION[oi]}) ${esc(o)}</span>`).join("")}</p>
     <div class="q-why">
@@ -309,12 +332,14 @@ ${band("NETFENER", `ÜNİTE ${pad(no)} · SINAVDA KARAR ANI`, `${u.questions.len
     .join("")}
 </div>
 ${footer(p)}`);
+    p++;
+  }
 });
 
 // ---------- index ----------
 const all = UNITS.flatMap((u) => u.verbs).sort((a, b) => a.pv.localeCompare(b.pv, "en"));
-const PER_INDEX_PAGE = 132;
-let ip = unitStart[UNITS.length - 1] + 7;
+const PER_INDEX_PAGE = 105;
+let ip = INDEX_START;
 for (let i = 0; i < all.length; i += PER_INDEX_PAGE) {
   const slice = all.slice(i, i + PER_INDEX_PAGE);
   add("index", `
@@ -487,11 +512,11 @@ i { font-style: italic; }
 .back-stats span { font-size: 7.6pt; color: #c9d3de; }
 .back-list { margin-top: 8mm; font-size: 8pt; color: #b7c3cf; line-height: 1.6; }
 .back-site { position: absolute; bottom: 16mm; letter-spacing: .2em; font-size: 9pt; }
-`;
+` + BOOK_TYPE_CSS;
 
 const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${CSS}</style></head><body>${pages.map((pg) => `<div class="page page-${pg.kind}">${pg.html}</div>`).join("")}</body></html>`;
 
-const PREVIEW_PAGES = [1, 2, 3, 4, 7, unitStart[0], unitStart[0] + 1, unitStart[0] + 2, unitStart[0] + 5, unitStart[0] + 6];
+const PREVIEW_PAGES = [1, 2, 3, 4, 8, unitStart[0], unitStart[0] + 1, unitStart[0] + 2, unitStart[0] + 2 + entryPages(UNITS[0]), unitStart[0] + 4 + entryPages(UNITS[0])];
 
 async function main() {
   const out = (...p: string[]) => path.join(ROOT, ...p);
@@ -508,7 +533,7 @@ async function main() {
       const box = el.getBoundingClientRect();
       const kids = [...el.querySelectorAll(".body > *, .entries > *, .index > p")];
       const bottom = Math.max(0, ...kids.map((k) => k.getBoundingClientRect().bottom - box.top));
-      return bottom > box.height - 34 ? [`${i + 1}: content ends at ${Math.round(bottom)}px of ${Math.round(box.height)}`] : [];
+      return bottom > box.height - 34 ? [`${i + 1} ${el.className.replace("page ", "")}: content ends at ${Math.round(bottom)}px of ${Math.round(box.height)}`] : [];
     }),
   );
   if (overflow.length) {

@@ -17,7 +17,7 @@ import { chromium } from "playwright";
 import { PARTS, UNITS } from "../content/prepositions/index";
 import { FINAL_TEST } from "../content/prepositions/final-test";
 import type { Question } from "../content/prepositions/types";
-import { COVER_CSS, backCoverHtml, coverHtml, findCover, bookPalette } from "./ebook-covers/designs";
+import { COVER_CSS, PREPOSITIONS_TYPE_CSS, backCoverHtml, coverHtml, findCover, bookPalette } from "./ebook-covers/designs";
 
 const ROOT = process.cwd();
 const SLUG = "prepositions-master-class";
@@ -236,7 +236,7 @@ body { margin: 0; background: #888; font-family: "Liberation Sans", Arial, sans-
 .contrasts { margin-top: 6mm; background: var(--green); color: #eef4f0; border-radius: 3mm; padding: 4.5mm 5.5mm; font-size: 8.8pt; line-height: 1.55; }
 .contrasts p + p { margin-top: 2mm; }
 .contrasts b { color: var(--accent); }
-`;
+` + PREPOSITIONS_TYPE_CSS;
 
 /** Turns the parts into pages in the browser; fills contents and index page numbers. */
 function paginate() {

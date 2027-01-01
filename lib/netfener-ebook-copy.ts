@@ -87,7 +87,7 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
   "phrasal-verbs": {
     lead: "The Ultimate Phrasal Verbs Guide, YDS ve YÖKDİL'de en sık karşılaşılan 480 phrasal verb'ü tek tek ezberletmek yerine anlamı, akademik eşi ve sınavdaki bağlamıyla öğretir. Sınav çoğu zaman phrasal verb'ün tek kelimelik karşılığını şıklara koyar; bu kitap ikisini aynı anda tanımanı sağlar.",
     facts: [
-      { label: "Sayfa", value: "223" },
+      { label: "Sayfa", value: "375" },
       { label: "Phrasal verb", value: "480" },
       { label: "Ünite", value: "30" },
       { label: "Özgün soru", value: "120" },
@@ -317,7 +317,7 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
   "prepositions-master-class": {
     lead: "Prepositions Master Class, İngilizcenin en küçük ama en çok puan kaybettiren kelimelerini tek bir sistemde toplar. Türkçede çoğu edat bir ekle karşılandığı için sezgiyle seçilemez; bu kitap 567 kalıbı ezberletmek yerine her grubun ortak mantığını gösterir ve 'neden bu edat?' sorusuna cevap verir.",
     facts: [
-      { label: "Sayfa", value: "133" },
+      { label: "Sayfa", value: "179" },
       { label: "Ünite", value: "30" },
       { label: "Kalıp", value: "567" },
       { label: "Özgün soru", value: "160" },
@@ -352,7 +352,7 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
   "yds-denemeleri-set-1": {
     lead: "Özgün YDS Denemeleri Set 1, sınav gününden önce sınavı defalarca yaşaman için hazırlandı. Beş tam deneme YDS'nin soru türlerini, sırasını ve süresini birebir izler; kitaptaki her cümle, her okuma parçası ve her soru Netfener için yazıldı.",
     facts: [
-      { label: "Sayfa", value: "86" },
+      { label: "Sayfa", value: "127" },
       { label: "Tam deneme", value: "5" },
       { label: "Özgün soru", value: "400" },
       { label: "Süre", value: "180 dk / deneme" },
@@ -386,7 +386,7 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
   "yds-denemeleri-set-2": {
     lead: "Özgün YDS Denemeleri Set 2, Set 1'in kaldığı yerden devam eder: YDS'nin soru sırasını ve süresini birebir izleyen beş yeni tam deneme. Kitaptaki her cümle, her okuma parçası ve her soru Netfener için yazıldı; ilk setle hiçbir soru ya da metin tekrar etmez.",
     facts: [
-      { label: "Sayfa", value: "83" },
+      { label: "Sayfa", value: "124" },
       { label: "Tam deneme", value: "5" },
       { label: "Özgün soru", value: "400" },
       { label: "Süre", value: "180 dk / deneme" },
