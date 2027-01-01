@@ -1401,6 +1401,12 @@ a {
   .course-layout > .course-sidebar { position: sticky; top: 6rem; max-height: calc(100vh - 7rem); overflow-y: auto; }
 }
 .course-sidebar { border: 1px solid var(--border); border-radius: 0.75rem; background: var(--surface); }
+/* Lesson reader inside an exam: the exam menu is a top bar, so the topic list is the only column on
+   the left; it sticks under the bar and fills the screen height. */
+@media (min-width: 1024px) {
+  .exam-subsite--topbar .course-layout { grid-template-columns: 320px minmax(0, 1fr); }
+  .exam-subsite--topbar .course-layout > .course-sidebar { top: calc(76px + 58px + 1rem); max-height: calc(100vh - 76px - 58px - 2rem); box-shadow: 0 12px 32px rgb(var(--shadow-rgb) / .08); }
+}
 /* Konu anlatımı prose, after FutureLearn's step pages: regular-weight body text at a calm reading size. */
 .study-prose { font-size: 1.125rem; font-weight: 400; line-height: 1.7; color: #1f2937; }
 @media (min-width: 640px) { .study-prose { font-size: 1.1875rem; } }
@@ -1575,3 +1581,8 @@ a {
 .lv-ink { color: var(--lv-ink-light); }
 [data-theme="dark"] .lv-ink { color: var(--lv-ink-dark); }
 .lv-fill { background-color: var(--lv-fill); }
+
+/* The student tool rail (components/tool-rail) sits on the right edge; pages leave it a column. */
+@media (min-width: 768px) {
+  html.has-tool-rail body { padding-right: 76px; }
+}
