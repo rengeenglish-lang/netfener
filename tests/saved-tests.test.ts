@@ -15,7 +15,8 @@ test("refs name one test in each library and resolve to its title, links and pri
 
   const ielts = resolveSavedTest("ielts:academic-2")!;
   assert.equal(ielts.title, "IELTS Academic Practice Test 2");
-  assert.ok(ielts.premium);
+  assert.equal(ielts.premium, false, "Practice Tests 1 and 2 are the free preview");
+  assert.equal(resolveSavedTest("ielts:academic-3")?.premium ?? true, true);
   assert.ok(ielts.parts.some((p) => p.href === "/ielts/testler/academic-2/listening"));
   assert.equal(resolveSavedTest("ielts:academic-1")!.premium, false);
 
