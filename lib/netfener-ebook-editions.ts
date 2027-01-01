@@ -28,12 +28,13 @@ export function editionSlug(bookSlug: string, edition: EbookEdition): string {
 }
 
 /** Product slugs whose purchase grants this edition, strongest entitlement first.
- *  Paying for a heavier edition always covers the lighter one: PDF and print both read online. */
+ *  The digital book and its print-ready PDF are one purchase at one price: buying either edition
+ *  opens both. A printed copy also reads online; the PDF of a printed copy is bought separately. */
 export function slugsGranting(bookSlug: string, edition: EbookEdition): string[] {
   if (edition === "online") {
     return [editionSlug(bookSlug, "online"), bookSlug, editionSlug(bookSlug, "print")];
   }
-  if (edition === "pdf") return [bookSlug];
+  if (edition === "pdf") return [bookSlug, editionSlug(bookSlug, "online")];
   return [editionSlug(bookSlug, "print")];
 }
 

@@ -4,6 +4,7 @@ import { NetfenerEbooks } from "@/components/resources/NetfenerEbooks";
 import { getAuthContext } from "@/server/auth/context";
 import { getEbookOffers, getBundleOffers } from "@/server/services/ebooks.service";
 import { EbookBundles } from "@/components/resources/EbookBundles";
+import { BookCompanionTools, BookPlatformSteps } from "@/components/resources/BookPlatformExtras";
 import { DenemeSetShowcase } from "@/components/resources/DenemeSetShowcase";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -37,11 +38,13 @@ export default async function ResourceTypePage({ params }: Props) {
     <main className="inner-page mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8">
       <PageHero>
         <p className="eyebrow">{L(type.label, type.labelEn)}</p>
-        <h1 className="page-title">{tur === "e-kitaplar" ? L("Netfener E-Kitapları", "Netfener E-books") : L("Hangi sınavın kaynaklarını arıyorsun?", "Which exam’s resources are you looking for?")}</h1>
-        <p className="page-copy">{L(type.description, type.descriptionEn)}</p>
+        <h1 className="page-title">{tur === "e-kitaplar" ? L("Yardımcı Kitaplar", "Helpful Books") : L("Hangi sınavın kaynaklarını arıyorsun?", "Which exam’s resources are you looking for?")}</h1>
+        <p className="page-copy">{tur === "e-kitaplar" ? L("Netfener kitapları tek tek ya da set halinde. Her kitap dijital okunur ve yazdırmaya hazır PDF olarak iner; ikisi tek fiyat.", "Netfener books one by one or as a set. Every book reads digitally and downloads as a print-ready PDF, for one price.") : L(type.description, type.descriptionEn)}</p>
       </PageHero>
+      {tur === "e-kitaplar" ? <BookPlatformSteps locale={locale} /> : null}
       {tur === "e-kitaplar" ? <NetfenerEbooks signedIn={Boolean(user)} offers={offers} /> : null}
       {tur === "e-kitaplar" ? <EbookBundles offers={bundles} signedIn={Boolean(user)} /> : null}
+      {tur === "e-kitaplar" ? <BookCompanionTools locale={locale} /> : null}
       {tur === "pdf-denemeler" && canOpenExam(allowed, "yds") ? <DenemeSetShowcase offer={bundles["set-yds-10-deneme"]} /> : null}
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {RESOURCE_EXAMS.filter((exam) => canOpenExam(allowed, exam.slug)).map((exam) => (

@@ -149,7 +149,7 @@ test("bundles list real books and a bundle purchase unlocks each of them", async
   }
 });
 
-test("editions: a heavier purchase covers the lighter one, and print stands alone", () => {
+test("editions: digital and PDF unlock each other, print reads online", () => {
   for (const book of NETFENER_EBOOKS) {
     assert.equal(editionSlug(book.slug, "pdf"), book.slug, "the PDF edition must keep the historic slug");
     assert.equal(editionSlug(book.slug, "online"), `${book.slug}-online`);
@@ -157,11 +157,10 @@ test("editions: a heavier purchase covers the lighter one, and print stands alon
     // reading online is granted by any of the three purchases
     const online: string[] = slugsGranting(book.slug, "online");
     for (const edition of EBOOK_EDITIONS) assert.ok(online.includes(editionSlug(book.slug, edition)), `${book.slug}: ${edition} should grant online`);
-    // the download is not granted by the cheaper online edition
+    // digital and PDF are one purchase: either edition unlocks the download; print does not
     const pdf: string[] = slugsGranting(book.slug, "pdf");
-    assert.deepEqual(pdf, [book.slug]);
-    const onlineSlug = editionSlug(book.slug, "online");
-    assert.equal(pdf.some((granted) => granted === onlineSlug), false, `${book.slug}: online must not unlock the PDF`);
+    assert.deepEqual(pdf, [book.slug, editionSlug(book.slug, "online")]);
+    assert.equal(pdf.includes(editionSlug(book.slug, "print")), false, `${book.slug}: print must not unlock the PDF`);
     // every edition slug leads back to exactly this book and this edition
     for (const edition of EBOOK_EDITIONS) {
       assert.deepEqual(findNetfenerEdition(editionSlug(book.slug, edition)), { book, edition }, `${book.slug}: ${edition} slug does not lead back`);
