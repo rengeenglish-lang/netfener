@@ -15,7 +15,7 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
   "cumlenin-icini-gor": {
     lead: "Cümlenin İçini Gör, YDS ve YÖKDİL'in dilbilgisi sorularını ezberle değil, cümlenin yapısını görerek çözmek için hazırlandı. Kitabın tek bir iddiası var: kelimelerin arasında kaybolmadan önce cümlenin motorunu gör.",
     facts: [
-      { label: "Sayfa", value: "144" },
+      { label: "Sayfa", value: "164" },
       { label: "Modül", value: "17" },
       { label: "Adım", value: "9" },
       { label: "Format", value: "PDF" },
@@ -52,10 +52,10 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
   "kelimenin-izini-sur": {
     lead: "Kelimenin İzini Sür, akademik İngilizcenin en çok iş gören kelimelerini tek tek ezberletmek yerine ailesiyle, göreviyle ve sınavdaki doğal eşiyle öğretir. Bir kelimeyi bildiğini, onu cümlede doğru biçimiyle seçebildiğinde anlarsın.",
     facts: [
-      { label: "Sayfa", value: "282" },
+      { label: "Sayfa", value: "560" },
       { label: "Ünite", value: "25" },
       { label: "Kelime ailesi", value: "125" },
-      { label: "Çalışma sayfası", value: "250" },
+      { label: "Çalışma bölümü", value: "250" },
     ],
     sections: [
       {
@@ -78,7 +78,7 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
       },
       {
         title: "Kelime Radarı ve çalışma sayfaları",
-        body: "Her aile için iki çalışma sayfası vardır: toplam 250 sayfa uygulama. Boşluk doldurma, biçim seçme, cümle tamamlama ve çeldirici analizli sorularla kelimeyi tanımaktan seçmeye geçersin.",
+        body: "Her aile iki adımda çalışılır: önce kelime sayfası, ardından uygulama bölümü. Boşluk doldurma, biçim seçme, cümle tamamlama ve çeldirici analizli sorularla kelimeyi tanımaktan seçmeye geçersin.",
       },
     ],
     closing: "Kelime listesi ezberleyip sınavda yine yanlış biçimi işaretleyenler için hazırlandı.",
@@ -128,7 +128,7 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
   "paragrafin-isigini-yak": {
     lead: "Paragrafın Işığını Yak 1, YDS ve YÖKDİL'in okuma bölümünde paragrafı doğru okumayı ve doğru şıkkı gerekçesiyle seçmeyi öğretir. Sınav her cümleyi çevirmeni değil, yazarın iddiasını taşıyan cümleyi bulmanı ister.",
     facts: [
-      { label: "Sayfa", value: "135" },
+      { label: "Sayfa", value: "255" },
       { label: "Ünite", value: "10" },
       { label: "Özgün metin", value: "40" },
       { label: "Soru", value: "200" },
@@ -167,7 +167,7 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
   "paragrafin-isigini-yak-cilt-2": {
     lead: "Paragrafın Işığını Yak 2, birinci cildin bıraktığı yerden başlar. Sınavın zor paragrafları bilgi değil karar sorar: iki metni karşılaştırmak, söylenmeyen varsayımı görmek, bir iddianın kanıtıyla ne kadar örtüştüğünü ölçmek.",
     facts: [
-      { label: "Sayfa", value: "135" },
+      { label: "Sayfa", value: "255" },
       { label: "Ünite", value: "10" },
       { label: "Özgün metin", value: "40" },
       { label: "Soru", value: "200" },
@@ -208,7 +208,7 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
   "yokdil-saglik": {
     lead: "YÖKDİL Sağlık, sağlık bilimleri metinlerini terim terim çevirmek yerine bir çalışmanın kimi kapsadığını, neyi karşılaştırdığını ve iddiasını nereye kadar götürdüğünü okumayı öğretir.",
     facts: [
-      { label: "Sayfa", value: "89" },
+      { label: "Sayfa", value: "101" },
       { label: "Bölüm", value: "16" },
       { label: "Özgün soru", value: "201" },
       { label: "Tam deneme", value: "80 soru" },
@@ -243,7 +243,7 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
   "yokdil-fen": {
     lead: "YÖKDİL Fen Bilimleri, bilimsel metnin kendine özgü dilini — deneyin anlatımını, uzun ad gruplarını, temkinli iddiayı — sınavda karar verilebilir hâle getirir.",
     facts: [
-      { label: "Sayfa", value: "100" },
+      { label: "Sayfa", value: "115" },
       { label: "Bölüm", value: "16" },
       { label: "Özgün soru", value: "155" },
       { label: "Tam deneme", value: "80 soru" },
@@ -280,7 +280,7 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
   "yokdil-sosyal": {
     lead: "YÖKDİL Sosyal Bilimler, toplumsal metinlerdeki iddiayı, kanıtı ve yazarın tutumunu ayırt etmeyi öğretir. Sosyal bilimlerde cümle çoğu zaman bir olguyu değil, bir yorumu taşır.",
     facts: [
-      { label: "Sayfa", value: "96" },
+      { label: "Sayfa", value: "108" },
       { label: "Bölüm", value: "16" },
       { label: "Özgün soru", value: "139" },
       { label: "Tam deneme", value: "80 soru" },
@@ -352,7 +352,7 @@ export const NETFENER_EBOOK_PITCH: Record<string, EbookPitch> = {
   "yds-denemeleri-set-1": {
     lead: "Özgün YDS Denemeleri Set 1, sınav gününden önce sınavı defalarca yaşaman için hazırlandı. Beş tam deneme YDS'nin soru türlerini, sırasını ve süresini birebir izler; kitaptaki her cümle, her okuma parçası ve her soru Netfener için yazıldı.",
     facts: [
-      { label: "Sayfa", value: "127" },
+      { label: "Sayfa", value: "125" },
       { label: "Tam deneme", value: "5" },
       { label: "Özgün soru", value: "400" },
       { label: "Süre", value: "180 dk / deneme" },
