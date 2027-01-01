@@ -5,7 +5,6 @@ import { displayFont } from "@/lib/display-font";
 
 import { Lock } from "lucide-react";
 import { BookCardActions } from "@/components/resources/BookCardActions";
-import { AccessBadge } from "@/components/access/AccessBadge";
 import { getAuthContext } from "@/server/auth/context";
 import { addedBookSlugs } from "@/server/services/ebook-library.service";
 import type { EbookOffer } from "@/server/services/ebooks.service";
@@ -45,8 +44,7 @@ export async function NetfenerEbooks({ books = NETFENER_EBOOKS, signedIn, offers
                   </span>
                 )}
               </div>
-              <div className="mt-3 px-1"><AccessBadge kind={owned(book.slug) ? "owned" : "preview"} locale={locale} label={owned(book.slug) ? L("Sende", "Yours") : undefined} /></div>
-              <p className="mt-2 line-clamp-2 px-1 text-sm leading-6 text-[color:var(--muted)]">{ebookCopy(book, locale).description}</p>
+              <p className="mt-4 line-clamp-2 px-1 text-sm leading-6 text-[color:var(--muted)]">{ebookCopy(book, locale).description}</p>
               <div className="mt-3 w-full px-1">
                 <BookCardActions book={book} signedIn={signedIn} offer={offers[book.slug]} added={added.has(book.slug)} />
               </div>

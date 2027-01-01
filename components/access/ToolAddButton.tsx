@@ -9,7 +9,7 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
 import { t } from "@/lib/i18n";
 
 /** "Ekle" on a free tool card: puts the tool in the learner's menu; once added, opens it. */
-export function ToolAddButton({ tool, name, href, colour, added: initial }: { tool: string; name: string; href: string; colour: string; added: boolean }) {
+export function ToolAddButton({ tool, name, href, colour, added: initial, compact = false }: { tool: string; name: string; href: string; colour: string; added: boolean; /** A small outlined pill, for one-line tool rows. */ compact?: boolean }) {
   const locale = useLocale();
   const L = (tr: string, en: string) => t(locale, tr, en);
   const router = useRouter();
@@ -24,6 +24,13 @@ export function ToolAddButton({ tool, name, href, colour, added: initial }: { to
         router.refresh();
       }
     });
+  if (compact) {
+    return (
+      <button type="button" disabled={pending} onClick={() => toggle(!added)} aria-pressed={added} aria-label={added ? L(`${name}: menümden çıkar`, `${name}: remove from my menu`) : L(`${name}: menüme ekle`, `${name}: add to my menu`)} className={`inline-flex shrink-0 items-center gap-1 rounded-full border-2 px-3 py-1.5 text-xs font-black transition disabled:opacity-60 ${added ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300" : "border-[color:var(--border)] hover:border-[color:var(--accent)]"}`}>
+        {added ? <Check size={13} aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />} {added ? L("Eklendi", "Added") : L("Ekle", "Add")}
+      </button>
+    );
+  }
   if (added) {
     return (
       <span className="inline-flex items-center gap-2">
