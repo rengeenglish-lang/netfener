@@ -77,7 +77,7 @@ export function HomeHero({ levelTestHref, locale = "tr" }: { levelTestHref: stri
         </h1>
         <p className={styles.copy}>{t(locale, "IELTS, TOEFL, YDS, YÖKDİL, PTE, Cambridge (ESOL) ve AP için konu anlatımları, deneme sınavları, canlı grup dersleri ve çalışma materyalleri: ilk dersten sınav gününe kadar tek platformda.", "Lessons, mock exams, live group lessons and study materials for IELTS, TOEFL, YDS, YÖKDİL, PTE, Cambridge (ESOL) and AP: from the first lesson to exam day, on one platform.")}</p>
         <div className={styles.actions}>
-          <Link href="#sinavini-sec" className={styles.cta}>{t(locale, "Sınavını seç", "Choose your exam")}</Link>
+          <Link href="/exams" className={styles.cta}>{t(locale, "Sınavını seç", "Choose your exam")}</Link>
           <Link href={levelTestHref} className={styles.secondary}>{t(locale, "Ücretsiz seviye testi", "Free level test")} <small>{t(locale, "· üyelik gerekmez", "· no sign-up")}</small></Link>
           <p className={styles.note}>{t(locale, "10–20 dakika · sonucu hemen gör, istersen e-postana gönder", "10–20 minutes · see your result at once, or have it emailed to you")}</p>
         </div>
