@@ -2,6 +2,8 @@ import "server-only";
 import { db } from "@/server/db";
 import { DEFAULT_TIMEZONE, addDays, dayKey, dayKeyToDate, weekStartOf } from "@/lib/coaching/time";
 import { getChatThread, countUnreadForStudent } from "@/server/services/chat.service";
+import { recentBookNotes } from "@/server/services/book-study.service";
+import { findNetfenerEbook } from "@/lib/netfener-ebooks";
 
 /**
  * Data for the student's tool rail (the icon column on the right of every page): today's tasks,
@@ -94,7 +96,8 @@ export async function railNotes(userId: string) {
   }
   // Written notes first, then plain highlights.
   notes.sort((a, b) => Number(Boolean(b.note)) - Number(Boolean(a.note)));
-  return { total: notes.length, notes: notes.slice(0, 40) };
+  const books = (await recentBookNotes(userId, 15)).slice(0, 30).map((n) => ({ ...n, title: findNetfenerEbook(n.bookSlug)?.title ?? n.bookSlug }));
+  return { total: notes.length + books.length, notes: notes.slice(0, 40), books };
 }
 
 /** The last few messages with the Netfener team. */
