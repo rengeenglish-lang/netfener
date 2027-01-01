@@ -3,8 +3,6 @@ import { BookOpen, Download, Eye } from "lucide-react";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import type { NetfenerEbook } from "@/lib/netfener-ebooks";
 import type { EbookOffer } from "@/server/services/ebooks.service";
-import { ebookLibraryHref } from "@/lib/ebook-library";
-import { PrintBookDialog } from "./PrintBookDialog";
 import { BookShelfButton } from "./BookShelfButton";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
@@ -12,7 +10,7 @@ import { getLocale } from "@/lib/i18n-server";
 /**
  * A book card's buttons. Owned: read it or download the PDF. Not owned: one price for the digital
  * book and its print-ready PDF (buying either edition opens both), add to cart, preview, and
- * "Kitaplarıma ekle" to keep it in the menu. The printed copy stays a separate order.
+ * "Kitaplarıma ekle" to keep it in the menu.
  */
 export async function BookCardActions({ book, signedIn, offer, added }: { book: NetfenerEbook; signedIn: boolean; offer?: EbookOffer; added: boolean }) {
   const locale = await getLocale();
@@ -39,10 +37,7 @@ export async function BookCardActions({ book, signedIn, offer, added }: { book: 
           </div>
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        {signedIn ? <BookShelfButton slug={book.slug} title={book.title} added={added} /> : null}
-        <PrintBookDialog title={book.title} signedIn={signedIn} product={offer?.editions.print} returnTo={ebookLibraryHref(book.slug)} />
-      </div>
+      {signedIn ? <BookShelfButton slug={book.slug} title={book.title} added={added} /> : null}
     </div>
   );
 }
