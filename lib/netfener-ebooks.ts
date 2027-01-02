@@ -123,6 +123,29 @@ export function netfenerEbooksForExam(exam: string) {
 }
 
 
+const YOKDIL_FIELD: Record<string, string> = {
+  "yokdil-saglik-bilimleri": "YÖKDİL Sağlık",
+  "yokdil-fen-bilimleri": "YÖKDİL Fen",
+  "yokdil-sosyal-bilimler": "YÖKDİL Sosyal",
+};
+
+/**
+ * The exams a book is for, as the shelf shows them on the cover: "YDS & YÖKDİL" for a book for
+ * both, then any other exam (IELTS, TOEFL); a book for one YÖKDİL field names that field.
+ */
+export function ebookExamLabel(book: { exams: readonly string[] }): string {
+  const exams = book.exams;
+  const yds = exams.includes("yds");
+  const yokdil = exams.filter((exam) => exam.startsWith("yokdil"));
+  const parts: string[] = [];
+  if (yds && yokdil.length) parts.push("YDS & YÖKDİL");
+  else if (yds) parts.push("YDS");
+  else if (yokdil.length === 1) parts.push(YOKDIL_FIELD[yokdil[0]] ?? "YÖKDİL");
+  else if (yokdil.length) parts.push("YÖKDİL");
+  for (const exam of exams) if (exam === "ielts" || exam === "toefl") parts.push(exam.toUpperCase());
+  return parts.join(" · ");
+}
+
 /**
  * Each book's look, shared by its card on the site and its printed cover: the colour (an exam's
  * colours from EXAM_META; a book for one exam takes that exam's) and the faded word behind it.
