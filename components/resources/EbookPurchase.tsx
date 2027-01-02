@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import type { NetfenerEbook } from "@/lib/netfener-ebooks";
-import { EBOOK_EDITIONS, EDITION_COPY, EDITION_COPY_EN } from "@/lib/netfener-ebook-editions";
+import { EDITION_COPY, EDITION_COPY_EN } from "@/lib/netfener-ebook-editions";
 import type { EbookOffer } from "@/server/services/ebooks.service";
 import { ebookFreePromoEndLabel, isEbookFreePromoActive } from "@/lib/netfener-ebook-promo";
 import { ebookLibraryHref } from "@/lib/ebook-library";
@@ -9,7 +9,7 @@ import { PrintBookDialog } from "./PrintBookDialog";
 import { t } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 
-/** The three ways to buy a book, plus whatever the reader already owns. */
+/** The ways to buy a book (digital + PDF at one price, and the printed copy), plus whatever the reader already owns. */
 export async function EbookPurchase({ book, signedIn, offer }: {
   book: NetfenerEbook;
   signedIn: boolean;
@@ -43,8 +43,21 @@ export async function EbookPurchase({ book, signedIn, offer }: {
     </div>
   ) : null;
 
-  const forSale = EBOOK_EDITIONS.filter((edition) => offer?.editions[edition]);
-  if (!offer || (!owned && forSale.length === 0)) {
+  // The digital book and its print-ready PDF are one purchase at one price (see slugsGranting),
+  // so they are sold as one card at the PDF price, the same price the shelf shows. The online
+  // product row is only a fallback for a book that has no PDF row yet.
+  const digital = offer?.editions.pdf ?? offer?.editions.online;
+  const ownsDigital = Boolean(offer?.ownsPdf || offer?.ownsOnline);
+  const print = offer?.editions.print;
+  const cards: Array<{ key: "digital" | "print"; sale: NonNullable<typeof digital> }> = [];
+  if (digital && !ownsDigital) cards.push({ key: "digital", sale: digital });
+  if (print) cards.push({ key: "print", sale: print });
+  const copy = locale === "en" ? EDITION_COPY_EN : EDITION_COPY;
+  const digitalCopy = {
+    label: L("Dijital + yazdırılabilir PDF", "Digital + print-ready PDF"),
+    note: L("Tarayıcıda oku ve tam kitabı PDF olarak indir; ikisi tek fiyat.", "Read in the browser and download the full book as a PDF; one price for both."),
+  };
+  if (!offer || (!owned && cards.length === 0)) {
     return (
       <p className="text-sm text-[color:var(--muted)]">
         {L("Satışa hazırlanıyor. 10 sayfalık önizlemeyi ücretsiz inceleyebilirsiniz.", "Coming to sale soon. You can view the 10-page preview for free.")}
@@ -55,24 +68,20 @@ export async function EbookPurchase({ book, signedIn, offer }: {
   return (
     <div className="w-full space-y-4">
       {owned}
-      {forSale.length ? (
+      {cards.length ? (
         <ul className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
-          {forSale.map((edition) => {
-            const sale = offer.editions[edition]!;
-            const alreadyOwned =
-              (edition === "pdf" && offer.ownsPdf) || (edition === "online" && offer.ownsOnline);
+          {cards.map(({ key, sale }) => {
+            const text = key === "print" ? copy.print : digitalCopy;
             return (
               <li
-                key={edition}
+                key={key}
                 className="flex flex-col rounded-2xl border-2 border-[color:var(--border)] bg-[color:var(--surface)] p-4 transition hover:border-[color:var(--accent)]"
               >
-                <p className="text-sm font-extrabold">{(locale === "en" ? EDITION_COPY_EN : EDITION_COPY)[edition].label}</p>
-                <p className="mt-1 text-xs leading-5 text-[color:var(--muted)]">{(locale === "en" ? EDITION_COPY_EN : EDITION_COPY)[edition].note}</p>
+                <p className="text-sm font-extrabold">{text.label}</p>
+                <p className="mt-1 text-xs leading-5 text-[color:var(--muted)]">{text.note}</p>
                 <p className="mt-3 text-xl font-black text-[color:var(--brand)]">{sale.price}</p>
                 <div className="mt-3">
-                  {alreadyOwned ? (
-                    <p className="text-xs font-bold text-[color:var(--accent-strong)]">{L("Bu sürüm sende", "You own this edition")}</p>
-                  ) : edition === "print" ? (
+                  {key === "print" ? (
                     <PrintBookDialog title={book.title} signedIn={signedIn} product={sale} returnTo={ebookLibraryHref(book.slug)} />
                   ) : signedIn ? (
                     <AddToCartButton productId={sale.productId} />
