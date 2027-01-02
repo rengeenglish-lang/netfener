@@ -1,5 +1,5 @@
 import { EbookShowcase } from "./EbookShowcase";
-import { NETFENER_EBOOKS, ebookCopy, ebookLook, type NetfenerEbook } from "@/lib/netfener-ebooks";
+import { NETFENER_EBOOKS, ebookCopy, ebookExamLabel, ebookLook, type NetfenerEbook } from "@/lib/netfener-ebooks";
 import { EXAM_META } from "@/lib/exam-types";
 import { displayFont } from "@/lib/display-font";
 
@@ -33,7 +33,7 @@ export async function NetfenerEbooks({ books = NETFENER_EBOOKS, signedIn, offers
           return (
             <li key={book.slug} className="mx-auto flex w-full max-w-[340px] flex-col">
               <div className="relative">
-                <EbookShowcase book={book} variant="reel" from={meta.from} to={meta.to} ghost={look.ghost} badge={L(`Dijital + PDF · ${book.pages} sayfa`, `Digital + PDF · ${book.pages} pages`)}>
+                <EbookShowcase book={book} variant="reel" from={meta.from} to={meta.to} ghost={look.ghost} badge={L(`Dijital + PDF · ${book.pages} sayfa`, `Digital + PDF · ${book.pages} pages`)} exam={ebookExamLabel(book)}>
                   <h3 className="text-xl font-extrabold leading-tight">{book.title}</h3>
                   <p className="mt-1 text-[13px] font-semibold text-white/85">{ebookCopy(book, locale).subtitle}</p>
                 </EbookShowcase>

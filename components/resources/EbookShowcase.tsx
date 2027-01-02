@@ -14,7 +14,7 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
  * stage; "card" puts it on a coloured stage, standing out of the top, with a faded word behind it,
  * to match the exam cards elsewhere on the site.
  */
-export function EbookShowcase({ book, variant = "panel", from, to, ghost, badge, children }: {
+export function EbookShowcase({ book, variant = "panel", from, to, ghost, badge, exam, children }: {
   book: NetfenerEbook;
   /** "reel": a 9:16 card in the book's colour; the word runs down the side, `children` is the caption. */
   variant?: "panel" | "card" | "reel";
@@ -22,6 +22,8 @@ export function EbookShowcase({ book, variant = "panel", from, to, ghost, badge,
   to?: string;
   ghost?: string;
   badge?: string;
+  /** "reel": the exams the book is for, shown as a chip over the cover. */
+  exam?: string;
   children?: ReactNode;
 }) {
   const locale = useLocale();
@@ -41,6 +43,7 @@ export function EbookShowcase({ book, variant = "panel", from, to, ghost, badge,
     {card ? <span className={styles.ghost} aria-hidden="true"><span className={displayFont.className}>{ghost}</span></span> : null}
     {reel ? <span className={`${styles.reelGhost} ${displayFont.className}`} aria-hidden="true">{ghost}</span> : null}
     {reel && badge ? <span className={styles.reelBadge}>{badge}</span> : null}
+    {reel && exam ? <span className={styles.reelExam}>{exam}</span> : null}
     <button type="button" className={styles.stage} onClick={preview} aria-label={book.title + L(": 10 sayfalık önizlemeyi aç", ": open the 10-page preview")}>
       <span className={styles.book}>
         <span className={styles.front}><Image src={book.cover} alt={book.title + L(" kitap kapağı", " book cover")} fill sizes="240px" /></span>
