@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, FileText, UserPlus } from "lucide-react";
 import { HOME_EXAMS } from "@/lib/platform";
-import { ExamMockShowcase } from "./ExamMockShowcase";
-import { mockCounts } from "@/lib/mock-counts";
 import { HomeFaq } from "@/components/marketing/HomeFaq";
 import { SiteReviewsSection } from "@/components/site-reviews/SiteReviewsSection";
 import type { PublicReview } from "@/components/site-reviews/SiteReviewCard";
@@ -50,21 +48,6 @@ export function MaterialsHome({ reviews = [], isSignedIn = false, stats, freeLis
           <h3>{name}</h3><p>{L(description, descriptionEn)}</p>
           <span className={styles.examLink}>{L("Sınavı keşfet", "Explore the exam")} <ArrowRight size={15} aria-hidden="true" /></span>
         </Link>)}
-      </div>
-    </section>
-
-    <section className={styles.tinted} aria-labelledby="practice-title">
-      <div className={`${styles.section} ${styles.practice}`}>
-        <div>
-          <p className={styles.eyebrow}>{L("Önce deneyimle", "Try it first")}</p>
-          <h2 id="practice-title" className={styles.heading}>{en ? <>See the exam screen.<br />Study with <span className={styles.accent}>real mocks</span>.</> : <>Sınav ekranını gör.<br />Gerçek <span className={styles.accent}>denemeyle</span> çalış.</>}</h2>
-          <p className={styles.copy}>{L("Her sınavın deneme ekranı, gerçek sınavın düzenini izler: süre, soru gezintisi ve cevap kâğıdı. Her sınav için kaç tam deneme olduğunu da buradan gör.", "Each exam’s mock screen follows the real exam’s layout: timer, question navigation and answer sheet. See here how many full mocks each exam has.")}</p>
-          <div className={styles.actions}>
-            <Link href="/konu-anlatim" className="primary-button">{L("İlk konuyu incele", "See the first lesson")} <ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link href={memberHref("/dashboard/speaking-practice", isSignedIn)} className="secondary-button">{L("Konuşma pratiği", "Speaking practice")}</Link>
-          </div>
-        </div>
-        <ExamMockShowcase counts={mockCounts()} />
       </div>
     </section>
 
