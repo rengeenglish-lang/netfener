@@ -126,8 +126,6 @@ for (const t of CAMBRIDGE_TESTS) {
   test(`${t.id}: papers follow the real exam layout and every task is well formed`, () => {
     const expected = { ...PARTS[t.level] };
 
-    // Flyers 16–25 Listening is recorded after the monthly Azure allowance resets; Reading & Writing ships first.
-    if (t.level === "flyers" && t.no > 15 && !t.papers.some((p) => p.id === "listening")) delete expected.listening;
     assert.deepEqual(Object.fromEntries(t.papers.map((p) => [p.id, p.parts.length])), expected);
     for (const paper of t.papers) {
       assert.ok(paper.minutes > 0);
@@ -138,8 +136,8 @@ for (const t of CAMBRIDGE_TESTS) {
   });
 }
 
-test("every Starters and Movers test, and Flyers 1–15, has its Listening paper", () => {
-  for (const t of CAMBRIDGE_TESTS.filter((x) => ["starters", "movers"].includes(x.level) || (x.level === "flyers" && x.no <= 15))) assert.ok(t.papers.some((p) => p.id === "listening"), t.id);
+test("every Starters, Movers and Flyers test has its Listening paper", () => {
+  for (const t of CAMBRIDGE_TESTS.filter((x) => ["starters", "movers", "flyers"].includes(x.level))) assert.ok(t.papers.some((p) => p.id === "listening"), t.id);
 });
 
 test("results: shields for young learners, scale estimates for Key and Preliminary", () => {
