@@ -4590,9 +4590,9 @@
     "seconds": 56.2
   },
   "/audio/cambridge/flyers-17/part-4.mp3": {
-    "hash": "122e78276fde1fd9",
-    "chars": 2019,
-    "seconds": 69.1
+    "hash": "ed49c2213d4ac141",
+    "chars": 2026,
+    "seconds": 69.4
   },
   "/audio/cambridge/flyers-17/part-5.mp3": {
     "hash": "702568ae9e2054ba",
@@ -4685,14 +4685,14 @@
     "seconds": 48.9
   },
   "/audio/cambridge/flyers-21/part-3.mp3": {
-    "hash": "6146b57af5443f36",
-    "chars": 1438,
-    "seconds": 54.2
+    "hash": "78245f296e3f617a",
+    "chars": 1439,
+    "seconds": 54.5
   },
   "/audio/cambridge/flyers-21/part-4.mp3": {
-    "hash": "d85a0b5b1c54a01d",
-    "chars": 2010,
-    "seconds": 67.4
+    "hash": "bb361498be8c0b96",
+    "chars": 1988,
+    "seconds": 66.9
   },
   "/audio/cambridge/flyers-21/part-5.mp3": {
     "hash": "f160bfdfba41fda2",
@@ -4760,9 +4760,9 @@
     "seconds": 46.4
   },
   "/audio/cambridge/flyers-24/part-3.mp3": {
-    "hash": "96be395e1c1ad6fe",
+    "hash": "6a3a89aee0e65a10",
     "chars": 1518,
-    "seconds": 57
+    "seconds": 57.1
   },
   "/audio/cambridge/flyers-24/part-4.mp3": {
     "hash": "af88ad04969bcaf0",
@@ -4798,5 +4798,255 @@
     "hash": "93f05418d7a77972",
     "chars": 1462,
     "seconds": 58.1
+  },
+  "/audio/cambridge/key-1/part-1.mp3": {
+    "hash": "8b5bdacc9a8c0c69",
+    "chars": 2424,
+    "seconds": 97.7
+  },
+  "/audio/cambridge/key-1/part-2.mp3": {
+    "hash": "0770600dfedc23b4",
+    "chars": 688,
+    "seconds": 38.7
+  },
+  "/audio/cambridge/key-1/part-3.mp3": {
+    "hash": "d0c9f1243c7b8365",
+    "chars": 1722,
+    "seconds": 65.6
+  },
+  "/audio/cambridge/key-1/part-4.mp3": {
+    "hash": "137608711b22903c",
+    "chars": 2262,
+    "seconds": 102.5
+  },
+  "/audio/cambridge/key-1/part-5.mp3": {
+    "hash": "49d8cd86865e0683",
+    "chars": 1669,
+    "seconds": 60.4
+  },
+  "/audio/cambridge/key-2/part-1.mp3": {
+    "hash": "aaff1f166f87393e",
+    "chars": 2409,
+    "seconds": 91.4
+  },
+  "/audio/cambridge/key-2/part-2.mp3": {
+    "hash": "0fbc0a206f359601",
+    "chars": 806,
+    "seconds": 43.5
+  },
+  "/audio/cambridge/key-2/part-3.mp3": {
+    "hash": "342e7d70e89b2ec8",
+    "chars": 1690,
+    "seconds": 60
+  },
+  "/audio/cambridge/key-2/part-4.mp3": {
+    "hash": "e21c9817c2bbfc9d",
+    "chars": 2062,
+    "seconds": 94.8
+  },
+  "/audio/cambridge/key-2/part-5.mp3": {
+    "hash": "7eb0561528a710a2",
+    "chars": 1647,
+    "seconds": 57.9
+  },
+  "/audio/cambridge/key-3/part-1.mp3": {
+    "hash": "ddb94feb61a47498",
+    "chars": 2276,
+    "seconds": 87.2
+  },
+  "/audio/cambridge/key-3/part-2.mp3": {
+    "hash": "6e3d037705b27796",
+    "chars": 780,
+    "seconds": 42.1
+  },
+  "/audio/cambridge/key-3/part-3.mp3": {
+    "hash": "e9127001044625a1",
+    "chars": 1637,
+    "seconds": 58.8
+  },
+  "/audio/cambridge/key-3/part-4.mp3": {
+    "hash": "b920c540f7a1ae42",
+    "chars": 2143,
+    "seconds": 92.4
+  },
+  "/audio/cambridge/key-3/part-5.mp3": {
+    "hash": "e018dc1e6b8c1d87",
+    "chars": 1583,
+    "seconds": 50.5
+  },
+  "/audio/cambridge/key-4/part-1.mp3": {
+    "hash": "ddb859d6d8c33ed4",
+    "chars": 2221,
+    "seconds": 85.5
+  },
+  "/audio/cambridge/key-4/part-2.mp3": {
+    "hash": "32c5c2d10691148a",
+    "chars": 710,
+    "seconds": 38
+  },
+  "/audio/cambridge/key-4/part-3.mp3": {
+    "hash": "eaf57a31c6e507c2",
+    "chars": 1635,
+    "seconds": 59.2
+  },
+  "/audio/cambridge/key-4/part-4.mp3": {
+    "hash": "f9af7cd7f41f2021",
+    "chars": 2127,
+    "seconds": 90.9
+  },
+  "/audio/cambridge/key-4/part-5.mp3": {
+    "hash": "78e85ee72b7e783d",
+    "chars": 1582,
+    "seconds": 50.5
+  },
+  "/audio/cambridge/key-5/part-1.mp3": {
+    "hash": "7c3cb5cbf68bbce7",
+    "chars": 2267,
+    "seconds": 87.4
+  },
+  "/audio/cambridge/key-5/part-2.mp3": {
+    "hash": "c6c2b17049975fcb",
+    "chars": 702,
+    "seconds": 40.9
+  },
+  "/audio/cambridge/key-5/part-3.mp3": {
+    "hash": "c2201ff1c0d8f31a",
+    "chars": 1570,
+    "seconds": 54.1
+  },
+  "/audio/cambridge/key-5/part-4.mp3": {
+    "hash": "653cbad7ed110571",
+    "chars": 2083,
+    "seconds": 90.7
+  },
+  "/audio/cambridge/key-5/part-5.mp3": {
+    "hash": "9a82518857bda36e",
+    "chars": 1565,
+    "seconds": 50.1
+  },
+  "/audio/cambridge/key-6/part-1.mp3": {
+    "hash": "4da592de294aed68",
+    "chars": 2325,
+    "seconds": 87.6
+  },
+  "/audio/cambridge/key-6/part-2.mp3": {
+    "hash": "b247ca9cf5f5715f",
+    "chars": 691,
+    "seconds": 38.5
+  },
+  "/audio/cambridge/key-6/part-3.mp3": {
+    "hash": "67a98eaf60bf7e30",
+    "chars": 1603,
+    "seconds": 55.8
+  },
+  "/audio/cambridge/key-6/part-4.mp3": {
+    "hash": "fd6cd40284ae6092",
+    "chars": 1963,
+    "seconds": 85.9
+  },
+  "/audio/cambridge/key-6/part-5.mp3": {
+    "hash": "63d033a27d56479a",
+    "chars": 1545,
+    "seconds": 51
+  },
+  "/audio/cambridge/key-7/part-1.mp3": {
+    "hash": "24f3932c20f883c7",
+    "chars": 2186,
+    "seconds": 81.2
+  },
+  "/audio/cambridge/key-7/part-2.mp3": {
+    "hash": "d88f995c52db3a36",
+    "chars": 671,
+    "seconds": 38.5
+  },
+  "/audio/cambridge/key-7/part-3.mp3": {
+    "hash": "9f1747015c5e4109",
+    "chars": 1598,
+    "seconds": 53.4
+  },
+  "/audio/cambridge/key-7/part-4.mp3": {
+    "hash": "d975ccb8f78f2f3e",
+    "chars": 2079,
+    "seconds": 93.1
+  },
+  "/audio/cambridge/key-7/part-5.mp3": {
+    "hash": "4c23bfcd969dde04",
+    "chars": 1532,
+    "seconds": 52.3
+  },
+  "/audio/cambridge/key-8/part-1.mp3": {
+    "hash": "b76b003736dac521",
+    "chars": 2304,
+    "seconds": 84
+  },
+  "/audio/cambridge/key-8/part-2.mp3": {
+    "hash": "e6daeca053d16d69",
+    "chars": 759,
+    "seconds": 43.6
+  },
+  "/audio/cambridge/key-8/part-3.mp3": {
+    "hash": "a2e93eaae4c8ce14",
+    "chars": 1602,
+    "seconds": 57
+  },
+  "/audio/cambridge/key-8/part-4.mp3": {
+    "hash": "5c326ef575257d39",
+    "chars": 2082,
+    "seconds": 88
+  },
+  "/audio/cambridge/key-8/part-5.mp3": {
+    "hash": "b4cde2c43c4b86d4",
+    "chars": 1499,
+    "seconds": 48.4
+  },
+  "/audio/cambridge/key-9/part-1.mp3": {
+    "hash": "c512a303698dd4ce",
+    "chars": 2186,
+    "seconds": 79.6
+  },
+  "/audio/cambridge/key-9/part-2.mp3": {
+    "hash": "72c5e1a2328b8887",
+    "chars": 685,
+    "seconds": 36.5
+  },
+  "/audio/cambridge/key-9/part-3.mp3": {
+    "hash": "528dfab47d65090a",
+    "chars": 1550,
+    "seconds": 54.3
+  },
+  "/audio/cambridge/key-9/part-4.mp3": {
+    "hash": "e2f8407d0d64c05d",
+    "chars": 2080,
+    "seconds": 89.4
+  },
+  "/audio/cambridge/key-9/part-5.mp3": {
+    "hash": "e9e298fc7bfbb7ed",
+    "chars": 1581,
+    "seconds": 52.2
+  },
+  "/audio/cambridge/key-10/part-1.mp3": {
+    "hash": "e0b825c47c9242c2",
+    "chars": 2098,
+    "seconds": 74.4
+  },
+  "/audio/cambridge/key-10/part-2.mp3": {
+    "hash": "ecd6caa3074b21a1",
+    "chars": 726,
+    "seconds": 41.9
+  },
+  "/audio/cambridge/key-10/part-3.mp3": {
+    "hash": "c65f3fde5061f0ba",
+    "chars": 1532,
+    "seconds": 52.3
+  },
+  "/audio/cambridge/key-10/part-4.mp3": {
+    "hash": "2b05249ce29bea36",
+    "chars": 2022,
+    "seconds": 87.1
+  },
+  "/audio/cambridge/key-10/part-5.mp3": {
+    "hash": "a0a913c34ea2a325",
+    "chars": 1550,
+    "seconds": 51.3
   }
 }
