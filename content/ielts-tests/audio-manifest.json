@@ -4548,5 +4548,255 @@
     "hash": "87bad9f5feabeb41",
     "chars": 1474,
     "seconds": 59.2
+  },
+  "/audio/cambridge/flyers-16/part-1.mp3": {
+    "hash": "65f1da20a2f6bb5d",
+    "chars": 1514,
+    "seconds": 60.8
+  },
+  "/audio/cambridge/flyers-16/part-2.mp3": {
+    "hash": "3be1a6ea1d2b04bd",
+    "chars": 1477,
+    "seconds": 51.5
+  },
+  "/audio/cambridge/flyers-16/part-3.mp3": {
+    "hash": "1cb1bbe880546bdd",
+    "chars": 1468,
+    "seconds": 55.1
+  },
+  "/audio/cambridge/flyers-16/part-4.mp3": {
+    "hash": "bf7544abb09a6b16",
+    "chars": 2050,
+    "seconds": 70.7
+  },
+  "/audio/cambridge/flyers-16/part-5.mp3": {
+    "hash": "d9dd3957f36cca27",
+    "chars": 1488,
+    "seconds": 57.5
+  },
+  "/audio/cambridge/flyers-17/part-1.mp3": {
+    "hash": "5b71bd779bc9eb26",
+    "chars": 1524,
+    "seconds": 60.4
+  },
+  "/audio/cambridge/flyers-17/part-2.mp3": {
+    "hash": "8920d52e5868cfac",
+    "chars": 1426,
+    "seconds": 51.1
+  },
+  "/audio/cambridge/flyers-17/part-3.mp3": {
+    "hash": "6e7821453e846cdd",
+    "chars": 1550,
+    "seconds": 56.2
+  },
+  "/audio/cambridge/flyers-17/part-4.mp3": {
+    "hash": "122e78276fde1fd9",
+    "chars": 2019,
+    "seconds": 69.1
+  },
+  "/audio/cambridge/flyers-17/part-5.mp3": {
+    "hash": "702568ae9e2054ba",
+    "chars": 1517,
+    "seconds": 60.6
+  },
+  "/audio/cambridge/flyers-18/part-1.mp3": {
+    "hash": "5369ada37d37b3d5",
+    "chars": 1529,
+    "seconds": 62
+  },
+  "/audio/cambridge/flyers-18/part-2.mp3": {
+    "hash": "44cc02dacc92d6ac",
+    "chars": 1387,
+    "seconds": 49.3
+  },
+  "/audio/cambridge/flyers-18/part-3.mp3": {
+    "hash": "04fe644c20169473",
+    "chars": 1621,
+    "seconds": 61.2
+  },
+  "/audio/cambridge/flyers-18/part-4.mp3": {
+    "hash": "4d5629b165320eae",
+    "chars": 2093,
+    "seconds": 73
+  },
+  "/audio/cambridge/flyers-18/part-5.mp3": {
+    "hash": "5a540fa0347b210e",
+    "chars": 1462,
+    "seconds": 58.9
+  },
+  "/audio/cambridge/flyers-19/part-1.mp3": {
+    "hash": "62ee96240f58223b",
+    "chars": 1505,
+    "seconds": 59.5
+  },
+  "/audio/cambridge/flyers-19/part-2.mp3": {
+    "hash": "5dc58d15d72d6a39",
+    "chars": 1455,
+    "seconds": 50.6
+  },
+  "/audio/cambridge/flyers-19/part-3.mp3": {
+    "hash": "bb22c266fa6b4d5d",
+    "chars": 1522,
+    "seconds": 56.4
+  },
+  "/audio/cambridge/flyers-19/part-4.mp3": {
+    "hash": "0526308bb7534ecb",
+    "chars": 2002,
+    "seconds": 68.7
+  },
+  "/audio/cambridge/flyers-19/part-5.mp3": {
+    "hash": "4c74c88581a36a49",
+    "chars": 1495,
+    "seconds": 59.7
+  },
+  "/audio/cambridge/flyers-20/part-1.mp3": {
+    "hash": "904dc0d9c9a39a35",
+    "chars": 1538,
+    "seconds": 62.8
+  },
+  "/audio/cambridge/flyers-20/part-2.mp3": {
+    "hash": "2e9d83c68c6eba5f",
+    "chars": 1349,
+    "seconds": 48.5
+  },
+  "/audio/cambridge/flyers-20/part-3.mp3": {
+    "hash": "30ef4fbe16006c82",
+    "chars": 1515,
+    "seconds": 53.4
+  },
+  "/audio/cambridge/flyers-20/part-4.mp3": {
+    "hash": "6cf1f9876c244ad1",
+    "chars": 2022,
+    "seconds": 68.6
+  },
+  "/audio/cambridge/flyers-20/part-5.mp3": {
+    "hash": "3cfb40a7fbe7a626",
+    "chars": 1455,
+    "seconds": 55.5
+  },
+  "/audio/cambridge/flyers-21/part-1.mp3": {
+    "hash": "5ddc5645549fd81b",
+    "chars": 1499,
+    "seconds": 59.3
+  },
+  "/audio/cambridge/flyers-21/part-2.mp3": {
+    "hash": "49c0a7ce04f1f9d4",
+    "chars": 1416,
+    "seconds": 48.9
+  },
+  "/audio/cambridge/flyers-21/part-3.mp3": {
+    "hash": "6146b57af5443f36",
+    "chars": 1438,
+    "seconds": 54.2
+  },
+  "/audio/cambridge/flyers-21/part-4.mp3": {
+    "hash": "d85a0b5b1c54a01d",
+    "chars": 2010,
+    "seconds": 67.4
+  },
+  "/audio/cambridge/flyers-21/part-5.mp3": {
+    "hash": "f160bfdfba41fda2",
+    "chars": 1541,
+    "seconds": 59.2
+  },
+  "/audio/cambridge/flyers-22/part-1.mp3": {
+    "hash": "d6e37ca1d2f33aed",
+    "chars": 1510,
+    "seconds": 60.5
+  },
+  "/audio/cambridge/flyers-22/part-2.mp3": {
+    "hash": "8b181e79a329e9e6",
+    "chars": 1384,
+    "seconds": 44.7
+  },
+  "/audio/cambridge/flyers-22/part-3.mp3": {
+    "hash": "7203f410ab699aa8",
+    "chars": 1464,
+    "seconds": 54.9
+  },
+  "/audio/cambridge/flyers-22/part-4.mp3": {
+    "hash": "ddd6e49a3a722697",
+    "chars": 2017,
+    "seconds": 67.5
+  },
+  "/audio/cambridge/flyers-22/part-5.mp3": {
+    "hash": "0b3a3ea193bedae4",
+    "chars": 1488,
+    "seconds": 58.8
+  },
+  "/audio/cambridge/flyers-23/part-1.mp3": {
+    "hash": "6288dba4463133f6",
+    "chars": 1516,
+    "seconds": 61.3
+  },
+  "/audio/cambridge/flyers-23/part-2.mp3": {
+    "hash": "b837beff8db3958f",
+    "chars": 1459,
+    "seconds": 50.1
+  },
+  "/audio/cambridge/flyers-23/part-3.mp3": {
+    "hash": "dc10317a5bba1517",
+    "chars": 1446,
+    "seconds": 56.5
+  },
+  "/audio/cambridge/flyers-23/part-4.mp3": {
+    "hash": "0661353c7d72badc",
+    "chars": 1983,
+    "seconds": 66.1
+  },
+  "/audio/cambridge/flyers-23/part-5.mp3": {
+    "hash": "433dc9e46ec3111b",
+    "chars": 1489,
+    "seconds": 57.1
+  },
+  "/audio/cambridge/flyers-24/part-1.mp3": {
+    "hash": "9dfba14cad3c2274",
+    "chars": 1502,
+    "seconds": 60.2
+  },
+  "/audio/cambridge/flyers-24/part-2.mp3": {
+    "hash": "388919ad02283876",
+    "chars": 1335,
+    "seconds": 46.4
+  },
+  "/audio/cambridge/flyers-24/part-3.mp3": {
+    "hash": "96be395e1c1ad6fe",
+    "chars": 1518,
+    "seconds": 57
+  },
+  "/audio/cambridge/flyers-24/part-4.mp3": {
+    "hash": "af88ad04969bcaf0",
+    "chars": 1956,
+    "seconds": 65
+  },
+  "/audio/cambridge/flyers-24/part-5.mp3": {
+    "hash": "f13d31b3ed49f993",
+    "chars": 1533,
+    "seconds": 60.8
+  },
+  "/audio/cambridge/flyers-25/part-1.mp3": {
+    "hash": "97e8972e1e8612b8",
+    "chars": 1512,
+    "seconds": 60.9
+  },
+  "/audio/cambridge/flyers-25/part-2.mp3": {
+    "hash": "dd1cc1dd0169496c",
+    "chars": 1407,
+    "seconds": 50.7
+  },
+  "/audio/cambridge/flyers-25/part-3.mp3": {
+    "hash": "416cbeb0e15cf6af",
+    "chars": 1502,
+    "seconds": 53.5
+  },
+  "/audio/cambridge/flyers-25/part-4.mp3": {
+    "hash": "18529e4232694217",
+    "chars": 2024,
+    "seconds": 68.6
+  },
+  "/audio/cambridge/flyers-25/part-5.mp3": {
+    "hash": "93f05418d7a77972",
+    "chars": 1462,
+    "seconds": 58.1
   }
 }

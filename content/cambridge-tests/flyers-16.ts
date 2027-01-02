@@ -1,4 +1,5 @@
 import type { CambridgeTest } from "./types";
+import { FLYERS_LISTENING_10_17 } from "./flyers-listening-10-17";
 
 /** A2 Flyers practice test 16 (Reading & Writing). Original Netfener content. Listening is added later. */
 export const FLYERS_16: CambridgeTest = {
@@ -461,5 +462,6 @@ export const FLYERS_16: CambridgeTest = {
         },
       ],
     },
+    FLYERS_LISTENING_10_17[16],
   ],
 };
