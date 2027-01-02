@@ -124,7 +124,9 @@ function checkTask(t: Task, tag: string) {
 
 for (const t of CAMBRIDGE_TESTS) {
   test(`${t.id}: papers follow the real exam layout and every task is well formed`, () => {
-    const expected = { ...PARTS[t.level] };
+    const expected: Record<string, number> = { ...PARTS[t.level] };
+    // A2 Key Listening (5 parts) is being recorded in batches; tests that have it must follow the real layout.
+    if (t.level === "key" && t.papers.some((p) => p.id === "listening")) expected.listening = 5;
 
     assert.deepEqual(Object.fromEntries(t.papers.map((p) => [p.id, p.parts.length])), expected);
     for (const paper of t.papers) {
@@ -135,6 +137,20 @@ for (const t of CAMBRIDGE_TESTS) {
     assert.ok(scored >= 20, `${t.id}: at least 20 scored items (${scored})`);
   });
 }
+
+test("A2 Key tests 1–10 have their Listening paper: 25 questions, one recording per part", () => {
+  for (const t of CAMBRIDGE_TESTS.filter((x) => x.level === "key" && x.no <= 10)) {
+    const l = t.papers.find((p) => p.id === "listening");
+    assert.ok(l, t.id);
+    assert.equal(l.parts.reduce((n, part) => n + taskItems(part.task), 0), 25, t.id);
+    l.parts.forEach((part, k) => {
+      assert.equal(part.audio, `/audio/cambridge/${t.id}/part-${k + 1}.mp3`);
+      assert.ok(part.script?.every((line) => line.who === "N" || part.cast?.[line.who]), `${t.id} part ${k + 1}: every speaker has a voice`);
+    });
+    const p5 = l.parts[4].task;
+    assert.ok(p5.kind === "listen-match" && p5.pics.length === 8 && new Set(p5.items.map((i) => i.answer)).size === 5, `${t.id} part 5: five different answers out of eight`);
+  }
+});
 
 test("every Starters, Movers and Flyers test has its Listening paper", () => {
   for (const t of CAMBRIDGE_TESTS.filter((x) => ["starters", "movers", "flyers"].includes(x.level))) assert.ok(t.papers.some((p) => p.id === "listening"), t.id);
@@ -165,7 +181,10 @@ const FORMAT: Record<string, Record<string, Spec[]>> = {
     "reading-writing": [["definitions", 10], ["dialogue", 5], ["word-bank", 6], ["cloze-mc", 10, 3], ["short-answer", 7], ["open-cloze", 5], ["writing", 0]],
     listening: [["listen-lines", 5], ["short-answer", 5], ["listen-match", 5], ["listen-tick", 5], ["listen-colour", 5]],
   },
-  key: { "reading-writing": [["mcq", 6, 3], ["matching", 7, 3], ["mcq", 5, 3], ["cloze-mc", 6, 3], ["open-cloze", 6], ["writing", 0], ["writing", 0]] },
+  key: {
+    "reading-writing": [["mcq", 6, 3], ["matching", 7, 3], ["mcq", 5, 3], ["cloze-mc", 6, 3], ["open-cloze", 6], ["writing", 0], ["writing", 0]],
+    listening: [["listen-tick", 5], ["short-answer", 5], ["mcq", 5, 3], ["mcq", 5, 3], ["listen-match", 5]],
+  },
   preliminary: {
     reading: [["mcq", 5, 3], ["matching", 5, 8], ["mcq", 5, 4], ["gapped-text", 5, 8], ["cloze-mc", 6, 4], ["open-cloze", 6]],
     writing: [["writing", 0], ["writing", 0], ["writing", 0]],

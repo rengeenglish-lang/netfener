@@ -1,4 +1,5 @@
 import type { CambridgeTest } from "./types";
+import { KEY_LISTENING_1_10 } from "./key-listening-1-10";
 
 /** A2 Key practice test 5 (Reading & Writing). Original Netfener content. */
 export const KEY_5: CambridgeTest = {
@@ -177,5 +178,6 @@ export const KEY_5: CambridgeTest = {
         },
       ],
     },
+    KEY_LISTENING_1_10[5],
   ],
 };
